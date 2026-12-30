@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import "@fontsource-variable/readex-pro";
+@theme {
+  --font-sans: "Readex Pro Variable", system-ui, sans-serif;
+  --color-navy: #101624;
+  --color-navy-raised: #1c2436;
+  --color-amber: #e5b563;
+  --color-amber-soft: #f8ead0;
+  --color-page: #f4eee2;
+  --color-card: #fffbf2;
+  --color-line: #e9e2d4;
+  --color-muted: #5d5c5a;
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+}

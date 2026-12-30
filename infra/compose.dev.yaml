@@ -1,0 +1,20 @@
+# Your computer only. The API runs outside the container so the debugger works.
+name: tayy
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_DB: tayy
+      POSTGRES_USER: tayy
+      POSTGRES_PASSWORD: tayy
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tayy -d tayy"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  db:

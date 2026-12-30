@@ -1,0 +1,14 @@
+name: Task
+description: One piece of work you can finish in a day or two
+body:
+  - type: textarea
+    id: goal
+    attributes: { label: Goal, description: "Who can do what once this is done?" }
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes: { label: Done when, description: "Facts you can check, one per line." }
+    validations: { required: true }
+  - type: textarea
+    id: refs
+    attributes: { label: References, description: "Screen, operation names from openapi.yaml, section of the docs." }

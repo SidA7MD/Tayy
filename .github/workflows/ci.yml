@@ -1,0 +1,153 @@
+# One person, one pipeline. It runs on pull requests, never on every push to every branch.
+# "gate" is the only check GitHub requires: it passes when every job that had to run passed.
+name: ci
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+  schedule:
+    - cron: '30 3 * * 1' # Mondays: everything, to catch what moved without you
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      contract: ${{ steps.areas.outputs.contract }}
+      api: ${{ steps.areas.outputs.api }}
+      web: ${{ steps.areas.outputs.web }}
+      mobile: ${{ steps.areas.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Commits and pull request are yours alone
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: scripts/check-authorship.sh "$BASE" "$HEAD"
+      - name: Pull request title follows the commit format
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          grep -Eq '^(feat|fix|perf|refactor|test|docs|chore|ci|build|style|revert)(\([a-z]+\))?!?: .{3,}$' <<<"$PR_TITLE" \
+            || { echo "::error::write the title as type(scope): what changed"; exit 1; }
+      - id: areas
+        name: Find what changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE" ]; then from=$BASE; else from=$(git hash-object -t tree /dev/null); fi
+          scripts/changed-areas.sh "$from" HEAD | tee -a "$GITHUB_OUTPUT"
+
+  contract:
+    needs: changes
+    if: needs.changes.outputs.contract == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npx --yes @redocly/cli@2 lint --config docs/redocly.yaml docs/openapi.yaml
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: api/global.json
+          cache: true
+          cache-dependency-path: api/**/packages.lock.json
+      - run: dotnet restore --locked-mode
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet build --no-restore -c Release -warnaserror
+      # The integration tests start their own PostgreSQL + PostGIS container.
+      - run: dotnet test --no-build -c Release
+      - name: No package with a known security hole
+        run: |
+          dotnet list package --vulnerable --include-transitive | tee "$RUNNER_TEMP/holes.txt"
+          if grep -q 'has the following vulnerable packages' "$RUNNER_TEMP/holes.txt"; then exit 1; fi
+
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run gen
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  mobile:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v6
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.x # change it in the same pull request as mobile/pubspec.yaml
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: The Dart client matches the contract
+        if: needs.changes.outputs.contract == 'true' && hashFiles('mobile/packages/tayy_api/pubspec.yaml') != ''
+        working-directory: ${{ github.workspace }}
+        run: |
+          scripts/generate-dart-client.sh
+          git diff --exit-code -- mobile/packages/tayy_api
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze --fatal-infos
+      - run: |
+          for d in packages/* apps/*; do
+            if [ -d "$d/test" ]; then (cd "$d" && flutter test); fi
+          done
+
+  gate:
+    needs: [changes, contract, api, web, mobile]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          case " $RESULTS " in *failure*|*cancelled*) exit 1 ;; esac

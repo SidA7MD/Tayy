@@ -1,0 +1,18 @@
+{
+  "spaces": 2,
+  "generator-cli": {
+    "version": "7.29.0",
+    "generators": {
+      "dart": {
+        "generatorName": "dart-dio",
+        "inputSpec": "docs/openapi.yaml",
+        "output": "mobile/packages/tayy_api",
+        "additionalProperties": {
+          "pubName": "tayy_api",
+          "serializationLibrary": "json_serializable",
+          "enumUnknownDefaultCase": true
+        }
+      }
+    }
+  }
+}

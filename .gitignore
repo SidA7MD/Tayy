@@ -1,0 +1,32 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+*service-account*.json
+google-services.json
+GoogleService-Info.plist
+# api
+bin/
+obj/
+*.user
+TestResults/
+# web
+node_modules/
+dist/
+web/src/api/generated/
+playwright-report/
+test-results/
+# mobile
+.dart_tool/
+build/
+.flutter-plugins-dependencies
+mobile/packages/tayy_api/.openapi-generator/
+ios/Pods/
+# personal
+.claude/settings.local.json
+.idea/
+.vscode/
+.DS_Store

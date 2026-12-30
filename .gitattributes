@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.ttf binary
+# collapsed in pull requests
+*.g.dart linguist-generated=true
+*.freezed.dart linguist-generated=true
+mobile/packages/tayy_api/lib/src/** linguist-generated=true

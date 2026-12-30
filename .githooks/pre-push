@@ -1,0 +1,11 @@
+#!/bin/sh
+# Work alone, but still through a pull request: the checks run there.
+set -eu
+while read -r _ local_sha remote_ref _; do
+  case $local_sha in 0000000000000000000000000000000000000000) continue ;; esac
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "${ALLOW_MAIN:-}" != "1" ]; then
+    echo "push refused: open a pull request instead of pushing to main." >&2
+    echo "The very first push of a new repository: ALLOW_MAIN=1 git push -u origin main" >&2
+    exit 1
+  fi
+done

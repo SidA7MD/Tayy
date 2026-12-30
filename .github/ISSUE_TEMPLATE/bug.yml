@@ -1,0 +1,18 @@
+name: Bug
+description: Something behaves wrongly
+labels: [bug]
+body:
+  - type: dropdown
+    id: app
+    attributes: { label: Where, options: [api, admin web, customer app, driver app, laundry app] }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps, description: "What you did, what you expected, what happened." }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version and device, placeholder: "customer 1.0.3, Samsung A15, Android 15" }
+  - type: input
+    id: trace
+    attributes: { label: Trace id, description: "From the error screen or the API answer." }
