@@ -3,9 +3,11 @@ using Tayy.Api.Infrastructure.Auth;
 using Tayy.Api.Infrastructure.Database;
 using Tayy.Api.Infrastructure.Errors;
 using Tayy.Api.Infrastructure.Idempotency;
+using Tayy.Api.Infrastructure.Verify;
 using Tayy.Api.Modules.Customers;
 using Tayy.Api.Modules.Operations;
 using Tayy.Api.Modules.Public;
+using Tayy.Api.Modules.SignIn;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +24,8 @@ builder.Services.AddDbContext<TayyDb>((services, options) => options.UseNpgsql(
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddTayyProblems();
 builder.Services.AddTayyAuth(builder.Configuration, builder.Environment);
+builder.Services.AddVerify(builder.Configuration, builder.Environment);
+builder.Services.AddSignInLimits();
 builder.Services.AddHealth();
 
 var app = builder.Build();
@@ -29,12 +33,14 @@ var app = builder.Build();
 app.UseTayyProblems();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.UseIdempotency();
 
 app.MapHealth();
 
 var v1 = app.MapGroup("/v1");
 v1.MapGroup("/public").MapZones();
+v1.MapGroup("/auth").MapSignInCodes();
 v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount();
 
 app.Run();
