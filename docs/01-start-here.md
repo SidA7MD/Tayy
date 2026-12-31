@@ -32,10 +32,14 @@ The screens contradict each other in eight places. The first two are business de
 
 ### Your decisions
 
-- [ ] Who pays the margin: the customer (52, 22, 32), or the laundry (customers keep 50, 20, 30 and the laundry receives less)?
-- [ ] Is there a delivery fee or a minimum order? At 2 MRU a piece, a 5-piece order earns 10 MRU for four stops.
-- [ ] What do you pay for a lost or damaged piece, and within how many hours must the customer report it?
-- [ ] Which districts open first? The designs mention Tevragh Zeina, Ksar and Teyarett.
+- [x] Who pays the margin: the customer (52, 22, 32), or the laundry (customers keep 50, 20, 30 and the laundry receives less)?
+  **The customer.** Customer prices are 52, 22 and 32 MRU; the laundry keeps 50, 20 and 30.
+- [x] Is there a delivery fee or a minimum order? At 2 MRU a piece, a 5-piece order earns 10 MRU for four stops.
+  **Neither, at first.** Delivery fee, minimum order and free-delivery threshold all start at 0. Decide again during the pilot, with the real cost of four stops (phase 9).
+- [x] What do you pay for a lost or damaged piece, and within how many hours must the customer report it?
+  **10 times the price the customer paid for that piece, reported within 48 hours of delivery.** Write it on `/terms` and in the laundry contract.
+- [x] Which districts open first? The designs mention Tevragh Zeina, Ksar and Teyarett.
+  **Teyarett only.** It is also the pilot district of phase 9.
 - [ ] Which domain name? This documentation writes `tayy.mr`; check that it is free.
 
 ## The stack, and why
