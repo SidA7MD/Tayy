@@ -40,7 +40,7 @@ app.MapHealth();
 
 var v1 = app.MapGroup("/v1");
 v1.MapGroup("/public").MapZones();
-v1.MapGroup("/auth").MapSignInCodes();
+v1.MapGroup("/auth").MapSignInCodes().MapSessions();
 v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount();
 
 app.Run();
