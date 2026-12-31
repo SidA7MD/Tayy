@@ -2,15 +2,44 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tayy_ui/tayy_ui.dart';
 
+import 'features/account/account_view.dart';
+import 'features/sign_in/sign_in_controller.dart';
+import 'features/sign_in/sign_in_views.dart';
 import 'features/start/start_views.dart';
 import 'l10n/app_localizations.dart';
 import 'providers.dart';
 
-final routerProvider = Provider<GoRouter>(
-  (ref) => GoRouter(
-    routes: [GoRoute(path: '/', builder: (context, state) => const _Home())],
-  ),
-);
+const _signInPaths = {'/welcome', '/sign-in', '/sign-up', '/code'};
+
+/// Signed out, only the sign-in screens open; signed in, they lead to the app.
+final routerProvider = Provider<GoRouter>((ref) {
+  final signedIn = ValueNotifier(ref.read(signedInProvider));
+  ref
+    ..listen(signedInProvider, (_, next) => signedIn.value = next)
+    ..onDispose(signedIn.dispose);
+  return GoRouter(
+    refreshListenable: signedIn,
+    redirect: (context, state) {
+      final onSignIn = _signInPaths.contains(state.matchedLocation);
+      if (!signedIn.value && !onSignIn) return '/welcome';
+      if (signedIn.value && onSignIn) return '/';
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => const AccountView()),
+      GoRoute(
+        path: '/welcome',
+        builder: (context, state) => const WelcomeView(),
+      ),
+      GoRoute(path: '/sign-in', builder: (context, state) => const PhoneView()),
+      GoRoute(
+        path: '/sign-up',
+        builder: (context, state) => const SignUpView(),
+      ),
+      GoRoute(path: '/code', builder: (context, state) => const CodeView()),
+    ],
+  );
+});
 
 class CustomerApp extends ConsumerWidget {
   const CustomerApp({super.key});
@@ -32,16 +61,4 @@ class CustomerApp extends ConsumerWidget {
       builder: (context, child) => StartGate(child: child!),
     );
   }
-}
-
-/// Replaced by the welcome and sign-in screens (task 1.11).
-class _Home extends StatelessWidget {
-  const _Home();
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    body: Center(
-      child: Text(L10n.of(context).welcomeReady, style: TayyText.title),
-    ),
-  );
 }

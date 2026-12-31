@@ -6,6 +6,7 @@ import 'package:tayy_core/tayy_core.dart';
 import 'package:tayy_ui/tayy_ui.dart';
 
 import 'app.dart';
+import 'features/sign_in/sign_in_controller.dart';
 import 'config.dart';
 import 'providers.dart';
 
@@ -18,12 +19,14 @@ Future<void> main() async {
       saved ??
       (PlatformDispatcher.instance.locale.languageCode == 'fr' ? 'fr' : 'ar');
 
+  final session = TayySession(baseUrl: apiBaseUrl, store: SecureTokenStore());
+  final signedIn = await session.isSignedIn;
+
   runApp(
     ProviderScope(
       overrides: [
-        sessionProvider.overrideWithValue(
-          TayySession(baseUrl: apiBaseUrl, store: SecureTokenStore()),
-        ),
+        sessionProvider.overrideWithValue(session),
+        initialSignedInProvider.overrideWithValue(signedIn),
         preferencesProvider.overrideWithValue(preferences),
         initialLocaleProvider.overrideWithValue(Locale(language)),
       ],

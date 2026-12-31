@@ -12,6 +12,70 @@
   "errorTitle": "حدث خطأ",
   "errorBody": "أعد المحاولة بعد قليل.",
   "errorReference": "المرجع: {traceId}",
-  "@errorReference": { "placeholders": { "traceId": { "type": "String" } } },
-  "welcomeReady": "مرحباً بك في طيّ"
+  "@errorReference": {
+    "placeholders": {
+      "traceId": {
+        "type": "String"
+      }
+    }
+  },
+  "tagline": "غسيلك يُستلم من بابك ويعود غداً",
+  "signIn": "تسجيل الدخول",
+  "createAccount": "إنشاء حساب",
+  "phone": "رقم الهاتف",
+  "phoneWrong": "رقم موريتاني من 8 أرقام يبدأ بـ 2 أو 3 أو 4",
+  "continueButton": "متابعة",
+  "codeTitle": "أدخل الرمز",
+  "codeSentWhatsApp": "أرسلنا رمزاً عبر واتساب إلى {phone}",
+  "@codeSentWhatsApp": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "codeSentSms": "أرسلنا رمزاً عبر رسالة نصية إلى {phone}",
+  "@codeSentSms": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "resendIn": "إعادة الإرسال بعد {seconds} ث",
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "resend": "إعادة إرسال الرمز",
+  "fullName": "الاسم الكامل",
+  "nameRequired": "اكتب اسمك",
+  "district": "الحي",
+  "districtRequired": "اختر حيك",
+  "districtSoon": "قريباً",
+  "acceptTerms": "أوافق على الشروط وسياسة الخصوصية",
+  "readTerms": "قراءة الشروط",
+  "termsRequired": "يجب الموافقة على الشروط",
+  "newPhoneSignUp": "هذا الرقم ليس لديه حساب بعد. أكمل إنشاء حسابك.",
+  "hello": "مرحباً {name}",
+  "@hello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signOut": "تسجيل الخروج",
+  "error_otp_invalid": "الرمز غير صحيح",
+  "error_otp_expired": "انتهت صلاحية الرمز. اطلب رمزاً جديداً.",
+  "error_otp_attempts_exhausted": "محاولات كثيرة. اطلب رمزاً جديداً.",
+  "error_rate_limited": "طلبات كثيرة. حاول بعد قليل.",
+  "error_phone_blocked": "هذا الرقم موقوف. تواصل مع الدعم.",
+  "error_signup_token_invalid": "انتهت المهلة. ابدأ من جديد.",
+  "error_terms_outdated": "تغيّرت الشروط. أعد فتح التطبيق.",
+  "error_validation_failed": "تحقق من المعلومات.",
+  "error_offline": "لا يوجد اتصال. تحقق من الإنترنت."
 }
