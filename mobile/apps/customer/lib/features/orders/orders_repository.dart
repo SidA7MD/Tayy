@@ -21,6 +21,13 @@ class OrdersRepository {
   Future<CustomerOrder> order(String id) async =>
       (await _session.api.getCustomerOrdersApi().getOrder(orderId: id)).data!;
 
+  /// Sending the same change twice changes nothing more, so it needs no key.
+  Future<CustomerOrder> change(String id, OrderChange change) async =>
+      (await _session.api.getCustomerOrdersApi().changeOrder(
+        orderId: id,
+        orderChange: change,
+      )).data!;
+
   /// The same [key] sent again gets the first answer: a lost network never cancels twice.
   Future<CustomerOrder> cancel(
     String id, {

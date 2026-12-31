@@ -7,6 +7,7 @@ import 'features/addresses/address_form.dart';
 import 'features/addresses/addresses_view.dart';
 import 'features/booking/booking_view.dart';
 import 'features/home/home_view.dart';
+import 'features/orders/change_view.dart';
 import 'features/orders/order_view.dart';
 import 'features/orders/orders_view.dart';
 import 'features/sign_in/sign_in_controller.dart';
@@ -77,6 +78,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             OrderView(orderId: state.pathParameters['id']!),
       ),
+      for (final part in OrderPart.values)
+        GoRoute(
+          path: '/orders/:id/${part.name}',
+          builder: (context, state) =>
+              ChangeOrderView(orderId: state.pathParameters['id']!, part: part),
+        ),
       GoRoute(
         path: '/welcome',
         builder: (context, state) => const WelcomeView(),

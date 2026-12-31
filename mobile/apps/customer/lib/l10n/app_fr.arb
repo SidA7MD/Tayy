@@ -70,7 +70,7 @@
   "cancel_wrong_address": "L’adresse est fausse",
   "cancel_other": "Autre raison",
   "keepOrder": "Garder ma commande",
-  "error_order_locked": "Il est trop tard pour annuler ici. Contactez le support.",
+  "error_order_locked": "Il est trop tard pour le faire ici. Contactez le support.",
   "error_not_found": "Cette commande est introuvable.",
   "tabHome": "Accueil",
   "tabOrders": "Commandes",
@@ -188,5 +188,6 @@
   "openSettings": "Ouvrir les réglages",
   "makeDefault": "En faire l’adresse par défaut",
   "error_location_outside_zone": "Cette position est en dehors du quartier choisi, ou dans un quartier que nous ne desservons pas encore.",
-  "error_address_in_use": "Une commande en cours utilise cette adresse. Supprimez-la une fois la commande terminée."
+  "error_address_in_use": "Une commande en cours utilise cette adresse. Supprimez-la une fois la commande terminée.",
+  "useSlot": "Choisir ce créneau"
 }

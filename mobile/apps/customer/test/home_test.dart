@@ -273,4 +273,65 @@ void main() {
 
     expect(find.textContaining('trop tard'), findsOneWidget);
   });
+
+  testWidgets('the pickup moves to another window from the order', (
+    tester,
+  ) async {
+    var full = true;
+    Map<String, Object?> at18() => {
+      ...window,
+      'id': 's2',
+      'from': '2026-12-31T18:00:00Z',
+      'to': '2026-12-31T20:00:00Z',
+    };
+    server
+      ..on(
+        'GET',
+        '/customer/orders/o1',
+        (_) => (
+          200,
+          order(actions: const ['cancel', 'change_slot', 'change_address']),
+        ),
+      )
+      ..on(
+        'GET',
+        '/customer/slots',
+        (_) => (
+          200,
+          [
+            {
+              'day': '2026-12-31',
+              'slots': [window, at18()],
+            },
+          ],
+        ),
+      )
+      ..on(
+        'PATCH',
+        '/customer/orders/o1',
+        (_) => full
+            ? (409, problem('slot_full'))
+            : (200, {...order(), 'pickup': at18()}),
+      );
+    await openApp(tester, server, tokens: signedIn());
+    await tester.tap(find.textContaining('TY-2482'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Collecte'));
+    await tester.tap(find.text('Collecte'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('De 18h à 20h'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choisir ce créneau'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('vient d’être complété'), findsOneWidget);
+
+    full = false;
+    await tester.tap(find.text('De 18h à 20h'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Choisir ce créneau'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aujourd’hui, de 18h à 20h'), findsOneWidget);
+    expect(find.text('Choisir ce créneau'), findsNothing);
+  });
 }

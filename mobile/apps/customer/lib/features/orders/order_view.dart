@@ -104,7 +104,24 @@ class _OrderViewState extends ConsumerState<OrderView> {
             ],
             _PriceCard(order: order),
             const SizedBox(height: 10),
+            if (order.actions.contains('change_slot')) ...[
+              TayyRow(
+                icon: Icons.schedule,
+                tone: BadgeTone.amber,
+                title: windowOf(t, order.pickup, now),
+                second: t.pickupWord,
+                trailing: Text(t.change, style: TayyText.second),
+                onTap: () => context.push('/orders/${order.id}/slot'),
+              ),
+              const SizedBox(height: 10),
+            ],
             TayyRow(
+              trailing: order.actions.contains('change_address')
+                  ? Text(t.change, style: TayyText.second)
+                  : null,
+              onTap: order.actions.contains('change_address')
+                  ? () => context.push('/orders/${order.id}/address')
+                  : null,
               icon: Icons.location_on_outlined,
               tone: BadgeTone.orange,
               title: order.address.label,

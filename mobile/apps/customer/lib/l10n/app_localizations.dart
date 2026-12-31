@@ -517,7 +517,7 @@ abstract class L10n {
   /// No description provided for @error_order_locked.
   ///
   /// In ar, this message translates to:
-  /// **'لم يعد بالإمكان إلغاء الطلب هنا. تواصل مع الدعم.'**
+  /// **'فات الأوان لتغيير الطلب من هنا. تواصل مع الدعم.'**
   String get error_order_locked;
 
   /// No description provided for @error_not_found.
@@ -1227,6 +1227,12 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه.'**
   String get error_address_in_use;
+
+  /// No description provided for @useSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد هذا الموعد'**
+  String get useSlot;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

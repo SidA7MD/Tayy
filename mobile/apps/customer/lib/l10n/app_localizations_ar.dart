@@ -258,7 +258,7 @@ class L10nAr extends L10n {
 
   @override
   String get error_order_locked =>
-      'لم يعد بالإمكان إلغاء الطلب هنا. تواصل مع الدعم.';
+      'فات الأوان لتغيير الطلب من هنا. تواصل مع الدعم.';
 
   @override
   String get error_not_found => 'لم نجد هذا الطلب.';
@@ -658,4 +658,7 @@ class L10nAr extends L10n {
   @override
   String get error_address_in_use =>
       'طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه.';
+
+  @override
+  String get useSlot => 'اعتماد هذا الموعد';
 }

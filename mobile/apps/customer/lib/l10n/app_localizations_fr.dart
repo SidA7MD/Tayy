@@ -261,7 +261,7 @@ class L10nFr extends L10n {
 
   @override
   String get error_order_locked =>
-      'Il est trop tard pour annuler ici. Contactez le support.';
+      'Il est trop tard pour le faire ici. Contactez le support.';
 
   @override
   String get error_not_found => 'Cette commande est introuvable.';
@@ -670,4 +670,7 @@ class L10nFr extends L10n {
   @override
   String get error_address_in_use =>
       'Une commande en cours utilise cette adresse. Supprimez-la une fois la commande terminée.';
+
+  @override
+  String get useSlot => 'Choisir ce créneau';
 }
