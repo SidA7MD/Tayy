@@ -389,3 +389,54 @@ class TayyStage extends StatelessWidget {
     );
   }
 }
+
+/// The header of one step of a flow: a round way back, which step this is, and what is asked.
+class TayyStepHeader extends StatelessWidget {
+  const TayyStepHeader({
+    super.key,
+    required this.title,
+    required this.step,
+    required this.back,
+    this.subtitle,
+  });
+
+  final String title;
+
+  /// "Step 2 of 4".
+  final String step;
+  final ({String label, VoidCallback onPressed}) back;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            IconButton.outlined(
+              onPressed: back.onPressed,
+              tooltip: back.label,
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+              style: IconButton.styleFrom(
+                side: const BorderSide(color: TayyColors.muted),
+              ),
+              // Points the other way in Arabic by itself.
+              icon: const Icon(Icons.arrow_back, size: 18, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                step,
+                textAlign: TextAlign.end,
+                style: tayyText(12, FontWeight.w400, color: TayyColors.line),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        TayyHeader(title: title, subtitle: subtitle),
+      ],
+    );
+  }
+}

@@ -42,6 +42,16 @@ String formatDay(DateTime at, AppLocale locale) => DateFormat(
   _tag(locale),
 ).format(at.toUtc());
 
+/// "jeu." in French, "الخميس" in Arabic, over the number of a day to choose.
+String formatWeekday(DateTime at, AppLocale locale) => DateFormat(
+  locale == AppLocale.ar ? 'EEEE' : 'EEE',
+  _tag(locale),
+).format(at.toUtc());
+
+/// "décembre 2026".
+String formatMonthYear(DateTime at, AppLocale locale) =>
+    DateFormat('MMMM y', _tag(locale)).format(at.toUtc());
+
 /// "31 décembre", for a list where the weekday says nothing.
 String formatDate(DateTime at, AppLocale locale) =>
     DateFormat('d MMMM', _tag(locale)).format(at.toUtc());

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:tayy_ui/tayy_ui.dart';
 
 import 'features/account/account_view.dart';
+import 'features/booking/booking_view.dart';
 import 'features/home/home_view.dart';
 import 'features/orders/order_view.dart';
 import 'features/orders/orders_view.dart';
@@ -55,6 +56,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(path: '/book', builder: (context, state) => const BookingView()),
       GoRoute(
         path: '/orders/:id',
         builder: (context, state) =>

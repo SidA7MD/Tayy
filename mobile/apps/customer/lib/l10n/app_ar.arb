@@ -238,5 +238,89 @@
   "step_counted": "تم عدّ القطع",
   "step_ready": "جاهز",
   "step_delivered": "التوصيل",
-  "language": "اللغة"
+  "language": "اللغة",
+  "book": "اطلب الاستلام",
+  "stepOf": "الخطوة {step} من {total}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "goBack": "رجوع",
+  "bagsTitle": "كم كيساً لديك؟",
+  "bagsSubtitle": "ضع ملابسك في أي كيس. نعدّ القطع بعد الاستلام.",
+  "bagsCaption": "{count, plural, one{كيس} two{كيسان} few{أكياس} many{كيساً} other{كيس}}",
+  "@bagsCaption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "oneLess": "إنقاص {what}",
+  "@oneLess": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "oneMore": "زيادة {what}",
+  "@oneMore": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "bagsWord": "الأكياس",
+  "washing": "الغسيل",
+  "separateWhites": "فصل الأبيض",
+  "lightStarch": "نشا خفيف",
+  "estimateTitle": "تقدير السعر (اختياري)",
+  "estimateHint": "أضف عدد القطع تقريباً",
+  "estimatedAmount": "المبلغ التقديري",
+  "slotTitle": "متى نأتي إليك؟",
+  "slot_full": "ممتلئ",
+  "slot_past": "انتهى",
+  "slot_closed": "غير متاح",
+  "noSlotThatDay": "لا مواعيد في هذا اليوم.",
+  "returnTitle": "موعد الإرجاع",
+  "addressTitle": "عنوان الاستلام",
+  "noAddress": "لا يوجد عنوان محفوظ بعد.",
+  "driverNote": "ملاحظة للسائق",
+  "useAddress": "اعتماد هذا العنوان",
+  "reviewTitle": "راجع طلبك",
+  "change": "تغيير",
+  "payOnReturn": "الدفع عند الإرجاع",
+  "payCash": "نقداً",
+  "payBankily": "عبر بنكيلي",
+  "payTitle": "كيف تدفع عند إرجاع ملابسك؟",
+  "finalAfterCount": "يُحدَّد المبلغ النهائي بعد عدّ القطع.",
+  "confirmOrder": "تأكيد الطلب",
+  "bookedTitle": "تم حجز الاستلام",
+  "orderNumber": "طلب رقم {code}",
+  "@orderNumber": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupWord": "الاستلام",
+  "returnWord": "الإرجاع",
+  "bookedHint": "ضع الأكياس قرب الباب. رمز الاستلام في صفحة طلبك: أعطه للسائق عند تسليم الأكياس.",
+  "followOrder": "متابعة الطلب",
+  "backHome": "العودة إلى الرئيسية",
+  "error_slot_full": "امتلأ هذا الموعد. اختر موعداً آخر.",
+  "error_slot_closed": "لم يعد هذا الموعد متاحاً. اختر موعداً آخر.",
+  "error_zone_closed": "لا نخدم هذا الحي بعد. اختر عنواناً آخر.",
+  "error_below_minimum": "المبلغ أقل من الحد الأدنى للطلب.",
+  "error_too_many_open_orders": "لديك ثلاثة طلبات جارية. انتظر انتهاء أحدها.",
+  "error_booking_closed": "الحجز متوقف الآن. حاول لاحقاً."
 }

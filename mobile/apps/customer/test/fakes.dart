@@ -79,6 +79,14 @@ class MemoryPreferences extends Preferences {
 
   @override
   Future<void> setLanguage(String code) async => saved = code;
+
+  String? draft;
+
+  @override
+  Future<String?> bookingDraft() async => draft;
+
+  @override
+  Future<void> setBookingDraft(String? json) async => draft = json;
 }
 
 Map<String, Object?> config({
@@ -110,9 +118,10 @@ Map<String, Object?> problem(String code, {String? traceId}) => {
 Map<String, Object?> home({
   Map<String, Object?>? nextSlot,
   List<Map<String, Object?>> activeOrders = const [],
+  Map<String, Object?>? defaultAddress,
 }) => {
   'firstName': 'Mariem',
-  'defaultAddress': null,
+  'defaultAddress': defaultAddress,
   'nextSlot': nextSlot,
   'categories': [
     {
@@ -134,6 +143,7 @@ Future<void> openApp(
   String language = 'fr',
   MemoryTokens? tokens,
   DateTime? now,
+  MemoryPreferences? preferences,
 }) async {
   await initializeDateFormatting();
   tester.view.physicalSize = const Size(390, 800) * 3;
@@ -149,7 +159,9 @@ Future<void> openApp(
             adapter: server,
           ),
         ),
-        preferencesProvider.overrideWithValue(MemoryPreferences()),
+        preferencesProvider.overrideWithValue(
+          preferences ?? MemoryPreferences(),
+        ),
         initialSignedInProvider.overrideWithValue(tokens?.tokens != null),
         initialLocaleProvider.overrideWithValue(Locale(language)),
         clockProvider.overrideWithValue(

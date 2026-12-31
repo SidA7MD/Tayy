@@ -10,6 +10,7 @@ import '../../providers.dart';
 import '../../words.dart';
 import '../start/start_views.dart';
 import 'order_controller.dart';
+import 'price_lines.dart';
 
 /// Screens 11 and 14: the code for the driver, the stages, the price, and cancelling while the API allows it.
 class OrderView extends ConsumerStatefulWidget {
@@ -226,22 +227,7 @@ class _PriceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
-    final locale = localeOf(t);
     final price = order.price;
-    Widget line(String label, int amount, {bool strong = false}) => Padding(
-      padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(label, style: strong ? TayyText.name : TayyText.body),
-          ),
-          Text(
-            formatMoney(amount, locale),
-            style: strong ? tayyText(18, FontWeight.w700) : TayyText.body,
-          ),
-        ],
-      ),
-    );
     return TayyCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,22 +236,13 @@ class _PriceCard extends StatelessWidget {
           const SizedBox(height: 8),
           if (price == null)
             Text(t.priceAfterCount, style: TayyText.second)
-          else ...[
-            for (final item in price.lines)
-              line(
-                '${nameOf(t, item.category)} ${isolate('× ${item.quantity}')}',
-                item.amount,
-              ),
-            if (price.deliveryFee > 0) line(t.deliveryFee, price.deliveryFee),
-            const Divider(),
-            line(
-              price.kind == PriceKindEnum.final_
+          else
+            PriceLines(
+              price: price,
+              totalLabel: price.kind == PriceKindEnum.final_
                   ? t.priceFinal
                   : t.priceEstimate,
-              price.total,
-              strong: true,
             ),
-          ],
         ],
       ),
     );

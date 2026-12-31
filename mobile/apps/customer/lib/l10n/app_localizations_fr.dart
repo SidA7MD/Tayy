@@ -391,4 +391,166 @@ class L10nFr extends L10n {
 
   @override
   String get language => 'Langue';
+
+  @override
+  String get book => 'Demander une collecte';
+
+  @override
+  String stepOf(int step, int total) {
+    return 'Étape $step sur $total';
+  }
+
+  @override
+  String get goBack => 'Retour';
+
+  @override
+  String get bagsTitle => 'Combien de sacs ?';
+
+  @override
+  String get bagsSubtitle =>
+      'Mettez vos vêtements dans n’importe quel sac. Nous comptons les pièces après la collecte.';
+
+  @override
+  String bagsCaption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'sacs',
+      one: 'sac',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String oneLess(String what) {
+    return 'Retirer : $what';
+  }
+
+  @override
+  String oneMore(String what) {
+    return 'Ajouter : $what';
+  }
+
+  @override
+  String get bagsWord => 'sacs';
+
+  @override
+  String get washing => 'Le lavage';
+
+  @override
+  String get separateWhites => 'Blanc à part';
+
+  @override
+  String get lightStarch => 'Amidon léger';
+
+  @override
+  String get estimateTitle => 'Estimer le prix (facultatif)';
+
+  @override
+  String get estimateHint => 'Indiquez à peu près le nombre de pièces';
+
+  @override
+  String get estimatedAmount => 'Montant estimé';
+
+  @override
+  String get slotTitle => 'Quand passer chez vous ?';
+
+  @override
+  String get slot_full => 'Complet';
+
+  @override
+  String get slot_past => 'Passé';
+
+  @override
+  String get slot_closed => 'Indisponible';
+
+  @override
+  String get noSlotThatDay => 'Aucun créneau ce jour-là.';
+
+  @override
+  String get returnTitle => 'Retour de vos vêtements';
+
+  @override
+  String get addressTitle => 'Adresse de collecte';
+
+  @override
+  String get noAddress => 'Vous n’avez pas encore d’adresse enregistrée.';
+
+  @override
+  String get driverNote => 'Note pour le livreur';
+
+  @override
+  String get useAddress => 'Choisir cette adresse';
+
+  @override
+  String get reviewTitle => 'Vérifiez votre commande';
+
+  @override
+  String get change => 'Changer';
+
+  @override
+  String get payOnReturn => 'Paiement au retour';
+
+  @override
+  String get payCash => 'En espèces';
+
+  @override
+  String get payBankily => 'Par Bankily';
+
+  @override
+  String get payTitle => 'Comment payer au retour de vos vêtements ?';
+
+  @override
+  String get finalAfterCount => 'Le montant final est fixé après le comptage.';
+
+  @override
+  String get confirmOrder => 'Confirmer la commande';
+
+  @override
+  String get bookedTitle => 'Collecte réservée';
+
+  @override
+  String orderNumber(String code) {
+    return 'Commande $code';
+  }
+
+  @override
+  String get pickupWord => 'Collecte';
+
+  @override
+  String get returnWord => 'Retour';
+
+  @override
+  String get bookedHint =>
+      'Gardez les sacs près de la porte. Le code de collecte est sur la page de votre commande : donnez-le au livreur en lui remettant les sacs.';
+
+  @override
+  String get followOrder => 'Suivre ma commande';
+
+  @override
+  String get backHome => 'Retour à l’accueil';
+
+  @override
+  String get error_slot_full =>
+      'Ce créneau vient d’être complété. Choisissez-en un autre.';
+
+  @override
+  String get error_slot_closed =>
+      'Ce créneau n’est plus disponible. Choisissez-en un autre.';
+
+  @override
+  String get error_zone_closed =>
+      'Nous ne desservons pas encore ce quartier. Choisissez une autre adresse.';
+
+  @override
+  String get error_below_minimum =>
+      'Le montant est inférieur au minimum de commande.';
+
+  @override
+  String get error_too_many_open_orders =>
+      'Vous avez déjà trois commandes en cours. Attendez que l’une d’elles se termine.';
+
+  @override
+  String get error_booking_closed =>
+      'Les réservations sont fermées pour le moment. Réessayez plus tard.';
 }

@@ -741,6 +741,282 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'اللغة'**
   String get language;
+
+  /// No description provided for @book.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الاستلام'**
+  String get book;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {step} من {total}'**
+  String stepOf(int step, int total);
+
+  /// No description provided for @goBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get goBack;
+
+  /// No description provided for @bagsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم كيساً لديك؟'**
+  String get bagsTitle;
+
+  /// No description provided for @bagsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع ملابسك في أي كيس. نعدّ القطع بعد الاستلام.'**
+  String get bagsSubtitle;
+
+  /// No description provided for @bagsCaption.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{كيس} two{كيسان} few{أكياس} many{كيساً} other{كيس}}'**
+  String bagsCaption(int count);
+
+  /// No description provided for @oneLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص {what}'**
+  String oneLess(String what);
+
+  /// No description provided for @oneMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة {what}'**
+  String oneMore(String what);
+
+  /// No description provided for @bagsWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكياس'**
+  String get bagsWord;
+
+  /// No description provided for @washing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغسيل'**
+  String get washing;
+
+  /// No description provided for @separateWhites.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصل الأبيض'**
+  String get separateWhites;
+
+  /// No description provided for @lightStarch.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشا خفيف'**
+  String get lightStarch;
+
+  /// No description provided for @estimateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدير السعر (اختياري)'**
+  String get estimateTitle;
+
+  /// No description provided for @estimateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف عدد القطع تقريباً'**
+  String get estimateHint;
+
+  /// No description provided for @estimatedAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ التقديري'**
+  String get estimatedAmount;
+
+  /// No description provided for @slotTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى نأتي إليك؟'**
+  String get slotTitle;
+
+  /// No description provided for @slot_full.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممتلئ'**
+  String get slot_full;
+
+  /// No description provided for @slot_past.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى'**
+  String get slot_past;
+
+  /// No description provided for @slot_closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاح'**
+  String get slot_closed;
+
+  /// No description provided for @noSlotThatDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مواعيد في هذا اليوم.'**
+  String get noSlotThatDay;
+
+  /// No description provided for @returnTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الإرجاع'**
+  String get returnTitle;
+
+  /// No description provided for @addressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان الاستلام'**
+  String get addressTitle;
+
+  /// No description provided for @noAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد عنوان محفوظ بعد.'**
+  String get noAddress;
+
+  /// No description provided for @driverNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة للسائق'**
+  String get driverNote;
+
+  /// No description provided for @useAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد هذا العنوان'**
+  String get useAddress;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع طلبك'**
+  String get reviewTitle;
+
+  /// No description provided for @change.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get change;
+
+  /// No description provided for @payOnReturn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عند الإرجاع'**
+  String get payOnReturn;
+
+  /// No description provided for @payCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقداً'**
+  String get payCash;
+
+  /// No description provided for @payBankily.
+  ///
+  /// In ar, this message translates to:
+  /// **'عبر بنكيلي'**
+  String get payBankily;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف تدفع عند إرجاع ملابسك؟'**
+  String get payTitle;
+
+  /// No description provided for @finalAfterCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحدَّد المبلغ النهائي بعد عدّ القطع.'**
+  String get finalAfterCount;
+
+  /// No description provided for @confirmOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الطلب'**
+  String get confirmOrder;
+
+  /// No description provided for @bookedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حجز الاستلام'**
+  String get bookedTitle;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب رقم {code}'**
+  String orderNumber(String code);
+
+  /// No description provided for @pickupWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام'**
+  String get pickupWord;
+
+  /// No description provided for @returnWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإرجاع'**
+  String get returnWord;
+
+  /// No description provided for @bookedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع الأكياس قرب الباب. رمز الاستلام في صفحة طلبك: أعطه للسائق عند تسليم الأكياس.'**
+  String get bookedHint;
+
+  /// No description provided for @followOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الطلب'**
+  String get followOrder;
+
+  /// No description provided for @backHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى الرئيسية'**
+  String get backHome;
+
+  /// No description provided for @error_slot_full.
+  ///
+  /// In ar, this message translates to:
+  /// **'امتلأ هذا الموعد. اختر موعداً آخر.'**
+  String get error_slot_full;
+
+  /// No description provided for @error_slot_closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا الموعد متاحاً. اختر موعداً آخر.'**
+  String get error_slot_closed;
+
+  /// No description provided for @error_zone_closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نخدم هذا الحي بعد. اختر عنواناً آخر.'**
+  String get error_zone_closed;
+
+  /// No description provided for @error_below_minimum.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ أقل من الحد الأدنى للطلب.'**
+  String get error_below_minimum;
+
+  /// No description provided for @error_too_many_open_orders.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك ثلاثة طلبات جارية. انتظر انتهاء أحدها.'**
+  String get error_too_many_open_orders;
+
+  /// No description provided for @error_booking_closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجز متوقف الآن. حاول لاحقاً.'**
+  String get error_booking_closed;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -386,4 +386,163 @@ class L10nAr extends L10n {
 
   @override
   String get language => 'اللغة';
+
+  @override
+  String get book => 'اطلب الاستلام';
+
+  @override
+  String stepOf(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get goBack => 'رجوع';
+
+  @override
+  String get bagsTitle => 'كم كيساً لديك؟';
+
+  @override
+  String get bagsSubtitle => 'ضع ملابسك في أي كيس. نعدّ القطع بعد الاستلام.';
+
+  @override
+  String bagsCaption(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'كيس',
+      many: 'كيساً',
+      few: 'أكياس',
+      two: 'كيسان',
+      one: 'كيس',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String oneLess(String what) {
+    return 'إنقاص $what';
+  }
+
+  @override
+  String oneMore(String what) {
+    return 'زيادة $what';
+  }
+
+  @override
+  String get bagsWord => 'الأكياس';
+
+  @override
+  String get washing => 'الغسيل';
+
+  @override
+  String get separateWhites => 'فصل الأبيض';
+
+  @override
+  String get lightStarch => 'نشا خفيف';
+
+  @override
+  String get estimateTitle => 'تقدير السعر (اختياري)';
+
+  @override
+  String get estimateHint => 'أضف عدد القطع تقريباً';
+
+  @override
+  String get estimatedAmount => 'المبلغ التقديري';
+
+  @override
+  String get slotTitle => 'متى نأتي إليك؟';
+
+  @override
+  String get slot_full => 'ممتلئ';
+
+  @override
+  String get slot_past => 'انتهى';
+
+  @override
+  String get slot_closed => 'غير متاح';
+
+  @override
+  String get noSlotThatDay => 'لا مواعيد في هذا اليوم.';
+
+  @override
+  String get returnTitle => 'موعد الإرجاع';
+
+  @override
+  String get addressTitle => 'عنوان الاستلام';
+
+  @override
+  String get noAddress => 'لا يوجد عنوان محفوظ بعد.';
+
+  @override
+  String get driverNote => 'ملاحظة للسائق';
+
+  @override
+  String get useAddress => 'اعتماد هذا العنوان';
+
+  @override
+  String get reviewTitle => 'راجع طلبك';
+
+  @override
+  String get change => 'تغيير';
+
+  @override
+  String get payOnReturn => 'الدفع عند الإرجاع';
+
+  @override
+  String get payCash => 'نقداً';
+
+  @override
+  String get payBankily => 'عبر بنكيلي';
+
+  @override
+  String get payTitle => 'كيف تدفع عند إرجاع ملابسك؟';
+
+  @override
+  String get finalAfterCount => 'يُحدَّد المبلغ النهائي بعد عدّ القطع.';
+
+  @override
+  String get confirmOrder => 'تأكيد الطلب';
+
+  @override
+  String get bookedTitle => 'تم حجز الاستلام';
+
+  @override
+  String orderNumber(String code) {
+    return 'طلب رقم $code';
+  }
+
+  @override
+  String get pickupWord => 'الاستلام';
+
+  @override
+  String get returnWord => 'الإرجاع';
+
+  @override
+  String get bookedHint =>
+      'ضع الأكياس قرب الباب. رمز الاستلام في صفحة طلبك: أعطه للسائق عند تسليم الأكياس.';
+
+  @override
+  String get followOrder => 'متابعة الطلب';
+
+  @override
+  String get backHome => 'العودة إلى الرئيسية';
+
+  @override
+  String get error_slot_full => 'امتلأ هذا الموعد. اختر موعداً آخر.';
+
+  @override
+  String get error_slot_closed => 'لم يعد هذا الموعد متاحاً. اختر موعداً آخر.';
+
+  @override
+  String get error_zone_closed => 'لا نخدم هذا الحي بعد. اختر عنواناً آخر.';
+
+  @override
+  String get error_below_minimum => 'المبلغ أقل من الحد الأدنى للطلب.';
+
+  @override
+  String get error_too_many_open_orders =>
+      'لديك ثلاثة طلبات جارية. انتظر انتهاء أحدها.';
+
+  @override
+  String get error_booking_closed => 'الحجز متوقف الآن. حاول لاحقاً.';
 }
