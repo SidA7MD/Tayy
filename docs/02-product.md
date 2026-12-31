@@ -98,6 +98,24 @@ Your design says “Connecté : propriétaire”, so the admin has roles. Start 
 | Answer complaints | Yes | Yes | Yes | No |
 | Send a message to customers | Yes | No | Yes | No |
 | Manage drivers and laundries | Yes | Yes | No | No |
+
+The API names each row a permission, and each admin operation checks one. `getAdminSession` sends the list, so the admin shows only what the person may use.
+
+| Permission | Row above | Owner | Dispatcher | Support | Finance |
+| --- | --- | --- | --- | --- | --- |
+| `orders.read`, `customers.read` | See orders and customers | Yes | Yes | Yes | Yes |
+| `orders.create` | Take an order by phone | Yes | Yes | Yes | No |
+| `orders.dispatch` | Send to a laundry, plan rounds | Yes | Yes | No | No |
+| `orders.cancel` | Cancel an order | Yes | Yes | No | No |
+| `orders.cancel_before_pickup` | Cancel before pickup | Yes | Yes | Yes | No |
+| `orders.correct` | Correct a state by hand | Yes | Yes | No | No |
+| `prices.manage` | Change a price list, fee or window | Yes | No | No | No |
+| `orders.adjust_price` | Adjust the price of one order | Yes | No | No | Yes |
+| `finance.confirm` | Confirm cash, payouts, refunds | Yes | No | No | Yes |
+| `complaints.answer` | Answer complaints | Yes | Yes | Yes | No |
+| `messages.send` | Send a message to customers | Yes | No | Yes | No |
+| `partners.manage` | Manage drivers and laundries | Yes | Yes | No | No |
+| `team.manage`, `settings.manage` | The team, app control | Yes | No | No | No |
 | Team, app control, history of changes | Yes | No | No | No |
 
 ### What each app must never receive
