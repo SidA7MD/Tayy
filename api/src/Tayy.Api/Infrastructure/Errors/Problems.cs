@@ -12,9 +12,20 @@ public static class Problems
 {
     public const string TypePrefix = "https://api.tayy.mr/errors/";
 
-    /// <summary>A business refusal: a code from <see cref="ErrorCodes"/> and an English title for the logs.</summary>
-    public static ProblemHttpResult Refuse(int status, string code, string title) =>
-        TypedResults.Problem(statusCode: status, title: title, extensions: new Dictionary<string, object?> { ["code"] = code });
+    /// <summary>
+    /// A business refusal: a code from <see cref="ErrorCodes"/> and an English title for the logs.
+    /// For validation_failed, <paramref name="errors"/> lists the codes of each wrong field.
+    /// </summary>
+    public static ProblemHttpResult Refuse(int status, string code, string title, IDictionary<string, string[]>? errors = null)
+    {
+        var extensions = new Dictionary<string, object?> { ["code"] = code };
+        if (errors is not null)
+        {
+            extensions["errors"] = errors;
+        }
+
+        return TypedResults.Problem(statusCode: status, title: title, extensions: extensions);
+    }
 
     public static IServiceCollection AddTayyProblems(this IServiceCollection services) =>
         services.AddProblemDetails(options => options.CustomizeProblemDetails = context =>
