@@ -53,6 +53,7 @@ import 'package:tayy_api/src/model/finance_summary.dart';
 import 'package:tayy_api/src/model/handover.dart';
 import 'package:tayy_api/src/model/handover_confirm.dart';
 import 'package:tayy_api/src/model/handover_input.dart';
+import 'package:tayy_api/src/model/health.dart';
 import 'package:tayy_api/src/model/home.dart';
 import 'package:tayy_api/src/model/issue.dart';
 import 'package:tayy_api/src/model/issue_input.dart';
@@ -288,6 +289,8 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'HandoverInput':
       return HandoverInput.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'Health':
+      return Health.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Home':
       return Home.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Issue':

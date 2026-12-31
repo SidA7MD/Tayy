@@ -21,6 +21,7 @@ import 'package:tayy_api/src/api/customer_orders_api.dart';
 import 'package:tayy_api/src/api/driver_api.dart';
 import 'package:tayy_api/src/api/files_api.dart';
 import 'package:tayy_api/src/api/laundry_api.dart';
+import 'package:tayy_api/src/api/operations_api.dart';
 import 'package:tayy_api/src/api/public_api.dart';
 import 'package:tayy_api/src/api/sign_in_api.dart';
 import 'package:tayy_api/src/api/webhooks_api.dart';
@@ -216,6 +217,12 @@ class TayyApi {
   /// by doing that all interceptors will not be executed
   LaundryApi getLaundryApi() {
     return LaundryApi(dio);
+  }
+
+  /// Get OperationsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  OperationsApi getOperationsApi() {
+    return OperationsApi(dio);
   }
 
   /// Get PublicApi instance, base route and serializer can be overridden by a given but be careful,
