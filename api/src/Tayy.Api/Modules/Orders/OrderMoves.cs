@@ -94,6 +94,19 @@ public static class OrderMoves
         AddLine(db, order, from: null, actor, now, data: null);
     }
 
+    /// <summary>A line of history for something other than the state.</summary>
+    public static void AddNote(TayyDb db, Order order, string type, Actor actor, DateTimeOffset now, object data) =>
+        db.OrderEvents.Add(new EventRow
+        {
+            Id = Guid.CreateVersion7(now),
+            OrderId = order.Id,
+            Type = type,
+            ActorId = actor.UserId,
+            ActorKind = actor.Kind,
+            Data = JsonSerializer.Serialize(data, JsonSerializerOptions.Web),
+            CreatedAt = now.UtcDateTime,
+        });
+
     private static void AddLine(TayyDb db, Order order, string? from, Actor actor, DateTimeOffset now, object? data) =>
         db.OrderEvents.Add(new EventRow
         {

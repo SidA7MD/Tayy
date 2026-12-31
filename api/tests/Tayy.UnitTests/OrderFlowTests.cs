@@ -50,6 +50,15 @@ public sealed class OrderFlowTests
     }
 
     [Fact]
+    public void An_order_changes_only_until_the_driver_sets_off()
+    {
+        Assert.Equal(["placed", "dispatched"], OrderStatus.All.Where(s => OrderFlow.AllowsChange(s, ActorKind.Customer)));
+        Assert.Equal(["placed", "dispatched"], OrderStatus.All.Where(s => OrderFlow.AllowsChange(s, ActorKind.Admin, onHold: true)));
+        Assert.False(OrderFlow.AllowsChange(OrderStatus.Placed, ActorKind.Customer, onHold: true));
+        Assert.False(OrderFlow.AllowsChange(OrderStatus.Placed, ActorKind.Driver));
+    }
+
+    [Fact]
     public void An_unknown_state_or_person_moves_nothing()
     {
         Assert.False(OrderFlow.Allows("lost", OrderStatus.Placed, ActorKind.Admin));

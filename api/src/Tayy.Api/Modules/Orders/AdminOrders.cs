@@ -136,5 +136,10 @@ public static class AdminOrders
 
     /// <summary>The buttons of the panel: allowed by the state and by the person's role. Each arrives with its operation.</summary>
     private static List<string> ActionsOf(Row order, ClaimsPrincipal user) =>
-        OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Admin, order.OnHold) && MayCancel(user, order.Status) ? ["cancel"] : [];
+        [
+            .. OrderFlow.AllowsChange(order.Status, ActorKind.Admin, order.OnHold) && user.HasClaim("permission", Permissions.OrdersCreate)
+                ? ["edit"] : Array.Empty<string>(),
+            .. OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Admin, order.OnHold) && MayCancel(user, order.Status)
+                ? ["cancel"] : Array.Empty<string>(),
+        ];
 }

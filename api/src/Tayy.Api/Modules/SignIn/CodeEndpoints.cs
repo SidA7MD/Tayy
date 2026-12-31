@@ -174,14 +174,15 @@ public static partial class CodeEndpoints
 
         var customer = await db.Users.AsNoTracking()
             .Where(u => u.Kind == "customer" && u.Phone == challenge.Phone && u.Status != "deleted")
-            .Select(u => new { u.Id, u.Status })
+            .Select(u => new { u.Id, u.Status, SignedUp = db.CustomerProfiles.Any(p => p.UserId == u.Id) })
             .SingleOrDefaultAsync(cancellationToken);
         if (customer is { Status: "blocked" })
         {
             return Problems.Refuse(StatusCodes.Status422UnprocessableEntity, ErrorCodes.OtpInvalid, "Phone blocked");
         }
 
-        if (customer is not null)
+        // Someone who only ordered by phone has not accepted the terms yet: they sign up, and find their orders.
+        if (customer is { SignedUp: true })
         {
             var tokens = sessions.Start(customer.Id, Auth.Apps.Customer, body.Device!, http.Connection.RemoteIpAddress);
             await db.SaveChangesAsync(cancellationToken);
@@ -234,18 +235,18 @@ public static partial class CodeEndpoints
         }
 
         var now = time.GetUtcNow();
-        var user = new User
+        var user = await db.Users.SingleOrDefaultAsync(
+            u => u.Kind == "customer" && u.Phone == phone && u.Status == "active" && !db.CustomerProfiles.Any(p => p.UserId == u.Id),
+            cancellationToken);
+        if (user is null)
         {
-            Id = Guid.CreateVersion7(now),
-            Kind = "customer",
-            FullName = fullName!,
-            Phone = phone,
-            Locale = body.Locale!,
-            Status = "active",
-            CreatedAt = now.UtcDateTime,
-            UpdatedAt = now.UtcDateTime,
-        };
-        db.Users.Add(user);
+            user = new User { Id = Guid.CreateVersion7(now), Kind = "customer", Phone = phone, Status = "active", CreatedAt = now.UtcDateTime };
+            db.Users.Add(user);
+        }
+
+        user.FullName = fullName!;
+        user.Locale = body.Locale!;
+        user.UpdatedAt = now.UtcDateTime;
         db.CustomerProfiles.Add(new CustomerProfile
         {
             UserId = user.Id,
@@ -282,7 +283,7 @@ public static partial class CodeEndpoints
         Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong", errors);
 
     [GeneratedRegex(@"^\+222[234][0-9]{7}$")]
-    private static partial Regex Phone();
+    internal static partial Regex Phone();
 
     [GeneratedRegex(@"^[0-9]{4,8}$")]
     private static partial Regex Code();

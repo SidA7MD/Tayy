@@ -58,6 +58,11 @@ public static class OrderFlow
         [(OrderStatus.PickupEnRoute, OrderStatus.Cancelled)] = [ActorKind.Admin],
     };
 
+    /// <summary>Window, address, note and way to pay may change until the driver sets off. On hold, only by the admin.</summary>
+    public static bool AllowsChange(string status, string actorKind, bool onHold = false) =>
+        status is OrderStatus.Placed or OrderStatus.Dispatched
+        && (actorKind == ActorKind.Admin || (actorKind == ActorKind.Customer && !onHold));
+
     /// <summary>An order on hold waits where it is: until it is released, only the admin moves it.</summary>
     public static bool Allows(string from, string to, string actorKind, bool onHold = false) =>
         Moves.TryGetValue((from, to), out var actors) && actors.Contains(actorKind) && (!onHold || actorKind == ActorKind.Admin);

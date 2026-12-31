@@ -80,8 +80,13 @@ public static class CustomerOrders
             o.Total ?? o.EstimatedTotal, o.PlacedAt, o.ReturnDueAt));
 
     /// <summary>The buttons of the app. Each one arrives with the operation behind it.</summary>
-    private static List<string> ActionsOf(Row order) =>
-        OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Customer, order.OnHold) ? ["cancel"] : [];
+    private static List<string> ActionsOf(Row order)
+    {
+        var actions = new List<string>();
+        if (OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Customer, order.OnHold)) actions.Add("cancel");
+        if (OrderFlow.AllowsChange(order.Status, ActorKind.Customer, order.OnHold)) actions.AddRange(["change_slot", "change_address"]);
+        return actions;
+    }
 
     /// <summary>What the laundry counted, else what the customer guessed, at the prices copied when it was placed. Null without either.</summary>
     internal static Price? PriceOf(Row order)

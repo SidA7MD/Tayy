@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tayy.Api.Infrastructure.Auth;
 using Tayy.Api.Infrastructure.Database;
@@ -14,13 +15,15 @@ namespace Tayy.Api.Modules.Orders;
 /// <summary>Contract: AdminOrderRowPage.</summary>
 public sealed record AdminOrderRowPage(List<AdminOrderRow> Items, string? NextCursor);
 
-/// <summary>listAdminOrders, getAdminOrder, listOrderEvents and cancelAdminOrder: the "Commandes" section.</summary>
+/// <summary>listAdminOrders, getAdminOrder, listOrderEvents, updateAdminOrder and cancelAdminOrder. PhoneOrders has createAdminOrder.</summary>
 public static class AdminOrderEndpoints
 {
     public static RouteGroupBuilder MapAdminOrders(this RouteGroupBuilder adminApi)
     {
         adminApi.MapGet("/orders", ListOrders).WithName("listAdminOrders").RequirePermission(Permissions.OrdersRead);
         adminApi.MapGet("/orders/{orderId:guid}", GetOrder).WithName("getAdminOrder").RequirePermission(Permissions.OrdersRead);
+        adminApi.MapPost("/orders", PhoneOrders.CreateOrder).WithName("createAdminOrder").RequirePermission(Permissions.OrdersCreate).WithIdempotency();
+        adminApi.MapPatch("/orders/{orderId:guid}", UpdateOrder).WithName("updateAdminOrder").RequirePermission(Permissions.OrdersCreate);
         adminApi.MapGet("/orders/{orderId:guid}/events", ListEvents).WithName("listOrderEvents").RequirePermission(Permissions.OrdersRead);
         adminApi.MapPost("/orders/{orderId:guid}/cancel", CancelOrder).WithName("cancelAdminOrder")
             .RequirePermission(Permissions.OrdersCancelBeforePickup).WithIdempotency();
@@ -98,6 +101,51 @@ public static class AdminOrderEndpoints
             JsonSerializer.Deserialize<JsonElement>(e.Data), e.CreatedAt)).ToList());
     }
 
+    /// <summary>Until the driver sets off, also on hold. Refused with 412 when someone changed the order since it was read.</summary>
+    private static async Task<Results<Ok<AdminOrder>, ProblemHttpResult>> UpdateOrder(
+        Guid orderId, OrderChange body, [FromHeader(Name = "If-Match")] string? version, ClaimsPrincipal user, TayyDb db, TimeProvider time,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(version))
+        {
+            return Invalid(new() { ["If-Match"] = ["required"] });
+        }
+
+        var now = time.GetUtcNow();
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var order = await OrderMoves.LockAsync(db, orderId, cancellationToken);
+        if (order is null)
+        {
+            return Missing();
+        }
+
+        // Under the lock, so nobody changes it between this check and the save.
+        if (await AdminOrders.VersionAsync(db, orderId, cancellationToken) != version.Trim().Trim('"'))
+        {
+            return Problems.Refuse(StatusCodes.Status412PreconditionFailed, ErrorCodes.VersionConflict, "Someone changed the order");
+        }
+
+        var actor = new Actor(ActorKind.Admin, Sessions.UserId(user));
+        var (errors, result) = await OrderChanges.ApplyAsync(db, order, body, actor, now, cancellationToken);
+        if (errors is not null)
+        {
+            return Invalid(errors);
+        }
+
+        switch (result)
+        {
+            case ChangeResult.Locked:
+                return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.OrderLocked, "The driver has set off");
+            case ChangeResult.SlotFull: // the contract gives this operation no code of its own for a window
+                return Invalid(new() { ["slotId"] = ["full"] });
+            case ChangeResult.SlotClosed:
+                return Invalid(new() { ["slotId"] = ["closed"] });
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return TypedResults.Ok((await AdminOrders.ReadAsync(db, orderId, user, now, cancellationToken))!);
+    }
+
     private static async Task<Results<Ok<AdminOrder>, ProblemHttpResult>> CancelOrder(
         Guid orderId, ReasonInput body, ClaimsPrincipal user, TayyDb db, TimeProvider time, CancellationToken cancellationToken)
     {
@@ -134,6 +182,9 @@ public static class AdminOrderEndpoints
         await transaction.CommitAsync(cancellationToken);
         return TypedResults.Ok((await AdminOrders.ReadAsync(db, orderId, user, now, cancellationToken))!);
     }
+
+    private static ProblemHttpResult Invalid(Dictionary<string, string[]> errors) =>
+        Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong", errors);
 
     private static ProblemHttpResult Missing() =>
         Problems.Refuse(StatusCodes.Status404NotFound, ErrorCodes.NotFound, "No such order");
