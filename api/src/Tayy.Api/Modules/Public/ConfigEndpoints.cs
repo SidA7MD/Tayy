@@ -26,6 +26,8 @@ public sealed record PublicConfig(
 /// </summary>
 public static class ConfigEndpoints
 {
+    public const int DefaultBookingDays = 4; // today and the next 3
+
     public static RouteGroupBuilder MapPublicConfig(this RouteGroupBuilder publicApi)
     {
         publicApi.MapGet("/config", GetPublicConfig).WithName("getPublicConfig");
@@ -51,7 +53,7 @@ public static class ConfigEndpoints
             TermsUrl: Read("termsUrl", "https://tayy.mr/terms"),
             PrivacyUrl: Read("privacyUrl", "https://tayy.mr/privacy"),
             BankilyEnabled: Read("bankilyEnabled", false),
-            BookingDays: Read("bookingDays", 4)); // today and the next 3
+            BookingDays: Read("bookingDays", DefaultBookingDays));
 
         response.Headers.CacheControl = "public, max-age=60";
         return TypedResults.Ok(config);
