@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Order flow, prices and ledger postings. No package references, no I/O. -->
+</Project>
