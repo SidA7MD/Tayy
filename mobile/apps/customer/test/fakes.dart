@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:customer/app.dart';
+import 'package:customer/features/sign_in/sign_in_controller.dart';
 import 'package:customer/providers.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -125,6 +126,7 @@ Future<void> openApp(
           ),
         ),
         preferencesProvider.overrideWithValue(MemoryPreferences()),
+        initialSignedInProvider.overrideWithValue(tokens?.tokens != null),
         initialLocaleProvider.overrideWithValue(Locale(language)),
       ],
       child: const CustomerApp(),

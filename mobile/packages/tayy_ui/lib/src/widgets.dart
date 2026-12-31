@@ -133,6 +133,7 @@ class TayyField extends StatelessWidget {
     this.ltr = false,
     this.onChanged,
     this.autofillHints,
+    this.prefix,
   });
 
   final String label;
@@ -142,6 +143,9 @@ class TayyField extends StatelessWidget {
   final bool ltr;
   final ValueChanged<String>? onChanged;
   final Iterable<String>? autofillHints;
+
+  /// Fixed text before what is typed, such as +222.
+  final String? prefix;
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +163,8 @@ class TayyField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: label,
         errorText: error,
+        prefixText: prefix,
+        prefixStyle: TayyText.body,
         filled: true,
         fillColor: TayyColors.card,
         border: border,

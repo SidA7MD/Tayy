@@ -166,11 +166,191 @@ abstract class L10n {
   /// **'المرجع: {traceId}'**
   String errorReference(String traceId);
 
-  /// No description provided for @welcomeReady.
+  /// No description provided for @tagline.
   ///
   /// In ar, this message translates to:
-  /// **'مرحباً بك في طيّ'**
-  String get welcomeReady;
+  /// **'غسيلك يُستلم من بابك ويعود غداً'**
+  String get tagline;
+
+  /// No description provided for @signIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get signIn;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get createAccount;
+
+  /// No description provided for @phone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get phone;
+
+  /// No description provided for @phoneWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم موريتاني من 8 أرقام يبدأ بـ 2 أو 3 أو 4'**
+  String get phoneWrong;
+
+  /// No description provided for @continueButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get continueButton;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل الرمز'**
+  String get codeTitle;
+
+  /// No description provided for @codeSentWhatsApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا رمزاً عبر واتساب إلى {phone}'**
+  String codeSentWhatsApp(String phone);
+
+  /// No description provided for @codeSentSms.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسلنا رمزاً عبر رسالة نصية إلى {phone}'**
+  String codeSentSms(String phone);
+
+  /// No description provided for @resendIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال بعد {seconds} ث'**
+  String resendIn(int seconds);
+
+  /// No description provided for @resend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة إرسال الرمز'**
+  String get resend;
+
+  /// No description provided for @fullName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get fullName;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك'**
+  String get nameRequired;
+
+  /// No description provided for @district.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحي'**
+  String get district;
+
+  /// No description provided for @districtRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر حيك'**
+  String get districtRequired;
+
+  /// No description provided for @districtSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'قريباً'**
+  String get districtSoon;
+
+  /// No description provided for @acceptTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوافق على الشروط وسياسة الخصوصية'**
+  String get acceptTerms;
+
+  /// No description provided for @readTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة الشروط'**
+  String get readTerms;
+
+  /// No description provided for @termsRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب الموافقة على الشروط'**
+  String get termsRequired;
+
+  /// No description provided for @newPhoneSignUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الرقم ليس لديه حساب بعد. أكمل إنشاء حسابك.'**
+  String get newPhoneSignUp;
+
+  /// No description provided for @hello.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً {name}'**
+  String hello(String name);
+
+  /// No description provided for @signOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get signOut;
+
+  /// No description provided for @error_otp_invalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز غير صحيح'**
+  String get error_otp_invalid;
+
+  /// No description provided for @error_otp_expired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت صلاحية الرمز. اطلب رمزاً جديداً.'**
+  String get error_otp_expired;
+
+  /// No description provided for @error_otp_attempts_exhausted.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كثيرة. اطلب رمزاً جديداً.'**
+  String get error_otp_attempts_exhausted;
+
+  /// No description provided for @error_rate_limited.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات كثيرة. حاول بعد قليل.'**
+  String get error_rate_limited;
+
+  /// No description provided for @error_phone_blocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الرقم موقوف. تواصل مع الدعم.'**
+  String get error_phone_blocked;
+
+  /// No description provided for @error_signup_token_invalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت المهلة. ابدأ من جديد.'**
+  String get error_signup_token_invalid;
+
+  /// No description provided for @error_terms_outdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيّرت الشروط. أعد فتح التطبيق.'**
+  String get error_terms_outdated;
+
+  /// No description provided for @error_validation_failed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من المعلومات.'**
+  String get error_validation_failed;
+
+  /// No description provided for @error_offline.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال. تحقق من الإنترنت.'**
+  String get error_offline;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
