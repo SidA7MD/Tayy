@@ -30,12 +30,7 @@ public sealed record PriceList(Guid? VersionId, IReadOnlyList<PricedCategory> Ca
     /// <summary>The latest list that has started. One dated later waits for its day.</summary>
     public static async Task<PriceList> InForceAsync(TayyDb db, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var at = now.UtcDateTime;
-        var versionId = await db.PriceVersions
-            .Where(v => v.EffectiveFrom <= at)
-            .OrderByDescending(v => v.EffectiveFrom)
-            .Select(v => (Guid?)v.Id)
-            .FirstOrDefaultAsync(cancellationToken);
+        var versionId = await VersionInForceAsync(db, now, cancellationToken);
         var categories = await db.Prices.AsNoTracking()
             .Where(p => p.PriceVersionId == versionId && p.Category.IsActive)
             .OrderBy(p => p.Category.Sort).ThenBy(p => p.Category.Code)
@@ -43,5 +38,16 @@ public sealed record PriceList(Guid? VersionId, IReadOnlyList<PricedCategory> Ca
                 p.Category.Icon, p.CustomerPrice, p.LaundryPrice))
             .ToListAsync(cancellationToken);
         return new PriceList(versionId, categories);
+    }
+
+    /// <summary>Null before the first list starts.</summary>
+    public static Task<Guid?> VersionInForceAsync(TayyDb db, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var at = now.UtcDateTime;
+        return db.PriceVersions
+            .Where(v => v.EffectiveFrom <= at)
+            .OrderByDescending(v => v.EffectiveFrom)
+            .Select(v => (Guid?)v.Id)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 }
