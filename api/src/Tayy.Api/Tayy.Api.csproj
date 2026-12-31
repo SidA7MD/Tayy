@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tayy.Domain\Tayy.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
