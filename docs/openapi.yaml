@@ -553,6 +553,30 @@ paths:
       security:
       - adminCookie: []
       x-phase: 1
+    delete:
+      operationId: adminLogout
+      tags:
+      - Sign-in
+      summary: Sign the admin out
+      description: Ends the session and clears the cookie. Needs the `X-CSRF-Token` header, like every admin change.
+      responses:
+        '204':
+          description: Done, no body
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 1
   /auth/refresh:
     post:
       operationId: refreshTokens

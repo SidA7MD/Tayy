@@ -24,15 +24,22 @@ builder.Services.AddDbContext<TayyDb>((services, options) => options.UseNpgsql(
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddTayyProblems();
 builder.Services.AddTayyAuth(builder.Configuration, builder.Environment);
+builder.Services.AddAdminAuth(builder.Configuration);
 builder.Services.AddVerify(builder.Configuration, builder.Environment);
 builder.Services.AddSignInLimits();
 builder.Services.AddHealth();
 
 var app = builder.Build();
 
+if (args is ["admin", ..])
+{
+    return await AdminCommand.RunAsync(args, app.Services);
+}
+
 app.UseTayyProblems();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseAdminCsrf();
 app.UseRateLimiter();
 app.UseIdempotency();
 
@@ -40,10 +47,11 @@ app.MapHealth();
 
 var v1 = app.MapGroup("/v1");
 v1.MapGroup("/public").MapZones();
-v1.MapGroup("/auth").MapSignInCodes().MapSessions();
+v1.MapGroup("/auth").MapSignInCodes().MapSessions().MapAdminSignIn();
 v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount();
 
-app.Run();
+await app.RunAsync();
+return 0;
 
 /// <summary>Visible to the integration tests' WebApplicationFactory.</summary>
 public partial class Program;
