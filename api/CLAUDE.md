@@ -9,7 +9,9 @@ docker compose -f ../infra/compose.dev.yaml up -d   # PostgreSQL with PostGIS
 dotnet run --project src/Tayy.Api                   # http://localhost:5080
 dotnet test
 dotnet format
-dotnet ef migrations add <Name> --project src/Tayy.Api
+dotnet tool restore                                 # once: dotnet-ef, pinned in dotnet-tools.json
+dotnet ef database update --project src/Tayy.Api    # apply the migrations to the local database
+dotnet ef migrations add <Name> --project src/Tayy.Api --output-dir Infrastructure/Database/Migrations
 ```
 
 ## Layout
