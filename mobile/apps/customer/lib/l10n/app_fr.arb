@@ -1,0 +1,16 @@
+{
+  "@@locale": "fr",
+  "otherLanguage": "العربية",
+  "retry": "Réessayer",
+  "maintenanceTitle": "Tayy est en maintenance",
+  "maintenanceBody": "Nous améliorons le service. Revenez dans un moment.",
+  "updateTitle": "Mettez l’application à jour",
+  "updateBody": "Cette version est trop ancienne. Mettez-la à jour pour suivre vos commandes.",
+  "updateButton": "Mettre à jour",
+  "offlineTitle": "Pas de connexion",
+  "offlineBody": "Vérifiez votre accès à Internet, puis réessayez.",
+  "errorTitle": "Une erreur est survenue",
+  "errorBody": "Réessayez dans un moment.",
+  "errorReference": "Référence : {traceId}",
+  "welcomeReady": "Bienvenue chez Tayy"
+}
