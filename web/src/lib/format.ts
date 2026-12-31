@@ -24,3 +24,13 @@ export const formatDay = (iso: string, l: Locale) =>
   );
 export const formatTime = (iso: string, l: Locale) =>
   new Intl.DateTimeFormat(tag(l), { ...zone, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+/** The hours of a window as in the designs: "16h – 18h", and "4:00 م – 6:00 م" in Arabic. */
+export function formatWindow(from: string, to: string, l: Locale): string {
+  const hour = (iso: string) => {
+    if (l === 'ar') return formatTime(iso, l);
+    const at = new Date(iso); // Nouakchott is UTC+0 all year
+    const minutes = at.getUTCMinutes();
+    return `${at.getUTCHours()}h${minutes ? String(minutes).padStart(2, '0') : ''}`;
+  };
+  return `${hour(from)} – ${hour(to)}`;
+}

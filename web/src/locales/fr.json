@@ -1,5 +1,9 @@
 {
-  "common": { "otherLanguage": "العربية" },
+  "common": {
+    "otherLanguage": "العربية",
+    "loading": "Chargement",
+    "close": "Fermer"
+  },
   "signIn": {
     "title": "Connexion",
     "email": "Adresse e-mail",
@@ -42,6 +46,144 @@
     "mfa_invalid": "Code incorrect ou expiré. Recommencez avec le code affiché maintenant.",
     "rate_limited": "Trop de tentatives. Réessayez dans une minute.",
     "validation_failed": "Vérifiez les champs.",
-    "unknown": "Une erreur est survenue. Réessayez."
+    "unknown": "Une erreur est survenue. Réessayez.",
+    "forbidden": "Votre rôle ne peut pas faire ceci.",
+    "not_found": "Cette commande est introuvable.",
+    "version_conflict": "Quelqu’un vient de modifier cette commande. Vérifiez, puis recommencez.",
+    "laundry_paused": "Cette laverie ne prend plus de commandes.",
+    "laundry_over_capacity": "Cette laverie est pleine.",
+    "driver_blocked": "Ce livreur est bloqué.",
+    "invalid_transition": "Ce changement n’est plus possible pour cette commande.",
+    "order_locked": "Le livreur est déjà en route. Ce n’est plus possible.",
+    "already_cancelled": "Cette commande est déjà annulée.",
+    "work_in_progress": "La demande est déjà en cours. Réessayez dans une seconde."
+  },
+  "orders": {
+    "subtitle": "Suivre, attribuer et corriger chaque commande",
+    "search": "Rechercher",
+    "all": "Toutes les commandes",
+    "today": "Aujourd’hui",
+    "tomorrow": "Demain",
+    "empty": "Aucune commande ici.",
+    "more": "Afficher plus",
+    "estimate": "Estimation",
+    "late": "En retard",
+    "columns": {
+      "code": "N°",
+      "customer": "Client",
+      "bags": "Sacs",
+      "laundry": "Laverie",
+      "total": "Total",
+      "status": "État"
+    },
+    "filters": {
+      "day": "Jour de collecte",
+      "everyDay": "Tous les jours",
+      "status": "État",
+      "everyStatus": "Tous les états",
+      "laundry": "Laverie",
+      "everyLaundry": "Toutes les laveries",
+      "toSend": "À envoyer",
+      "onTheWay": "En route",
+      "washing": "Lavage",
+      "ready": "Prête",
+      "delivery": "Livraison",
+      "delivered": "Livrée",
+      "cancelled": "Annulée",
+      "late": "En retard",
+      "onHold": "Problème"
+    },
+    "status": {
+      "placed": "À envoyer",
+      "dispatched": "En route",
+      "pickup_en_route": "En route",
+      "picked_up": "En route",
+      "at_laundry": "Lavage",
+      "washing": "Lavage",
+      "ready": "Prête",
+      "out_for_delivery": "Livraison",
+      "delivered": "Livrée",
+      "cancelled": "Annulée",
+      "on_hold": "Problème"
+    },
+    "exact": {
+      "placed": "Réservée",
+      "dispatched": "Envoyée à une laverie",
+      "pickup_en_route": "Livreur en route vers le client",
+      "picked_up": "Sacs collectés",
+      "at_laundry": "Sacs à la laverie",
+      "washing": "Comptée, en lavage",
+      "ready": "Prête",
+      "out_for_delivery": "En livraison",
+      "delivered": "Livrée et payée",
+      "cancelled": "Annulée"
+    },
+    "payment": {
+      "unpaid": "À payer",
+      "pending": "En attente",
+      "paid": "Payée",
+      "part_refunded": "Remboursée en partie",
+      "refunded": "Remboursée"
+    },
+    "panel": {
+      "title": "Commande {{code}}",
+      "pickup": "Collecte",
+      "returnBy": "Retour",
+      "address": "Adresse",
+      "driver": "Livreur",
+      "laundry": "Laverie",
+      "bags": "Étiquettes",
+      "customerPays": "Client paie",
+      "customerWouldPay": "Client paie (estimé)",
+      "laundryCost": "Prix laverie",
+      "margin": "Votre marge",
+      "payment": "Paiement",
+      "chooseLaundry": "Choisir la laverie",
+      "chooseDriver": "Choisir le livreur",
+      "paused": "En pause",
+      "offDuty": "Hors service",
+      "otherZone": "Autre quartier",
+      "sendToLaundry": "Envoyer à la laverie",
+      "changeDispatch": "Changer la laverie ou le livreur",
+      "sendAnyway": "Envoyer quand même",
+      "editOrCancel": "Modifier ou annuler",
+      "correct": "Corriger l’état",
+      "stops_one": "{{count}} arrêt",
+      "stops_other": "{{count}} arrêts",
+      "overCapacity_one": "{{name}} est à {{load}} sur {{capacity}}. Envoyer {{count}} pièce de plus ?",
+      "overCapacity_other": "{{name}} est à {{load}} sur {{capacity}}. Envoyer {{count}} pièces de plus ?"
+    },
+    "edit": {
+      "title": "Modifier {{code}}",
+      "driverNote": "Note pour le livreur",
+      "save": "Enregistrer la note",
+      "reason": "Raison de l’annulation",
+      "cancel": "Annuler la commande {{code}}"
+    },
+    "correct": {
+      "title": "Corriger {{code}}",
+      "hint": "Pour un téléphone éteint ou un oubli. La correction est écrite dans l’historique avec votre nom.",
+      "to": "État réel",
+      "count": "Pièces comptées",
+      "method": "Paiement",
+      "cash": "En espèces",
+      "bankily": "Bankily",
+      "already_paid": "Déjà payée",
+      "amount": "Montant reçu (MRU)",
+      "reference": "Référence Bankily",
+      "reason": "Raison",
+      "submit": "Corriger"
+    },
+    "history": {
+      "title": "Historique",
+      "changed": "Modifiée"
+    }
+  },
+  "fields": {
+    "required": "Champ obligatoire",
+    "must_equal": "Le montant attendu est {{value}} MRU",
+    "used": "Référence déjà utilisée",
+    "not_paid": "Cette commande n’est pas encore payée",
+    "already_paid": "Cette commande est déjà payée"
   }
 }

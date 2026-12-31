@@ -1,0 +1,204 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { type ReactNode, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  getGetAdminOrderQueryKey,
+  getListAdminOrdersQueryKey,
+  getListOrderEventsQueryKey,
+  useGetAdminOrder,
+} from '@/api/generated/admin-orders/admin-orders';
+import type { AdminOrder } from '@/api/generated/tayyAPI.schemas';
+import { formatDay, formatMoney, formatPhone, formatWindow, type Locale } from '@/lib/format';
+import { Badge } from '@/ui/badge';
+import { Button, Problem } from '@/ui/controls';
+import { CorrectDialog } from './correct-dialog';
+import { DispatchForm } from './dispatch-form';
+import { EditDialog } from './edit-dialog';
+import { History } from './history';
+import { badgeOf } from './status';
+
+/** The side panel of one order. It follows the state, and shows only the buttons that `actions` allows. */
+export function OrderPanel({
+  code,
+  orderId,
+  missing,
+  onClose,
+}: {
+  code: string;
+  orderId?: string;
+  missing: boolean;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const queries = useQueryClient();
+  const order = useGetAdminOrder(orderId ?? '', { query: { enabled: !!orderId, staleTime: 10_000 } });
+  const [dialog, setDialog] = useState<'edit' | 'correct'>();
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  /** After a change: the panel shows the API's answer at once, the table and the history read again. */
+  const changed = (next: AdminOrder) => {
+    queries.setQueryData(getGetAdminOrderQueryKey(next.id), next);
+    void queries.invalidateQueries({ queryKey: getListAdminOrdersQueryKey() });
+    void queries.invalidateQueries({ queryKey: getListOrderEventsQueryKey(next.id) });
+    setDialog(undefined);
+  };
+
+  const reload = () => void order.refetch();
+  const badge = order.data && badgeOf(order.data);
+
+  return (
+    <aside
+      aria-label={t('orders.panel.title', { code })}
+      className="fixed inset-y-0 end-0 z-10 w-full max-w-sm overflow-y-auto border border-line bg-card p-4 min-[900px]:sticky min-[900px]:top-6 min-[900px]:max-h-[calc(100vh-3rem)] min-[900px]:w-72 min-[900px]:shrink-0 min-[900px]:rounded-card xl:w-80"
+    >
+      <div className="flex items-center gap-2">
+        <h2 dir="ltr" className="font-semibold text-lg">
+          {code}
+        </h2>
+        {badge ? <Badge tone={badge.tone}>{t(badge.key)}</Badge> : null}
+        <Button tone="quiet" className="ms-auto" aria-label={t('common.close')} onClick={onClose}>
+          ✕
+        </Button>
+      </div>
+      {missing ? (
+        <p className="mt-4 text-muted">{t('errors.not_found')}</p>
+      ) : order.error ? (
+        <div className="mt-4">
+          <Problem message={t('errors.unknown')} traceId={order.error.traceId} onRetry={reload} />
+        </div>
+      ) : order.data ? (
+        <>
+          <Facts order={order.data} />
+          {order.data.actions.includes('dispatch') ? (
+            <DispatchForm key={order.data.id} order={order.data} onChanged={changed} onStale={reload} />
+          ) : null}
+          <div className="mt-4 space-y-2">
+            {order.data.actions.some((action) => action === 'edit' || action === 'cancel') ? (
+              <Button tone="outline" className="w-full" onClick={() => setDialog('edit')}>
+                {t('orders.panel.editOrCancel')}
+              </Button>
+            ) : null}
+            {order.data.actions.includes('correct') ? (
+              <Button tone="quiet" className="w-full" onClick={() => setDialog('correct')}>
+                {t('orders.panel.correct')}
+              </Button>
+            ) : null}
+          </div>
+          <History orderId={order.data.id} />
+          {dialog === 'edit' ? (
+            <EditDialog
+              order={order.data}
+              onChanged={changed}
+              onStale={reload}
+              onClose={() => setDialog(undefined)}
+            />
+          ) : null}
+          {dialog === 'correct' ? (
+            <CorrectDialog order={order.data} onChanged={changed} onClose={() => setDialog(undefined)} />
+          ) : null}
+        </>
+      ) : (
+        <div role="status" aria-label={t('common.loading')} className="mt-4 space-y-3">
+          {['a', 'b', 'c', 'd'].map((line) => (
+            <div key={line} className="h-5 animate-pulse rounded-control bg-line" />
+          ))}
+        </div>
+      )}
+    </aside>
+  );
+}
+
+function Line({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex justify-between gap-4 border-line border-b py-2">
+      <dt className="shrink-0 text-muted">{label}</dt>
+      <dd className="text-end font-medium">{children}</dd>
+    </div>
+  );
+}
+
+function Facts({ order }: { order: AdminOrder }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language as Locale;
+  const { lat, lng } = order.address.location;
+  const price = order.price;
+  return (
+    <>
+      <p className="mt-1 text-sm">
+        <bdi>{order.customer.name}</bdi>
+        {order.customer.phone ? (
+          <>
+            {' · '}
+            <a className="underline" href={`tel:${order.customer.phone}`}>
+              {formatPhone(order.customer.phone)}
+            </a>
+          </>
+        ) : null}
+      </p>
+      <dl className="mt-2 text-sm">
+        <Line label={t('orders.panel.pickup')}>
+          {formatDay(order.pickup.from, locale)}
+          <br />
+          {formatWindow(order.pickup.from, order.pickup.to, locale)}
+        </Line>
+        <Line label={t('orders.panel.returnBy')}>{formatDay(order.returnBy, locale)}</Line>
+        <Line label={t('orders.panel.address')}>
+          <a
+            className="underline"
+            target="_blank"
+            rel="noreferrer"
+            href={`https://www.google.com/maps/search/?api=1&query=${lat},${lng}`}
+          >
+            <bdi>{order.address.line}</bdi>
+          </a>
+          {order.address.driverNote ? (
+            <span className="block font-normal text-muted">
+              <bdi>{order.address.driverNote}</bdi>
+            </span>
+          ) : null}
+        </Line>
+        {order.driver ? (
+          <Line label={t('orders.panel.driver')}>
+            <bdi>{order.driver}</bdi>
+          </Line>
+        ) : null}
+        {order.laundry ? <Line label={t('orders.panel.laundry')}>{order.laundry.name}</Line> : null}
+        {order.bagLetters.length > 0 ? (
+          <Line label={t('orders.panel.bags')}>
+            <span dir="ltr">{order.bagLetters.join(' · ')}</span>
+          </Line>
+        ) : null}
+        <Line
+          label={
+            price?.kind === 'final' ? t('orders.panel.customerPays') : t('orders.panel.customerWouldPay')
+          }
+        >
+          {price ? formatMoney(price.total, locale) : '—'}
+        </Line>
+        {order.laundryCost !== null ? (
+          <Line label={t('orders.panel.laundryCost')}>{formatMoney(order.laundryCost, locale)}</Line>
+        ) : null}
+        {order.margin !== null ? (
+          <Line label={t('orders.panel.margin')}>{formatMoney(order.margin, locale)}</Line>
+        ) : null}
+        <Line label={t('orders.panel.payment')}>{t(`orders.payment.${order.paymentStatus}`)}</Line>
+      </dl>
+      {price && price.lines.length > 0 ? (
+        <p className="mt-2 text-muted text-xs">
+          {price.lines
+            .map(
+              (line) => `${i18n.language === 'ar' ? line.category.ar : line.category.fr} × ${line.quantity}`,
+            )
+            .join(' · ')}
+        </p>
+      ) : null}
+    </>
+  );
+}
