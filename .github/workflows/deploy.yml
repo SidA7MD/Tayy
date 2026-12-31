@@ -1,0 +1,71 @@
+# After each merge into develop: build the API and admin images, then put them on staging.
+# The staging step waits until the server exists: set the repository variable STAGING_HOST and the
+# secrets in infra/README.md. Until then only the images are built and stored.
+name: deploy
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      api: ${{ steps.names.outputs.api }}
+      web: ${{ steps.names.outputs.web }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: names
+        name: Image names
+        run: |
+          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "api=ghcr.io/$owner/tayy-api:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          echo "web=ghcr.io/$owner/tayy-web:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+      - name: Sign in to the GitHub registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push
+        run: |
+          docker build -f api/Dockerfile -t "${{ steps.names.outputs.api }}" .
+          docker build -f web/Dockerfile -t "${{ steps.names.outputs.web }}" .
+          docker push "${{ steps.names.outputs.api }}"
+          docker push "${{ steps.names.outputs.web }}"
+
+  staging:
+    needs: images
+    if: vars.STAGING_HOST != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - uses: actions/checkout@v6
+      - name: SSH key
+        env:
+          KEY: ${{ secrets.STAGING_SSH_KEY }}
+          KNOWN: ${{ secrets.STAGING_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id && chmod 600 ~/.ssh/id
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+      - name: Send the server files
+        env:
+          TARGET: ${{ vars.STAGING_USER }}@${{ vars.STAGING_HOST }}
+        run: |
+          for file in compose.server.yaml:compose.yaml backup.sh:backup.sh restore.sh:restore.sh deploy.sh:deploy.sh; do
+            ssh -i ~/.ssh/id "$TARGET" "cat > /srv/tayy/${file#*:}" < "infra/${file%%:*}"
+          done
+      - name: Migrate, start, wait for /readyz
+        env:
+          TARGET: ${{ vars.STAGING_USER }}@${{ vars.STAGING_HOST }}
+        run: >
+          ssh -i ~/.ssh/id "$TARGET"
+          bash /srv/tayy/deploy.sh "${{ needs.images.outputs.api }}" "${{ needs.images.outputs.web }}"
+          "https://${{ vars.STAGING_API_HOST }}"

@@ -1,0 +1,55 @@
+# Servers
+
+`compose.dev.yaml` is your computer. Everything else here runs staging, and later production, on one server:
+PostgreSQL with PostGIS, the API, Caddy with the admin, and the nightly backup.
+
+| File | What it does |
+| --- | --- |
+| `compose.server.yaml` | The four services. Copied to `/srv/tayy/compose.yaml` by each deploy |
+| `Caddyfile` | HTTPS, the API address, the admin and its `/v1`. Built into the admin image |
+| `deploy.sh` | Migrates, starts the new images, waits for `/readyz`, goes back if it never answers |
+| `backup.sh` | Every night at 02:00: an encrypted full copy, kept 30 days |
+| `restore.sh` | The restore drill, into a scratch database |
+| `seed/dev.sql` | Design data for your computer only. Never on a server |
+
+## Set up staging once
+
+1. **Rent a server.** Ubuntu 24.04, 4 GB of memory, about 20 dollars a month (docs/01-start-here.md). Install Docker:
+   `curl -fsSL https://get.docker.com | sh`, then `sudo usermod -aG docker deploy` for a user named `deploy`.
+2. **Point two names at it** (A records): `api.staging.tayy.mr` and `admin.staging.tayy.mr`, or the same under your domain.
+3. **Prepare the folder** as `deploy`: `sudo mkdir -p /srv/tayy && sudo chown deploy /srv/tayy`, then write `/srv/tayy/.env`
+   (readable by `deploy` only, `chmod 600`):
+
+   ```sh
+   ASPNETCORE_ENVIRONMENT=Staging
+   API_HOST=api.staging.tayy.mr
+   ADMIN_HOST=admin.staging.tayy.mr
+   DB_PASSWORD=...            # openssl rand -base64 32
+   BACKUP_PASSPHRASE=...      # openssl rand -base64 32, and keep a copy off the server
+   Jwt__PrivateKey="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----"
+   Verify__ApiKey=...         # ChinqIT, with WhatsApp switched on for the key
+   Terms__Version=2026-12
+   ```
+
+   Make the JWT key with `openssl ecparam -name prime256v1 -genkey -noout | openssl pkcs8 -topk8 -nocrypt`.
+   Until ChinqIT is ready you may add `Verify__Mode=fixed`: every code is then `0000`, so anyone can sign in as
+   any phone. Staging holds invented data only, and production refuses that mode.
+4. **Let the server read the images.** On GitHub, open Packages, choose `tayy-api` and `tayy-web`, and make them
+   public, or run `docker login ghcr.io` on the server with a token that can read packages.
+5. **Let GitHub reach the server.** Make a key for deploys only: `ssh-keygen -t ed25519 -f tayy-deploy -N ''`, add
+   `tayy-deploy.pub` to `~deploy/.ssh/authorized_keys`, then in the repository settings:
+   - Variables: `STAGING_HOST` (the server's address), `STAGING_USER` (`deploy`), `STAGING_API_HOST` (`api.staging.tayy.mr`).
+   - Environment `staging`, secrets: `STAGING_SSH_KEY` (the private key file) and `STAGING_KNOWN_HOSTS`
+     (the output of `ssh-keyscan <server>`).
+6. **Deploy.** Merge into `develop`, or run the `deploy` workflow by hand. It sends the files, migrates, starts, and
+   waits for `https://api.staging.tayy.mr/readyz`.
+7. **Create the owner.** `docker compose --env-file .env --env-file images.env run --rm api admin set --email owner@... --name "..." --role owner`,
+   type the password, and add the link it prints to your authenticator app.
+
+## Backups and the drill
+
+- `docker compose exec backup sh /backup.sh now` makes a copy at once.
+- `sh restore.sh` restores the latest copy into `tayy_restore` and prints the counts and ten orders.
+- Do the drill every month (docs/03-api.md). Task 1.8 is done when last night's copy was restored this way.
+- Still to come with production (phase 8): the change log every minute and a copy in another country, so a lost
+  server loses at most five minutes.

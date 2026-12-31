@@ -1,0 +1,29 @@
+# One server, two addresses (docs/04-web.md, "One address"): the phone apps call API_HOST; the admin and its
+# API share ADMIN_HOST, so the admin's cookie never crosses sites. Caddy gets and renews the certificates.
+
+{$API_HOST} {
+	encode zstd gzip
+	reverse_proxy api:8080
+}
+
+{$ADMIN_HOST} {
+	encode zstd gzip
+
+	handle /v1/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv/admin
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		# Scripts from this address only; nobody may frame the admin.
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Strict-Transport-Security "max-age=31536000"
+	}
+}

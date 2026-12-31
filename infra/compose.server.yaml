@@ -1,0 +1,72 @@
+# Staging, and later production: one server runs everything (docs/03-api.md, "Environments").
+# Lives at /srv/tayy/compose.yaml beside a .env that holds the secrets; infra/deploy.sh starts it.
+name: tayy
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tayy
+      POSTGRES_USER: tayy
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tayy -d tayy"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: ${API_IMAGE:?set by deploy.sh}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ConnectionStrings__Main: Host=db;Database=tayy;Username=tayy;Password=${DB_PASSWORD}
+      # Only Caddy reaches the API, so its X-Forwarded-For gives the caller's real address (rate limits).
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    volumes:
+      - keys:/keys
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: ${WEB_IMAGE:?set by deploy.sh}
+    restart: unless-stopped
+    environment:
+      API_HOST: ${API_HOST:?set API_HOST in .env}
+      ADMIN_HOST: ${ADMIN_HOST:?set ADMIN_HOST in .env}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:${HTTPS_PORT:-443}"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+
+  # Every night at 02:00: an encrypted full copy, kept 30 days (infra/backup.sh).
+  backup:
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+    entrypoint: ["sh", "/backup.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: tayy
+      PGDATABASE: tayy
+      PGPASSWORD: ${DB_PASSWORD}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?set BACKUP_PASSPHRASE in .env}
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db:
+  keys:
+  backups:
+  caddy_data:
+  caddy_config:
