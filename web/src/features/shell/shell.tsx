@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { adminLogout } from '@/api/generated/sign-in/sign-in';
 import { ApiError } from '@/api/http';
 import { can, useSession } from '@/lib/session';
@@ -36,6 +36,7 @@ export function RequireSession() {
 function Layout() {
   const { t } = useTranslation();
   const { data: session } = useSession();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const queries = useQueryClient();
 
@@ -54,18 +55,21 @@ function Layout() {
         <ul className="mt-6 space-y-1">
           {sections
             .filter((section) => can(session, section.permission))
-            .map((section) => (
-              <li key={section.key}>
-                <NavLink
-                  to={section.path}
-                  className={({ isActive }) =>
-                    `block rounded-control px-3 py-2 text-sm ${isActive ? 'bg-amber font-semibold text-navy' : 'hover:bg-navy-raised'}`
-                  }
-                >
-                  {t(`sections.${section.key}`)}
-                </NavLink>
-              </li>
-            ))}
+            .map((section) => {
+              // A section may hold several pages: /app-control/windows still lights "Contrôle de l'application".
+              const here = pathname.split('/')[1] === section.path.split('/')[1];
+              return (
+                <li key={section.key}>
+                  <Link
+                    to={section.path}
+                    aria-current={here ? 'page' : undefined}
+                    className={`block rounded-control px-3 py-2 text-sm ${here ? 'bg-amber font-semibold text-navy' : 'hover:bg-navy-raised'}`}
+                  >
+                    {t(`sections.${section.key}`)}
+                  </Link>
+                </li>
+              );
+            })}
         </ul>
         <div className="mt-auto px-3 pt-6 text-line text-xs">
           <p>{t('shell.connected', { role: t(`roles.${session?.role}`) })}</p>

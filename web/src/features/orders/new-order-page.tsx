@@ -17,18 +17,15 @@ import { useListCategories, useListZones } from '@/api/generated/public/public';
 import type { AdminOrderInput } from '@/api/generated/tayyAPI.schemas';
 import { ApiError } from '@/api/http';
 import { useIdempotency } from '@/lib/idempotency';
+import { isPhone, phoneDigits, phoneField, toE164 } from '@/lib/phone';
 import { positionOf } from '@/lib/position';
 import { useRefusal } from '@/lib/refusal';
-import { can, useSession } from '@/lib/session';
 import { Button, Checkbox, Field, RefusalText, Select } from '@/ui/controls';
 import { PageHeader } from '@/ui/page-header';
 import { WindowSelect } from './window-select';
 
-const phone = /^[234][0-9]{7}$/;
-const digits = (text: string) => text.replace(/[\s.-]/g, '').replace(/^(\+|00)?222(?=\d{8}$)/, '');
-
 const form = z.object({
-  phone: z.string().refine((text) => phone.test(digits(text))),
+  phone: phoneField,
   name: z.string().trim().min(1).max(120),
   kind: z.enum(['home', 'work', 'other']),
   zoneId: z.string().min(1),
@@ -82,7 +79,6 @@ const places: Record<string, keyof Values> = {
  */
 export default function NewOrderPage() {
   const { t, i18n } = useTranslation();
-  const { data: session } = useSession();
   const navigate = useNavigate();
   const queries = useQueryClient();
   const idempotency = useIdempotency();
@@ -97,9 +93,9 @@ export default function NewOrderPage() {
   const values = useWatch({ control });
 
   // The last order of this phone, read once the number is complete.
-  const typed = digits(values.phone ?? '');
-  const complete = phone.test(typed);
-  const search = useListAdminOrders({ q: `+222${typed}`, limit: 1 }, { query: { enabled: complete } });
+  const typed = phoneDigits(values.phone ?? '');
+  const complete = isPhone(typed);
+  const search = useListAdminOrders({ q: toE164(typed), limit: 1 }, { query: { enabled: complete } });
   const lastId = complete ? search.data?.items[0]?.id : undefined;
   const last = useGetAdminOrder(lastId ?? '', { query: { enabled: !!lastId } });
   const filled = useRef<string>(undefined);
@@ -122,10 +118,6 @@ export default function NewOrderPage() {
     );
   }, [last.data, lastId, typed, reset, getValues]);
 
-  if (!can(session, 'orders.create')) {
-    return <p className="rounded-card border border-line bg-card p-6">{t('shell.forbidden')}</p>;
-  }
-
   const submit = handleSubmit(async (order) => {
     clear();
     const location = positionOf(order.position);
@@ -135,7 +127,7 @@ export default function NewOrderPage() {
       .filter((item) => item.quantity > 0);
     const body: AdminOrderInput = {
       customerName: order.name,
-      customerPhone: `+222${digits(order.phone)}`,
+      customerPhone: toE164(order.phone),
       address: {
         kind: order.kind,
         label: t(`orders.new.${order.kind}`),

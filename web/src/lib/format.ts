@@ -34,3 +34,9 @@ export function formatWindow(from: string, to: string, l: Locale): string {
   };
   return `${hour(from)} – ${hour(to)}`;
 }
+/** The name of a day of the week, from the API's number: 0 is Sunday. */
+export const formatWeekday = (weekday: number, l: Locale) =>
+  // 2 January 2000 was a Sunday.
+  new Intl.DateTimeFormat(tag(l), { ...zone, weekday: 'long' }).format(
+    new Date(Date.UTC(2000, 0, 2 + weekday)),
+  );

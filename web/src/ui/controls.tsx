@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react';
 import { useId } from 'react';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'primary' | 'outline' | 'quiet' };
@@ -22,6 +22,26 @@ export function Field({ label, error, className = '', ...props }: FieldProps) {
         {label}
       </label>
       <input
+        id={id}
+        aria-invalid={error ? true : undefined}
+        className="mt-1 w-full rounded-control border border-line bg-card px-4 py-3 text-navy outline-none focus:border-amber"
+        {...props}
+      />
+      {error ? <p className="mt-1 text-red-700 text-sm">{error}</p> : null}
+    </div>
+  );
+}
+
+type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; error?: ReactNode };
+
+export function TextArea({ label, error, ...props }: TextAreaProps) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="block font-medium text-sm">
+        {label}
+      </label>
+      <textarea
         id={id}
         aria-invalid={error ? true : undefined}
         className="mt-1 w-full rounded-control border border-line bg-card px-4 py-3 text-navy outline-none focus:border-amber"
