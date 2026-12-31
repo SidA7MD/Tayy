@@ -10,6 +10,6 @@ area() { # name, pattern, file that proves the project exists
 }
 shared='^(\.github/workflows/ci\.yml|scripts/changed-areas\.sh)$'
 area contract "^docs/openapi\.yaml$|$shared" 'docs/openapi.yaml'
-area api      "^api/|^docs/openapi\.yaml$|$shared" 'api/*.slnx'
+area api      "^api/|^infra/seed/|^docs/openapi\.yaml$|$shared" 'api/*.slnx'
 area web      "^web/|^docs/openapi\.yaml$|$shared" 'web/package.json'
 area mobile   "^mobile/|^docs/openapi\.yaml$|$shared" 'mobile/pubspec.yaml'

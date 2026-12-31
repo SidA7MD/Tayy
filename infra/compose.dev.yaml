@@ -8,11 +8,11 @@ services:
       POSTGRES_USER: tayy
       POSTGRES_PASSWORD: tayy
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${TAYY_DB_PORT:-5432}:5432"   # set TAYY_DB_PORT if 5432 is taken
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tayy -d tayy"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tayy -d tayy"]   # TCP: the first-start setup server only listens on a socket
       interval: 5s
       timeout: 3s
       retries: 10
