@@ -20,7 +20,13 @@ public sealed record OrderInput(
     Guid? SlotId, Guid? AddressId, int? Bags, List<ItemInput>? Estimate, bool? SeparateWhites, bool? LightStarch,
     string? DriverNote, string? Note, string? PaymentMethod);
 
-/// <summary>createOrder and getOrder. Under /v1/customer, which only a customer token opens.</summary>
+/// <summary>Contract: OrderSummaryPage.</summary>
+public sealed record OrderSummaryPage(List<OrderSummary> Items, string? NextCursor);
+
+/// <summary>Contract: Reason.</summary>
+public sealed record ReasonInput(string? Reason, string? Note);
+
+/// <summary>createOrder, listOrders, getOrder and cancelOrder. Under /v1/customer, which only a customer token opens.</summary>
 public static class CustomerOrderEndpoints
 {
     private const int MostOpenOrders = 3;
@@ -28,7 +34,9 @@ public static class CustomerOrderEndpoints
     public static RouteGroupBuilder MapCustomerOrders(this RouteGroupBuilder customerApi)
     {
         customerApi.MapPost("/orders", CreateOrder).WithName("createOrder").WithIdempotency();
+        customerApi.MapGet("/orders", ListOrders).WithName("listOrders");
         customerApi.MapGet("/orders/{orderId:guid}", GetOrder).WithName("getOrder");
+        customerApi.MapPost("/orders/{orderId:guid}/cancel", CancelOrder).WithName("cancelOrder").WithIdempotency();
         return customerApi;
     }
 
@@ -36,7 +44,72 @@ public static class CustomerOrderEndpoints
         Guid orderId, ClaimsPrincipal user, TayyDb db, TimeProvider time, CancellationToken cancellationToken) =>
         await CustomerOrders.ReadAsync(db, Sessions.UserId(user), orderId, time.GetUtcNow(), cancellationToken) is { } order
             ? TypedResults.Ok(order)
-            : Problems.Refuse(StatusCodes.Status404NotFound, ErrorCodes.NotFound, "No such order");
+            : Missing();
+
+    /// <summary>Newest first. The cursor is the number of the last order shown.</summary>
+    private static async Task<Results<Ok<OrderSummaryPage>, ProblemHttpResult>> ListOrders(
+        string? state, string? cursor, int? limit, ClaimsPrincipal user, TayyDb db, CancellationToken cancellationToken)
+    {
+        var before = long.MaxValue;
+        var errors = new Dictionary<string, string[]>();
+        if (state is not (null or "open" or "past")) errors["state"] = ["one_of:open,past"];
+        if (limit is < 1 or > 100) errors["limit"] = ["between:1-100"];
+        if (cursor is not null && !long.TryParse(cursor, System.Globalization.CultureInfo.InvariantCulture, out before)) errors["cursor"] = ["invalid"];
+        if (errors.Count > 0)
+        {
+            return Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong", errors);
+        }
+
+        var customerId = Sessions.UserId(user);
+        var orders = db.Orders.AsNoTracking().Where(o => o.CustomerId == customerId && o.Number < before);
+        orders = state switch
+        {
+            "open" => CustomerOrders.Open(orders),
+            "past" => orders.Where(o => o.Status == OrderStatus.Delivered || o.Status == OrderStatus.Cancelled),
+            _ => orders,
+        };
+        var size = limit ?? 20;
+        var items = await CustomerOrders.Summaries(orders.OrderByDescending(o => o.Number).Take(size + 1)).ToListAsync(cancellationToken);
+        if (items.Count <= size)
+        {
+            return TypedResults.Ok(new OrderSummaryPage(items, null));
+        }
+
+        items.RemoveAt(size); // it only told us there is more
+        return TypedResults.Ok(new OrderSummaryPage(items, items[^1].Code["TY-".Length..]));
+    }
+
+    private static async Task<Results<Ok<CustomerOrder>, ProblemHttpResult>> CancelOrder(
+        Guid orderId, ReasonInput body, ClaimsPrincipal user, TayyDb db, TimeProvider time, CancellationToken cancellationToken)
+    {
+        var reason = TextOrNull(body.Reason);
+        var note = TextOrNull(body.Note);
+        if (reason?.Length is not (>= 1 and <= 300) || note?.Length > 300)
+        {
+            return Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong",
+                new Dictionary<string, string[]> { ["reason"] = ["length:1-300"], ["note"] = ["length:0-300"] });
+        }
+
+        var now = time.GetUtcNow();
+        var customerId = Sessions.UserId(user);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var order = await OrderMoves.LockAsync(db, orderId, cancellationToken);
+        if (order is null || order.CustomerId != customerId)
+        {
+            return Missing();
+        }
+
+        if (!await OrderMoves.TryCancelAsync(db, order, reason, note, new Actor(ActorKind.Customer, customerId), now, cancellationToken))
+        {
+            return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.OrderLocked, "Too late to cancel in the app");
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return TypedResults.Ok((await CustomerOrders.ReadAsync(db, customerId, orderId, now, cancellationToken))!);
+    }
+
+    private static ProblemHttpResult Missing() =>
+        Problems.Refuse(StatusCodes.Status404NotFound, ErrorCodes.NotFound, "No such order");
 
     /// <summary>docs/03-api.md, "Booking a pickup".</summary>
     private static async Task<Results<Created<CustomerOrder>, ProblemHttpResult>> CreateOrder(

@@ -31,7 +31,7 @@ public sealed record AddressInput(
 /// </summary>
 public static class AddressEndpoints
 {
-    private static readonly Expression<Func<Row, Address>> ToContract = a => new Address(
+    internal static readonly Expression<Func<Row, Address>> ToContract = a => new Address(
         a.Id, a.Kind, a.Label, new Zone(a.Zone.Id, a.Zone.Code, new Name(a.Zone.NameAr, a.Zone.NameFr), a.Zone.IsOpen),
         a.Line, a.DriverNote, ToPoint(a.Location), a.IsDefault);
 

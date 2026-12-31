@@ -63,6 +63,27 @@ public static class OrderMoves
         return true;
     }
 
+    /// <summary>
+    /// Cancels a locked order and saves: the place in the window is free again, and no driver keeps a stop for it.
+    /// False, with nothing changed, when it is too late for this person.
+    /// </summary>
+    public static async Task<bool> TryCancelAsync(
+        TayyDb db, Order order, string reason, string? note, Actor actor, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (!TryMove(db, order, OrderStatus.Cancelled, actor, now, new { reason, note }))
+        {
+            return false;
+        }
+
+        order.CancelReason = reason;
+        await db.SaveChangesAsync(cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"update slots set reserved = reserved - 1 where id = {order.SlotId} and reserved > 0", cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"update stops set status = 'cancelled' where order_id = {order.Id} and status not in ('done', 'failed', 'cancelled')", cancellationToken);
+        return true;
+    }
+
     /// <summary>Adds a new order with the first line of its history.</summary>
     public static void Place(TayyDb db, Order order, Actor actor, DateTimeOffset now)
     {
