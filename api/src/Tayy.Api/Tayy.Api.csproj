@@ -20,4 +20,8 @@
     <EmbeddedResource Include="Infrastructure\Database\Migrations\*.sql" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Tayy.IntegrationTests" />
+  </ItemGroup>
+
 </Project>

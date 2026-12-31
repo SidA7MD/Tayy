@@ -1,7 +1,10 @@
+using System.Net;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using Tayy.Api.Infrastructure.Database;
 using Testcontainers.PostgreSql;
 
@@ -29,6 +32,10 @@ public sealed class ApiFixture : IAsyncLifetime
         await using (var db = NewDb())
         {
             await db.Database.MigrateAsync();
+
+            // This pool met the database before the migration created citext and PostGIS types: learn them now.
+            await db.Database.OpenConnectionAsync();
+            await ((NpgsqlConnection)db.Database.GetDbConnection()).ReloadTypesAsync();
         }
 
         await _server.CopyAsync(await File.ReadAllBytesAsync(ContractTests.RepositoryFile("infra", "seed", "dev.sql")), "/tmp/dev.sql");
@@ -42,6 +49,8 @@ public sealed class ApiFixture : IAsyncLifetime
         {
             host.UseEnvironment("Testing");
             host.UseSetting("ConnectionStrings:Main", ConnectionString);
+            host.UseSetting("Verify:Mode", "fixed");
+            host.ConfigureServices(services => services.AddSingleton<IStartupFilter, TestAddress>());
         });
     }
 
@@ -54,11 +63,31 @@ public sealed class ApiFixture : IAsyncLifetime
     public TayyDb NewDb() => new(new DbContextOptionsBuilder<TayyDb>()
         .UseNpgsql(ConnectionString, npgsql => npgsql.UseNetTopologySuite()).Options);
 
+    /// <summary>Tests choose the caller's address with this header, to test the limits per address.</summary>
+    public const string AddressHeader = "X-Test-Address";
+
     /// <summary>A service of the running API, in its own scope.</summary>
     public (T Service, IServiceScope Scope) Resolve<T>()
         where T : notnull
     {
         var scope = Api.Services.CreateScope();
         return (scope.ServiceProvider.GetRequiredService<T>(), scope);
+    }
+
+    private sealed class TestAddress : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, nextMiddleware) =>
+            {
+                if (IPAddress.TryParse(context.Request.Headers[AddressHeader], out var address))
+                {
+                    context.Connection.RemoteIpAddress = address;
+                }
+
+                return nextMiddleware(context);
+            });
+            next(app);
+        };
     }
 }
