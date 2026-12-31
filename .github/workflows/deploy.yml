@@ -33,9 +33,12 @@ jobs:
       - name: Sign in to the GitHub registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Build and push
+        # The source label ties a new package to this repository, so the workflow token may push to it.
+        env:
+          SOURCE: org.opencontainers.image.source=https://github.com/${{ github.repository }}
         run: |
-          docker build -f api/Dockerfile -t "${{ steps.names.outputs.api }}" .
-          docker build -f web/Dockerfile -t "${{ steps.names.outputs.web }}" .
+          docker build -f api/Dockerfile --label "$SOURCE" -t "${{ steps.names.outputs.api }}" .
+          docker build -f web/Dockerfile --label "$SOURCE" -t "${{ steps.names.outputs.web }}" .
           docker push "${{ steps.names.outputs.api }}"
           docker push "${{ steps.names.outputs.web }}"
 
