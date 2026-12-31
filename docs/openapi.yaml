@@ -23,7 +23,8 @@ info:
     decides by itself.
 
 
-    **Errors** follow RFC 9457 with a stable `code`. Each operation lists the codes it can return.
+    **Errors** follow RFC 9457 with a stable `code`. Each operation lists the codes it can return. Any operation
+    can also answer 500 `internal_error`, which never says more than that.
 
 
     **Safe retries.** Operations with `Idempotency-Key` can be sent again with the same key: the first answer comes
@@ -74,10 +75,13 @@ tags:
   description: Messages et équipe
 - name: Webhooks
   description: Called by outside services, not by the apps.
+- name: Operations
+  description: For the server, the deploy and monitoring, not for the apps. Outside `/v1`.
 x-tagGroups:
 - name: Everyone
   tags:
   - Public
+  - Operations
   - Sign-in
   - Files
   - Webhooks
@@ -103,6 +107,60 @@ x-tagGroups:
   - 'Admin: complaints'
   - 'Admin: messages and team'
 paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      tags:
+      - Operations
+      summary: Is the process alive
+      description: Answers as long as the process runs. It checks nothing else, so a slow database never restarts
+        the API.
+      servers:
+      - url: https://api.tayy.mr
+        description: Production
+      - url: https://api.staging.tayy.mr
+        description: Staging
+      - url: http://localhost:5080
+        description: Your computer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+      security: []
+      x-phase: 1
+  /readyz:
+    get:
+      operationId: getReadiness
+      tags:
+      - Operations
+      summary: Can it serve requests
+      description: Answers 200 when the database answers. The deploy waits for it before sending traffic to a new
+        copy.
+      servers:
+      - url: https://api.tayy.mr
+        description: Production
+      - url: https://api.staging.tayy.mr
+        description: Staging
+      - url: http://localhost:5080
+        description: Your computer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: '`not_ready`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security: []
+      x-phase: 1
   /public/config:
     get:
       operationId: getPublicConfig
@@ -6075,6 +6133,15 @@ components:
         type: string
       description: The `version` you read. Refused with 412 if someone changed the record since.
   schemas:
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+      required:
+      - status
     Problem:
       type: object
       description: Every error uses this shape (RFC 9457). Clients read `code`, never `title`.
