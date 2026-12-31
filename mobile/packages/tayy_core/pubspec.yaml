@@ -10,6 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  tayy_api:
   intl: ^0.20.3
 
 dev_dependencies:

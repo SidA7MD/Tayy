@@ -1,0 +1,17 @@
+{
+  "@@locale": "ar",
+  "otherLanguage": "Français",
+  "retry": "إعادة المحاولة",
+  "maintenanceTitle": "طيّ في صيانة",
+  "maintenanceBody": "نحسّن الخدمة. عد بعد قليل.",
+  "updateTitle": "حدّث التطبيق",
+  "updateBody": "هذه النسخة قديمة. حدّثها لتتابع طلباتك.",
+  "updateButton": "تحديث",
+  "offlineTitle": "لا يوجد اتصال",
+  "offlineBody": "تحقق من الإنترنت ثم أعد المحاولة.",
+  "errorTitle": "حدث خطأ",
+  "errorBody": "أعد المحاولة بعد قليل.",
+  "errorReference": "المرجع: {traceId}",
+  "@errorReference": { "placeholders": { "traceId": { "type": "String" } } },
+  "welcomeReady": "مرحباً بك في طيّ"
+}

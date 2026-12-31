@@ -1,0 +1,6 @@
+# Texts live in ARB files, Arabic first, French beside it (mobile/CLAUDE.md).
+arb-dir: lib/l10n
+template-arb-file: app_ar.arb
+output-localization-file: app_localizations.dart
+output-class: L10n
+nullable-getter: false
