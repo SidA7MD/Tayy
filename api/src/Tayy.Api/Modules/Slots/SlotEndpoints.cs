@@ -1,8 +1,8 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Tayy.Api.Infrastructure.Database;
 using Tayy.Api.Modules.Public;
+using Tayy.Api.Modules.Settings;
 
 namespace Tayy.Api.Modules.Slots;
 
@@ -25,9 +25,8 @@ public static class SlotEndpoints
     {
         var now = time.GetUtcNow().UtcDateTime;
         var today = DateOnly.FromDateTime(now);
-        var setting = await db.AppSettings.AsNoTracking().Where(s => s.Key == "bookingDays").Select(s => s.Value)
-            .SingleOrDefaultAsync(cancellationToken);
-        var days = setting is null ? ConfigEndpoints.DefaultBookingDays : JsonSerializer.Deserialize<int>(setting);
+        var settings = await SettingValues.LoadAsync(db, cancellationToken);
+        var days = settings.Read("bookingDays", ConfigEndpoints.DefaultBookingDays);
         var end = today.AddDays(days);
 
         var slots = await db.Slots.AsNoTracking()
