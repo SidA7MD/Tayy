@@ -43,7 +43,7 @@ public static class CatalogEndpoints
     {
         var list = await PriceList.InForceAsync(db, time.GetUtcNow(), cancellationToken);
         response.Headers.CacheControl = "public, max-age=60"; // Public: cached for 60 seconds
-        return TypedResults.Ok(list.Categories.Select(c => new Category(c.Id, c.Code, c.Name, c.Icon, c.CustomerPrice)).ToList());
+        return TypedResults.Ok(list.ForCustomers());
     }
 
     private static async Task<Results<Ok<Price>, ProblemHttpResult>> Quote(

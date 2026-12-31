@@ -12,6 +12,9 @@ public sealed record PriceList(Guid? VersionId, IReadOnlyList<PricedCategory> Ca
 {
     private const int MostPieces = 500; // of one kind, as order_items allows
 
+    /// <summary>The list as customers see it, without what the laundry receives.</summary>
+    public List<Category> ForCustomers() => [.. Categories.Select(c => new Category(c.Id, c.Code, c.Name, c.Icon, c.CustomerPrice))];
+
     /// <summary>What is wrong with a list of pieces, as a field code, or null.</summary>
     public string? Check(List<ItemInput>? items) =>
         items is null || items.Any(i => i?.CategoryId is null || i.Quantity is null) ? "required"

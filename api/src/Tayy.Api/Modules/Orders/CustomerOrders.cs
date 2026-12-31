@@ -18,7 +18,11 @@ public sealed record CustomerOrder(
     Address Address, Price? Price, List<TimelineStep> Timeline, string? PickupCode, string PaymentMethod, string PaymentStatus,
     List<string> Actions, DateTime PlacedAt, DateTime? DeliveredAt);
 
-/// <summary>Reads one order as its customer may see it.</summary>
+/// <summary>Contract: OrderSummary. Pieces and total are the count, else the customer's own estimate, else null.</summary>
+public sealed record OrderSummary(
+    Guid Id, string Code, string Status, int Bags, int? Pieces, int? Total, DateTime PlacedAt, DateTime ReturnBy);
+
+/// <summary>Reads orders as their customer may see them.</summary>
 public static class CustomerOrders
 {
     /// <summary>Null when it does not exist or belongs to someone else: both answer not_found.</summary>
@@ -53,9 +57,24 @@ public static class CustomerOrders
             TimelineOf(order),
             order.Status is OrderStatus.Placed or OrderStatus.Dispatched or OrderStatus.PickupEnRoute ? order.PickupCode : null,
             order.PaymentMethod, order.PaymentStatus,
-            Actions: [], // each button arrives with the operation behind it
+            ActionsOf(order),
             order.PlacedAt, order.DeliveredAt);
     }
+
+    public static IQueryable<Row> Open(IQueryable<Row> orders) =>
+        orders.Where(o => o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled);
+
+    public static IQueryable<OrderSummary> Summaries(IQueryable<Row> orders) =>
+        orders.Select(o => new OrderSummary(
+            o.Id, o.Code!, o.Status, o.DeclaredBags,
+            o.OrderItems.Any(i => i.Kind == (o.CountedAt == null ? "estimate" : "counted"))
+                ? o.OrderItems.Where(i => i.Kind == (o.CountedAt == null ? "estimate" : "counted")).Sum(i => i.Quantity)
+                : null,
+            o.Total ?? o.EstimatedTotal, o.PlacedAt, o.ReturnDueAt));
+
+    /// <summary>The buttons of the app. Each one arrives with the operation behind it.</summary>
+    private static List<string> ActionsOf(Row order) =>
+        OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Customer, order.OnHold) ? ["cancel"] : [];
 
     /// <summary>What the laundry counted, else what the customer guessed, at the prices copied when it was placed. Null without either.</summary>
     private static Price? PriceOf(Row order)

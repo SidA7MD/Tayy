@@ -57,7 +57,7 @@ app.MapHealth();
 var v1 = app.MapGroup("/v1");
 v1.MapGroup("/public").MapZones().MapPublicConfig().MapCategories();
 v1.MapGroup("/auth").MapSignInCodes().MapSessions().MapAdminSignIn();
-v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount().MapAddresses().MapSlots().MapQuotes().MapCustomerOrders();
+v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount().MapAddresses().MapSlots().MapQuotes().MapCustomerOrders().MapHome();
 v1.MapGroup("/admin").RequireAuthorization(AdminAuth.Policy).MapAdminZones();
 
 await app.RunAsync();
