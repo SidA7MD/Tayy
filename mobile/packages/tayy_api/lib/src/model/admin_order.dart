@@ -63,6 +63,8 @@ class AdminOrder {
 
     required this.issues,
 
+    required this.pickupCode,
+
     required this.actions,
 
     required this.version,
@@ -136,6 +138,10 @@ class AdminOrder {
   @JsonKey(name: r'issues', required: true, includeIfNull: false)
   final List<Issue> issues;
 
+  /// Until the bags are collected, for whoever may take an order by phone. Read it to a customer who has no app.
+  @JsonKey(name: r'pickupCode', required: true, includeIfNull: true)
+  final String? pickupCode;
+
   @JsonKey(name: r'actions', required: true, includeIfNull: false)
   final List<String> actions;
 
@@ -166,6 +172,7 @@ class AdminOrder {
           other.paymentStatus == paymentStatus &&
           other.payments == payments &&
           other.issues == issues &&
+          other.pickupCode == pickupCode &&
           other.actions == actions &&
           other.version == version;
 
@@ -190,6 +197,7 @@ class AdminOrder {
       paymentStatus.hashCode +
       payments.hashCode +
       issues.hashCode +
+      (pickupCode == null ? 0 : pickupCode.hashCode) +
       actions.hashCode +
       version.hashCode;
 

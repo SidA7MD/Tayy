@@ -50,7 +50,7 @@ The same 85 tasks are in `docs/backlog.json`, and become GitHub issues with one 
 
 ## Phase 2: Booking and dispatch
 
-**Weeks 4 to 7.** A real order runs from booking to delivery, with you moving the states by hand. It builds 39 API operations (`x-phase: 2` in the contract).
+**Weeks 4 to 7.** A real order runs from booking to delivery, with you moving the states by hand. It builds 40 API operations (`x-phase: 2` in the contract).
 
 - [ ] **Districts and addresses** (api). A pin outside an open district is refused with a clear message.
 - [ ] **Pickup windows** (api). Windows appear seven days ahead by themselves. Forty people race for eight places and eight get in.

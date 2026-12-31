@@ -31,7 +31,7 @@ public sealed record Issue(
 public sealed record AdminOrder(
     Guid Id, string Code, string Status, bool OnHold, string Source, Contact Customer, Address Address, Slot Pickup, DateTime ReturnBy,
     DateTime LaundryDueAt, List<string> BagLetters, string? Driver, LaundryLoad? Laundry, Price? Price, int? LaundryCost, int? Margin,
-    string PaymentStatus, List<Payment> Payments, List<Issue> Issues, List<string> Actions, string Version);
+    string PaymentStatus, List<Payment> Payments, List<Issue> Issues, string? PickupCode, List<string> Actions, string Version);
 
 /// <summary>Contract: OrderEvent.</summary>
 public sealed record OrderEvent(
@@ -119,7 +119,7 @@ public static class AdminOrders
                 p.Id, p.Method, p.Amount, p.Status, p.ProviderReference, FailureCode: null, p.CreatedAt))],
             [.. order.Issues.OrderBy(i => i.CreatedAt).Select(i => new Issue(
                 i.Id, i.Number, order.Code!, i.Type, i.Status, i.Resolution, i.RefundAmount, i.CreatedAt))],
-            ActionsOf(order, user), version);
+            CodeFor(order, user), ActionsOf(order, user), version);
     }
 
     /// <summary>Before pickup, support may cancel; once the driver is on the way, only those who may cancel any order.</summary>
@@ -133,6 +133,16 @@ public static class AdminOrders
         var items = order.OrderItems.Where(i => i.Kind == "estimate").ToList();
         return items.Count == 0 ? null : items.Sum(i => PriceCalculator.Amount(i.Quantity, i.LaundryUnitPrice));
     }
+
+    /// <summary>
+    /// The pickup code, until the bags are collected, for whoever may take an order by phone: a customer without the app
+    /// has no other way to know it.
+    /// </summary>
+    private static string? CodeFor(Row order, ClaimsPrincipal user) =>
+        order.Status is OrderStatus.Placed or OrderStatus.Dispatched or OrderStatus.PickupEnRoute
+        && user.HasClaim("permission", Permissions.OrdersCreate)
+            ? order.PickupCode
+            : null;
 
     /// <summary>The buttons of the panel: allowed by the state and by the person's role. Each arrives with its operation.</summary>
     private static List<string> ActionsOf(Row order, ClaimsPrincipal user) =>

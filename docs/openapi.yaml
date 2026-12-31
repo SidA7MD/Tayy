@@ -3361,6 +3361,37 @@ paths:
       security:
       - adminCookie: []
       x-phase: 2
+  /admin/slots:
+    get:
+      operationId: listAdminSlots
+      tags:
+      - 'Admin: orders'
+      summary: List the coming pickup windows
+      description: Today and the next 7 days, whatever `bookingDays` says. To take an order by phone or move a pickup.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SlotDay'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 2
   /admin/orders/{orderId}:
     get:
       operationId: getAdminOrder
@@ -8764,6 +8795,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Issue'
+        pickupCode:
+          type:
+          - string
+          - 'null'
+          pattern: ^[0-9]{4}$
+          description: Until the bags are collected, for whoever may take an order by phone. Read it to a customer who has
+            no app.
+          examples:
+          - '4196'
         actions:
           type: array
           items:
@@ -8795,6 +8835,7 @@ components:
       - paymentStatus
       - payments
       - issues
+      - pickupCode
       - actions
       - version
     AdminOrderInput:

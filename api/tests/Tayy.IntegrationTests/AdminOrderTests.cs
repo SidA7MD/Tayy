@@ -92,6 +92,7 @@ public sealed class AdminOrderTests(ApiFixture fixture) : IClassFixture<ApiFixtu
         Assert.Equal(638, order.GetProperty("price").GetProperty("total").GetInt32());
         Assert.Equal(600, order.GetProperty("laundryCost").GetInt32());
         Assert.Equal(38, order.GetProperty("margin").GetInt32());
+        Assert.Equal(JsonValueKind.Null, order.GetProperty("pickupCode").ValueKind); // the bags are collected
         Assert.Equal(["A", "B"], order.GetProperty("bagLetters").EnumerateArray().Select(l => l.GetString()));
         Assert.NotEqual(0, order.GetProperty("laundry").GetProperty("load").GetInt32());
         Assert.NotEmpty(order.GetProperty("version").GetString()!);
@@ -117,7 +118,9 @@ public sealed class AdminOrderTests(ApiFixture fixture) : IClassFixture<ApiFixtu
         var finance = await fixture.AdminAsync("finance");
         var id = await IdOf("TY-2482");
 
-        Assert.Empty((await finance.GetAsync($"{Path}/{id}").Json()).GetProperty("actions").EnumerateArray());
+        var order = await finance.GetAsync($"{Path}/{id}").Json();
+        Assert.Empty(order.GetProperty("actions").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, order.GetProperty("pickupCode").ValueKind);
         await Cancel(finance, id).Problem(HttpStatusCode.Forbidden, "forbidden");
     }
 

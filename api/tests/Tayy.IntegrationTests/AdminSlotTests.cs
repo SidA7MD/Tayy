@@ -27,6 +27,17 @@ public sealed class AdminSlotTests(ApiFixture fixture) : IClassFixture<ApiFixtur
     }
 
     [Fact]
+    public async Task Whoever_takes_orders_by_phone_sees_every_window_that_is_open()
+    {
+        var days = (await (await fixture.AdminAsync("support")).GetAsync("/v1/admin/slots").Json()).EnumerateArray().ToList();
+
+        Assert.Equal(8, days.Count); // the customer sees 4
+        Assert.Equal(Today.ToString("yyyy-MM-dd"), days[0].GetProperty("day").GetString());
+        Assert.NotEmpty(days[1].GetProperty("slots").EnumerateArray()); // open or closed: other tests here close windows
+        await (await fixture.AdminAsync("finance")).GetAsync("/v1/admin/slots").Problem(HttpStatusCode.Forbidden, "forbidden");
+    }
+
+    [Fact]
     public async Task A_new_hour_moves_the_windows_nobody_booked_and_leaves_the_booked_ones()
     {
         var owner = await fixture.AdminAsync("owner");

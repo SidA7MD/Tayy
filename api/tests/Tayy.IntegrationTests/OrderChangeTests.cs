@@ -32,6 +32,7 @@ public sealed class OrderChangeTests(ApiFixture fixture) : IClassFixture<ApiFixt
         Assert.Equal(104, order.GetProperty("price").GetProperty("total").GetInt32());
         Assert.Equal(4, order.GetProperty("margin").GetInt32());
         Assert.Equal(["edit", "cancel"], order.GetProperty("actions").EnumerateArray().Select(a => a.GetString()));
+        Assert.Matches("^[0-9]{4}$", order.GetProperty("pickupCode").GetString()); // read aloud to the caller
         Assert.Equal(2, await Reserved(slot));
         await using var db = fixture.NewDb();
         var customer = await db.Users.AsNoTracking().SingleAsync(u => u.Kind == "customer" && u.Phone == phone);

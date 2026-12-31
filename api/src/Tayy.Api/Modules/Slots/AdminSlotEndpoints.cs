@@ -20,18 +20,26 @@ public sealed record WeeklyWindow(
 /// <summary>Contract: SlotClosure.</summary>
 public sealed record SlotClosure(DateTimeOffset? From, DateTimeOffset? To, string? Reason);
 
-/// <summary>listSlotTemplates, saveSlotTemplate and closeSlots: the windows of "Contrôle de l’application", for the owner.</summary>
+/// <summary>
+/// listSlotTemplates, saveSlotTemplate and closeSlots: the windows of "Contrôle de l’application", for the owner.
+/// listAdminSlots: the windows to book, for whoever takes orders by phone.
+/// </summary>
 public static class AdminSlotEndpoints
 {
     private const int LongestClosureDays = 60;
 
     public static RouteGroupBuilder MapAdminSlots(this RouteGroupBuilder adminApi)
     {
+        adminApi.MapGet("/slots", ListSlots).WithName("listAdminSlots").RequirePermission(Permissions.OrdersCreate);
         adminApi.MapGet("/slot-templates", ListTemplates).WithName("listSlotTemplates").RequirePermission(Permissions.PricesManage);
         adminApi.MapPut("/slot-templates/{templateId:guid}", SaveTemplate).WithName("saveSlotTemplate").RequirePermission(Permissions.PricesManage);
         adminApi.MapPost("/slot-closures", CloseSlots).WithName("closeSlots").RequirePermission(Permissions.PricesManage);
         return adminApi;
     }
+
+    /// <summary>All that are open for booking, also the days that customers do not see yet.</summary>
+    private static async Task<Ok<List<SlotDay>>> ListSlots(TayyDb db, TimeProvider time, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await SlotEndpoints.ReadAsync(db, SlotWindows.DaysAhead + 1, time.GetUtcNow(), cancellationToken));
 
     private static async Task<Ok<List<WeeklyWindow>>> ListTemplates(TayyDb db, CancellationToken cancellationToken)
     {
