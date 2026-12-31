@@ -1,0 +1,38 @@
+import 'dart:ui';
+
+/// The colors of docs/02-product.md, measured on the designs. Every text/background pair passes 4.5 to 1.
+/// Never write amber text on a light background: 1.6 to 1.
+abstract final class TayyColors {
+  static const navy = Color(0xFF101624);
+  static const navyRaised = Color(0xFF1C2436);
+  static const amber = Color(0xFFE5B563);
+  static const amberSoft = Color(0xFFF8EAD0);
+  static const page = Color(0xFFF4EEE2);
+  static const card = Color(0xFFFFFBF2);
+  static const line = Color(0xFFE9E2D4);
+  static const muted = Color(0xFF5D5C5A);
+  static const error = Color(0xFF8A2331);
+}
+
+/// Badge colors: a background and a darker text, readable at small sizes.
+enum BadgeTone {
+  /// À envoyer, استلام, جديد
+  amber(Color(0xFFF6EEDA), Color(0xFF6B4E00)),
+
+  /// En route, Livraison, ملغى
+  orange(Color(0xFFF6E4DA), Color(0xFF8A3F12)),
+
+  /// Lavage, إيداع, أخذ
+  blue(Color(0xFFE2ECEA), Color(0xFF1F5673)),
+
+  /// Prête, Livrée, توصيل
+  green(Color(0xFFE0E6DA), Color(0xFF2F5B3C)),
+
+  /// Problème
+  red(Color(0xFFF0E2DC), Color(0xFF8A2331));
+
+  const BadgeTone(this.background, this.text);
+
+  final Color background;
+  final Color text;
+}

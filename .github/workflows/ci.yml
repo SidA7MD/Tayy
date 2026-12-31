@@ -139,6 +139,13 @@ jobs:
           for d in packages/* apps/*; do
             if [ -d "$d/test" ]; then (cd "$d" && flutter test); fi
           done
+      - name: Pictures drawn here, for a picture changed on purpose
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: mobile/**/test/failures/*.png
+          if-no-files-found: ignore
 
   gate:
     needs: [changes, contract, api, web, mobile]
