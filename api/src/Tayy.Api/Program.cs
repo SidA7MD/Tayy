@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Tayy.Api.Infrastructure.Database;
 using Tayy.Api.Infrastructure.Errors;
+using Tayy.Api.Infrastructure.Idempotency;
 using Tayy.Api.Modules.Operations;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,12 +16,14 @@ if (!builder.Environment.IsDevelopment())
 builder.Services.AddDbContext<TayyDb>((services, options) => options.UseNpgsql(
     services.GetRequiredService<IConfiguration>().GetConnectionString("Main"),
     npgsql => npgsql.UseNetTopologySuite()));
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddTayyProblems();
 builder.Services.AddHealth();
 
 var app = builder.Build();
 
 app.UseTayyProblems();
+app.UseIdempotency(); // sign-in, when it comes, goes before this line
 app.MapHealth();
 
 app.Run();
