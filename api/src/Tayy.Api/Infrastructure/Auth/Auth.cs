@@ -54,6 +54,20 @@ public static class Auth
                     ClockSkew = TimeSpan.FromSeconds(30),
                     NameClaimType = "sub",
                 };
+                bearer.Events = new JwtBearerEvents
+                {
+                    // A signed-out session closes its access token at once.
+                    OnTokenValidated = async context =>
+                    {
+                        var live = Guid.TryParse(context.Principal?.FindFirst("sid")?.Value, out var sessionId)
+                            && await context.HttpContext.RequestServices.GetRequiredService<Sessions>()
+                                .IsLiveAsync(sessionId, context.HttpContext.RequestAborted);
+                        if (!live)
+                        {
+                            context.Fail("Session ended.");
+                        }
+                    },
+                };
             });
 
         services.AddAuthorizationBuilder()

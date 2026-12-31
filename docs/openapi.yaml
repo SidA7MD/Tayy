@@ -581,7 +581,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '401':
-          description: '`refresh_reused`'
+          description: '`refresh_reused`, `unauthenticated`'
           content:
             application/problem+json:
               schema:
