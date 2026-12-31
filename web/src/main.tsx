@@ -5,12 +5,12 @@ import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import './i18n';
 import './index.css';
-import { Home } from './home';
+import { routes } from './routes';
 
 const queries = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 }, mutations: { retry: false } },
 });
-const router = createBrowserRouter([{ path: '/', element: <Home /> }]);
+const router = createBrowserRouter(routes);
 
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root');

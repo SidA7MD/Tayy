@@ -15,7 +15,12 @@ export const setCsrf = (t: string) => {
 export async function http<T>(url: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.method && init.method !== 'GET') headers.set('X-CSRF-Token', csrf);
-  const res = await fetch(`/v1${url}`, { ...init, headers, credentials: 'same-origin' });
+  // Absolute, from the page's own address: the same request in the browser and in tests.
+  const res = await fetch(new URL(`/v1${url}`, window.location.origin), {
+    ...init,
+    headers,
+    credentials: 'same-origin',
+  });
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, body?.code ?? 'unknown', body?.traceId, body?.errors);
