@@ -16,12 +16,13 @@ The repository owner is the only author of this project.
 - Never write `Co-Authored-By`, `Generated with`, `Claude-Session` or any line that credits Claude, Anthropic or another AI tool. This covers commits, branch names, pull requests, issues, comments, reviews, release notes, changelogs, the README and source code.
 - Commit only with the owner's git identity. If `git config user.name` or `user.email` is empty or names an AI tool, stop and ask. Never set another author with `--author` or environment variables.
 - Never comment on GitHub as a bot or through a GitHub App. Use the owner's `gh` login, and only when asked.
-- Never use `--no-verify`. Never rewrite the history of `main`.
+- Never use `--no-verify`. Never rewrite the history of `develop` or `main`.
 - A commit message describes the change, nothing else.
 
 ## How we work
 
-- One issue, one branch (`feat/12-order-list`), one pull request into `main`, squash merged. Never push to `main`.
+- One issue, one branch from `develop` (`feat/12-order-list`), one pull request into `develop`, squash merged. Never push to `develop` or `main`.
+- `main` holds releases only. A release is a pull request from `develop` into `main`, titled `chore(release): …`, merged with a merge commit, never squashed.
 - Commit and pull request titles: `type(scope): what changed`. Types: feat, fix, perf, refactor, test, docs, chore, ci, build, style, revert. Scopes: api, web, mobile, customer, driver, laundry, admin, infra, docs, ci, deps.
 - Keep a pull request under about 400 changed lines, generated files aside. Propose a split when it grows.
 - Run the checks of the area you touched before saying you are done. Say which commands you ran and what they printed. If something is untested, say so.

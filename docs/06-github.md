@@ -32,23 +32,24 @@ git add -A
 git commit -m "chore: start the project"
 git remote add origin https://github.com/YOUR-NAME/tayy.git
 ALLOW_MAIN=1 git push -u origin main
-scripts/setup-github.sh YOUR-NAME/tayy         # labels, phases, 85 issues, rules
+scripts/setup-github.sh YOUR-NAME/tayy         # develop, labels, phases, 85 issues, rules
 ```
 
 On Windows, run them in Git Bash.
 
-Protected branches on a private repository [need GitHub Pro](https://docs.github.com/en/get-started/learning-about-github/githubs-plans). On the free plan the script says so and continues: the hooks on your computer still stop a push to `main`. GitHub gives Pro to students for free.
+Protected branches on a private repository [need GitHub Pro](https://docs.github.com/en/get-started/learning-about-github/githubs-plans). On the free plan the script says so and continues: the hooks on your computer still stop a push to `develop` or `main`. GitHub gives Pro to students for free.
 
 ### What the script sets on GitHub
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Ways to merge | Squash only | One line of history for each task |
+| Default branch | `develop` | Pull requests start there, and merging into it closes the issue |
+| Ways to merge | Squash into `develop`, merge commit into `main` | One line of history for each task; a release keeps `develop` and `main` on one shared history |
 | Message of the merge | The title of the pull request, nothing below it | No credit line can slip in from old commits |
 | After a merge | The branch is deleted | You never wonder which one is alive |
-| Pull request to reach `main` | Required, with 0 approvals | GitHub does not let you approve your own |
+| Pull request to reach `develop` or `main` | Required, with 0 approvals | GitHub does not let you approve your own |
 | Check to pass | `gate`, and only this one | You can rename or add jobs without touching the rules |
-| Force push, deleting `main` | Refused | The history stays true |
+| Force push, deleting `develop` or `main` | Refused | The history stays true |
 | Wiki | Off | The documentation lives in `docs/` |
 
 Everything in it can be changed later in the repository’s settings, by hand.
@@ -58,11 +59,11 @@ Everything in it can be changed later in the repository’s settings, by hand.
 ![The daily loop: issue, branch, write and test, commit, pull request, gate, squash merge, staging, next issue. A red gate goes back to writing](images/daily-loop.png)
 
 1. **Take one issue** of the current phase. If it needs more than two days, split it.
-2. **Branch from `main`:** `git switch -c feat/12-order-list`. The number is the issue.
+2. **Branch from `develop`:** `git switch develop && git pull`, then `git switch -c feat/12-order-list`. The number is the issue.
 3. **Ask Claude Code for a plan first**, then for the code. Give it the issue, the operations, and the screen.
 4. **Try it yourself**, in Arabic and in French, before looking at the code.
 5. **Commit small.** `feat(customer): list past orders`. The hook refuses a vague title.
-6. **Open the pull request:** `gh pr create`. Read the whole diff on GitHub, as if someone else wrote it. This is your only review, so do it after a break.
+6. **Open the pull request into `develop`:** `gh pr create`. Read the whole diff on GitHub, as if someone else wrote it. This is your only review, so do it after a break.
 7. **A second look:** open a new Claude Code session and ask it to find bugs in the diff. A session that wrote the code defends it.
 8. **Merge when `gate` is green:** `gh pr merge --squash`. The branch is deleted and, once phase 1 has built it, staging updates itself.
 9. **Check it on staging**, on a phone. The merge closed the issue; open it again if something is wrong.
@@ -80,9 +81,9 @@ Scopes: api, web, mobile, customer, driver, laundry, admin, infra, docs, ci, dep
 
 | What happened | What to do |
 | --- | --- |
-| You committed on `main` by mistake | `git switch -c feat/7-page`, then `git branch -f main origin/main`. The work is now on the branch |
+| You committed on `develop` by mistake | `git switch -c feat/7-page`, then `git branch -f develop origin/develop`. The work is now on the branch |
 | The last message is wrong | `git commit --amend`. If it was already pushed, `git push --force-with-lease` on the branch |
-| `main` moved while you worked | `git fetch`, `git rebase origin/main`, then `git push --force-with-lease` |
+| `develop` moved while you worked | `git fetch`, `git rebase origin/develop`, then `git push --force-with-lease` |
 | Something you merged broke staging | On a new branch, `git revert <commit>`, and a pull request titled `revert(api): what it was` |
 | `gate` is red and it is not your change | `gh run rerun --failed`, once. If it stays red, repair that before anything else |
 | You pushed a password or a key | Replace it at its source at once. Cleaning the history comes second |
@@ -95,7 +96,7 @@ A team protects itself from misunderstandings. Alone, you protect yourself from 
 | --- | --- |
 | One or two people approve each pull request | 0 approvals. You read the diff, and `gate` must be green |
 | CODEOWNERS says who reviews what | No such file |
-| `develop`, `release/*`, `main` | `main` only. A tag is a release |
+| `develop`, `release/*`, `main` | `develop` for work, `main` for releases. No `release/*` branch: a pull request from `develop` into `main` is the release |
 | CI on every push of every branch | CI on pull requests only. A new push cancels the old run |
 | Every project is tested each time | Only the folders you changed. Everything once a week, on Monday |
 | Linux, Windows and Mac machines | Linux. A Mac only to release the iPhone app |
@@ -152,7 +153,7 @@ The repository owner is the only author of this project.
   names an AI tool, stop and ask. Never set another author with `--author` or environment variables.
 - Never comment on GitHub as a bot or through a GitHub App. Use the owner's `gh` login, and only
   when asked.
-- Never use `--no-verify`. Never rewrite the history of `main`.
+- Never use `--no-verify`. Never rewrite the history of `develop` or `main`.
 - A commit message describes the change, nothing else.
 ```
 
@@ -167,8 +168,8 @@ In a scratch repository, on 30 December 2026:
 
 ### If Claude already appears in a repository
 
-- **Not merged yet:** run `git rebase main --exec "git commit --amend --no-edit --reset-author"` on the branch, then `git push --force-with-lease`. Every commit becomes yours, and the hook cleans each message on the way. This was tested too.
-- **Already in `main`:** the history has to be rewritten, which changes every later commit. Do it once, alone, with a backup, before anyone else has a copy. GitHub can take a day to refresh the contributors list.
+- **Not merged yet:** run `git rebase develop --exec "git commit --amend --no-edit --reset-author"` on the branch, then `git push --force-with-lease`. Every commit becomes yours, and the hook cleans each message on the way. This was tested too.
+- **Already in `develop` or `main`:** the history has to be rewritten, which changes every later commit. Do it once, alone, with a backup, before anyone else has a copy. GitHub can take a day to refresh the contributors list.
 
 Use Claude Code on your own computer, where git already carries your name. In a cloud session, set your name and email before the first commit.
 
@@ -190,7 +191,7 @@ One workflow, `ci.yml`, runs when you open or update a pull request. It looks at
 - Every Monday morning everything runs, to catch what broke without you.
 - Nothing runs on a push to a branch without a pull request, and nothing runs twice after the merge.
 
-Three more workflows arrive with their phase: `deploy.yml` in phase 1 (staging after each merge), `apps.yml` in phase 2 (signed Android test builds), and `release.yml` in phase 8 (production by tag). They do not exist yet, because they need your servers and keys.
+Three more workflows arrive with their phase: `deploy.yml` in phase 1 (staging after each merge into `develop`), `apps.yml` in phase 2 (signed Android test builds), and `release.yml` in phase 8 (production by tag). They do not exist yet, because they need your servers and keys.
 
 **Minutes.** A private repository gets [2 000 minutes a month on the free plan, 3 000 on Pro](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), counted on Linux. A pull request that touches one folder should use under 10. The whole project should use about 20. That leaves room for several pull requests a day.
 
@@ -198,7 +199,13 @@ The workflow was checked with two linters, and its scripts were run in a scratch
 
 ## Releases, versions and secrets
 
-`main` is always ready to ship. A tag ships it.
+`develop` collects finished work and runs on staging. `main` holds only what was released.
+
+1. **Open the release:** `gh pr create --base main --head develop --title "chore(release): server-v1.4.0"`. The pull request lists everything since the last release.
+2. **Merge it with a merge commit:** `gh pr merge --merge`. Never squash it: `develop` would then hold commits that `main` does not, and the next release would show them again.
+3. **Tag `main`:** `git switch main && git pull`, then `git tag server-v1.4.0 && git push origin server-v1.4.0`.
+
+Urgent repairs follow the same road: a pull request into `develop`, then a release at once.
 
 | Tag | Ships | How |
 | --- | --- | --- |

@@ -380,7 +380,7 @@ Never test with an in-memory database: it accepts what PostgreSQL refuses.
 | Database | Container, seeded from the designs | Its own, invented data only | Its own |
 | Codes | Always `0000` | ChinqIT, real phones | ChinqIT |
 | Bankily | Stand-in | BPM test environment | Live |
-| Deployed | By you | On every merge to `main` | By you, from a version tag |
+| Deployed | By you | On every merge to `develop` | By you, from a version tag on `main` |
 
 Never copy production data to staging. It holds real homes and real phone numbers.
 

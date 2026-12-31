@@ -1,11 +1,16 @@
 #!/bin/sh
 # Work alone, but still through a pull request: the checks run there.
+# Work goes into develop; main receives releases from develop. Neither takes a direct push.
 set -eu
 while read -r _ local_sha remote_ref _; do
   case $local_sha in 0000000000000000000000000000000000000000) continue ;; esac
-  if [ "$remote_ref" = "refs/heads/main" ] && [ "${ALLOW_MAIN:-}" != "1" ]; then
-    echo "push refused: open a pull request instead of pushing to main." >&2
-    echo "The very first push of a new repository: ALLOW_MAIN=1 git push -u origin main" >&2
-    exit 1
-  fi
+  case $remote_ref in
+    refs/heads/main | refs/heads/develop)
+      if [ "${ALLOW_MAIN:-}" != "1" ]; then
+        echo "push refused: open a pull request into develop instead of pushing to ${remote_ref#refs/heads/}." >&2
+        echo "The very first push of a new repository: ALLOW_MAIN=1 git push -u origin main" >&2
+        exit 1
+      fi
+      ;;
+  esac
 done
