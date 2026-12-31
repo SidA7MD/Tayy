@@ -5,6 +5,7 @@ import 'package:tayy_ui/tayy_ui.dart';
 import 'features/account/account_view.dart';
 import 'features/home/home_view.dart';
 import 'features/orders/order_view.dart';
+import 'features/orders/orders_view.dart';
 import 'features/sign_in/sign_in_controller.dart';
 import 'features/sign_in/sign_in_views.dart';
 import 'features/start/start_views.dart';
@@ -28,10 +29,31 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomeView()),
-      GoRoute(
-        path: '/account',
-        builder: (context, state) => const AccountView(),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => _Tabs(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: '/', builder: (context, state) => const HomeView()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/orders',
+                builder: (context, state) => const OrdersView(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/account',
+                builder: (context, state) => const AccountView(),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: '/orders/:id',
@@ -51,6 +73,30 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// Home, orders and account, each keeping its place while another is open.
+class _Tabs extends StatelessWidget {
+  const _Tabs({required this.shell});
+
+  final StatefulNavigationShell shell;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    return Scaffold(
+      body: shell,
+      bottomNavigationBar: TayyTabs(
+        current: shell.currentIndex,
+        onTap: shell.goBranch,
+        tabs: [
+          (icon: Icons.home_outlined, label: t.tabHome),
+          (icon: Icons.receipt_long_outlined, label: t.tabOrders),
+          (icon: Icons.person_outline, label: t.tabAccount),
+        ],
+      ),
+    );
+  }
+}
 
 class CustomerApp extends ConsumerWidget {
   const CustomerApp({super.key});

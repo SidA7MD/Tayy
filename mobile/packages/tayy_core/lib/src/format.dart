@@ -42,6 +42,25 @@ String formatDay(DateTime at, AppLocale locale) => DateFormat(
   _tag(locale),
 ).format(at.toUtc());
 
+/// "31 décembre", for a list where the weekday says nothing.
+String formatDate(DateTime at, AppLocale locale) =>
+    DateFormat('d MMMM', _tag(locale)).format(at.toUtc());
+
+/// "décembre", the title of a month in a list.
+String formatMonth(DateTime at, AppLocale locale) =>
+    DateFormat('MMMM', _tag(locale)).format(at.toUtc());
+
+/// The hour as the designs write it, without morning or evening: 4 or 4:30 in Arabic, 16h or 16h30 in French.
+String formatHour(DateTime at, AppLocale locale) {
+  final utc = at.toUtc();
+  final minutes = utc.minute.toString().padLeft(2, '0');
+  if (locale == AppLocale.fr) {
+    return utc.minute == 0 ? '${utc.hour}h' : '${utc.hour}h$minutes';
+  }
+  final hour = utc.hour % 12 == 0 ? 12 : utc.hour % 12;
+  return utc.minute == 0 ? '$hour' : '$hour:$minutes';
+}
+
 String formatTime(DateTime at, AppLocale locale) =>
     (locale == AppLocale.ar
             ? DateFormat.jm(_tag(locale))

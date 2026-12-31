@@ -133,6 +133,7 @@ Future<void> openApp(
   FakeServer server, {
   String language = 'fr',
   MemoryTokens? tokens,
+  DateTime? now,
 }) async {
   await initializeDateFormatting();
   tester.view.physicalSize = const Size(390, 800) * 3;
@@ -151,6 +152,9 @@ Future<void> openApp(
         preferencesProvider.overrideWithValue(MemoryPreferences()),
         initialSignedInProvider.overrideWithValue(tokens?.tokens != null),
         initialLocaleProvider.overrideWithValue(Locale(language)),
+        clockProvider.overrideWithValue(
+          () => now ?? DateTime.utc(2026, 12, 31, 10),
+        ),
       ],
       child: const CustomerApp(),
     ),

@@ -6,5 +6,6 @@ library;
 export 'package:material_ui/material_ui.dart';
 
 export 'src/colors.dart';
+export 'src/screens.dart';
 export 'src/theme.dart';
 export 'src/widgets.dart';

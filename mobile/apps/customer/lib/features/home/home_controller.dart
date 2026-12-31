@@ -8,6 +8,3 @@ final homeProvider = FutureProvider.autoDispose<Home>(
   (ref) => ref.watch(ordersRepositoryProvider).home(),
   retry: (_, _) => null, // the screen has its own "try again"
 );
-
-/// Now, replaced in tests.
-final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);

@@ -119,11 +119,6 @@ class L10nFr extends L10n {
       'Ce numéro n’a pas encore de compte. Terminez votre inscription.';
 
   @override
-  String hello(String name) {
-    return 'Bonjour $name';
-  }
-
-  @override
   String get signOut => 'Se déconnecter';
 
   @override
@@ -159,9 +154,6 @@ class L10nFr extends L10n {
       'Pas de connexion. Vérifiez votre accès à Internet.';
 
   @override
-  String get account => 'Compte';
-
-  @override
   String goodMorning(String name) {
     return 'Bonjour, $name';
   }
@@ -172,21 +164,7 @@ class L10nFr extends L10n {
   }
 
   @override
-  String get yourOrders => 'Vos commandes en cours';
-
-  @override
-  String get nextWindow => 'Prochaine collecte possible';
-
-  @override
   String get noWindow => 'Aucun créneau disponible pour le moment';
-
-  @override
-  String windowOn(String day, String from, String to) {
-    return '$day, de $from à $to';
-  }
-
-  @override
-  String get prices => 'Prix par pièce';
 
   @override
   String bagCount(int count) {
@@ -241,39 +219,10 @@ class L10nFr extends L10n {
   String get status_unknown => 'En cours';
 
   @override
-  String get pickup => 'Collecte';
-
-  @override
-  String returnBefore(String time, String day) {
-    return 'Retour avant $time, $day';
-  }
-
-  @override
   String get pickupCode => 'Code de collecte';
 
   @override
-  String get pickupCodeHint => 'Donnez-le au livreur une fois les sacs scellés';
-
-  @override
-  String get stages => 'Étapes';
-
-  @override
-  String get step_picked_up => 'Collecte';
-
-  @override
-  String get step_counted => 'Comptage';
-
-  @override
   String get step_washing => 'Lavage';
-
-  @override
-  String get step_ready => 'Prête';
-
-  @override
-  String get step_delivered => 'Livraison';
-
-  @override
-  String get price => 'Prix';
 
   @override
   String get priceEstimate => 'Estimation';
@@ -286,12 +235,6 @@ class L10nFr extends L10n {
 
   @override
   String get deliveryFee => 'Frais de livraison';
-
-  @override
-  String get total => 'Total';
-
-  @override
-  String get address => 'Adresse';
 
   @override
   String get cancelOrder => 'Annuler la commande';
@@ -322,4 +265,130 @@ class L10nFr extends L10n {
 
   @override
   String get error_not_found => 'Cette commande est introuvable.';
+
+  @override
+  String get tabHome => 'Accueil';
+
+  @override
+  String get tabOrders => 'Commandes';
+
+  @override
+  String get tabAccount => 'Compte';
+
+  @override
+  String get today => 'aujourd’hui';
+
+  @override
+  String get tomorrow => 'demain';
+
+  @override
+  String hourMorning(String hour) {
+    return '$hour';
+  }
+
+  @override
+  String hourNoon(String hour) {
+    return '$hour';
+  }
+
+  @override
+  String hourEvening(String hour) {
+    return '$hour';
+  }
+
+  @override
+  String hoursFromTo(String start, String end) {
+    return 'de $start à $end';
+  }
+
+  @override
+  String dayAndHours(String day, String hours) {
+    return '$day, $hours';
+  }
+
+  @override
+  String beforeHour(String day, String hour) {
+    return '$day avant $hour';
+  }
+
+  @override
+  String comingBack(String when) {
+    return 'Retour $when';
+  }
+
+  @override
+  String atHour(String day, String hour) {
+    return '$day à $hour';
+  }
+
+  @override
+  String get pickupFrom => 'Collecte à';
+
+  @override
+  String get homeTagline =>
+      'Nous collectons aujourd’hui et rendons propre demain.';
+
+  @override
+  String get nextWindow => 'Prochaine collecte';
+
+  @override
+  String get prices => 'Prix';
+
+  @override
+  String get perPiece => 'par pièce';
+
+  @override
+  String get ongoing => 'En cours';
+
+  @override
+  String get ordersSubtitle => 'Tout ce que vous nous avez confié';
+
+  @override
+  String get ordersEmpty => 'Vous ne nous avez encore rien confié.';
+
+  @override
+  String get showMore => 'Afficher plus';
+
+  @override
+  String get head_booked => 'Collecte réservée';
+
+  @override
+  String get head_pickup_en_route => 'Le livreur arrive';
+
+  @override
+  String get head_collected => 'Nous avons vos vêtements';
+
+  @override
+  String get head_washing => 'Vos vêtements sont au lavage';
+
+  @override
+  String get head_ready => 'Vos vêtements sont prêts';
+
+  @override
+  String get head_out_for_delivery => 'Vos vêtements arrivent';
+
+  @override
+  String get head_delivered => 'Commande livrée';
+
+  @override
+  String get head_cancelled => 'Commande annulée';
+
+  @override
+  String get pickupCodeHint =>
+      'Ne donnez ce code qu’en remettant les sacs au livreur.';
+
+  @override
+  String get step_picked_up => 'Collectée';
+
+  @override
+  String get step_counted => 'Pièces comptées';
+
+  @override
+  String get step_ready => 'Prête';
+
+  @override
+  String get step_delivered => 'Livraison';
+
+  @override
+  String get language => 'Langue';
 }

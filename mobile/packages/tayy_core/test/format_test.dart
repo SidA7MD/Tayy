@@ -28,4 +28,15 @@ void main() {
     expect(formatTime(at, AppLocale.fr), '16:20');
     expect(formatTime(at, AppLocale.ar), '4:20 م');
   });
+
+  test('hours are written as in the designs', () {
+    final four = DateTime.utc(2026, 12, 30, 16);
+    final half = DateTime.utc(2026, 12, 30, 0, 30);
+    expect(formatHour(four, AppLocale.ar), '4');
+    expect(formatHour(four, AppLocale.fr), '16h');
+    expect(formatHour(half, AppLocale.ar), '12:30');
+    expect(formatHour(half, AppLocale.fr), '0h30');
+    expect(formatDate(four, AppLocale.ar), '30 ديسمبر');
+    expect(formatMonth(four, AppLocale.fr), 'décembre');
+  });
 }

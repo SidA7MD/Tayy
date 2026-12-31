@@ -256,7 +256,7 @@ void main() {
       await openApp(tester, server, tokens: store);
       await tester.tap(find.text('Compte'));
       await tester.pumpAndSettle();
-      expect(find.text('Bonjour Mariem Ahmed'), findsOneWidget);
+      expect(find.text('Mariem Ahmed'), findsOneWidget);
 
       await tester.tap(find.text('Se déconnecter'));
       await tester.pumpAndSettle();

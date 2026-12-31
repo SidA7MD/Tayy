@@ -13,6 +13,11 @@ class OrdersRepository {
   Future<Home> home() async =>
       (await _session.api.getCustomerAccountApi().getHome()).data!;
 
+  /// Newest first. [cursor] comes from the page before.
+  Future<OrderSummaryPage> orders({String? cursor}) async =>
+      (await _session.api.getCustomerOrdersApi().listOrders(cursor: cursor))
+          .data!;
+
   Future<CustomerOrder> order(String id) async =>
       (await _session.api.getCustomerOrdersApi().getOrder(orderId: id)).data!;
 
