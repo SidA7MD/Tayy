@@ -7,6 +7,7 @@ using Tayy.Api.Infrastructure.Verify;
 using Tayy.Api.Modules.Catalog;
 using Tayy.Api.Modules.Customers;
 using Tayy.Api.Modules.Operations;
+using Tayy.Api.Modules.Orders;
 using Tayy.Api.Modules.Public;
 using Tayy.Api.Modules.SignIn;
 using Tayy.Api.Modules.Slots;
@@ -56,7 +57,7 @@ app.MapHealth();
 var v1 = app.MapGroup("/v1");
 v1.MapGroup("/public").MapZones().MapPublicConfig().MapCategories();
 v1.MapGroup("/auth").MapSignInCodes().MapSessions().MapAdminSignIn();
-v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount().MapAddresses().MapSlots().MapQuotes();
+v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount().MapAddresses().MapSlots().MapQuotes().MapCustomerOrders();
 v1.MapGroup("/admin").RequireAuthorization(AdminAuth.Policy).MapAdminZones();
 
 await app.RunAsync();

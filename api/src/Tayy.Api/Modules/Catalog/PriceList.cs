@@ -10,6 +10,20 @@ public sealed record PricedCategory(Guid Id, string Code, Name Name, string Icon
 /// <summary>The price list in force, with the kinds still on offer. An order copies these prices when it is placed.</summary>
 public sealed record PriceList(Guid? VersionId, IReadOnlyList<PricedCategory> Categories)
 {
+    private const int MostPieces = 500; // of one kind, as order_items allows
+
+    /// <summary>What is wrong with a list of pieces, as a field code, or null.</summary>
+    public string? Check(List<ItemInput>? items) =>
+        items is null || items.Any(i => i?.CategoryId is null || i.Quantity is null) ? "required"
+        : items.Any(i => i.Quantity is < 0 or > MostPieces) ? $"quantity:0-{MostPieces}"
+        : items.Any(i => Categories.All(c => c.Id != i.CategoryId)) ? "unknown_category"
+        : items.DistinctBy(i => i.CategoryId).Count() != items.Count ? "duplicate_category"
+        : null;
+
+    /// <summary>The checked pieces with their prices, without the kinds nobody chose.</summary>
+    public List<(PricedCategory Category, int Quantity)> Choose(List<ItemInput> items) =>
+        [.. items.Where(i => i.Quantity > 0).Select(i => (Categories.Single(c => c.Id == i.CategoryId), i.Quantity!.Value))];
+
     /// <summary>The latest list that has started. One dated later waits for its day.</summary>
     public static async Task<PriceList> InForceAsync(TayyDb db, DateTimeOffset now, CancellationToken cancellationToken)
     {
