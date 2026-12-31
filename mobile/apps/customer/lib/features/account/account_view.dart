@@ -9,7 +9,8 @@ import '../../providers.dart';
 import '../sign_in/sign_in_controller.dart';
 import '../start/start_views.dart';
 
-final customerProvider = FutureProvider<Customer>(
+/// Forgotten with the screen, so the next person who signs in never sees the last one.
+final customerProvider = FutureProvider.autoDispose<Customer>(
   (ref) async =>
       (await ref
               .read(sessionProvider)
@@ -19,7 +20,7 @@ final customerProvider = FutureProvider<Customer>(
           .data!,
 );
 
-/// Screen 15, الحساب, reduced to what phase 1 needs: who is signed in, and signing out.
+/// Screen 15, الحساب, reduced for now to who is signed in, the language and signing out.
 class AccountView extends ConsumerWidget {
   const AccountView({super.key});
 

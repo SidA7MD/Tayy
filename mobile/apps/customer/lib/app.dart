@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:tayy_ui/tayy_ui.dart';
 
 import 'features/account/account_view.dart';
+import 'features/home/home_view.dart';
+import 'features/orders/order_view.dart';
 import 'features/sign_in/sign_in_controller.dart';
 import 'features/sign_in/sign_in_views.dart';
 import 'features/start/start_views.dart';
@@ -26,7 +28,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const AccountView()),
+      GoRoute(path: '/', builder: (context, state) => const HomeView()),
+      GoRoute(
+        path: '/account',
+        builder: (context, state) => const AccountView(),
+      ),
+      GoRoute(
+        path: '/orders/:id',
+        builder: (context, state) =>
+            OrderView(orderId: state.pathParameters['id']!),
+      ),
       GoRoute(
         path: '/welcome',
         builder: (context, state) => const WelcomeView(),

@@ -351,6 +351,282 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'لا يوجد اتصال. تحقق من الإنترنت.'**
   String get error_offline;
+
+  /// No description provided for @account.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get account;
+
+  /// No description provided for @goodMorning.
+  ///
+  /// In ar, this message translates to:
+  /// **'صباح الخير، {name}'**
+  String goodMorning(String name);
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساء الخير، {name}'**
+  String goodEvening(String name);
+
+  /// No description provided for @yourOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتك الجارية'**
+  String get yourOrders;
+
+  /// No description provided for @nextWindow.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقرب موعد للاستلام'**
+  String get nextWindow;
+
+  /// No description provided for @noWindow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد موعد متاح الآن'**
+  String get noWindow;
+
+  /// No description provided for @windowOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day}، من {from} إلى {to}'**
+  String windowOn(String day, String from, String to);
+
+  /// No description provided for @prices.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسعار للقطعة'**
+  String get prices;
+
+  /// No description provided for @bagCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{كيس واحد} two{كيسان} few{{count} أكياس} many{{count} كيساً} other{{count} كيس}}'**
+  String bagCount(int count);
+
+  /// No description provided for @pieceCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{قطعة واحدة} two{قطعتان} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}'**
+  String pieceCount(int count);
+
+  /// No description provided for @status_booked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحجز'**
+  String get status_booked;
+
+  /// No description provided for @status_pickup_en_route.
+  ///
+  /// In ar, this message translates to:
+  /// **'السائق في الطريق'**
+  String get status_pickup_en_route;
+
+  /// No description provided for @status_collected.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الاستلام'**
+  String get status_collected;
+
+  /// No description provided for @status_washing.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الغسيل'**
+  String get status_washing;
+
+  /// No description provided for @status_ready.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز'**
+  String get status_ready;
+
+  /// No description provided for @status_out_for_delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الطريق إليك'**
+  String get status_out_for_delivery;
+
+  /// No description provided for @status_delivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسليم'**
+  String get status_delivered;
+
+  /// No description provided for @status_cancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملغى'**
+  String get status_cancelled;
+
+  /// No description provided for @status_on_hold.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعم يتابع طلبك'**
+  String get status_on_hold;
+
+  /// No description provided for @status_unknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المتابعة'**
+  String get status_unknown;
+
+  /// No description provided for @pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام'**
+  String get pickup;
+
+  /// No description provided for @returnBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم قبل {time}، {day}'**
+  String returnBefore(String time, String day);
+
+  /// No description provided for @pickupCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الاستلام'**
+  String get pickupCode;
+
+  /// No description provided for @pickupCodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعطه للسائق بعد إغلاق الأكياس'**
+  String get pickupCodeHint;
+
+  /// No description provided for @stages.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراحل'**
+  String get stages;
+
+  /// No description provided for @step_picked_up.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام'**
+  String get step_picked_up;
+
+  /// No description provided for @step_counted.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّ القطع'**
+  String get step_counted;
+
+  /// No description provided for @step_washing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغسيل'**
+  String get step_washing;
+
+  /// No description provided for @step_ready.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز'**
+  String get step_ready;
+
+  /// No description provided for @step_delivered.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم'**
+  String get step_delivered;
+
+  /// No description provided for @price.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر'**
+  String get price;
+
+  /// No description provided for @priceEstimate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدير'**
+  String get priceEstimate;
+
+  /// No description provided for @priceFinal.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر النهائي'**
+  String get priceFinal;
+
+  /// No description provided for @priceAfterCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحدَّد السعر بعد عدّ القطع'**
+  String get priceAfterCount;
+
+  /// No description provided for @deliveryFee.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسوم التوصيل'**
+  String get deliveryFee;
+
+  /// No description provided for @total.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع'**
+  String get total;
+
+  /// No description provided for @address.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get address;
+
+  /// No description provided for @cancelOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الطلب'**
+  String get cancelOrder;
+
+  /// No description provided for @cancelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لماذا تلغي طلبك {code}؟'**
+  String cancelTitle(String code);
+
+  /// No description provided for @cancel_changed_mind.
+  ///
+  /// In ar, this message translates to:
+  /// **'غيّرت رأيي'**
+  String get cancel_changed_mind;
+
+  /// No description provided for @cancel_wrong_time.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد لا يناسبني'**
+  String get cancel_wrong_time;
+
+  /// No description provided for @cancel_wrong_address.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان غير صحيح'**
+  String get cancel_wrong_address;
+
+  /// No description provided for @cancel_other.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب آخر'**
+  String get cancel_other;
+
+  /// No description provided for @keepOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاحتفاظ بالطلب'**
+  String get keepOrder;
+
+  /// No description provided for @error_order_locked.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد بالإمكان إلغاء الطلب هنا. تواصل مع الدعم.'**
+  String get error_order_locked;
+
+  /// No description provided for @error_not_found.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نجد هذا الطلب.'**
+  String get error_not_found;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

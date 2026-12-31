@@ -77,5 +77,109 @@
   "error_signup_token_invalid": "انتهت المهلة. ابدأ من جديد.",
   "error_terms_outdated": "تغيّرت الشروط. أعد فتح التطبيق.",
   "error_validation_failed": "تحقق من المعلومات.",
-  "error_offline": "لا يوجد اتصال. تحقق من الإنترنت."
+  "error_offline": "لا يوجد اتصال. تحقق من الإنترنت.",
+  "account": "الحساب",
+  "goodMorning": "صباح الخير، {name}",
+  "@goodMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goodEvening": "مساء الخير، {name}",
+  "@goodEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourOrders": "طلباتك الجارية",
+  "nextWindow": "أقرب موعد للاستلام",
+  "noWindow": "لا يوجد موعد متاح الآن",
+  "windowOn": "{day}، من {from} إلى {to}",
+  "@windowOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "prices": "الأسعار للقطعة",
+  "bagCount": "{count, plural, one{كيس واحد} two{كيسان} few{{count} أكياس} many{{count} كيساً} other{{count} كيس}}",
+  "@bagCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pieceCount": "{count, plural, one{قطعة واحدة} two{قطعتان} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}",
+  "@pieceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "status_booked": "تم الحجز",
+  "status_pickup_en_route": "السائق في الطريق",
+  "status_collected": "تم الاستلام",
+  "status_washing": "في الغسيل",
+  "status_ready": "جاهز",
+  "status_out_for_delivery": "في الطريق إليك",
+  "status_delivered": "تم التسليم",
+  "status_cancelled": "ملغى",
+  "status_on_hold": "الدعم يتابع طلبك",
+  "status_unknown": "قيد المتابعة",
+  "pickup": "الاستلام",
+  "returnBefore": "التسليم قبل {time}، {day}",
+  "@returnBefore": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupCode": "رمز الاستلام",
+  "pickupCodeHint": "أعطه للسائق بعد إغلاق الأكياس",
+  "stages": "المراحل",
+  "step_picked_up": "الاستلام",
+  "step_counted": "عدّ القطع",
+  "step_washing": "الغسيل",
+  "step_ready": "جاهز",
+  "step_delivered": "التسليم",
+  "price": "السعر",
+  "priceEstimate": "تقدير",
+  "priceFinal": "السعر النهائي",
+  "priceAfterCount": "يُحدَّد السعر بعد عدّ القطع",
+  "deliveryFee": "رسوم التوصيل",
+  "total": "المجموع",
+  "address": "العنوان",
+  "cancelOrder": "إلغاء الطلب",
+  "cancelTitle": "لماذا تلغي طلبك {code}؟",
+  "@cancelTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel_changed_mind": "غيّرت رأيي",
+  "cancel_wrong_time": "الموعد لا يناسبني",
+  "cancel_wrong_address": "العنوان غير صحيح",
+  "cancel_other": "سبب آخر",
+  "keepOrder": "الاحتفاظ بالطلب",
+  "error_order_locked": "لم يعد بالإمكان إلغاء الطلب هنا. تواصل مع الدعم.",
+  "error_not_found": "لم نجد هذا الطلب."
 }
