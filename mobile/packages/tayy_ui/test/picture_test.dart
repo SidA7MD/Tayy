@@ -1,8 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tayy_ui/tayy_ui.dart';
 
 /// Every component once, in French and Arabic, at normal text size and at 1.3 (docs/05-mobile.md, "Picture").
-/// Update the pictures on purpose with: flutter test --update-goldens
+/// To change a picture on purpose: run CI, take the picture it uploads, and put it in test/goldens.
 void main() {
   const texts = {
     'fr': (
@@ -100,12 +102,16 @@ void main() {
           ),
         );
 
-        await expectLater(
-          find.byType(Scaffold),
-          matchesGoldenFile('goldens/components_${language}_$scale.png'),
-        );
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
+        if (Platform.isLinux) {
+          await expectLater(
+            find.byType(Scaffold),
+            matchesGoldenFile('goldens/components_${language}_$scale.png'),
+          );
+        } else {
+          markTestSkipped('Pictures are compared on Linux only, as in CI.');
+        }
       });
     }
   }
