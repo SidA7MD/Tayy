@@ -3,7 +3,7 @@ import 'package:tayy_api/session/session.dart';
 
 import 'fakes.dart';
 
-/// Tasks 2.6 and 2.9: the home screen, one order, and cancelling it.
+/// Tasks 2.6 and 2.9: the home screen, the orders, one order, and cancelling it.
 void main() {
   late FakeServer server;
 
@@ -111,22 +111,94 @@ void main() {
   ) async {
     await openApp(tester, server, tokens: signedIn());
 
-    expect(find.textContaining('TY-2482'), findsOneWidget);
+    expect(find.text('Bonjour, Mariem'), findsOneWidget);
+    expect(find.text('2 sacs · 19 pièces'), findsOneWidget);
+    expect(find.textContaining('demain avant 19h'), findsOneWidget);
     expect(find.text('Réservée'), findsOneWidget);
-    expect(find.textContaining('2 sacs'), findsOneWidget);
-    expect(find.textContaining('de 16:00 à 18:00'), findsOneWidget);
+    expect(find.text('Aujourd’hui, de 16h à 18h'), findsOneWidget);
     expect(find.text('Boubou'), findsOneWidget);
     expect(find.text('52\u00a0MRU'), findsOneWidget);
   });
 
-  testWidgets('home speaks Arabic, with its own plural for two bags', (
-    tester,
-  ) async {
+  testWidgets('home speaks Arabic as in the designs', (tester) async {
     await openApp(tester, server, language: 'ar', tokens: signedIn());
 
-    expect(find.text('تم الحجز'), findsOneWidget);
-    expect(find.textContaining('كيسان'), findsOneWidget);
-    expect(find.text('دراعة'), findsOneWidget);
+    expect(find.text('اليوم، من 4 إلى 6 مساءً'), findsOneWidget);
+    expect(find.text('كيسان · 19 قطعة'), findsOneWidget);
+    expect(find.textContaining('غداً قبل 7 مساءً'), findsOneWidget);
+  });
+
+  testWidgets('the evening greeting starts at noon', (tester) async {
+    await openApp(
+      tester,
+      server,
+      tokens: signedIn(),
+      now: DateTime.utc(2026, 12, 31, 12),
+    );
+
+    expect(find.text('Bonsoir, Mariem'), findsOneWidget);
+  });
+
+  testWidgets('the orders tab groups by month and loads the next page', (
+    tester,
+  ) async {
+    Map<String, Object?> old(String code, String placedAt) => {
+      ...summary,
+      'id': code,
+      'code': code,
+      'status': 'delivered',
+      'placedAt': placedAt,
+    };
+    server.on(
+      'GET',
+      '/customer/orders',
+      (request) => request.queryParameters['cursor'] == '2400'
+          ? (
+              200,
+              {
+                'items': [old('TY-2300', '2026-11-24T10:00:00Z')],
+                'nextCursor': null,
+              },
+            )
+          : (
+              200,
+              {
+                'items': [summary, old('TY-2400', '2026-12-18T10:00:00Z')],
+                'nextCursor': '2400',
+              },
+            ),
+    );
+    await openApp(tester, server, tokens: signedIn());
+    await tester.tap(find.text('Commandes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('En cours'), findsOneWidget);
+    expect(find.text('Décembre'), findsOneWidget);
+    expect(find.textContaining('18 décembre'), findsOneWidget);
+    expect(find.text('Novembre'), findsNothing);
+
+    await tester.ensureVisible(find.text('Afficher plus'));
+    await tester.tap(find.text('Afficher plus'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Novembre'), findsOneWidget);
+    expect(find.text('Afficher plus'), findsNothing);
+  });
+
+  testWidgets('an order being washed shows its stages', (tester) async {
+    server.on(
+      'GET',
+      '/customer/orders/o1',
+      (_) => (200, order(status: 'washing', actions: const [])),
+    );
+    await openApp(tester, server, tokens: signedIn());
+    await tester.tap(find.textContaining('TY-2482'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vos vêtements sont au lavage'), findsOneWidget);
+    expect(find.text('Retour demain avant 19h'), findsOneWidget);
+    expect(find.text('Lavage'), findsOneWidget);
+    expect(find.text('Annuler la commande'), findsNothing);
   });
 
   testWidgets('when home cannot load, it offers to try again', (tester) async {
@@ -156,7 +228,7 @@ void main() {
 
     expect(find.textContaining('4196'), findsOneWidget);
     expect(find.text('638\u00a0MRU'), findsOneWidget);
-    expect(find.text('Teyarett, îlot B'), findsOneWidget);
+    expect(find.textContaining('Teyarett, îlot B'), findsOneWidget);
   });
 
   testWidgets('cancelling asks why, sends a key, and shows the answer', (
@@ -178,7 +250,7 @@ void main() {
 
     final sent = server.seen.singleWhere((r) => r.path.endsWith('/cancel'));
     expect(sent.headers['Idempotency-Key'], isNotEmpty);
-    expect(find.text('Annulée'), findsOneWidget);
+    expect(find.text('Commande annulée'), findsOneWidget);
     expect(find.text('Annuler la commande'), findsNothing);
   });
 

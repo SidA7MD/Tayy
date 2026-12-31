@@ -29,3 +29,6 @@ class LocaleNotifier extends Notifier<Locale> {
 final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
   LocaleNotifier.new,
 );
+
+/// Now, replaced in tests.
+final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);

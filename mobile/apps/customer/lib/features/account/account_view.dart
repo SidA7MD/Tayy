@@ -6,6 +6,7 @@ import 'package:tayy_ui/tayy_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
+import '../../words.dart';
 import '../sign_in/sign_in_controller.dart';
 import '../start/start_views.dart';
 
@@ -20,57 +21,68 @@ final customerProvider = FutureProvider.autoDispose<Customer>(
           .data!,
 );
 
-/// Screen 15, الحساب, reduced for now to who is signed in, the language and signing out.
+/// Screen 15, الحساب. Addresses, payment and notifications join it with the operations behind them.
 class AccountView extends ConsumerWidget {
   const AccountView({super.key});
 
   Future<void> _signOut(WidgetRef ref) async {
+    final signedIn = ref.read(signedInProvider.notifier);
     await ref.read(sessionProvider).end();
-    ref.read(signedInProvider.notifier).set(false);
+    signedIn.set(false);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
-    final language = ref.watch(localeProvider).languageCode;
     return switch (ref.watch(customerProvider)) {
-      AsyncData(value: final me) => Scaffold(
-        appBar: AppBar(
-          backgroundColor: TayyColors.page,
-          elevation: 0,
-          actions: [
-            TextButton(
-              onPressed: ref.read(localeProvider.notifier).toggle,
-              child: Text(t.otherLanguage, style: TayyText.name),
+      AsyncValue(value: final me?) => TayyScreen(
+        header: Row(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: TayyColors.amber, width: 1.5),
+              ),
+              child: Text(
+                me.fullName.characters.first,
+                style: tayyText(22, FontWeight.w600, color: TayyColors.amber),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: TayyHeader(
+                title: me.fullName,
+                subtitle: formatPhone(me.phone),
+              ),
             ),
           ],
         ),
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsetsDirectional.all(24),
-            children: [
-              Text(t.hello(me.fullName), style: TayyText.title),
-              const SizedBox(height: 16),
-              TayyCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(formatPhone(me.phone), style: TayyText.name),
-                    const SizedBox(height: 4),
-                    Text(
-                      language == 'ar' ? me.zone.name.ar : me.zone.name.fr,
-                      style: TayyText.second,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 32),
-              TayyButton.outline(
-                label: t.signOut,
-                onPressed: () => _signOut(ref),
-              ),
-            ],
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TayyRow(
+              icon: Icons.location_on_outlined,
+              tone: BadgeTone.orange,
+              title: t.district,
+              second: nameOf(t, me.zone.name),
+            ),
+            const SizedBox(height: 10),
+            TayyRow(
+              icon: Icons.language,
+              tone: BadgeTone.blue,
+              title: t.language,
+              trailing: Text(t.otherLanguage, style: TayyText.name),
+              onTap: ref.read(localeProvider.notifier).toggle,
+            ),
+            const SizedBox(height: 32),
+            TayyButton.outline(
+              label: t.signOut,
+              onPressed: () => _signOut(ref),
+            ),
+          ],
         ),
       ),
       AsyncError(:final error) => MessageScreen(

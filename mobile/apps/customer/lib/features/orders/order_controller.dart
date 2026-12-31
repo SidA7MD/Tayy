@@ -4,6 +4,7 @@ import 'package:tayy_api/tayy_api.dart';
 import 'package:tayy_core/tayy_core.dart';
 
 import '../home/home_controller.dart';
+import 'orders_controller.dart';
 import 'orders_repository.dart';
 
 /// One order on screen.
@@ -29,7 +30,9 @@ class OrderController extends AsyncNotifier<CustomerOrder> {
           );
       if (!ref.mounted) return null;
       state = AsyncData(cancelled);
-      ref.invalidate(homeProvider);
+      ref
+        ..invalidate(homeProvider)
+        ..invalidate(ordersProvider);
       return null;
     } catch (error) {
       return ApiProblem.from(error).code;

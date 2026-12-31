@@ -25,12 +25,47 @@ AppLocale localeOf(L10n t) =>
 
 String nameOf(L10n t, Name name) => t.localeName == 'fr' ? name.fr : name.ar;
 
-/// A pickup window: the day, then its hours.
-String windowOf(L10n t, Slot slot) => t.windowOn(
-  formatDay(slot.from, localeOf(t)),
-  formatTime(slot.from, localeOf(t)),
-  formatTime(slot.to, localeOf(t)),
+/// The hour with its part of the day in Arabic, as in the designs: 2 is noon time, 4 is evening.
+String hourOf(L10n t, DateTime at) {
+  final hour = formatHour(at, localeOf(t));
+  final minutes = at.toUtc().hour * 60 + at.toUtc().minute;
+  if (minutes < 12 * 60) return t.hourMorning(hour);
+  return minutes <= 14 * 60 ? t.hourNoon(hour) : t.hourEvening(hour);
+}
+
+/// Today, tomorrow, or the weekday and the date. Nouakchott is UTC+0 all year.
+String dayOf(L10n t, DateTime at, DateTime now) {
+  DateTime midnight(DateTime d) {
+    final utc = d.toUtc();
+    return DateTime.utc(utc.year, utc.month, utc.day);
+  }
+
+  return switch (midnight(at).difference(midnight(now)).inDays) {
+    0 => t.today,
+    1 => t.tomorrow,
+    _ => formatDay(at, localeOf(t)),
+  };
+}
+
+/// French sentences start with a capital; Arabic has none.
+String sentence(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+/// "Today, from 4 to 6 in the evening".
+String windowOf(L10n t, Slot slot, DateTime now) => sentence(
+  t.dayAndHours(
+    dayOf(t, slot.from, now),
+    t.hoursFromTo(formatHour(slot.from, localeOf(t)), hourOf(t, slot.to)),
+  ),
 );
+
+/// "tomorrow before 7 in the evening".
+String beforeOf(L10n t, DateTime at, DateTime now) =>
+    t.beforeHour(dayOf(t, at, now), hourOf(t, at));
+
+/// "2 bags · 19 pieces".
+String loadOf(L10n t, int bags, int? pieces) =>
+    [t.bagCount(bags), if (pieces != null) t.pieceCount(pieces)].join(' · ');
 
 /// What the customer calls a state (docs/02-product.md, "What each app calls a state"), and its color.
 /// A state newer than this app gets a neutral word.
@@ -48,3 +83,18 @@ String windowOf(L10n t, Slot slot) => t.windowOn(
     _ => (t.status_unknown, BadgeTone.amber),
   };
 }
+
+/// The title of an order's own screen.
+String headlineOf(L10n t, String status, {required bool onHold}) => onHold
+    ? t.status_on_hold
+    : switch (status) {
+        'placed' || 'dispatched' => t.head_booked,
+        'pickup_en_route' => t.head_pickup_en_route,
+        'picked_up' || 'at_laundry' => t.head_collected,
+        'washing' => t.head_washing,
+        'ready' => t.head_ready,
+        'out_for_delivery' => t.head_out_for_delivery,
+        'delivered' => t.head_delivered,
+        'cancelled' => t.head_cancelled,
+        _ => t.status_unknown,
+      };

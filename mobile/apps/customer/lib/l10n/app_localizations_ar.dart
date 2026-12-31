@@ -114,11 +114,6 @@ class L10nAr extends L10n {
   String get newPhoneSignUp => 'هذا الرقم ليس لديه حساب بعد. أكمل إنشاء حسابك.';
 
   @override
-  String hello(String name) {
-    return 'مرحباً $name';
-  }
-
-  @override
   String get signOut => 'تسجيل الخروج';
 
   @override
@@ -150,9 +145,6 @@ class L10nAr extends L10n {
   String get error_offline => 'لا يوجد اتصال. تحقق من الإنترنت.';
 
   @override
-  String get account => 'الحساب';
-
-  @override
   String goodMorning(String name) {
     return 'صباح الخير، $name';
   }
@@ -163,21 +155,7 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get yourOrders => 'طلباتك الجارية';
-
-  @override
-  String get nextWindow => 'أقرب موعد للاستلام';
-
-  @override
   String get noWindow => 'لا يوجد موعد متاح الآن';
-
-  @override
-  String windowOn(String day, String from, String to) {
-    return '$day، من $from إلى $to';
-  }
-
-  @override
-  String get prices => 'الأسعار للقطعة';
 
   @override
   String bagCount(int count) {
@@ -238,39 +216,10 @@ class L10nAr extends L10n {
   String get status_unknown => 'قيد المتابعة';
 
   @override
-  String get pickup => 'الاستلام';
-
-  @override
-  String returnBefore(String time, String day) {
-    return 'التسليم قبل $time، $day';
-  }
-
-  @override
   String get pickupCode => 'رمز الاستلام';
 
   @override
-  String get pickupCodeHint => 'أعطه للسائق بعد إغلاق الأكياس';
-
-  @override
-  String get stages => 'المراحل';
-
-  @override
-  String get step_picked_up => 'الاستلام';
-
-  @override
-  String get step_counted => 'عدّ القطع';
-
-  @override
   String get step_washing => 'الغسيل';
-
-  @override
-  String get step_ready => 'جاهز';
-
-  @override
-  String get step_delivered => 'التسليم';
-
-  @override
-  String get price => 'السعر';
 
   @override
   String get priceEstimate => 'تقدير';
@@ -283,12 +232,6 @@ class L10nAr extends L10n {
 
   @override
   String get deliveryFee => 'رسوم التوصيل';
-
-  @override
-  String get total => 'المجموع';
-
-  @override
-  String get address => 'العنوان';
 
   @override
   String get cancelOrder => 'إلغاء الطلب';
@@ -319,4 +262,128 @@ class L10nAr extends L10n {
 
   @override
   String get error_not_found => 'لم نجد هذا الطلب.';
+
+  @override
+  String get tabHome => 'الرئيسية';
+
+  @override
+  String get tabOrders => 'طلباتي';
+
+  @override
+  String get tabAccount => 'حسابي';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get tomorrow => 'غداً';
+
+  @override
+  String hourMorning(String hour) {
+    return '$hour صباحاً';
+  }
+
+  @override
+  String hourNoon(String hour) {
+    return '$hour ظهراً';
+  }
+
+  @override
+  String hourEvening(String hour) {
+    return '$hour مساءً';
+  }
+
+  @override
+  String hoursFromTo(String start, String end) {
+    return 'من $start إلى $end';
+  }
+
+  @override
+  String dayAndHours(String day, String hours) {
+    return '$day، $hours';
+  }
+
+  @override
+  String beforeHour(String day, String hour) {
+    return '$day قبل $hour';
+  }
+
+  @override
+  String comingBack(String when) {
+    return 'ستصلك $when';
+  }
+
+  @override
+  String atHour(String day, String hour) {
+    return '$day، $hour';
+  }
+
+  @override
+  String get pickupFrom => 'الاستلام من';
+
+  @override
+  String get homeTagline => 'نأخذ ملابسك اليوم ونعيدها نظيفة غداً.';
+
+  @override
+  String get nextWindow => 'أقرب موعد للاستلام';
+
+  @override
+  String get prices => 'الأسعار';
+
+  @override
+  String get perPiece => 'للقطعة الواحدة';
+
+  @override
+  String get ongoing => 'جارية الآن';
+
+  @override
+  String get ordersSubtitle => 'كل ما أرسلته إلينا';
+
+  @override
+  String get ordersEmpty => 'لم ترسل إلينا شيئاً بعد.';
+
+  @override
+  String get showMore => 'عرض المزيد';
+
+  @override
+  String get head_booked => 'تم حجز الاستلام';
+
+  @override
+  String get head_pickup_en_route => 'السائق في الطريق';
+
+  @override
+  String get head_collected => 'استلمنا ملابسك';
+
+  @override
+  String get head_washing => 'ملابسك في الغسيل';
+
+  @override
+  String get head_ready => 'ملابسك جاهزة';
+
+  @override
+  String get head_out_for_delivery => 'ملابسك في الطريق';
+
+  @override
+  String get head_delivered => 'تم التسليم';
+
+  @override
+  String get head_cancelled => 'أُلغي الطلب';
+
+  @override
+  String get pickupCodeHint => 'لا تعطِ الرمز إلا عند تسليم الأكياس للسائق.';
+
+  @override
+  String get step_picked_up => 'تم الاستلام';
+
+  @override
+  String get step_counted => 'تم عدّ القطع';
+
+  @override
+  String get step_ready => 'جاهز';
+
+  @override
+  String get step_delivered => 'التوصيل';
+
+  @override
+  String get language => 'اللغة';
 }
