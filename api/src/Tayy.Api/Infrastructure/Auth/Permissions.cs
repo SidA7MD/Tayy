@@ -22,6 +22,13 @@ public static class Permissions
     public const string TeamManage = "team.manage";
     public const string SettingsManage = "settings.manage";
 
+    /// <summary>Names the one permission an admin operation needs. Without it: 403 forbidden.</summary>
+    public static TBuilder RequirePermission<TBuilder>(this TBuilder builder, string permission)
+        where TBuilder : IEndpointConventionBuilder =>
+        builder.RequireAuthorization(policy => policy
+            .AddAuthenticationSchemes(AdminAuth.Scheme)
+            .RequireClaim("permission", permission));
+
     private static readonly string[] Everyone = [OrdersRead, CustomersRead];
 
     public static readonly IReadOnlyDictionary<string, string[]> OfRole = new Dictionary<string, string[]>
