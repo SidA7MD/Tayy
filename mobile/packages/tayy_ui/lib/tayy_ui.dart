@@ -1,4 +1,10 @@
 /// Tayy colors, type, buttons, cards, steppers and badges.
 ///
-/// The only package that uses Material widgets directly.
+/// The only package that imports Material: apps import this one, so when Material moves, only this package changes.
 library;
+
+export 'package:material_ui/material_ui.dart';
+
+export 'src/colors.dart';
+export 'src/theme.dart';
+export 'src/widgets.dart';

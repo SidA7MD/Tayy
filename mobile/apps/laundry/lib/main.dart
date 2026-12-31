@@ -1,16 +1,21 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:tayy_ui/tayy_ui.dart';
 
 void main() {
-  runApp(const MainApp());
+  runApp(const TayyApp());
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+/// The laundry app. Its screens arrive with their tasks; for now it shows that the Tayy theme and font load.
+class TayyApp extends StatelessWidget {
+  const TayyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+    return MaterialApp(
+      title: 'Tayy',
+      theme: tayyTheme(),
+      home: Scaffold(
+        body: Center(child: Text('طيّ · Tayy', style: TayyText.title)),
+      ),
     );
   }
 }
