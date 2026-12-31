@@ -220,7 +220,7 @@
     "area:infra"
    ],
    "title": "Staging server, deploy on merge, nightly backup",
-   "done": "A merge to `main` is live on staging in under 10 minutes. A backup from last night was restored."
+   "done": "A merge to `develop` is live on staging in under 10 minutes. A backup from last night was restored."
   },
   {
    "id": "1.9",

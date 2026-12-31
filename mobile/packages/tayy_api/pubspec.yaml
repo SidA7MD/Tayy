@@ -8,13 +8,19 @@ environment:
   flutter: ">=1.17.0"
 
 dependencies:
+  copy_with_extension: ^18.0.1
+  dio: ^5.12.0
   flutter:
     sdk: flutter
+  json_annotation: ^4.12.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  build_runner: ^2.17.2
+  json_serializable: ^6.15.2
+  copy_with_extension_gen: ^18.0.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

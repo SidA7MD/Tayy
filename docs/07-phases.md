@@ -40,7 +40,7 @@ The same 85 tasks are in `docs/backlog.json`, and become GitHub issues with one 
 - [ ] **Customer sign-in by code** (api). ChinqIT in staging, a fixed code on your computer. Limits on phone and address are tested.
 - [ ] **Admin sign-in with password and authenticator** (api). Cookie is HttpOnly and Strict, writes need the CSRF header, five failures lock for 15 minutes.
 - [ ] **Rotating refresh tokens** (api). Using an old refresh token signs that device out.
-- [ ] **Staging server, deploy on merge, nightly backup** (infra). A merge to `main` is live on staging in under 10 minutes. A backup from last night was restored.
+- [ ] **Staging server, deploy on merge, nightly backup** (infra). A merge to `develop` is live on staging in under 10 minutes. A backup from last night was restored.
 - [ ] **Admin shell** (web). Sidebar, header, French and Arabic switch, right to left, sign-in and permission guard.
 - [ ] **Flutter workspace and Tayy design package** (mobile). Buttons, cards, steppers, badges and fields match the designs, with picture tests in Arabic and French.
 - [ ] **Customer: welcome, sign-in, sign-up, sign out** (mobile). Everything works on staging, with the code filled in by itself on Android.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepares the GitHub repository for one person: settings, labels, milestones, issues, rules.
+# Prepares the GitHub repository for one person: settings, develop, labels, milestones, issues, rules.
 # Needs: gh (signed in as you) and jq. Safe to run again: it skips what already exists.
 # Usage: scripts/setup-github.sh owner/tayy
 set -euo pipefail
@@ -7,10 +7,16 @@ repo=${1:?usage: scripts/setup-github.sh owner/repo}
 here=$(cd "$(dirname "$0")/.." && pwd)
 backlog=$here/docs/backlog.json
 
-echo "1/5 settings: squash only, clean messages, delete merged branches"
-gh api --silent -X PATCH "repos/$repo" \
-  -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
+echo "1/5 settings: develop by default, squash into it, merge commits for releases, clean messages"
+if ! gh api --silent "repos/$repo/branches/develop" 2>/dev/null; then
+  gh api --silent "repos/$repo/git/refs" -f ref=refs/heads/develop \
+    -f sha="$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)"
+  echo "  + develop"
+fi
+gh api --silent -X PATCH "repos/$repo" -f default_branch=develop \
+  -F allow_squash_merge=true -F allow_merge_commit=true -F allow_rebase_merge=false \
   -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=BLANK \
+  -f merge_commit_title=PR_TITLE -f merge_commit_message=BLANK \
   -F delete_branch_on_merge=true -F has_wiki=false
 gh api --silent -X PATCH "repos/$repo" -F allow_auto_merge=true 2>/dev/null || echo "  auto-merge is not available on your plan, which is fine"
 
@@ -49,24 +55,36 @@ while IFS=$'\t' read -r title milestone labels finish id; do
   fi
 done
 
-echo "5/5 rules on main (a private repository needs GitHub Pro)"
-if gh api "repos/$repo/rulesets" --jq '.[].name' 2>/dev/null | grep -Fxq main; then
-  echo "  already there"
-elif gh api --silent "repos/$repo/rulesets" --input - <<'JSON'
-{ "name": "main", "target": "branch", "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+echo "5/5 rules on develop and main (a private repository needs GitHub Pro)"
+# Both: pull request with 0 approvals, gate green, no force push, no deletion.
+# develop takes squash merges and keeps a straight line; main takes merge commits from develop.
+rules() { # branch, merge method, "linear" or not
+  local linear=''
+  if [ "$3" = linear ]; then linear='{ "type": "required_linear_history" },'; fi
+  cat <<JSON
+{ "name": "$1", "target": "branch", "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["refs/heads/$1"], "exclude": [] } },
   "rules": [
     { "type": "deletion" },
     { "type": "non_fast_forward" },
-    { "type": "required_linear_history" },
+    $linear
     { "type": "pull_request", "parameters": {
         "required_approving_review_count": 0, "dismiss_stale_reviews_on_push": false,
         "require_code_owner_review": false, "require_last_push_approval": false,
-        "required_review_thread_resolution": false, "allowed_merge_methods": ["squash"] } },
+        "required_review_thread_resolution": false, "allowed_merge_methods": ["$2"] } },
     { "type": "required_status_checks", "parameters": {
         "strict_required_status_checks_policy": false,
         "required_status_checks": [{ "context": "gate" }] } } ] }
 JSON
-then echo "  done"
-else echo "  GitHub refused: not available on your plan. The local hooks still protect main."
-fi
+}
+have=$(gh api "repos/$repo/rulesets" --jq '.[].name' 2>/dev/null || true)
+for spec in "develop squash linear" "main merge any"; do
+  read -r branch method line <<<"$spec"
+  if grep -Fxq "$branch" <<<"$have"; then
+    echo "  $branch: already there"
+  elif rules "$branch" "$method" "$line" | gh api --silent "repos/$repo/rulesets" --input - 2>/dev/null; then
+    echo "  $branch: done"
+  else
+    echo "  $branch: GitHub refused, not available on your plan. The local hooks still protect it."
+  fi
+done
