@@ -91,7 +91,7 @@ public sealed class CatalogTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     {
         await AssertWrong(new { }, "required");
         await AssertWrong(new { items = new[] { new { categoryId = Boubou } } }, "required");
-        await AssertWrong(Items((Boubou, -1)), "quantity:0-1000");
+        await AssertWrong(Items((Boubou, -1)), "quantity:0-500");
         await AssertWrong(Items((Guid.NewGuid(), 1)), "unknown_category");
         await AssertWrong(Items((Boubou, 1), (Boubou, 2)), "duplicate_category");
     }

@@ -59,18 +59,30 @@ public static class OrderMoves
                 break;
         }
 
+        AddLine(db, order, from, actor, now, data);
+        return true;
+    }
+
+    /// <summary>Adds a new order with the first line of its history.</summary>
+    public static void Place(TayyDb db, Order order, Actor actor, DateTimeOffset now)
+    {
+        order.Status = OrderStatus.Placed;
+        order.PlacedAt = now.UtcDateTime;
+        db.Orders.Add(order);
+        AddLine(db, order, from: null, actor, now, data: null);
+    }
+
+    private static void AddLine(TayyDb db, Order order, string? from, Actor actor, DateTimeOffset now, object? data) =>
         db.OrderEvents.Add(new OrderEvent
         {
             Id = Guid.CreateVersion7(now),
             OrderId = order.Id,
-            Type = to,
+            Type = order.Status,
             FromStatus = from,
-            ToStatus = to,
+            ToStatus = order.Status,
             ActorId = actor.UserId,
             ActorKind = actor.Kind,
             Data = data is null ? "{}" : JsonSerializer.Serialize(data, JsonSerializerOptions.Web),
-            CreatedAt = at,
+            CreatedAt = now.UtcDateTime,
         });
-        return true;
-    }
 }

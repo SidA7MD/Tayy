@@ -21,6 +21,10 @@ public static class SlotEndpoints
         return customerApi;
     }
 
+    /// <summary>The same rule as the query below, for a window already read.</summary>
+    internal static string StateOf(Infrastructure.Database.Entities.Slot slot, DateTimeOffset now) =>
+        slot.BookableUntil <= now.UtcDateTime ? "past" : slot.IsClosed ? "closed" : slot.Reserved >= slot.Capacity ? "full" : "open";
+
     private static async Task<Ok<List<SlotDay>>> ListSlots(TayyDb db, TimeProvider time, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow().UtcDateTime;

@@ -26,8 +26,6 @@ public sealed record Price(
 /// <summary>listCategories, before sign-in, and quote, the live estimate of step 1 of booking.</summary>
 public static class CatalogEndpoints
 {
-    private const int MostPieces = 1000;
-
     public static RouteGroupBuilder MapCategories(this RouteGroupBuilder publicApi)
     {
         publicApi.MapGet("/categories", ListCategories).WithName("listCategories");
@@ -52,24 +50,18 @@ public static class CatalogEndpoints
         QuoteInput body, TayyDb db, TimeProvider time, CancellationToken cancellationToken)
     {
         var list = await PriceList.InForceAsync(db, time.GetUtcNow(), cancellationToken);
-        var known = list.Categories.ToDictionary(c => c.Id);
-        string? wrong =
-            body.Items is null || body.Items.Any(i => i?.CategoryId is null || i.Quantity is null) ? "required"
-            : body.Items.Any(i => i.Quantity is < 0 or > MostPieces) ? $"quantity:0-{MostPieces}"
-            : body.Items.Any(i => !known.ContainsKey(i.CategoryId!.Value)) ? "unknown_category"
-            : body.Items.DistinctBy(i => i.CategoryId).Count() != body.Items.Count ? "duplicate_category"
-            : null;
+        var wrong = list.Check(body.Items);
         if (wrong is not null)
         {
             return Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong",
                 new Dictionary<string, string[]> { ["items"] = [wrong] });
         }
 
-        var chosen = body.Items!.Where(i => i.Quantity > 0).Select(i => (Category: known[i.CategoryId!.Value], Quantity: i.Quantity!.Value)).ToList();
+        var chosen = list.Choose(body.Items!);
         var settings = await SettingValues.LoadAsync(db, cancellationToken);
         var price = PriceCalculator.Calculate(
             [.. chosen.Select(c => new PricedPieces(c.Quantity, c.Category.CustomerPrice, c.Category.LaundryPrice))],
-            new DeliveryTerms(settings.Read("deliveryFee", 0), settings.Read<int?>("freeDeliveryFrom", null)));
+            settings.Delivery);
 
         // Neither the laundry's amount nor the margin leaves here.
         return TypedResults.Ok(new Price(

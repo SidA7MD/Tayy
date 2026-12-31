@@ -170,14 +170,17 @@ public static class AddressEndpoints
         return TypedResults.NoContent();
     }
 
-    private static IQueryable<Row> Mine(TayyDb db, Guid customerId) =>
+    internal static IQueryable<Row> Mine(TayyDb db, Guid customerId) =>
         db.Addresses.Where(a => a.CustomerId == customerId && a.DeletedAt == null);
 
     private static Task<Address> Read(TayyDb db, Guid addressId, CancellationToken cancellationToken) =>
         db.Addresses.AsNoTracking().Where(a => a.Id == addressId).Select(ToContract).SingleAsync(cancellationToken);
 
-    /// <summary>Changes to one customer's addresses wait for each other, so two phones never leave two defaults or none.</summary>
-    private static async Task<bool> LockCustomer(TayyDb db, Guid customerId, CancellationToken cancellationToken)
+    /// <summary>
+    /// Changes to one customer's addresses and bookings wait for each other, inside the caller's transaction: two phones never
+    /// leave two defaults, or a fourth open order. False when the account is not active.
+    /// </summary>
+    internal static async Task<bool> LockCustomer(TayyDb db, Guid customerId, CancellationToken cancellationToken)
     {
         var found = await db.Database.SqlQuery<Guid>($"""
             select id as "Value" from users
