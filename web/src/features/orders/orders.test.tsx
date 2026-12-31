@@ -76,6 +76,7 @@ const order = (more = {}) => ({
   payments: [],
   issues: [],
   actions: ['dispatch', 'edit', 'cancel', 'correct'],
+  pickupCode: '4196',
   version: 'v1',
   ...more,
 });
@@ -158,6 +159,30 @@ const api = setupServer(
         actorKind: 'admin',
         data: { reason: 'Panne' },
         at: '2026-12-31T12:00:00Z',
+      },
+    ]),
+  ),
+  mock.get('*/v1/public/zones', () =>
+    HttpResponse.json([
+      { id: 'z1', code: 'teyarett', name: { ar: 'تيارت', fr: 'Teyarett' }, isOpen: true },
+      { id: 'z2', code: 'ksar', name: { ar: 'لكصر', fr: 'Ksar' }, isOpen: false },
+    ]),
+  ),
+  mock.get('*/v1/admin/slots', () =>
+    HttpResponse.json([
+      {
+        day: '2027-01-01',
+        slots: [
+          { ...order().pickup, state: 'full' },
+          { ...order().pickup, id: 's2', from: '2027-01-01T18:00:00Z', to: '2027-01-01T20:00:00Z' },
+          {
+            ...order().pickup,
+            id: 's3',
+            from: '2027-01-01T12:00:00Z',
+            to: '2027-01-01T14:00:00Z',
+            state: 'full',
+          },
+        ],
       },
     ]),
   ),
@@ -303,7 +328,7 @@ test('cancelling asks for a reason, and the note can be changed', async () => {
   open('/orders?order=TY-2481');
   fireEvent.click(await screen.findByRole('button', { name: 'Modifier ou annuler' }));
   type('Note pour le livreur', '');
-  click('Enregistrer la note');
+  click('Enregistrer');
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(writes[0]?.body).toEqual({ driverNote: null });
 
@@ -394,4 +419,102 @@ test('Arabic keeps the same page, mirrored', async () => {
   expect(await screen.findByRole('button', { name: 'إرسال إلى المغسلة' })).toBeTruthy();
   expect(screen.getAllByText('للإرسال').length).toBeGreaterThan(0);
   expect(screen.getByText('5 مهام')).toBeTruthy();
+});
+
+test('the panel shows the code to read aloud, and moves the pickup to a free window', async () => {
+  api.use(
+    mock.patch('*/v1/admin/orders/id-TY-2481', async ({ request }) => {
+      await keep(request);
+      return refuse(400, 'validation_failed', { slotId: ['full'] });
+    }),
+  );
+  open('/orders?order=TY-2481');
+  expect(await screen.findByText('4196')).toBeTruthy();
+  click('Modifier ou annuler');
+
+  const windows = await screen.findByLabelText('Créneau de collecte');
+  await within(windows).findByRole('option', { name: /18h – 20h/ });
+  expect(
+    (within(windows).getByRole('option', { name: /12h – 14h · complet/ }) as HTMLOptionElement).disabled,
+  ).toBe(true);
+  type('Créneau de collecte', 's2');
+  click('Enregistrer');
+
+  expect(await screen.findByText('Choisissez un créneau libre')).toBeTruthy();
+  expect(writes[0]?.body).toEqual({ slotId: 's2', driverNote: 'Porte bleue' });
+});
+
+const takeOrder = (reply: () => Response) =>
+  api.use(
+    mock.post('*/v1/admin/orders', async ({ request }) => {
+      await keep(request);
+      return reply();
+    }),
+  );
+
+test('a known phone fills the address, and the new order opens with its code', async () => {
+  takeOrder(() => HttpResponse.json(order(), { status: 201 }));
+  const router = open('/orders/new');
+  fireEvent.change(await screen.findByLabelText('Téléphone'), { target: { value: '45 00 00 00' } });
+
+  expect(await screen.findByDisplayValue('Teyarett, îlot B')).toBeTruthy();
+  expect(screen.getByDisplayValue('Mariem Ahmed')).toBeTruthy();
+  expect(lists.at(-1)?.searchParams.get('q')).toBe('+22245000000');
+  await screen.findByRole('option', { name: /18h – 20h/ });
+  type('Créneau de collecte', 's2');
+  type('Sacs', '2');
+  type('Boubou', '4');
+  fireEvent.click(screen.getByLabelText('Blanc à part'));
+  click('Créer la commande');
+
+  await waitFor(() => expect(router.state.location.search).toBe('?order=TY-2481'));
+  expect(writes[0]?.body).toEqual({
+    customerName: 'Mariem Ahmed',
+    customerPhone: '+22245000000',
+    address: {
+      kind: 'home',
+      label: 'Maison',
+      zoneId: 'z1',
+      line: 'Teyarett, îlot B',
+      driverNote: 'Porte bleue',
+      location: { lat: 18.1265, lng: -15.9558 },
+    },
+    slotId: 's2',
+    bags: 2,
+    estimate: [{ categoryId: 'c1', quantity: 4 }],
+    separateWhites: true,
+    lightStarch: false,
+    paymentMethod: 'cash',
+  });
+  expect(writes[0]?.headers.get('Idempotency-Key')).toBeTruthy();
+  expect(await screen.findByText('4196')).toBeTruthy();
+});
+
+test('a new customer: what is missing is named, and so is a pin outside the district', async () => {
+  api.use(mock.get('*/v1/admin/orders', () => HttpResponse.json({ items: [], nextCursor: null })));
+  takeOrder(() => refuse(400, 'validation_failed', { 'address.location': ['outside_zone'] }));
+  open('/orders/new');
+  await screen.findByLabelText('Téléphone');
+  click('Créer la commande');
+  expect(await screen.findByText('8 chiffres, commençant par 2, 3 ou 4')).toBeTruthy();
+  expect(screen.getByText('Choisissez un quartier ouvert')).toBeTruthy();
+  expect(writes).toHaveLength(0);
+
+  type('Téléphone', '+222 45 00 00 01');
+  expect(await screen.findByText('Nouveau client.')).toBeTruthy();
+  type('Nom', 'Salka');
+  type('Quartier', 'z1');
+  type('Adresse', 'Rue 42');
+  type('Position', 'https://maps.google.com/?q=18.2000,-15.9558');
+  type('Créneau de collecte', 's2');
+  click('Créer la commande');
+
+  expect(await screen.findByText('Cette position est en dehors du quartier choisi.')).toBeTruthy();
+});
+
+test('finance reads the orders but takes none by phone', async () => {
+  permissions = ['orders.read'];
+  open('/orders');
+  await screen.findByRole('table');
+  expect(screen.queryByRole('button', { name: 'Nouvelle commande' })).toBeNull();
 });

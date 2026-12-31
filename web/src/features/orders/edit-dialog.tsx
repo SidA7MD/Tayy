@@ -8,8 +8,9 @@ import { useIdempotency } from '@/lib/idempotency';
 import { useRefusal } from '@/lib/refusal';
 import { Button, Field, RefusalText } from '@/ui/controls';
 import { Dialog } from '@/ui/dialog';
+import { WindowSelect } from './window-select';
 
-/** "Modifier ou annuler": the note for the driver, or the end of the order with a reason. */
+/** "Modifier ou annuler": the window and the note for the driver, or the end of the order with a reason. */
 export function EditDialog({
   order,
   onChanged,
@@ -25,6 +26,7 @@ export function EditDialog({
   const idempotency = useIdempotency();
   const { refusal, fail, clear } = useRefusal();
   const [note, setNote] = useState(order.address.driverNote ?? '');
+  const [slotId, setSlotId] = useState(order.pickup.id);
   const [reason, setReason] = useState('');
   const [reasonMissing, setReasonMissing] = useState(false);
   const onError = (error: unknown) => {
@@ -36,7 +38,7 @@ export function EditDialog({
     mutationFn: () =>
       updateAdminOrder(
         order.id,
-        { driverNote: note.trim() || null },
+        { slotId: slotId === order.pickup.id ? undefined : slotId, driverNote: note.trim() || null },
         { headers: { 'If-Match': order.version } },
       ),
     onMutate: clear,
@@ -58,19 +60,25 @@ export function EditDialog({
     <Dialog title={t('orders.edit.title', { code: order.code })} onClose={onClose}>
       {order.actions.includes('edit') ? (
         <form
-          className="mt-4"
+          className="mt-4 space-y-4"
           onSubmit={(event) => {
             event.preventDefault();
             save.mutate();
           }}
         >
+          <WindowSelect
+            value={slotId}
+            onChange={setSlotId}
+            current={order.pickup}
+            error={refusal?.fields.slotId ? t('orders.new.wrong.slotId') : undefined}
+          />
           <Field
             label={t('orders.edit.driverNote')}
             value={note}
             maxLength={200}
             onChange={(event) => setNote(event.target.value)}
           />
-          <Button type="submit" className="mt-3 w-full" disabled={busy}>
+          <Button type="submit" className="w-full" disabled={busy}>
             {t('orders.edit.save')}
           </Button>
         </form>

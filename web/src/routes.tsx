@@ -5,6 +5,7 @@ import { RequireSession, SectionPage } from '@/features/shell/shell';
 import { CodePage, SignInPage } from '@/features/sign-in/sign-in-pages';
 
 // A section loads when it is opened.
+const NewOrderPage = lazy(() => import('@/features/orders/new-order-page'));
 const OrdersPage = lazy(() => import('@/features/orders/orders-page'));
 
 export const routes: RouteObject[] = [
@@ -16,6 +17,7 @@ export const routes: RouteObject[] = [
       // Before phase 6 the address of the admin opens Commandes.
       { index: true, element: <Navigate to="/orders" replace /> },
       { path: '/orders', element: <OrdersPage /> },
+      { path: '/orders/new', element: <NewOrderPage /> },
       ...sections
         .filter((section) => section.key !== 'orders')
         .map((section) => ({ path: section.path, element: <SectionPage section={section} /> })),

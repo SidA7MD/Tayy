@@ -56,7 +56,9 @@
     "invalid_transition": "Ce changement n’est plus possible pour cette commande.",
     "order_locked": "Le livreur est déjà en route. Ce n’est plus possible.",
     "already_cancelled": "Cette commande est déjà annulée.",
-    "work_in_progress": "La demande est déjà en cours. Réessayez dans une seconde."
+    "work_in_progress": "La demande est déjà en cours. Réessayez dans une seconde.",
+    "slot_full": "Ce créneau vient d’être complété. Choisissez-en un autre.",
+    "zone_closed": "Ce quartier est fermé."
   },
   "orders": {
     "subtitle": "Suivre, attribuer et corriger chaque commande",
@@ -151,12 +153,13 @@
       "stops_one": "{{count}} arrêt",
       "stops_other": "{{count}} arrêts",
       "overCapacity_one": "{{name}} est à {{load}} sur {{capacity}}. Envoyer {{count}} pièce de plus ?",
-      "overCapacity_other": "{{name}} est à {{load}} sur {{capacity}}. Envoyer {{count}} pièces de plus ?"
+      "overCapacity_other": "{{name}} est à {{load}} sur {{capacity}}. Envoyer {{count}} pièces de plus ?",
+      "pickupCode": "Code de collecte"
     },
     "edit": {
       "title": "Modifier {{code}}",
       "driverNote": "Note pour le livreur",
-      "save": "Enregistrer la note",
+      "save": "Enregistrer",
       "reason": "Raison de l’annulation",
       "cancel": "Annuler la commande {{code}}"
     },
@@ -177,6 +180,49 @@
     "history": {
       "title": "Historique",
       "changed": "Modifiée"
+    },
+    "new": {
+      "title": "Nouvelle commande",
+      "subtitle": "Pour un client qui appelle ou écrit sur WhatsApp",
+      "customer": "Client",
+      "phone": "Téléphone",
+      "name": "Nom",
+      "known": "Client connu : l’adresse de sa dernière commande est remplie.",
+      "unknown": "Nouveau client.",
+      "address": "Adresse de collecte",
+      "kind": "Lieu",
+      "home": "Maison",
+      "work": "Bureau",
+      "other": "Autre",
+      "zone": "Quartier",
+      "line": "Adresse",
+      "position": "Position",
+      "positionHint": "Collez la position reçue sur WhatsApp : ouvrez-la, puis copiez le lien ou les coordonnées.",
+      "order": "Commande",
+      "window": "Créneau de collecte",
+      "choose": "Choisir…",
+      "full": "complet",
+      "closed": "fermé",
+      "past": "passé",
+      "separateWhites": "Blanc à part",
+      "lightStarch": "Amidon léger",
+      "pieces": "Pièces, si le client les connaît",
+      "submit": "Créer la commande",
+      "outsideZone": "Cette position est en dehors du quartier choisi.",
+      "blocked": "Ce client est bloqué.",
+      "wrong": {
+        "phone": "8 chiffres, commençant par 2, 3 ou 4",
+        "name": "Indiquez le nom",
+        "kind": "Vérifiez le lieu",
+        "zoneId": "Choisissez un quartier ouvert",
+        "line": "Indiquez l’adresse",
+        "driverNote": "200 caractères au plus",
+        "position": "Collez un lien Google Maps complet, ou des coordonnées comme 18.1265, -15.9558",
+        "slotId": "Choisissez un créneau libre",
+        "bags": "Entre 1 et 20 sacs",
+        "pieces": "Vérifiez le nombre de pièces",
+        "paymentMethod": "Vérifiez le paiement"
+      }
     }
   },
   "fields": {

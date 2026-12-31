@@ -32,6 +32,16 @@ export function Field({ label, error, className = '', ...props }: FieldProps) {
   );
 }
 
+/** Yes or no, with its words. */
+export function Checkbox({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2 rounded-control border border-line px-4 py-3 text-sm">
+      <input type="checkbox" className="size-4 accent-navy" {...props} />
+      {label}
+    </label>
+  );
+}
+
 /** A list to choose from. The label is read aloud; [shown] writes it above, as in a form. */
 export function Select({
   label,

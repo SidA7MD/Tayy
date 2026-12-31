@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useListLaundries } from '@/api/generated/admin-laundries/admin-laundries';
 import {
   getListAdminOrdersQueryKey,
@@ -11,7 +11,7 @@ import {
 import type { AdminOrderRow, ListAdminOrdersParams } from '@/api/generated/tayyAPI.schemas';
 import type { ApiError } from '@/api/http';
 import { can, useSession } from '@/lib/session';
-import { Select } from '@/ui/controls';
+import { Button, Select } from '@/ui/controls';
 import { PageHeader } from '@/ui/page-header';
 import { OrderPanel } from './order-panel';
 import { OrdersTable } from './orders-table';
@@ -24,6 +24,7 @@ const isoDay = (daysFromToday: number) =>
 export default function OrdersPage() {
   const { t } = useTranslation();
   const { data: session } = useSession();
+  const navigate = useNavigate();
   const [address, setAddress] = useSearchParams();
   const open = address.get('order');
   const filter = address.get('status') ?? '';
@@ -106,6 +107,9 @@ export default function OrdersPage() {
                   </option>
                 ))}
               </Select>
+            ) : null}
+            {can(session, 'orders.create') ? (
+              <Button onClick={() => navigate('/orders/new')}>{t('orders.new.title')}</Button>
             ) : null}
           </div>
           <OrdersTable

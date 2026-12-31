@@ -142,6 +142,14 @@ function Facts({ order }: { order: AdminOrder }) {
           </>
         ) : null}
       </p>
+      {order.pickupCode ? (
+        <p className="mt-3 flex items-center justify-between rounded-control bg-navy px-3 py-2 text-card text-sm">
+          {t('orders.panel.pickupCode')}
+          <span dir="ltr" className="font-bold text-amber text-xl tracking-widest">
+            {order.pickupCode}
+          </span>
+        </p>
+      ) : null}
       <dl className="mt-2 text-sm">
         <Line label={t('orders.panel.pickup')}>
           {formatDay(order.pickup.from, locale)}
