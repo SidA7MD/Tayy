@@ -24,7 +24,18 @@ public sealed record OrderInput(
 public sealed record OrderSummaryPage(List<OrderSummary> Items, string? NextCursor);
 
 /// <summary>Contract: Reason.</summary>
-public sealed record ReasonInput(string? Reason, string? Note);
+public sealed record ReasonInput(string? Reason, string? Note)
+{
+    public ProblemHttpResult? Check()
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (Reason?.Trim().Length is not (>= 1 and <= 300)) errors["reason"] = ["length:1-300"];
+        if (Note?.Trim().Length > 300) errors["note"] = ["length:0-300"];
+        return errors.Count == 0
+            ? null
+            : Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong", errors);
+    }
+}
 
 /// <summary>createOrder, listOrders, getOrder and cancelOrder. Under /v1/customer, which only a customer token opens.</summary>
 public static class CustomerOrderEndpoints
@@ -82,12 +93,9 @@ public static class CustomerOrderEndpoints
     private static async Task<Results<Ok<CustomerOrder>, ProblemHttpResult>> CancelOrder(
         Guid orderId, ReasonInput body, ClaimsPrincipal user, TayyDb db, TimeProvider time, CancellationToken cancellationToken)
     {
-        var reason = TextOrNull(body.Reason);
-        var note = TextOrNull(body.Note);
-        if (reason?.Length is not (>= 1 and <= 300) || note?.Length > 300)
+        if (body.Check() is { } refusal)
         {
-            return Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong",
-                new Dictionary<string, string[]> { ["reason"] = ["length:1-300"], ["note"] = ["length:0-300"] });
+            return refusal;
         }
 
         var now = time.GetUtcNow();
@@ -99,7 +107,7 @@ public static class CustomerOrderEndpoints
             return Missing();
         }
 
-        if (!await OrderMoves.TryCancelAsync(db, order, reason, note, new Actor(ActorKind.Customer, customerId), now, cancellationToken))
+        if (!await OrderMoves.TryCancelAsync(db, order, body.Reason!.Trim(), TextOrNull(body.Note), new Actor(ActorKind.Customer, customerId), now, cancellationToken))
         {
             return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.OrderLocked, "Too late to cancel in the app");
         }

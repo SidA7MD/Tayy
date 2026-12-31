@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Tayy.Api.Infrastructure.Database;
 using Tayy.Api.Infrastructure.Database.Entities;
 using Tayy.Domain;
+using EventRow = Tayy.Api.Infrastructure.Database.Entities.OrderEvent;
 
 namespace Tayy.Api.Modules.Orders;
 
@@ -94,7 +95,7 @@ public static class OrderMoves
     }
 
     private static void AddLine(TayyDb db, Order order, string? from, Actor actor, DateTimeOffset now, object? data) =>
-        db.OrderEvents.Add(new OrderEvent
+        db.OrderEvents.Add(new EventRow
         {
             Id = Guid.CreateVersion7(now),
             OrderId = order.Id,

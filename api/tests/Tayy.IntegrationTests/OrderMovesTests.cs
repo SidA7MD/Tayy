@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Tayy.Api.Infrastructure.Database.Entities;
 using Tayy.Api.Modules.Orders;
 using Tayy.Domain;
+using OrderEvent = Tayy.Api.Infrastructure.Database.Entities.OrderEvent;
 
 namespace Tayy.IntegrationTests;
 

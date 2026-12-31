@@ -1,3 +1,12 @@
+using System.Security.Claims;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Tayy.Api.Infrastructure.Auth;
+using Tayy.Api.Infrastructure.Database;
+using Tayy.Api.Modules.Catalog;
+using Tayy.Api.Modules.Customers;
+using Tayy.Api.Modules.Partners;
+using Tayy.Api.Modules.Slots;
 using Tayy.Domain;
 using Row = Tayy.Api.Infrastructure.Database.Entities.Order;
 
@@ -8,12 +17,32 @@ public sealed record AdminOrderRow(
     Guid Id, string Code, string Customer, int Bags, string? Laundry, int? Total, bool TotalIsFinal, string Status, bool OnHold,
     bool Late, DateTime PlacedAt);
 
+/// <summary>Contract: Contact.</summary>
+public sealed record Contact(string Name, string? Phone);
+
+/// <summary>Contract: Payment.</summary>
+public sealed record Payment(Guid Id, string Method, int Amount, string Status, string? Reference, string? FailureCode, DateTime CreatedAt);
+
+/// <summary>Contract: Issue.</summary>
+public sealed record Issue(
+    Guid Id, long Number, string OrderCode, string Type, string Status, string? Resolution, int? RefundAmount, DateTime CreatedAt);
+
+/// <summary>Contract: AdminOrder. Both prices and the margin: for the admin only.</summary>
+public sealed record AdminOrder(
+    Guid Id, string Code, string Status, bool OnHold, string Source, Contact Customer, Address Address, Slot Pickup, DateTime ReturnBy,
+    DateTime LaundryDueAt, List<string> BagLetters, string? Driver, LaundryLoad? Laundry, Price? Price, int? LaundryCost, int? Margin,
+    string PaymentStatus, List<Payment> Payments, List<Issue> Issues, List<string> Actions, string Version);
+
+/// <summary>Contract: OrderEvent.</summary>
+public sealed record OrderEvent(
+    Guid Id, string Type, string? FromStatus, string? ToStatus, string Actor, string ActorKind, JsonElement Data, DateTime At);
+
 /// <summary>Reads orders as the team sees them.</summary>
 public static class AdminOrders
 {
     /// <summary>
     /// Late is the rule of the late alerts (docs/03-api.md, "Background jobs"): not sent to a laundry one hour before the
-    /// pickup, not ready when the laundry promised, or not back when the customer was promised.
+    /// pickup, not ready when the laundry promised, or not back when the customer was promised. Keep it equal to WhereAny.
     /// </summary>
     public static IQueryable<AdminOrderRow> Rows(IQueryable<Row> orders, DateTimeOffset now)
     {
@@ -28,4 +57,84 @@ public static class AdminOrders
                     || (o.LaundryDueAt < at && o.Status != OrderStatus.Ready && o.Status != OrderStatus.OutForDelivery)),
             o.PlacedAt));
     }
+
+    /// <summary>Orders in one of these states; on_hold and late count as states here.</summary>
+    public static IQueryable<Row> WhereAny(IQueryable<Row> orders, List<string> states, DateTimeOffset now)
+    {
+        var at = now.UtcDateTime;
+        var pickupSoon = at.AddHours(1);
+        var onHold = states.Contains("on_hold");
+        var late = states.Contains("late");
+        return orders.Where(o => states.Contains(o.Status)
+            || (onHold && o.OnHold)
+            || (late && o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled
+                && (o.ReturnDueAt < at
+                    || (o.Status == OrderStatus.Placed && o.PickupFrom < pickupSoon)
+                    || (o.LaundryDueAt < at && o.Status != OrderStatus.Ready && o.Status != OrderStatus.OutForDelivery))));
+    }
+
+    /// <summary>
+    /// What If-Match compares: PostgreSQL changes xmin at every change of the row, whoever makes it. Null for no such order.
+    /// </summary>
+    public static async Task<string?> VersionAsync(TayyDb db, Guid orderId, CancellationToken cancellationToken) =>
+        (await db.Database.SqlQuery<string>($"""select xmin::text as "Value" from orders where id = {orderId}""")
+            .ToListAsync(cancellationToken)).SingleOrDefault();
+
+    public static async Task<AdminOrder?> ReadAsync(
+        TayyDb db, Guid orderId, ClaimsPrincipal user, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        // The version first: if someone changes the order between the two reads, it is already old and the next change is refused.
+        var version = await VersionAsync(db, orderId, cancellationToken);
+        var order = await db.Orders.AsNoTracking().AsSplitQuery()
+            .Include(o => o.OrderItems).ThenInclude(i => i.Category)
+            .Include(o => o.Slot)
+            .Include(o => o.Zone)
+            .Include(o => o.OrderBags)
+            .Include(o => o.Payments)
+            .Include(o => o.Issues)
+            .Include(o => o.Stops).ThenInclude(s => s.Driver).ThenInclude(d => d.User)
+            .SingleOrDefaultAsync(o => o.Id == orderId, cancellationToken);
+        if (version is null || order is null)
+        {
+            return null;
+        }
+
+        // The driver who has it now, or had it last.
+        var stops = order.Stops.Where(s => s.Status is not ("failed" or "cancelled")).OrderBy(s => s.Day).ThenBy(s => s.Position).ToList();
+        var driver = (stops.FirstOrDefault(s => s.Status != "done") ?? stops.LastOrDefault())?.Driver.User.FullName;
+        var laundry = order.LaundryId is { } laundryId
+            ? (await LaundryLoads.ReadAsync(db, [laundryId], cancellationToken)).SingleOrDefault()
+            : null;
+        var price = CustomerOrders.PriceOf(order);
+        var laundryCost = order.LaundryCost ?? EstimatedCost(order);
+
+        return new AdminOrder(
+            order.Id, order.Code!, order.Status, order.OnHold, order.Source, new Contact(order.ContactName, order.ContactPhone),
+            await CustomerOrders.AddressOf(db, order, cancellationToken),
+            new Slot(order.SlotId, order.PickupFrom, order.PickupTo, SlotEndpoints.StateOf(order.Slot, now), order.ReturnDueAt),
+            order.ReturnDueAt, order.LaundryDueAt,
+            [.. order.OrderBags.Select(b => b.Letter.ToString()).Order(StringComparer.Ordinal)],
+            driver, laundry, price, laundryCost, price?.Total - laundryCost, order.PaymentStatus,
+            [.. order.Payments.OrderBy(p => p.CreatedAt).Select(p => new Payment(
+                p.Id, p.Method, p.Amount, p.Status, p.ProviderReference, FailureCode: null, p.CreatedAt))],
+            [.. order.Issues.OrderBy(i => i.CreatedAt).Select(i => new Issue(
+                i.Id, i.Number, order.Code!, i.Type, i.Status, i.Resolution, i.RefundAmount, i.CreatedAt))],
+            ActionsOf(order, user), version);
+    }
+
+    /// <summary>Before pickup, support may cancel; once the driver is on the way, only those who may cancel any order.</summary>
+    public static bool MayCancel(ClaimsPrincipal user, string status) =>
+        user.HasClaim("permission", Permissions.OrdersCancel)
+        || (status != OrderStatus.PickupEnRoute && user.HasClaim("permission", Permissions.OrdersCancelBeforePickup));
+
+    /// <summary>What the laundry should receive, from the customer's own estimate. Null without one.</summary>
+    private static int? EstimatedCost(Row order)
+    {
+        var items = order.OrderItems.Where(i => i.Kind == "estimate").ToList();
+        return items.Count == 0 ? null : items.Sum(i => PriceCalculator.Amount(i.Quantity, i.LaundryUnitPrice));
+    }
+
+    /// <summary>The buttons of the panel: allowed by the state and by the person's role. Each arrives with its operation.</summary>
+    private static List<string> ActionsOf(Row order, ClaimsPrincipal user) =>
+        OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Admin, order.OnHold) && MayCancel(user, order.Status) ? ["cancel"] : [];
 }
