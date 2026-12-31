@@ -66,6 +66,7 @@ void main() {
       )
       ..on('POST', '/auth/otp', (_) => (200, challenge()))
       ..on('GET', '/customer/me', (_) => (200, me))
+      ..on('GET', '/customer/home', (_) => (200, home()))
       ..on('POST', '/auth/logout', (_) => (204, null));
   });
 
@@ -81,7 +82,7 @@ void main() {
   }
 
   testWidgets(
-    'a customer signs in with the WhatsApp code and lands on their account',
+    'a customer signs in with the WhatsApp code and lands on the home screen',
     (tester) async {
       server.on(
         'POST',
@@ -107,7 +108,7 @@ void main() {
 
       await typeCode(tester, '0000');
 
-      expect(find.text('Bonjour Mariem Ahmed'), findsOneWidget);
+      expect(find.textContaining(', Mariem'), findsOneWidget);
       expect(store.tokens?.access, 'access-1');
       final verified = body(
         server.seen.lastWhere((r) => r.path.endsWith('/auth/otp/verify')).data,
@@ -189,7 +190,7 @@ void main() {
         server.seen.where((r) => r.path.endsWith('/auth/otp')),
         hasLength(1),
       ); // no second code
-      expect(find.text('Bonjour Mariem Ahmed'), findsOneWidget);
+      expect(find.textContaining(', Mariem'), findsOneWidget);
     },
   );
 
@@ -243,7 +244,7 @@ void main() {
         )['zoneId'],
         'z2',
       );
-      expect(find.text('Bonjour Mariem Ahmed'), findsOneWidget);
+      expect(find.textContaining(', Mariem'), findsOneWidget);
     },
   );
 
@@ -253,6 +254,8 @@ void main() {
       final store = MemoryTokens()
         ..tokens = const StoredTokens(access: 'a', refresh: 'r');
       await openApp(tester, server, tokens: store);
+      await tester.tap(find.text('Compte'));
+      await tester.pumpAndSettle();
       expect(find.text('Bonjour Mariem Ahmed'), findsOneWidget);
 
       await tester.tap(find.text('Se déconnecter'));

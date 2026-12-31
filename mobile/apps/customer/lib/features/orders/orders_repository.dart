@@ -1,0 +1,33 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:tayy_api/session/session.dart';
+import 'package:tayy_api/tayy_api.dart';
+
+import '../../providers.dart';
+
+/// The only one that asks the API about orders and the home screen.
+class OrdersRepository {
+  const OrdersRepository(this._session);
+
+  final TayySession _session;
+
+  Future<Home> home() async =>
+      (await _session.api.getCustomerAccountApi().getHome()).data!;
+
+  Future<CustomerOrder> order(String id) async =>
+      (await _session.api.getCustomerOrdersApi().getOrder(orderId: id)).data!;
+
+  /// The same [key] sent again gets the first answer: a lost network never cancels twice.
+  Future<CustomerOrder> cancel(
+    String id, {
+    required String reason,
+    required String key,
+  }) async => (await _session.api.getCustomerOrdersApi().cancelOrder(
+    orderId: id,
+    idempotencyKey: key,
+    reason: Reason(reason: reason),
+  )).data!;
+}
+
+final ordersRepositoryProvider = Provider<OrdersRepository>(
+  (ref) => OrdersRepository(ref.watch(sessionProvider)),
+);

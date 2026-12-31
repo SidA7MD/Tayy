@@ -7,6 +7,7 @@ import 'package:customer/providers.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:tayy_api/session/session.dart';
 import 'package:tayy_core/tayy_core.dart';
 import 'package:tayy_ui/tayy_ui.dart';
@@ -105,6 +106,27 @@ Map<String, Object?> problem(String code, {String? traceId}) => {
   'traceId': ?traceId,
 };
 
+/// An empty home: signed in, nothing ordered yet.
+Map<String, Object?> home({
+  Map<String, Object?>? nextSlot,
+  List<Map<String, Object?>> activeOrders = const [],
+}) => {
+  'firstName': 'Mariem',
+  'defaultAddress': null,
+  'nextSlot': nextSlot,
+  'categories': [
+    {
+      'id': 'boubou',
+      'code': 'boubou',
+      'name': {'ar': 'دراعة', 'fr': 'Boubou'},
+      'icon': 'boubou',
+      'price': 52,
+    },
+  ],
+  'activeOrders': activeOrders,
+  'unreadNotifications': 0,
+};
+
 /// The whole app, on the fake server, in the given language.
 Future<void> openApp(
   WidgetTester tester,
@@ -112,6 +134,7 @@ Future<void> openApp(
   String language = 'fr',
   MemoryTokens? tokens,
 }) async {
+  await initializeDateFormatting();
   tester.view.physicalSize = const Size(390, 800) * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);

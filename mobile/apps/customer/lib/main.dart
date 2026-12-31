@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:tayy_api/session/session.dart';
 import 'package:tayy_core/tayy_core.dart';
 import 'package:tayy_ui/tayy_ui.dart';
@@ -12,6 +13,7 @@ import 'providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting();
   final preferences = Preferences();
   // French on a French phone, Arabic on any other, unless the person chose before (docs/05-mobile.md, screen 1).
   final saved = await preferences.language();

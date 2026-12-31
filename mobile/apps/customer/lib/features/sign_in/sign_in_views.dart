@@ -11,22 +11,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
+import '../../words.dart';
 import '../start/start_check.dart';
 import 'sign_in_controller.dart';
-
-/// The words for a refusal, from the API's code.
-String refusal(L10n t, String code) => switch (code) {
-  'otp_invalid' => t.error_otp_invalid,
-  'otp_expired' => t.error_otp_expired,
-  'otp_attempts_exhausted' => t.error_otp_attempts_exhausted,
-  'rate_limited' => t.error_rate_limited,
-  'phone_blocked' => t.error_phone_blocked,
-  'signup_token_invalid' => t.error_signup_token_invalid,
-  'terms_outdated' => t.error_terms_outdated,
-  'validation_failed' => t.error_validation_failed,
-  'offline' => t.error_offline,
-  _ => t.errorBody,
-};
 
 /// Eight local digits starting with 2, 3 or 4 become +222…
 String? mauritanianPhone(String typed) {
