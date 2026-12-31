@@ -1,0 +1,11 @@
+name: tayy_workspace
+publish_to: none
+environment:
+  sdk: ^3.14.0
+workspace:
+  - apps/customer
+  - apps/driver
+  - apps/laundry
+  - packages/tayy_ui
+  - packages/tayy_core
+  - packages/tayy_api
