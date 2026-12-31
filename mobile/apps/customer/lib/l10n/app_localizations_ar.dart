@@ -545,4 +545,117 @@ class L10nAr extends L10n {
 
   @override
   String get error_booking_closed => 'الحجز متوقف الآن. حاول لاحقاً.';
+
+  @override
+  String get myAddresses => 'عناويني';
+
+  @override
+  String get addAddress => 'إضافة عنوان جديد';
+
+  @override
+  String get defaultAddress => 'الافتراضي';
+
+  @override
+  String get newAddress => 'عنوان جديد';
+
+  @override
+  String get editAddress => 'تعديل العنوان';
+
+  @override
+  String get addressSubtitle => 'املأ هذا وأنت أمام الباب';
+
+  @override
+  String get saveAddress => 'حفظ العنوان';
+
+  @override
+  String get removeAddress => 'حذف العنوان';
+
+  @override
+  String get keepAddress => 'الاحتفاظ به';
+
+  @override
+  String removeAddressTitle(String label) {
+    return 'هل تحذف «$label»؟';
+  }
+
+  @override
+  String get addressHome => 'المنزل';
+
+  @override
+  String get addressWork => 'المكتب';
+
+  @override
+  String get addressOther => 'آخر';
+
+  @override
+  String get addressLabel => 'اسم العنوان';
+
+  @override
+  String get addressLabelRequired => 'أعطِ العنوان اسماً';
+
+  @override
+  String get addressLine => 'الشارع والبيت';
+
+  @override
+  String get addressLineRequired => 'صف مكان البيت';
+
+  @override
+  String get pinTitle => 'الموقع على الخريطة';
+
+  @override
+  String get pinHint => 'يصل السائق إلى هذه النقطة.';
+
+  @override
+  String get pinRequired => 'حدد موقعك أولاً';
+
+  @override
+  String get pinSaved => 'تم تحديد الموقع';
+
+  @override
+  String pinPrecise(int meters) {
+    return 'بدقة $meters م';
+  }
+
+  @override
+  String pinRough(int meters) {
+    return 'الدقة ضعيفة ($meters م). اخرج إلى الباب وأعد المحاولة.';
+  }
+
+  @override
+  String get checkOnMap => 'تحقق على الخريطة';
+
+  @override
+  String get useMyPosition => 'استعمال موقعي الحالي';
+
+  @override
+  String get usePositionAgain => 'تحديد الموقع من جديد';
+
+  @override
+  String get locating => 'جارٍ تحديد الموقع…';
+
+  @override
+  String get locationOff => 'خدمة الموقع مطفأة في هاتفك.';
+
+  @override
+  String get locationDenied => 'نحتاج إلى إذن الموقع لوضع العنوان.';
+
+  @override
+  String get locationBlocked => 'إذن الموقع مرفوض. اسمح به من إعدادات الهاتف.';
+
+  @override
+  String get locationNotFound => 'لم نجد موقعك. اخرج إلى الباب وأعد المحاولة.';
+
+  @override
+  String get openSettings => 'فتح الإعدادات';
+
+  @override
+  String get makeDefault => 'جعله العنوان الافتراضي';
+
+  @override
+  String get error_location_outside_zone =>
+      'هذا الموقع خارج الحي المختار، أو في حي لا نخدمه بعد.';
+
+  @override
+  String get error_address_in_use =>
+      'طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه.';
 }

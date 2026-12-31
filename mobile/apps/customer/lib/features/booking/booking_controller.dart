@@ -146,12 +146,6 @@ final slotsProvider = FutureProvider.autoDispose<List<SlotDay>>(
   retry: (_, _) => null,
 );
 
-/// The saved addresses, the default one first.
-final addressesProvider = FutureProvider.autoDispose<List<Address>>(
-  (ref) => ref.watch(bookingRepositoryProvider).addresses(),
-  retry: (_, _) => null,
-);
-
 /// The amount to show: never the old one while a new count is asked, or after it failed.
 Price? priceOf(AsyncValue<Price?> quote) =>
     quote.isLoading || quote.hasError ? null : quote.value;

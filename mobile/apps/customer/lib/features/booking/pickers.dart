@@ -7,6 +7,8 @@ import 'package:tayy_ui/tayy_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../words.dart';
+import '../addresses/addresses_controller.dart';
+import '../addresses/addresses_view.dart';
 import 'booking_controller.dart';
 
 /// A day without an hour arrives as midnight on this phone. Nouakchott's days are UTC days.
@@ -211,14 +213,8 @@ class AddressPicker extends ConsumerWidget {
           if (addresses.isEmpty) Text(t.noAddress, style: TayyText.body),
           for (final address in addresses) ...[
             TayyRow(
-              icon: switch (address.kind) {
-                AddressKindEnum.home => Icons.home_outlined,
-                AddressKindEnum.work => Icons.work_outline,
-                _ => Icons.location_on_outlined,
-              },
-              tone: address.kind == AddressKindEnum.work
-                  ? BadgeTone.blue
-                  : BadgeTone.amber,
+              icon: addressIcon(address.kind).$1,
+              tone: addressIcon(address.kind).$2,
               title: address.label,
               second: address.zone.isOpen ? address.line : t.error_zone_closed,
               trailing: TayyRadio(selected: address.id == selected?.id),

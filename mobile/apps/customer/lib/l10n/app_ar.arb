@@ -322,5 +322,61 @@
   "error_zone_closed": "لا نخدم هذا الحي بعد. اختر عنواناً آخر.",
   "error_below_minimum": "المبلغ أقل من الحد الأدنى للطلب.",
   "error_too_many_open_orders": "لديك ثلاثة طلبات جارية. انتظر انتهاء أحدها.",
-  "error_booking_closed": "الحجز متوقف الآن. حاول لاحقاً."
+  "error_booking_closed": "الحجز متوقف الآن. حاول لاحقاً.",
+  "myAddresses": "عناويني",
+  "addAddress": "إضافة عنوان جديد",
+  "defaultAddress": "الافتراضي",
+  "newAddress": "عنوان جديد",
+  "editAddress": "تعديل العنوان",
+  "addressSubtitle": "املأ هذا وأنت أمام الباب",
+  "saveAddress": "حفظ العنوان",
+  "removeAddress": "حذف العنوان",
+  "keepAddress": "الاحتفاظ به",
+  "removeAddressTitle": "هل تحذف «{label}»؟",
+  "@removeAddressTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "addressHome": "المنزل",
+  "addressWork": "المكتب",
+  "addressOther": "آخر",
+  "addressLabel": "اسم العنوان",
+  "addressLabelRequired": "أعطِ العنوان اسماً",
+  "addressLine": "الشارع والبيت",
+  "addressLineRequired": "صف مكان البيت",
+  "pinTitle": "الموقع على الخريطة",
+  "pinHint": "يصل السائق إلى هذه النقطة.",
+  "pinRequired": "حدد موقعك أولاً",
+  "pinSaved": "تم تحديد الموقع",
+  "pinPrecise": "بدقة {meters} م",
+  "@pinPrecise": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "pinRough": "الدقة ضعيفة ({meters} م). اخرج إلى الباب وأعد المحاولة.",
+  "@pinRough": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "checkOnMap": "تحقق على الخريطة",
+  "useMyPosition": "استعمال موقعي الحالي",
+  "usePositionAgain": "تحديد الموقع من جديد",
+  "locating": "جارٍ تحديد الموقع…",
+  "locationOff": "خدمة الموقع مطفأة في هاتفك.",
+  "locationDenied": "نحتاج إلى إذن الموقع لوضع العنوان.",
+  "locationBlocked": "إذن الموقع مرفوض. اسمح به من إعدادات الهاتف.",
+  "locationNotFound": "لم نجد موقعك. اخرج إلى الباب وأعد المحاولة.",
+  "openSettings": "فتح الإعدادات",
+  "makeDefault": "جعله العنوان الافتراضي",
+  "error_location_outside_zone": "هذا الموقع خارج الحي المختار، أو في حي لا نخدمه بعد.",
+  "error_address_in_use": "طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه."
 }

@@ -7,6 +7,7 @@ import 'package:tayy_ui/tayy_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../words.dart';
+import '../addresses/addresses_controller.dart';
 import '../home/home_controller.dart';
 import '../orders/price_lines.dart';
 import '../start/start_views.dart';
@@ -262,7 +263,7 @@ class _Window extends ConsumerWidget {
   }
 }
 
-/// Screen 7, العنوان. The map takes the place of the title once an address can be added with its pin (task 2.8).
+/// Screen 7, العنوان. The map takes the place of the title when the app has one.
 class _Address extends ConsumerWidget {
   const _Address({required this.booking, required this.onClose});
 
@@ -299,8 +300,17 @@ class _Address extends ConsumerWidget {
               }
             },
           ),
+          TayyButton.outline(
+            label: '+ ${t.addAddress}',
+            onPressed: () async {
+              final added = await context.push<String>('/addresses/new');
+              if (added != null) {
+                controller.choose((d) => d.chooseAddress(added));
+              }
+            },
+          ),
           if (address != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 16),
             _DriverNote(
               // Another address brings its own note.
               key: ValueKey(address.id),

@@ -4,7 +4,7 @@ import 'package:tayy_api/tayy_api.dart';
 
 import '../../providers.dart';
 
-/// The only one that asks the API about windows, addresses and prices for a booking.
+/// The only one that asks the API about windows and prices for a booking.
 class BookingRepository {
   const BookingRepository(this._session);
 
@@ -12,9 +12,6 @@ class BookingRepository {
 
   Future<List<SlotDay>> slots() async =>
       (await _session.api.getCustomerOrdersApi().listSlots()).data!;
-
-  Future<List<Address>> addresses() async =>
-      (await _session.api.getCustomerAccountApi().listAddresses()).data!;
 
   Future<Price> quote(List<ItemInput> items) async =>
       (await _session.api.getCustomerOrdersApi().quote(

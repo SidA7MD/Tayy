@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:customer/app.dart';
+import 'package:customer/features/addresses/location.dart';
 import 'package:customer/features/sign_in/sign_in_controller.dart';
 import 'package:customer/providers.dart';
 import 'package:dio/dio.dart';
@@ -144,6 +145,7 @@ Future<void> openApp(
   MemoryTokens? tokens,
   DateTime? now,
   MemoryPreferences? preferences,
+  Future<Located> Function()? locate,
 }) async {
   await initializeDateFormatting();
   tester.view.physicalSize = const Size(390, 800) * 3;
@@ -162,6 +164,7 @@ Future<void> openApp(
         preferencesProvider.overrideWithValue(
           preferences ?? MemoryPreferences(),
         ),
+        if (locate != null) locateProvider.overrideWithValue(locate),
         initialSignedInProvider.overrideWithValue(tokens?.tokens != null),
         initialLocaleProvider.overrideWithValue(Locale(language)),
         clockProvider.overrideWithValue(

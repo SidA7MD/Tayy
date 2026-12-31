@@ -553,4 +553,121 @@ class L10nFr extends L10n {
   @override
   String get error_booking_closed =>
       'Les réservations sont fermées pour le moment. Réessayez plus tard.';
+
+  @override
+  String get myAddresses => 'Mes adresses';
+
+  @override
+  String get addAddress => 'Ajouter une adresse';
+
+  @override
+  String get defaultAddress => 'Par défaut';
+
+  @override
+  String get newAddress => 'Nouvelle adresse';
+
+  @override
+  String get editAddress => 'Modifier l’adresse';
+
+  @override
+  String get addressSubtitle => 'À remplir devant la porte';
+
+  @override
+  String get saveAddress => 'Enregistrer l’adresse';
+
+  @override
+  String get removeAddress => 'Supprimer l’adresse';
+
+  @override
+  String get keepAddress => 'La garder';
+
+  @override
+  String removeAddressTitle(String label) {
+    return 'Supprimer « $label » ?';
+  }
+
+  @override
+  String get addressHome => 'Maison';
+
+  @override
+  String get addressWork => 'Bureau';
+
+  @override
+  String get addressOther => 'Autre';
+
+  @override
+  String get addressLabel => 'Nom de l’adresse';
+
+  @override
+  String get addressLabelRequired => 'Donnez un nom à l’adresse';
+
+  @override
+  String get addressLine => 'Rue et maison';
+
+  @override
+  String get addressLineRequired => 'Décrivez où se trouve la maison';
+
+  @override
+  String get pinTitle => 'Position sur la carte';
+
+  @override
+  String get pinHint => 'Le livreur vient à ce point précis.';
+
+  @override
+  String get pinRequired => 'Indiquez d’abord votre position';
+
+  @override
+  String get pinSaved => 'Position enregistrée';
+
+  @override
+  String pinPrecise(int meters) {
+    return 'À $meters m près';
+  }
+
+  @override
+  String pinRough(int meters) {
+    return 'Peu précise ($meters m). Sortez devant la porte et recommencez.';
+  }
+
+  @override
+  String get checkOnMap => 'Vérifier sur la carte';
+
+  @override
+  String get useMyPosition => 'Utiliser ma position';
+
+  @override
+  String get usePositionAgain => 'Reprendre ma position';
+
+  @override
+  String get locating => 'Recherche de la position…';
+
+  @override
+  String get locationOff =>
+      'La localisation est désactivée sur votre téléphone.';
+
+  @override
+  String get locationDenied =>
+      'Il faut autoriser la position pour placer l’adresse.';
+
+  @override
+  String get locationBlocked =>
+      'La position est refusée. Autorisez-la dans les réglages du téléphone.';
+
+  @override
+  String get locationNotFound =>
+      'Position introuvable. Sortez devant la porte et recommencez.';
+
+  @override
+  String get openSettings => 'Ouvrir les réglages';
+
+  @override
+  String get makeDefault => 'En faire l’adresse par défaut';
+
+  @override
+  String get error_location_outside_zone =>
+      'Cette position est en dehors du quartier choisi, ou dans un quartier que nous ne desservons pas encore.';
+
+  @override
+  String get error_address_in_use =>
+      'Une commande en cours utilise cette adresse. Supprimez-la une fois la commande terminée.';
 }

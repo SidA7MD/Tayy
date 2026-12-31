@@ -1017,6 +1017,216 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'الحجز متوقف الآن. حاول لاحقاً.'**
   String get error_booking_closed;
+
+  /// No description provided for @myAddresses.
+  ///
+  /// In ar, this message translates to:
+  /// **'عناويني'**
+  String get myAddresses;
+
+  /// No description provided for @addAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنوان جديد'**
+  String get addAddress;
+
+  /// No description provided for @defaultAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'الافتراضي'**
+  String get defaultAddress;
+
+  /// No description provided for @newAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان جديد'**
+  String get newAddress;
+
+  /// No description provided for @editAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العنوان'**
+  String get editAddress;
+
+  /// No description provided for @addressSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'املأ هذا وأنت أمام الباب'**
+  String get addressSubtitle;
+
+  /// No description provided for @saveAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ العنوان'**
+  String get saveAddress;
+
+  /// No description provided for @removeAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف العنوان'**
+  String get removeAddress;
+
+  /// No description provided for @keepAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاحتفاظ به'**
+  String get keepAddress;
+
+  /// No description provided for @removeAddressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تحذف «{label}»؟'**
+  String removeAddressTitle(String label);
+
+  /// No description provided for @addressHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنزل'**
+  String get addressHome;
+
+  /// No description provided for @addressWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتب'**
+  String get addressWork;
+
+  /// No description provided for @addressOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر'**
+  String get addressOther;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العنوان'**
+  String get addressLabel;
+
+  /// No description provided for @addressLabelRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعطِ العنوان اسماً'**
+  String get addressLabelRequired;
+
+  /// No description provided for @addressLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشارع والبيت'**
+  String get addressLine;
+
+  /// No description provided for @addressLineRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'صف مكان البيت'**
+  String get addressLineRequired;
+
+  /// No description provided for @pinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع على الخريطة'**
+  String get pinTitle;
+
+  /// No description provided for @pinHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصل السائق إلى هذه النقطة.'**
+  String get pinHint;
+
+  /// No description provided for @pinRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد موقعك أولاً'**
+  String get pinRequired;
+
+  /// No description provided for @pinSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد الموقع'**
+  String get pinSaved;
+
+  /// No description provided for @pinPrecise.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدقة {meters} م'**
+  String pinPrecise(int meters);
+
+  /// No description provided for @pinRough.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدقة ضعيفة ({meters} م). اخرج إلى الباب وأعد المحاولة.'**
+  String pinRough(int meters);
+
+  /// No description provided for @checkOnMap.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق على الخريطة'**
+  String get checkOnMap;
+
+  /// No description provided for @useMyPosition.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعمال موقعي الحالي'**
+  String get useMyPosition;
+
+  /// No description provided for @usePositionAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الموقع من جديد'**
+  String get usePositionAgain;
+
+  /// No description provided for @locating.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحديد الموقع…'**
+  String get locating;
+
+  /// No description provided for @locationOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة الموقع مطفأة في هاتفك.'**
+  String get locationOff;
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحتاج إلى إذن الموقع لوضع العنوان.'**
+  String get locationDenied;
+
+  /// No description provided for @locationBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الموقع مرفوض. اسمح به من إعدادات الهاتف.'**
+  String get locationBlocked;
+
+  /// No description provided for @locationNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نجد موقعك. اخرج إلى الباب وأعد المحاولة.'**
+  String get locationNotFound;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get openSettings;
+
+  /// No description provided for @makeDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'جعله العنوان الافتراضي'**
+  String get makeDefault;
+
+  /// No description provided for @error_location_outside_zone.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الموقع خارج الحي المختار، أو في حي لا نخدمه بعد.'**
+  String get error_location_outside_zone;
+
+  /// No description provided for @error_address_in_use.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه.'**
+  String get error_address_in_use;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

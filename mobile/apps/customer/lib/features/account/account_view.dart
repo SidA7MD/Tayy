@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:tayy_api/session/session.dart';
 import 'package:tayy_api/tayy_api.dart';
 import 'package:tayy_core/tayy_core.dart';
@@ -21,7 +22,7 @@ final customerProvider = FutureProvider.autoDispose<Customer>(
           .data!,
 );
 
-/// Screen 15, الحساب. Addresses, payment and notifications join it with the operations behind them.
+/// Screen 15, الحساب. Payment and notifications join it with the operations behind them.
 class AccountView extends ConsumerWidget {
   const AccountView({super.key});
 
@@ -68,6 +69,17 @@ class AccountView extends ConsumerWidget {
               tone: BadgeTone.orange,
               title: t.district,
               second: nameOf(t, me.zone.name),
+            ),
+            const SizedBox(height: 10),
+            TayyRow(
+              icon: Icons.home_outlined,
+              tone: BadgeTone.amber,
+              title: t.myAddresses,
+              trailing: const Icon(
+                Icons.chevron_right,
+                color: TayyColors.muted,
+              ),
+              onTap: () => context.push('/addresses'),
             ),
             const SizedBox(height: 10),
             TayyRow(
