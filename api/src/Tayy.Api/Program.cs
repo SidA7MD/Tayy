@@ -8,6 +8,7 @@ using Tayy.Api.Modules.Customers;
 using Tayy.Api.Modules.Operations;
 using Tayy.Api.Modules.Public;
 using Tayy.Api.Modules.SignIn;
+using Tayy.Api.Modules.Slots;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,12 @@ builder.Services.AddVerify(builder.Configuration, builder.Environment);
 builder.Services.AddSignInLimits();
 builder.Services.AddHealth();
 
+// The worker is this same program with Run__Mode=worker: it adds the timed jobs. Run one copy of it.
+if (builder.Configuration["Run:Mode"] == "worker")
+{
+    builder.Services.AddHostedService<OpenWindowsJob>();
+}
+
 var app = builder.Build();
 
 if (args is ["admin", ..])
@@ -48,7 +55,7 @@ app.MapHealth();
 var v1 = app.MapGroup("/v1");
 v1.MapGroup("/public").MapZones().MapPublicConfig();
 v1.MapGroup("/auth").MapSignInCodes().MapSessions().MapAdminSignIn();
-v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount().MapAddresses();
+v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount().MapAddresses().MapSlots();
 v1.MapGroup("/admin").RequireAuthorization(AdminAuth.Policy).MapAdminZones();
 
 await app.RunAsync();

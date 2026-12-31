@@ -31,6 +31,20 @@ services:
       db:
         condition: service_healthy
 
+  # The same program with the timed jobs on. One copy only. Caddy never sends it a request.
+  worker:
+    image: ${API_IMAGE:?set by deploy.sh}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ConnectionStrings__Main: Host=db;Database=tayy;Username=tayy;Password=${DB_PASSWORD}
+      Run__Mode: worker
+    volumes:
+      - keys:/keys
+    depends_on:
+      db:
+        condition: service_healthy
+
   web:
     image: ${WEB_IMAGE:?set by deploy.sh}
     restart: unless-stopped

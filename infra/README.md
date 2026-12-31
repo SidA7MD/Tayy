@@ -5,7 +5,7 @@ PostgreSQL with PostGIS, the API, Caddy with the admin, and the nightly backup.
 
 | File | What it does |
 | --- | --- |
-| `compose.server.yaml` | The four services. Copied to `/srv/tayy/compose.yaml` by each deploy |
+| `compose.server.yaml` | The five services. Copied to `/srv/tayy/compose.yaml` by each deploy |
 | `Caddyfile` | HTTPS, the API address, the admin and its `/v1`. Built into the admin image |
 | `deploy.sh` | Migrates, starts the new images, waits for `/readyz`, goes back if it never answers |
 | `backup.sh` | Every night at 02:00: an encrypted full copy, kept 30 days |
