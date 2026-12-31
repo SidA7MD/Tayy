@@ -46,7 +46,7 @@ app.UseIdempotency();
 app.MapHealth();
 
 var v1 = app.MapGroup("/v1");
-v1.MapGroup("/public").MapZones();
+v1.MapGroup("/public").MapZones().MapPublicConfig();
 v1.MapGroup("/auth").MapSignInCodes().MapSessions().MapAdminSignIn();
 v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount();
 
