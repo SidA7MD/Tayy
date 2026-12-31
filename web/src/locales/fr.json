@@ -1,4 +1,47 @@
 {
   "common": { "otherLanguage": "العربية" },
-  "home": { "ready": "Les outils sont prêts. Le premier écran est la connexion, en phase 1." }
+  "signIn": {
+    "title": "Connexion",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "next": "Continuer",
+    "required": "Champ obligatoire",
+    "emailWrong": "Adresse e-mail invalide",
+    "codeTitle": "Code de vérification",
+    "codeHint": "Ouvrez votre application d’authentification et saisissez les six chiffres affichés pour Tayy.",
+    "code": "Code à six chiffres",
+    "codeWrong": "Six chiffres",
+    "enter": "Se connecter"
+  },
+  "shell": {
+    "connected": "Connecté : {{role}}",
+    "signOut": "Se déconnecter",
+    "forbidden": "Votre rôle ne peut pas faire ceci.",
+    "comingIn": "Cette section arrive en phase {{phase}}."
+  },
+  "sections": {
+    "dashboard": "Tableau de bord",
+    "orders": "Commandes",
+    "laundries": "Laveries partenaires",
+    "prices": "Services et prix",
+    "appControl": "Contrôle de l’application",
+    "drivers": "Livreurs et zones",
+    "finance": "Finances",
+    "complaints": "Réclamations",
+    "messages": "Messages et équipe"
+  },
+  "roles": {
+    "owner": "propriétaire",
+    "dispatcher": "répartiteur",
+    "support": "support",
+    "finance": "finances"
+  },
+  "errors": {
+    "credentials_invalid": "Adresse e-mail ou mot de passe incorrect.",
+    "account_locked": "Trop d’essais. Le compte est bloqué pendant 15 minutes.",
+    "mfa_invalid": "Code incorrect ou expiré. Recommencez avec le code affiché maintenant.",
+    "rate_limited": "Trop de tentatives. Réessayez dans une minute.",
+    "validation_failed": "Vérifiez les champs.",
+    "unknown": "Une erreur est survenue. Réessayez."
+  }
 }
