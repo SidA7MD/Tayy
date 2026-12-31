@@ -1,8 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Tayy.Api.Infrastructure.Auth;
 using Tayy.Api.Infrastructure.Database;
 using Tayy.Api.Infrastructure.Errors;
 using Tayy.Api.Infrastructure.Idempotency;
+using Tayy.Api.Modules.Customers;
 using Tayy.Api.Modules.Operations;
+using Tayy.Api.Modules.Public;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,13 +21,21 @@ builder.Services.AddDbContext<TayyDb>((services, options) => options.UseNpgsql(
     npgsql => npgsql.UseNetTopologySuite()));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddTayyProblems();
+builder.Services.AddTayyAuth(builder.Configuration, builder.Environment);
 builder.Services.AddHealth();
 
 var app = builder.Build();
 
 app.UseTayyProblems();
-app.UseIdempotency(); // sign-in, when it comes, goes before this line
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseIdempotency();
+
 app.MapHealth();
+
+var v1 = app.MapGroup("/v1");
+v1.MapGroup("/public").MapZones();
+v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount();
 
 app.Run();
 

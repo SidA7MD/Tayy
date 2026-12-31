@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -100,10 +101,13 @@ public sealed class ErrorAndHealthTests : IAsyncLifetime
         public const string CrashPath = "/test/crash";
         public const string CrashMessage = "secret detail of the crash";
 
+        private static readonly string TestKey = ECDsa.Create(ECCurve.NamedCurves.nistP256).ExportECPrivateKeyPem();
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment("Production");
             builder.UseSetting("ConnectionStrings:Main", connectionString);
+            builder.UseSetting("Jwt:PrivateKey", TestKey); // production refuses to start without one
             builder.ConfigureServices(services => services.AddSingleton<IStartupFilter, CrashAfterTheApi>());
         }
 
