@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tayy.Api.Infrastructure.Database;
+using Tayy.Api.Infrastructure.Database.Entities;
 using Tayy.Api.Modules.Settings;
 
 namespace Tayy.Api.Modules.Partners;
@@ -9,25 +10,58 @@ public sealed record LaundryLoad(Guid Id, string Name, int Load, int Capacity, b
 
 public static class LaundryLoads
 {
+    private const int DefaultPiecesPerBag = 10;
+
     internal sealed record Pieces(Guid LaundryId, int Load);
 
     /// <summary>
-    /// Counts what was sent to each laundry and is not ready yet: the pieces counted, else the customer's estimate,
-    /// else 10 pieces a bag (setting averagePiecesPerBag).
+    /// Every partner, best place for this many more pieces first: open to new jobs, then with room, then the least busy.
+    /// The order itself is left out of the load, so the numbers do not change once it is sent.
     /// </summary>
-    public static async Task<List<LaundryLoad>> ReadAsync(TayyDb db, List<Guid> laundryIds, CancellationToken cancellationToken)
+    public static async Task<List<LaundryLoad>> BestFirstAsync(TayyDb db, Guid exceptOrder, int morePieces, CancellationToken cancellationToken) =>
+    [
+        .. (await ReadAsync(db, db.Laundries.Where(l => l.Status != "ended"), exceptOrder, cancellationToken))
+            .OrderByDescending(l => l.AcceptingJobs)
+            .ThenByDescending(l => l.Load + morePieces <= l.Capacity)
+            .ThenBy(l => (double)l.Load / l.Capacity)
+            .ThenBy(l => l.Name, StringComparer.Ordinal),
+    ];
+
+    public static async Task<LaundryLoad> OneAsync(TayyDb db, Guid laundryId, CancellationToken cancellationToken) =>
+        (await ReadAsync(db, db.Laundries.Where(l => l.Id == laundryId), exceptOrder: null, cancellationToken)).Single();
+
+    private static async Task<List<LaundryLoad>> ReadAsync(
+        TayyDb db, IQueryable<Laundry> which, Guid? exceptOrder, CancellationToken cancellationToken)
     {
-        var perBag = (await SettingValues.LoadAsync(db, cancellationToken)).Read("averagePiecesPerBag", 10);
+        var perBag = await PerBagAsync(db, cancellationToken);
         var loads = (await db.Database.SqlQuery<Pieces>($"""
             select o.laundry_id as "LaundryId",
                    sum(coalesce((select sum(i.quantity) from order_items i
                                  where i.order_id = o.id and i.kind = case when o.counted_at is null then 'estimate' else 'counted' end),
                                 o.declared_bags * {perBag}))::int as "Load"
             from orders o
-            where o.laundry_id = any({laundryIds}) and o.status in ('dispatched', 'pickup_en_route', 'picked_up', 'at_laundry', 'washing')
+            where o.laundry_id is not null and o.status in ('dispatched', 'pickup_en_route', 'picked_up', 'at_laundry', 'washing')
+              and o.id is distinct from {exceptOrder}::uuid
             group by o.laundry_id
             """).ToListAsync(cancellationToken)).ToDictionary(p => p.LaundryId, p => p.Load);
-        var laundries = await db.Laundries.AsNoTracking().Where(l => laundryIds.Contains(l.Id)).OrderBy(l => l.NameFr).ToListAsync(cancellationToken);
-        return [.. laundries.Select(l => new LaundryLoad(l.Id, l.NameFr, loads.GetValueOrDefault(l.Id), l.DailyCapacityPieces, l.AcceptingJobs))];
+        var laundries = await which.AsNoTracking().ToListAsync(cancellationToken);
+        return [.. laundries.Select(l => new LaundryLoad(
+            l.Id, l.NameFr, loads.GetValueOrDefault(l.Id), l.DailyCapacityPieces, l.AcceptingJobs && l.Status == "active"))];
     }
+
+    /// <summary>What one order brings: the pieces counted, else the customer's estimate, else the average of its bags.</summary>
+    public static async Task<int> ExpectedAsync(TayyDb db, Guid orderId, CancellationToken cancellationToken)
+    {
+        var order = await db.Orders.AsNoTracking().Where(o => o.Id == orderId)
+            .Select(o => new
+            {
+                o.DeclaredBags,
+                Pieces = o.OrderItems.Where(i => i.Kind == (o.CountedAt == null ? "estimate" : "counted")).Sum(i => i.Quantity),
+            })
+            .SingleAsync(cancellationToken);
+        return order.Pieces > 0 ? order.Pieces : order.DeclaredBags * await PerBagAsync(db, cancellationToken);
+    }
+
+    private static async Task<int> PerBagAsync(TayyDb db, CancellationToken cancellationToken) =>
+        (await SettingValues.LoadAsync(db, cancellationToken)).Read("averagePiecesPerBag", DefaultPiecesPerBag);
 }

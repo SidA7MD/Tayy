@@ -16,6 +16,12 @@ public static class OrderStatus
 
     public static readonly IReadOnlyList<string> All =
         [Placed, Dispatched, PickupEnRoute, PickedUp, AtLaundry, Washing, Ready, OutForDelivery, Delivered, Cancelled];
+
+    private static readonly List<string> MainPath = [.. All.Where(s => s != Cancelled)];
+
+    /// <summary>Whether an order in this state has reached the mark. A cancelled one has reached nothing.</summary>
+    public static bool IsAtLeast(string status, string mark) =>
+        MainPath.IndexOf(status) is var reached and >= 0 && reached >= MainPath.IndexOf(mark);
 }
 
 /// <summary>Who moves an order, spelled as order_events.actor_kind.</summary>

@@ -103,7 +103,7 @@ public static class AdminOrders
         var stops = order.Stops.Where(s => s.Status is not ("failed" or "cancelled")).OrderBy(s => s.Day).ThenBy(s => s.Position).ToList();
         var driver = (stops.FirstOrDefault(s => s.Status != "done") ?? stops.LastOrDefault())?.Driver.User.FullName;
         var laundry = order.LaundryId is { } laundryId
-            ? (await LaundryLoads.ReadAsync(db, [laundryId], cancellationToken)).SingleOrDefault()
+            ? await LaundryLoads.OneAsync(db, laundryId, cancellationToken)
             : null;
         var price = CustomerOrders.PriceOf(order);
         var laundryCost = order.LaundryCost ?? EstimatedCost(order);
@@ -137,9 +137,13 @@ public static class AdminOrders
     /// <summary>The buttons of the panel: allowed by the state and by the person's role. Each arrives with its operation.</summary>
     private static List<string> ActionsOf(Row order, ClaimsPrincipal user) =>
         [
+            .. order.Status is OrderStatus.Placed or OrderStatus.Dispatched && user.HasClaim("permission", Permissions.OrdersDispatch)
+                ? ["dispatch"] : Array.Empty<string>(),
             .. OrderFlow.AllowsChange(order.Status, ActorKind.Admin, order.OnHold) && user.HasClaim("permission", Permissions.OrdersCreate)
                 ? ["edit"] : Array.Empty<string>(),
             .. OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Admin, order.OnHold) && MayCancel(user, order.Status)
                 ? ["cancel"] : Array.Empty<string>(),
+            .. CorrectionEndpoints.Allowed(order.Status) && user.HasClaim("permission", Permissions.OrdersCorrect)
+                ? ["correct"] : Array.Empty<string>(),
         ];
 }
