@@ -29,7 +29,9 @@ export function History({ orderId }: { orderId: string }) {
             return (
               <li key={event.id}>
                 <p className="font-medium">
-                  {event.toStatus ? t(`orders.exact.${event.toStatus}`) : t('orders.history.changed')}
+                  {event.toStatus
+                    ? t(`orders.exact.${event.toStatus}`)
+                    : t(`orders.history.types.${event.type}`, { defaultValue: t('orders.history.changed') })}
                 </p>
                 <p className="text-muted text-xs">
                   {formatDay(event.at, locale)} · {formatTime(event.at, locale)} · <bdi>{event.actor}</bdi>

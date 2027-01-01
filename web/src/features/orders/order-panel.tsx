@@ -16,6 +16,7 @@ import { DispatchForm } from './dispatch-form';
 import { EditDialog } from './edit-dialog';
 import { History } from './history';
 import { badgeOf } from './status';
+import { WayBackForm } from './way-back-form';
 
 /** The side panel of one order. It follows the state, and shows only the buttons that `actions` allows. */
 export function OrderPanel({
@@ -76,8 +77,16 @@ export function OrderPanel({
       ) : order.data ? (
         <>
           <Facts order={order.data} />
+          <Issues order={order.data} />
           {order.data.actions.includes('dispatch') ? (
             <DispatchForm key={order.data.id} order={order.data} onChanged={changed} onStale={reload} />
+          ) : null}
+          {order.data.actions.includes('plan_delivery') ? (
+            <WayBackForm
+              key={`${order.data.id}-${order.data.driver}`}
+              order={order.data}
+              onChanged={changed}
+            />
           ) : null}
           <div className="mt-4 space-y-2">
             {order.data.actions.some((action) => action === 'edit' || action === 'cancel') ? (
@@ -121,6 +130,29 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
       <dt className="shrink-0 text-muted">{label}</dt>
       <dd className="text-end font-medium">{children}</dd>
     </div>
+  );
+}
+
+/** What the driver, or later the laundry and the customer, said went wrong. */
+function Issues({ order }: { order: AdminOrder }) {
+  const { t, i18n } = useTranslation();
+  const open = order.issues.filter((issue) => issue.status === 'open' || issue.status === 'in_progress');
+  if (open.length === 0) return null;
+  return (
+    <section className="mt-3 rounded-control border border-red-700 p-3 text-sm">
+      <h3 className="font-semibold">{t('orders.issues.title')}</h3>
+      <ul className="mt-1 space-y-1">
+        {open.map((issue) => (
+          <li key={issue.id}>
+            {t(`orders.issues.types.${issue.type}`)}
+            <span className="text-muted text-xs">
+              {' '}
+              · {formatDay(issue.createdAt, i18n.language as Locale)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

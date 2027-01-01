@@ -34,6 +34,8 @@ export function formatWindow(from: string, to: string, l: Locale): string {
   };
   return `${hour(from)} – ${hour(to)}`;
 }
+/** The day it is in Nouakchott, which is UTC+0 all year: 2027-01-01. */
+export const today = () => new Date().toISOString().slice(0, 10);
 /** The name of a day of the week, from the API's number: 0 is Sunday. */
 export const formatWeekday = (weekday: number, l: Locale) =>
   // 2 January 2000 was a Sunday.

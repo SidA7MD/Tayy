@@ -14,6 +14,8 @@ const PricesPage = lazy(() => import('@/features/prices/prices-page'));
 const SettingsPage = lazy(() => import('@/features/app-control/settings-page'));
 const WindowsPage = lazy(() => import('@/features/app-control/windows-page'));
 const HolidaysPage = lazy(() => import('@/features/app-control/holidays-page'));
+const DriversPage = lazy(() => import('@/features/drivers/drivers-page'));
+const RoundPage = lazy(() => import('@/features/drivers/round-page'));
 const ZonesPage = lazy(() => import('@/features/zones/zones-page'));
 
 /** A page behind the permission of its section. */
@@ -36,6 +38,8 @@ const built: RouteObject[] = [
   page('/app-control/settings', 'settings.manage', SettingsPage),
   page('/app-control/windows', 'prices.manage', WindowsPage),
   page('/app-control/holidays', 'prices.manage', HolidaysPage),
+  page('/drivers', 'partners.manage', DriversPage),
+  page('/rounds/:driverId/:day', 'orders.dispatch', RoundPage),
   page('/zones', 'partners.manage', ZonesPage),
 ];
 
