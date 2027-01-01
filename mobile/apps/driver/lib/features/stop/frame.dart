@@ -16,6 +16,7 @@ class StopFrame extends StatelessWidget {
     required this.child,
     required this.bottom,
     this.subtitle,
+    this.steps = true,
   });
 
   final DayStop stop;
@@ -23,6 +24,9 @@ class StopFrame extends StatelessWidget {
   final String? subtitle;
   final Widget child;
   final List<Widget> bottom;
+
+  /// Shows where the driver is: leaving, arriving, and the bags.
+  final bool steps;
 
   @override
   Widget build(BuildContext context) {
@@ -54,9 +58,60 @@ class StopFrame extends StatelessWidget {
           ],
         ],
       ),
-      child: child,
+      child: steps
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TayyStepper(
+                  steps: [t.stepLeave, t.stepArrive, t.stepBags],
+                  current: switch (stop.status) {
+                    'pending' => 0,
+                    'en_route' => 1,
+                    _ => 2,
+                  },
+                ),
+                const SizedBox(height: 20),
+                child,
+              ],
+            )
+          : child,
     );
   }
+}
+
+/// "1  Seal each bag": the order in which things are done at the door.
+class TodoTitle extends StatelessWidget {
+  const TodoTitle(this.number, this.text, {super.key});
+
+  final int number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(bottom: 12),
+    child: Row(
+      children: [
+        CircleAvatar(
+          radius: 14,
+          backgroundColor: TayyColors.amber,
+          child: Text('$number', style: tayyText(14, FontWeight.w700)),
+        ),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: tayyText(17, FontWeight.w600))),
+      ],
+    ),
+  );
+}
+
+/// Over a button that does not work yet: what is still missing.
+class MissingText extends StatelessWidget {
+  const MissingText(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, style: TayyText.second, textAlign: TextAlign.center);
 }
 
 /// Sends an action once, shows a refusal, and goes back to the round when the driver is free to leave.

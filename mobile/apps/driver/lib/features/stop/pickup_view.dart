@@ -64,6 +64,7 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
         ),
+        if (!_ready) MissingText(t.missingPickup),
         TayyButton(
           label: t.confirmPickup,
           large: true,
@@ -73,8 +74,7 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(t.sealBody, style: TayyText.body),
-          const SizedBox(height: 12),
+          TodoTitle(1, t.sealBody),
           for (final (i, sealed) in _sealed.indexed)
             BagTile(
               label: sealOf(stop, _letter(i)),
@@ -93,6 +93,7 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
                 : null,
           ),
           const SizedBox(height: 24),
+          TodoTitle(2, t.askCode),
           if (_noCode == null) ...[
             TayyCode(
               label: t.customerCode,

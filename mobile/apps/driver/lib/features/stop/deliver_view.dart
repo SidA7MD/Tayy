@@ -59,6 +59,12 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
         ),
+        if (!ready)
+          MissingText(
+            transfer && _reference.text.trim().isEmpty
+                ? t.missingReference
+                : t.missingDelivery,
+          ),
         TayyButton(
           label: t.confirmDelivery,
           large: true,
@@ -68,6 +74,7 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          TodoTitle(1, due == 0 ? t.nothingToTake : t.takeMoney),
           TayyCard(
             child: Column(
               children: [
@@ -126,6 +133,8 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
             ),
             const SizedBox(height: 14),
           ],
+          const SizedBox(height: 10),
+          TodoTitle(2, t.giveBags),
           TayyToggle(
             label: t.bagsGiven,
             on: _given,

@@ -58,9 +58,43 @@ void main() {
     expect(find.text('Sidi Brahim'), findsOneWidget);
     expect(find.text('4'), findsWidgets);
     expect(find.text('2\u00a0340'), findsOneWidget);
-    expect(find.text('Teyarett · 16h – 18h'), findsOneWidget);
-    expect(find.text('Teyarett · avant 19h'), findsOneWidget);
-    expect(find.text('En-Nour'), findsNWidgets(2));
+    expect(find.text('Prendre les sacs chez Mariem Ahmed'), findsOneWidget);
+    expect(find.text('Teyarett · 16h – 18h · 2 sacs'), findsOneWidget);
+    expect(find.text('Teyarett · avant 19h · 1 sac'), findsOneWidget);
+  });
+
+  testWidgets('the driver knows the laundry before he collects', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.text('Ensuite : laverie En-Nour'), findsOneWidget);
+    expect(find.text('Déposer les sacs à la laverie En-Nour'), findsOneWidget);
+    expect(
+      find.text('Prendre les sacs propres à la laverie En-Nour'),
+      findsOneWidget,
+    );
+
+    await tap(tester, 'Commencer l’arrêt suivant');
+    expect(find.text('Destination suivante'), findsOneWidget);
+    expect(find.text('laverie En-Nour · Avenue principale'), findsOneWidget);
+  });
+
+  testWidgets('the language, the help and the profile are one tap away', (
+    tester,
+  ) async {
+    await open(tester);
+    await tap(tester, 'العربية');
+    expect(find.text('خذ الأكياس من Mariem Ahmed'), findsOneWidget);
+    expect(preferences.saved, 'ar');
+    await tap(tester, 'كيف أعمل؟');
+    expect(find.text('يومك في 5 خطوات'), findsOneWidget);
+    await tap(tester, 'حسابي');
+    expect(find.text('Moto'), findsOneWidget);
+    expect(find.textContaining('من أصل'), findsOneWidget);
+    await tap(tester, 'Français');
+    expect(find.text('Se déconnecter'), findsOneWidget);
+    await tap(tester, 'Tournée');
+    expect(find.text('Prendre les sacs chez Mariem Ahmed'), findsOneWidget);
   });
 
   testWidgets('in Arabic, as in the design', (tester) async {
@@ -68,7 +102,7 @@ void main() {
 
     expect(find.text('ابدأ المهمة التالية'), findsOneWidget);
     expect(find.text('● في الخدمة'), findsOneWidget);
-    expect(find.text('تيارت · 4 – 6 مساءً'), findsOneWidget);
+    expect(find.text('تيارت · 4 – 6 مساءً · كيسان'), findsOneWidget);
     expect(find.text('إيداع'), findsOneWidget);
   });
 
@@ -201,7 +235,7 @@ void main() {
       expect(last('pickup')['occurredAt'], startsWith('2027-01-04T16:05'));
       expect(last('dropoff')['bagLetters'], ['A', 'B']);
       expect(find.textContaining('pas encore envoyée'), findsNothing);
-      expect(find.text('Aïcha Mohamed'), findsOneWidget);
+      expect(find.text('Livrer les sacs à Aïcha Mohamed'), findsOneWidget);
     },
   );
 

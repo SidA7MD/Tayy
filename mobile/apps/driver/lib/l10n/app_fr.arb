@@ -38,7 +38,6 @@
   "stuckTitle": "Une commande demande une aide",
   "callDispatch": "Appeler Tayy",
   "settled": "C’est réglé, retirer ce message",
-  "dispatch": "Tayy",
   "kind_pickup": "Collecte",
   "kind_dropoff": "Dépôt",
   "kind_collect": "Retrait",
@@ -57,7 +56,7 @@
   "pickupFirst": "Collectez d’abord les sacs de cette commande.",
   "collectFirst": "Prenez d’abord les sacs de cette commande à la laverie.",
   "sealTitle": "Étiquetez et scellez les sacs",
-  "sealBody": "Posez un sceau sur chaque sac devant le client.",
+  "sealBody": "Posez un sceau sur chaque sac, puis cochez-le",
   "addBag": "+ Un autre sac",
   "removeBag": "Retirer ce sac",
   "customerCode": "Code du client",
@@ -71,7 +70,6 @@
   "confirmPickup": "Confirmer la collecte",
   "customerProblem": "Un problème avec le client",
   "laundryProblem": "Un problème à la laverie",
-  "bagsToLeave": "Sacs à déposer",
   "laundryConfirms": "La laverie confirme dans son application.",
   "confirmDropoff": "J’ai déposé les sacs",
   "collectTitle": "Prenez les sacs prêts",
@@ -233,6 +231,103 @@
     "placeholders": {
       "calls": {
         "type": "int"
+      }
+    }
+  },
+  "tabRound": "Tournée",
+  "tabHelp": "Mode d’emploi",
+  "tabProfile": "Mon profil",
+  "now": "À faire maintenant",
+  "later": "Ensuite",
+  "finished": "Terminés",
+  "thenTitle": "Destination suivante",
+  "stepLeave": "Départ",
+  "stepArrive": "Arrivée",
+  "stepBags": "Sacs",
+  "tapLeave": "Touchez « Partir » quand vous prenez la route.",
+  "tapArrived": "Touchez « Je suis arrivé » devant la porte.",
+  "askCode": "Demandez le code au client",
+  "missingPickup": "Cochez tous les sacs et écrivez le code.",
+  "takeMoney": "Encaissez le montant",
+  "nothingToTake": "Ne demandez rien, c’est déjà payé",
+  "giveBags": "Remettez les sacs",
+  "missingDelivery": "Cochez « J’ai remis les sacs au client ».",
+  "missingReference": "Écrivez d’abord la référence du transfert.",
+  "tickLeft": "Cochez chaque sac que vous laissez",
+  "missingDropoff": "Cochez tous les sacs de la commande.",
+  "tickTaken": "Cochez chaque sac que vous prenez",
+  "askLaundryCode": "Demandez le code à la laverie",
+  "missingCollect": "Cochez les sacs et écrivez le code de la laverie.",
+  "helpTitle": "Votre journée en 5 étapes",
+  "help1": "Passez en service",
+  "help1Body": "Touchez le bouton en haut de la tournée : il devient vert.",
+  "help2": "Prenez les sacs chez le client",
+  "help2Body": "Scellez chaque sac, puis demandez au client son code à 4 chiffres.",
+  "help3": "Déposez les sacs à la laverie",
+  "help3Body": "Son nom et son adresse sont dans l’arrêt suivant.",
+  "help4": "Prenez les sacs propres",
+  "help4Body": "La laverie vous donne un autre code à 4 chiffres.",
+  "help5": "Livrez et encaissez",
+  "help5Body": "Le montant s’affiche en grand. Si c’est déjà payé, ne demandez rien.",
+  "helpOffline": "Pas d’internet ? Continuez. Le téléphone envoie tout au retour du réseau.",
+  "vehicle": "Véhicule",
+  "duty": "Service",
+  "laundryNamed": "laverie {name}",
+  "@laundryNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_pickup": "Prendre les sacs chez {name}",
+  "@task_pickup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_dropoff": "Déposer les sacs à la {name}",
+  "@task_dropoff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_collect": "Prendre les sacs propres à la {name}",
+  "@task_collect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_delivery": "Livrer les sacs à {name}",
+  "@task_delivery": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "thenTo": "Ensuite : {name}",
+  "@thenTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashOf": "{held} sur {limit} au maximum",
+  "@cashOf": {
+    "placeholders": {
+      "held": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
       }
     }
   }

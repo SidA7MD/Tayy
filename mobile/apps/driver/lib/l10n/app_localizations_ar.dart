@@ -124,9 +124,6 @@ class L10nAr extends L10n {
   String get settled => 'تم الحل، أزل الرسالة';
 
   @override
-  String get dispatch => 'إدارة طيّ';
-
-  @override
   String get kind_pickup => 'استلام';
 
   @override
@@ -181,7 +178,7 @@ class L10nAr extends L10n {
   String get sealTitle => 'رقّم واختم الأكياس';
 
   @override
-  String get sealBody => 'ضع ختماً على كل كيس أمام الزبون.';
+  String get sealBody => 'ضع ختماً على كل كيس ثم علّمه هنا';
 
   @override
   String get addBag => '+ كيس آخر';
@@ -221,9 +218,6 @@ class L10nAr extends L10n {
 
   @override
   String get laundryProblem => 'مشكلة في المغسلة';
-
-  @override
-  String get bagsToLeave => 'الأكياس المطلوب تسليمها';
 
   @override
   String get laundryConfirms => 'تؤكد المغسلة الاستلام من تطبيقها.';
@@ -481,5 +475,156 @@ class L10nAr extends L10n {
   @override
   String noAnswerRule(int calls) {
     return '«الزبون لا يجيب» متاح بعد 10 دقائق من الوصول واتصالين. اتصالاتك: $calls';
+  }
+
+  @override
+  String get tabRound => 'الجولة';
+
+  @override
+  String get tabHelp => 'كيف أعمل؟';
+
+  @override
+  String get tabProfile => 'حسابي';
+
+  @override
+  String get now => 'المهمة الآن';
+
+  @override
+  String get later => 'بعد ذلك';
+
+  @override
+  String get finished => 'انتهت';
+
+  @override
+  String get thenTitle => 'بعدها تذهب إلى';
+
+  @override
+  String get stepLeave => 'الانطلاق';
+
+  @override
+  String get stepArrive => 'الوصول';
+
+  @override
+  String get stepBags => 'الأكياس';
+
+  @override
+  String get tapLeave => 'اضغط «انطلق» حين تبدأ الطريق.';
+
+  @override
+  String get tapArrived => 'اضغط «وصلت» حين تكون أمام الباب.';
+
+  @override
+  String get askCode => 'اطلب الرمز من الزبون';
+
+  @override
+  String get missingPickup => 'علّم كل الأكياس واكتب الرمز أولاً.';
+
+  @override
+  String get takeMoney => 'خذ المبلغ من الزبون';
+
+  @override
+  String get nothingToTake => 'لا تأخذ مالاً، الطلب مدفوع';
+
+  @override
+  String get giveBags => 'سلّم الأكياس';
+
+  @override
+  String get missingDelivery => 'علّم «سلّمت الأكياس للزبون» أولاً.';
+
+  @override
+  String get missingReference => 'اكتب مرجع التحويل أولاً.';
+
+  @override
+  String get tickLeft => 'علّم كل كيس تتركه في المغسلة';
+
+  @override
+  String get missingDropoff => 'علّم كل أكياس الطلب أولاً.';
+
+  @override
+  String get tickTaken => 'علّم كل كيس تأخذه';
+
+  @override
+  String get askLaundryCode => 'اطلب الرمز من المغسلة';
+
+  @override
+  String get missingCollect => 'علّم الأكياس واكتب رمز المغسلة أولاً.';
+
+  @override
+  String get helpTitle => 'يومك في 5 خطوات';
+
+  @override
+  String get help1 => 'ابدأ الخدمة';
+
+  @override
+  String get help1Body => 'اضغط الزر في أعلى الجولة حتى يصبح أخضر.';
+
+  @override
+  String get help2 => 'خذ الأكياس من الزبون';
+
+  @override
+  String get help2Body => 'اختم كل كيس، ثم اطلب من الزبون رمزاً من 4 أرقام.';
+
+  @override
+  String get help3 => 'اترك الأكياس في المغسلة';
+
+  @override
+  String get help3Body => 'يظهر اسم المغسلة وعنوانها في المهمة التالية.';
+
+  @override
+  String get help4 => 'خذ الأكياس النظيفة';
+
+  @override
+  String get help4Body => 'تعطيك المغسلة رمزاً آخر من 4 أرقام.';
+
+  @override
+  String get help5 => 'أوصلها وخذ المال';
+
+  @override
+  String get help5Body =>
+      'يظهر المبلغ بأرقام كبيرة. إن كان الطلب مدفوعاً فلا تأخذ شيئاً.';
+
+  @override
+  String get helpOffline =>
+      'بلا إنترنت؟ أكمل عملك. يرسل الهاتف كل شيء حين يعود الاتصال.';
+
+  @override
+  String get vehicle => 'المركبة';
+
+  @override
+  String get duty => 'الخدمة';
+
+  @override
+  String laundryNamed(String name) {
+    return 'مغسلة $name';
+  }
+
+  @override
+  String task_pickup(String name) {
+    return 'خذ الأكياس من $name';
+  }
+
+  @override
+  String task_dropoff(String name) {
+    return 'اترك الأكياس في $name';
+  }
+
+  @override
+  String task_collect(String name) {
+    return 'خذ الأكياس النظيفة من $name';
+  }
+
+  @override
+  String task_delivery(String name) {
+    return 'أوصل الأكياس إلى $name';
+  }
+
+  @override
+  String thenTo(String name) {
+    return 'بعدها إلى: $name';
+  }
+
+  @override
+  String cashOf(String held, String limit) {
+    return '$held من أصل $limit';
   }
 }

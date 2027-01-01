@@ -106,6 +106,7 @@ class _TroubleViewState extends ConsumerState<TroubleView> with Acting {
     return StopFrame(
       stop: stop,
       title: t.troubleTitle,
+      steps: false,
       subtitle: stop.title,
       bottom: [
         TayyButton(

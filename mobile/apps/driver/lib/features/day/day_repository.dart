@@ -42,6 +42,8 @@ class DayRepository {
       phone: me.data!.phone,
       onDuty: me.data!.onDuty,
       cash: round.data!.cashOnHand,
+      vehicle: me.data!.vehicle,
+      cashLimit: me.data!.cashLimit,
       dispatchPhone: await _dispatchPhone() ?? before?.dispatchPhone,
       stops: [
         for (final stop in stops)

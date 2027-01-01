@@ -92,6 +92,10 @@ class DayController extends Notifier<DayState> {
       clock: ref.read(clockProvider),
     );
     ref.onDispose(_queue.close);
+    // The names of the laundries come from the API, in the language of the app.
+    ref.listen(localeProvider, (_, _) {
+      if (state.server != null) _load().ignore();
+    });
     _ready = _open();
     return const DayState();
   }

@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:tayy_api/session/session.dart';
@@ -15,11 +13,8 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting();
   final preferences = Preferences();
-  // French on a French phone, Arabic on any other, unless the driver chose before.
-  final saved = await preferences.language();
-  final language =
-      saved ??
-      (PlatformDispatcher.instance.locale.languageCode == 'fr' ? 'fr' : 'ar');
+  // Arabic for every driver, whatever the phone speaks, until he chooses French. The button is on every main screen.
+  final language = await preferences.language() ?? 'ar';
 
   final session = TayySession(baseUrl: apiBaseUrl, store: SecureTokenStore());
   final signedIn = await session.isSignedIn;

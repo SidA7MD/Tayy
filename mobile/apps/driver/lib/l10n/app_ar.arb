@@ -38,7 +38,6 @@
   "stuckTitle": "طلب يحتاج إلى الإدارة",
   "callDispatch": "اتصل بالإدارة",
   "settled": "تم الحل، أزل الرسالة",
-  "dispatch": "إدارة طيّ",
   "kind_pickup": "استلام",
   "kind_dropoff": "إيداع",
   "kind_collect": "أخذ",
@@ -57,7 +56,7 @@
   "pickupFirst": "استلم أكياس هذا الطلب من الزبون أولاً.",
   "collectFirst": "خذ أكياس هذا الطلب من المغسلة أولاً.",
   "sealTitle": "رقّم واختم الأكياس",
-  "sealBody": "ضع ختماً على كل كيس أمام الزبون.",
+  "sealBody": "ضع ختماً على كل كيس ثم علّمه هنا",
   "addBag": "+ كيس آخر",
   "removeBag": "إزالة الكيس",
   "customerCode": "رمز الزبون",
@@ -71,7 +70,6 @@
   "confirmPickup": "تأكيد الاستلام",
   "customerProblem": "مشكلة مع الزبون",
   "laundryProblem": "مشكلة في المغسلة",
-  "bagsToLeave": "الأكياس المطلوب تسليمها",
   "laundryConfirms": "تؤكد المغسلة الاستلام من تطبيقها.",
   "confirmDropoff": "سلّمت الأكياس",
   "collectTitle": "خذ الأكياس الجاهزة",
@@ -233,6 +231,103 @@
     "placeholders": {
       "calls": {
         "type": "int"
+      }
+    }
+  },
+  "tabRound": "الجولة",
+  "tabHelp": "كيف أعمل؟",
+  "tabProfile": "حسابي",
+  "now": "المهمة الآن",
+  "later": "بعد ذلك",
+  "finished": "انتهت",
+  "thenTitle": "بعدها تذهب إلى",
+  "stepLeave": "الانطلاق",
+  "stepArrive": "الوصول",
+  "stepBags": "الأكياس",
+  "tapLeave": "اضغط «انطلق» حين تبدأ الطريق.",
+  "tapArrived": "اضغط «وصلت» حين تكون أمام الباب.",
+  "askCode": "اطلب الرمز من الزبون",
+  "missingPickup": "علّم كل الأكياس واكتب الرمز أولاً.",
+  "takeMoney": "خذ المبلغ من الزبون",
+  "nothingToTake": "لا تأخذ مالاً، الطلب مدفوع",
+  "giveBags": "سلّم الأكياس",
+  "missingDelivery": "علّم «سلّمت الأكياس للزبون» أولاً.",
+  "missingReference": "اكتب مرجع التحويل أولاً.",
+  "tickLeft": "علّم كل كيس تتركه في المغسلة",
+  "missingDropoff": "علّم كل أكياس الطلب أولاً.",
+  "tickTaken": "علّم كل كيس تأخذه",
+  "askLaundryCode": "اطلب الرمز من المغسلة",
+  "missingCollect": "علّم الأكياس واكتب رمز المغسلة أولاً.",
+  "helpTitle": "يومك في 5 خطوات",
+  "help1": "ابدأ الخدمة",
+  "help1Body": "اضغط الزر في أعلى الجولة حتى يصبح أخضر.",
+  "help2": "خذ الأكياس من الزبون",
+  "help2Body": "اختم كل كيس، ثم اطلب من الزبون رمزاً من 4 أرقام.",
+  "help3": "اترك الأكياس في المغسلة",
+  "help3Body": "يظهر اسم المغسلة وعنوانها في المهمة التالية.",
+  "help4": "خذ الأكياس النظيفة",
+  "help4Body": "تعطيك المغسلة رمزاً آخر من 4 أرقام.",
+  "help5": "أوصلها وخذ المال",
+  "help5Body": "يظهر المبلغ بأرقام كبيرة. إن كان الطلب مدفوعاً فلا تأخذ شيئاً.",
+  "helpOffline": "بلا إنترنت؟ أكمل عملك. يرسل الهاتف كل شيء حين يعود الاتصال.",
+  "vehicle": "المركبة",
+  "duty": "الخدمة",
+  "laundryNamed": "مغسلة {name}",
+  "@laundryNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_pickup": "خذ الأكياس من {name}",
+  "@task_pickup": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_dropoff": "اترك الأكياس في {name}",
+  "@task_dropoff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_collect": "خذ الأكياس النظيفة من {name}",
+  "@task_collect": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "task_delivery": "أوصل الأكياس إلى {name}",
+  "@task_delivery": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "thenTo": "بعدها إلى: {name}",
+  "@thenTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cashOf": "{held} من أصل {limit}",
+  "@cashOf": {
+    "placeholders": {
+      "held": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
       }
     }
   }

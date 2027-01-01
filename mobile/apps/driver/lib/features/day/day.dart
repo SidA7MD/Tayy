@@ -199,6 +199,8 @@ class Day {
     required this.cash,
     required this.stops,
     this.dispatchPhone,
+    this.vehicle,
+    this.cashLimit,
   });
 
   final String name;
@@ -209,6 +211,8 @@ class Day {
 
   /// Whom to call when an order is stuck.
   final String? dispatchPhone;
+  final String? vehicle;
+  final int? cashLimit;
 
   int get remaining => stops.where((stop) => stop.isOpen).length;
   int get done => stops.where((stop) => stop.isDone).length;
@@ -226,6 +230,20 @@ class Day {
         stops.any(
           (s) => s.orderCode == stop.orderCode && s.kind == first && s.isOpen,
         );
+  }
+
+  /// Where the bags go after this stop: from the customer to the laundry, and from the laundry to the customer.
+  DayStop? following(DayStop stop) {
+    final then = switch (stop.kind) {
+      StopKind.pickup => StopKind.dropoff,
+      StopKind.collect => StopKind.delivery,
+      _ => null,
+    };
+    return stops
+        .where(
+          (s) => s.orderCode == stop.orderCode && s.kind == then && s.isOpen,
+        )
+        .firstOrNull;
   }
 
   /// The stop the driver is on, else the first one he can do.
@@ -258,6 +276,8 @@ class Day {
     cash: cash ?? this.cash,
     stops: stops ?? this.stops,
     dispatchPhone: dispatchPhone ?? this.dispatchPhone,
+    vehicle: vehicle,
+    cashLimit: cashLimit,
   );
 
   Day replace(String id, DayStop Function(DayStop) change) => copyWith(
@@ -323,6 +343,8 @@ class Day {
     'onDuty': onDuty,
     'cash': cash,
     'dispatchPhone': dispatchPhone,
+    'vehicle': vehicle,
+    'cashLimit': cashLimit,
     'stops': [for (final stop in stops) stop.toJson()],
   };
 
@@ -332,6 +354,8 @@ class Day {
     onDuty: json['onDuty'] as bool,
     cash: json['cash'] as int,
     dispatchPhone: json['dispatchPhone'] as String?,
+    vehicle: json['vehicle'] as String?,
+    cashLimit: json['cashLimit'] as int?,
     stops: [
       for (final stop in json['stops'] as List)
         DayStop.fromJson((stop as Map).cast<String, dynamic>()),

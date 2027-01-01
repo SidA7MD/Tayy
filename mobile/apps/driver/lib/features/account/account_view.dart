@@ -1,15 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:tayy_core/tayy_core.dart';
 import 'package:tayy_ui/tayy_ui.dart';
 
+import '../../calls.dart';
 import '../../config.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
+import '../../words.dart';
 import '../day/day_controller.dart';
 import '../sign_in/sign_in_controller.dart';
 
-/// Language and sign out. What the server does not have yet keeps the driver signed in.
+/// Who he is, the language, the cash he holds, and sign out. What the server does not have yet keeps the driver signed in.
 class AccountView extends ConsumerWidget {
   const AccountView({super.key});
 
@@ -25,29 +26,92 @@ class AccountView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
     final state = ref.watch(dayProvider);
+    final day = state.day;
+    final language = ref.watch(localeProvider).languageCode;
     return TayyScreen(
-      header: TayyHeader(
-        title: state.day?.name ?? '',
-        subtitle: formatPhone(state.day?.phone ?? ''),
-        back: (label: t.round, onPressed: () => context.pop()),
+      header: Row(
+        children: [
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: TayyColors.amber,
+            child: Text(
+              (day?.name ?? ' ').characters.first,
+              style: tayyText(22, FontWeight.w700),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: TayyHeader(
+              title: day?.name ?? '',
+              subtitle: formatPhone(day?.phone ?? ''),
+            ),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TayyRow(
-            icon: Icons.language,
-            tone: BadgeTone.blue,
-            title: t.language,
-            trailing: Text(t.otherLanguage, style: TayyText.name),
-            onTap: ref.read(localeProvider.notifier).toggle,
+          Text(t.language, style: TayyText.name),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final (i, (code, name)) in const [
+                ('ar', 'العربية'),
+                ('fr', 'Français'),
+              ].indexed) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(
+                  child: TayyToggle(
+                    label: name,
+                    on: language == code,
+                    onChanged: (_) {
+                      if (language != code) {
+                        ref.read(localeProvider.notifier).toggle();
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ],
           ),
-          if (state.day?.dispatchPhone case final phone?) ...[
+          const SizedBox(height: 20),
+          if (day != null) ...[
+            TayyRow(
+              icon: Icons.toggle_on_outlined,
+              tone: day.onDuty ? BadgeTone.green : BadgeTone.orange,
+              title: t.duty,
+              second: day.onDuty ? t.onDuty : t.offDuty,
+            ),
+            const SizedBox(height: 10),
+            TayyRow(
+              icon: Icons.payments_outlined,
+              tone: BadgeTone.amber,
+              title: t.cashHeld,
+              second: day.cashLimit == null
+                  ? formatMoney(day.cash, localeOf(t))
+                  : t.cashOf(
+                      formatNumber(day.cash),
+                      formatMoney(day.cashLimit!, localeOf(t)),
+                    ),
+            ),
+            if (day.vehicle case final vehicle?) ...[
+              const SizedBox(height: 10),
+              TayyRow(
+                icon: Icons.two_wheeler,
+                tone: BadgeTone.blue,
+                title: t.vehicle,
+                second: vehicle,
+              ),
+            ],
+          ],
+          if (day?.dispatchPhone case final phone?) ...[
             const SizedBox(height: 10),
             TayyRow(
               icon: Icons.support_agent,
-              tone: BadgeTone.amber,
-              title: t.dispatch,
+              tone: BadgeTone.green,
+              title: t.callDispatch,
               second: formatPhone(phone),
+              onTap: () => ref.read(callProvider)(phone),
             ),
           ],
           const SizedBox(height: 32),

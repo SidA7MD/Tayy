@@ -27,10 +27,11 @@ class _WayViewState extends ConsumerState<WayView> with Acting {
     final stop = widget.stop;
     final started = stop.status == 'en_route';
     final blocked = widget.day.isBlocked(stop);
+    final then = widget.day.following(stop);
     return StopFrame(
       stop: stop,
-      title: stop.title,
-      subtitle: [isolate(stop.orderCode), secondOf(t, stop)].join(' · '),
+      title: taskOf(t, stop),
+      subtitle: [secondOf(t, stop), isolate(stop.orderCode)].join(' · '),
       bottom: [
         TayyButton(
           label: started ? t.arrived : t.setOff,
@@ -47,6 +48,10 @@ class _WayViewState extends ConsumerState<WayView> with Acting {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  stop.atLaundry ? laundryOf(t, stop.title) : stop.title,
+                  style: TayyText.second,
+                ),
                 Text(stop.line ?? '', style: tayyText(18, FontWeight.w600)),
                 if (stop.note case final note?) ...[
                   const SizedBox(height: 8),
@@ -55,6 +60,16 @@ class _WayViewState extends ConsumerState<WayView> with Acting {
               ],
             ),
           ),
+          if (then != null) ...[
+            const SizedBox(height: 10),
+            TayyPromise(
+              title: t.thenTitle,
+              line: [
+                then.atLaundry ? laundryOf(t, then.title) : then.title,
+                ?then.line,
+              ].join(' · '),
+            ),
+          ],
           const SizedBox(height: 16),
           if ((stop.lat, stop.lng) case (final lat?, final lng?))
             TayyButton.outline(
@@ -73,6 +88,10 @@ class _WayViewState extends ConsumerState<WayView> with Acting {
           ] else if (!started && !widget.day.onDuty) ...[
             const SizedBox(height: 16),
             Text(t.error_off_duty, style: TayyText.body),
+          ],
+          if (!blocked && (started || widget.day.onDuty)) ...[
+            const SizedBox(height: 16),
+            MissingText(started ? t.tapArrived : t.tapLeave),
           ],
           RefusalText(refused),
         ],

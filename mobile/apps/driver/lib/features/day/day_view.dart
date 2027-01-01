@@ -88,6 +88,11 @@ class _DayViewState extends ConsumerState<DayView> {
     }
 
     final next = day.next;
+    final later = [
+      for (final stop in day.stops)
+        if (stop.isOpen && stop.id != next?.id) stop,
+    ];
+    final over = day.stops.where((stop) => !stop.isOpen).toList();
     return TayyScreen(
       onRefresh: ref.read(dayProvider.notifier).refresh,
       header: _Header(day: day, onDuty: _busy ? null : _setDuty),
@@ -112,8 +117,6 @@ class _DayViewState extends ConsumerState<DayView> {
             _Note(text: t.offlineRound),
             const SizedBox(height: 12),
           ],
-          Text(t.round, style: TayyText.name),
-          const SizedBox(height: 12),
           if (day.stops.isEmpty)
             Padding(
               padding: const EdgeInsetsDirectional.symmetric(vertical: 48),
@@ -123,15 +126,37 @@ class _DayViewState extends ConsumerState<DayView> {
                 textAlign: TextAlign.center,
               ),
             ),
-          for (final (i, stop) in day.stops.indexed) ...[
+          if (next != null) ...[
+            Text(t.now, style: TayyText.name),
+            const SizedBox(height: 8),
+            _NowCard(
+              stop: next,
+              then: day.following(next),
+              onTap: () => context.push('/stop/${next.id}'),
+            ),
+            const SizedBox(height: 20),
+          ],
+          if (later.isNotEmpty) ...[
+            Text(t.later, style: TayyText.name),
+            const SizedBox(height: 8),
+          ],
+          for (final (i, stop) in later.indexed) ...[
             _StopCard(
-              number: i + 1,
+              number: i + (next == null ? 1 : 2),
               stop: stop,
-              first: stop.id == next?.id,
-              onTap: stop.isOpen && stop.hasDetails
+              onTap: stop.hasDetails
                   ? () => context.push('/stop/${stop.id}')
                   : null,
             ),
+            const SizedBox(height: 10),
+          ],
+          if (over.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(t.finished, style: TayyText.name),
+            const SizedBox(height: 8),
+          ],
+          for (final stop in over) ...[
+            _StopCard(stop: stop),
             const SizedBox(height: 10),
           ],
         ],
@@ -174,15 +199,7 @@ class _Header extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Expanded(
-              child: InkWell(
-                onTap: () => context.push('/account'),
-                child: TayyHeader(
-                  title: day.name,
-                  subtitle: formatDay(ref.read(clockProvider)(), localeOf(t)),
-                ),
-              ),
-            ),
+            Expanded(child: TayyHeader(title: day.name)),
             const SizedBox(width: 12),
             Semantics(
               toggled: day.onDuty,
@@ -216,7 +233,29 @@ class _Header extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                formatDay(ref.read(clockProvider)(), localeOf(t)),
+                style: tayyText(13, FontWeight.w400, color: TayyColors.line),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: ref.read(localeProvider.notifier).toggle,
+              icon: const Icon(
+                Icons.language,
+                size: 18,
+                color: TayyColors.amber,
+              ),
+              label: Text(
+                t.otherLanguage,
+                style: tayyText(15, FontWeight.w600, color: TayyColors.amber),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         Row(
           children: [
             count('${day.remaining}', t.remaining, first: true),
@@ -293,17 +332,68 @@ class _Stuck extends ConsumerWidget {
   }
 }
 
-class _StopCard extends StatelessWidget {
-  const _StopCard({
-    required this.number,
-    required this.stop,
-    required this.first,
-    required this.onTap,
-  });
+/// What to do now, large: one picture, one sentence, where, and where the bags go next.
+class _NowCard extends StatelessWidget {
+  const _NowCard({required this.stop, required this.then, required this.onTap});
 
-  final int number;
   final DayStop stop;
-  final bool first;
+  final DayStop? then;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final (_, tone) = kindOf(t, stop.kind);
+    Widget line(IconData icon, String text) => Padding(
+      padding: const EdgeInsetsDirectional.only(top: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: TayyColors.muted),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: tayyText(15, FontWeight.w400))),
+        ],
+      ),
+    );
+    return TayyCard(
+      selected: true,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              TayyIconDisc(icon: iconOf(stop.kind), tone: tone),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  taskOf(t, stop),
+                  style: tayyText(20, FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          if (stop.line case final address?)
+            line(Icons.place_outlined, address),
+          line(Icons.schedule, secondOf(t, stop)),
+          if (then case final next?)
+            line(
+              Icons.arrow_forward, // points the other way in Arabic by itself
+              t.thenTo(next.atLaundry ? laundryOf(t, next.title) : next.title),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A stop that comes later, with its number, or one that is over.
+class _StopCard extends StatelessWidget {
+  const _StopCard({required this.stop, this.number, this.onTap});
+
+  final int? number;
+  final DayStop stop;
   final VoidCallback? onTap;
 
   @override
@@ -316,45 +406,37 @@ class _StopCard extends StatelessWidget {
     };
     return Opacity(
       opacity: stop.isOpen ? 1 : 0.55,
-      child: Material(
-        color: TayyColors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: TayyRadius.card,
-          side: BorderSide(
-            color: first ? TayyColors.navy : TayyColors.line,
-            width: first ? 1.5 : 1,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.all(14),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 16,
-                  backgroundColor: TayyColors.navy,
-                  child: Text(
-                    '$number',
-                    style: tayyText(14, FontWeight.w600, color: Colors.white),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(stop.title, style: TayyText.name),
-                      Text(secondOf(t, stop), style: TayyText.second),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                TayyBadge(label: label, tone: tone),
-              ],
+      child: TayyCard(
+        onTap: onTap,
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 16,
+              backgroundColor: TayyColors.navy,
+              child: number == null
+                  ? Icon(
+                      stop.isDone ? Icons.check : Icons.close,
+                      size: 18,
+                      color: Colors.white,
+                    )
+                  : Text(
+                      '$number',
+                      style: tayyText(14, FontWeight.w600, color: Colors.white),
+                    ),
             ),
-          ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(taskOf(t, stop), style: TayyText.name),
+                  Text(secondOf(t, stop), style: TayyText.second),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            TayyBadge(label: label, tone: tone),
+          ],
         ),
       ),
     );

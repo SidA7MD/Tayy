@@ -130,9 +130,6 @@ class L10nFr extends L10n {
   String get settled => 'C’est réglé, retirer ce message';
 
   @override
-  String get dispatch => 'Tayy';
-
-  @override
   String get kind_pickup => 'Collecte';
 
   @override
@@ -188,7 +185,7 @@ class L10nFr extends L10n {
   String get sealTitle => 'Étiquetez et scellez les sacs';
 
   @override
-  String get sealBody => 'Posez un sceau sur chaque sac devant le client.';
+  String get sealBody => 'Posez un sceau sur chaque sac, puis cochez-le';
 
   @override
   String get addBag => '+ Un autre sac';
@@ -229,9 +226,6 @@ class L10nFr extends L10n {
 
   @override
   String get laundryProblem => 'Un problème à la laverie';
-
-  @override
-  String get bagsToLeave => 'Sacs à déposer';
 
   @override
   String get laundryConfirms => 'La laverie confirme dans son application.';
@@ -480,5 +474,159 @@ class L10nFr extends L10n {
   @override
   String noAnswerRule(int calls) {
     return '« Ne répond pas » s’ouvre 10 minutes après l’arrivée et après 2 appels. Vos appels : $calls';
+  }
+
+  @override
+  String get tabRound => 'Tournée';
+
+  @override
+  String get tabHelp => 'Mode d’emploi';
+
+  @override
+  String get tabProfile => 'Mon profil';
+
+  @override
+  String get now => 'À faire maintenant';
+
+  @override
+  String get later => 'Ensuite';
+
+  @override
+  String get finished => 'Terminés';
+
+  @override
+  String get thenTitle => 'Destination suivante';
+
+  @override
+  String get stepLeave => 'Départ';
+
+  @override
+  String get stepArrive => 'Arrivée';
+
+  @override
+  String get stepBags => 'Sacs';
+
+  @override
+  String get tapLeave => 'Touchez « Partir » quand vous prenez la route.';
+
+  @override
+  String get tapArrived => 'Touchez « Je suis arrivé » devant la porte.';
+
+  @override
+  String get askCode => 'Demandez le code au client';
+
+  @override
+  String get missingPickup => 'Cochez tous les sacs et écrivez le code.';
+
+  @override
+  String get takeMoney => 'Encaissez le montant';
+
+  @override
+  String get nothingToTake => 'Ne demandez rien, c’est déjà payé';
+
+  @override
+  String get giveBags => 'Remettez les sacs';
+
+  @override
+  String get missingDelivery => 'Cochez « J’ai remis les sacs au client ».';
+
+  @override
+  String get missingReference => 'Écrivez d’abord la référence du transfert.';
+
+  @override
+  String get tickLeft => 'Cochez chaque sac que vous laissez';
+
+  @override
+  String get missingDropoff => 'Cochez tous les sacs de la commande.';
+
+  @override
+  String get tickTaken => 'Cochez chaque sac que vous prenez';
+
+  @override
+  String get askLaundryCode => 'Demandez le code à la laverie';
+
+  @override
+  String get missingCollect =>
+      'Cochez les sacs et écrivez le code de la laverie.';
+
+  @override
+  String get helpTitle => 'Votre journée en 5 étapes';
+
+  @override
+  String get help1 => 'Passez en service';
+
+  @override
+  String get help1Body =>
+      'Touchez le bouton en haut de la tournée : il devient vert.';
+
+  @override
+  String get help2 => 'Prenez les sacs chez le client';
+
+  @override
+  String get help2Body =>
+      'Scellez chaque sac, puis demandez au client son code à 4 chiffres.';
+
+  @override
+  String get help3 => 'Déposez les sacs à la laverie';
+
+  @override
+  String get help3Body => 'Son nom et son adresse sont dans l’arrêt suivant.';
+
+  @override
+  String get help4 => 'Prenez les sacs propres';
+
+  @override
+  String get help4Body => 'La laverie vous donne un autre code à 4 chiffres.';
+
+  @override
+  String get help5 => 'Livrez et encaissez';
+
+  @override
+  String get help5Body =>
+      'Le montant s’affiche en grand. Si c’est déjà payé, ne demandez rien.';
+
+  @override
+  String get helpOffline =>
+      'Pas d’internet ? Continuez. Le téléphone envoie tout au retour du réseau.';
+
+  @override
+  String get vehicle => 'Véhicule';
+
+  @override
+  String get duty => 'Service';
+
+  @override
+  String laundryNamed(String name) {
+    return 'laverie $name';
+  }
+
+  @override
+  String task_pickup(String name) {
+    return 'Prendre les sacs chez $name';
+  }
+
+  @override
+  String task_dropoff(String name) {
+    return 'Déposer les sacs à la $name';
+  }
+
+  @override
+  String task_collect(String name) {
+    return 'Prendre les sacs propres à la $name';
+  }
+
+  @override
+  String task_delivery(String name) {
+    return 'Livrer les sacs à $name';
+  }
+
+  @override
+  String thenTo(String name) {
+    return 'Ensuite : $name';
+  }
+
+  @override
+  String cashOf(String held, String limit) {
+    return '$held sur $limit au maximum';
   }
 }

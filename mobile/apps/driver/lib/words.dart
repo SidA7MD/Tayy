@@ -45,7 +45,31 @@ String hourOf(L10n t, DateTime at) {
   _ => (t.kind_other, BadgeTone.orange),
 };
 
-/// "Teyarett · 4 – 6 in the evening", "before 7", or what to do at the laundry.
+/// "laverie En-Nour": the name alone does not say that it is a laundry.
+String laundryOf(L10n t, String name) =>
+    name.startsWith('مغسلة') || name.toLowerCase().startsWith('laverie')
+    ? name
+    : t.laundryNamed(name);
+
+/// What to do, in one sentence: "Take the bags from Mariem".
+String taskOf(L10n t, DayStop stop) => switch (stop.kind) {
+  StopKind.pickup => t.task_pickup(stop.title),
+  StopKind.dropoff => t.task_dropoff(laundryOf(t, stop.title)),
+  StopKind.collect => t.task_collect(laundryOf(t, stop.title)),
+  StopKind.delivery => t.task_delivery(stop.title),
+  _ => stop.title,
+};
+
+/// The picture of a kind of stop: a door to take from, a laundry, clean clothes, a door to bring to.
+IconData iconOf(String kind) => switch (kind) {
+  StopKind.pickup => Icons.shopping_bag_outlined,
+  StopKind.dropoff => Icons.local_laundry_service_outlined,
+  StopKind.collect => Icons.dry_cleaning_outlined,
+  StopKind.delivery => Icons.home_outlined,
+  _ => Icons.place_outlined,
+};
+
+/// "Teyarett · 4 – 6 in the evening · 2 bags".
 String secondOf(L10n t, DayStop stop) {
   final hours = switch ((stop.from, stop.to)) {
     (final from?, final to?) => t.hoursBetween(
@@ -57,8 +81,8 @@ String secondOf(L10n t, DayStop stop) {
   };
   return [
     if (stop.zone case final zone?) nameOf(t, zone),
-    if (stop.atLaundry) t.bagCount(stop.bags),
     ?hours,
+    t.bagCount(stop.bags),
   ].join(' · ');
 }
 

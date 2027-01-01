@@ -322,12 +322,6 @@ abstract class L10n {
   /// **'تم الحل، أزل الرسالة'**
   String get settled;
 
-  /// No description provided for @dispatch.
-  ///
-  /// In ar, this message translates to:
-  /// **'إدارة طيّ'**
-  String get dispatch;
-
   /// No description provided for @kind_pickup.
   ///
   /// In ar, this message translates to:
@@ -439,7 +433,7 @@ abstract class L10n {
   /// No description provided for @sealBody.
   ///
   /// In ar, this message translates to:
-  /// **'ضع ختماً على كل كيس أمام الزبون.'**
+  /// **'ضع ختماً على كل كيس ثم علّمه هنا'**
   String get sealBody;
 
   /// No description provided for @addBag.
@@ -519,12 +513,6 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'مشكلة في المغسلة'**
   String get laundryProblem;
-
-  /// No description provided for @bagsToLeave.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأكياس المطلوب تسليمها'**
-  String get bagsToLeave;
 
   /// No description provided for @laundryConfirms.
   ///
@@ -885,6 +873,276 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'«الزبون لا يجيب» متاح بعد 10 دقائق من الوصول واتصالين. اتصالاتك: {calls}'**
   String noAnswerRule(int calls);
+
+  /// No description provided for @tabRound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجولة'**
+  String get tabRound;
+
+  /// No description provided for @tabHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف أعمل؟'**
+  String get tabHelp;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get tabProfile;
+
+  /// No description provided for @now.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهمة الآن'**
+  String get now;
+
+  /// No description provided for @later.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد ذلك'**
+  String get later;
+
+  /// No description provided for @finished.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت'**
+  String get finished;
+
+  /// No description provided for @thenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدها تذهب إلى'**
+  String get thenTitle;
+
+  /// No description provided for @stepLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'الانطلاق'**
+  String get stepLeave;
+
+  /// No description provided for @stepArrive.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصول'**
+  String get stepArrive;
+
+  /// No description provided for @stepBags.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكياس'**
+  String get stepBags;
+
+  /// No description provided for @tapLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «انطلق» حين تبدأ الطريق.'**
+  String get tapLeave;
+
+  /// No description provided for @tapArrived.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «وصلت» حين تكون أمام الباب.'**
+  String get tapArrived;
+
+  /// No description provided for @askCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الرمز من الزبون'**
+  String get askCode;
+
+  /// No description provided for @missingPickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم كل الأكياس واكتب الرمز أولاً.'**
+  String get missingPickup;
+
+  /// No description provided for @takeMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'خذ المبلغ من الزبون'**
+  String get takeMoney;
+
+  /// No description provided for @nothingToTake.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تأخذ مالاً، الطلب مدفوع'**
+  String get nothingToTake;
+
+  /// No description provided for @giveBags.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلّم الأكياس'**
+  String get giveBags;
+
+  /// No description provided for @missingDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم «سلّمت الأكياس للزبون» أولاً.'**
+  String get missingDelivery;
+
+  /// No description provided for @missingReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب مرجع التحويل أولاً.'**
+  String get missingReference;
+
+  /// No description provided for @tickLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم كل كيس تتركه في المغسلة'**
+  String get tickLeft;
+
+  /// No description provided for @missingDropoff.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم كل أكياس الطلب أولاً.'**
+  String get missingDropoff;
+
+  /// No description provided for @tickTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم كل كيس تأخذه'**
+  String get tickTaken;
+
+  /// No description provided for @askLaundryCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الرمز من المغسلة'**
+  String get askLaundryCode;
+
+  /// No description provided for @missingCollect.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم الأكياس واكتب رمز المغسلة أولاً.'**
+  String get missingCollect;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'يومك في 5 خطوات'**
+  String get helpTitle;
+
+  /// No description provided for @help1.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الخدمة'**
+  String get help1;
+
+  /// No description provided for @help1Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط الزر في أعلى الجولة حتى يصبح أخضر.'**
+  String get help1Body;
+
+  /// No description provided for @help2.
+  ///
+  /// In ar, this message translates to:
+  /// **'خذ الأكياس من الزبون'**
+  String get help2;
+
+  /// No description provided for @help2Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختم كل كيس، ثم اطلب من الزبون رمزاً من 4 أرقام.'**
+  String get help2Body;
+
+  /// No description provided for @help3.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترك الأكياس في المغسلة'**
+  String get help3;
+
+  /// No description provided for @help3Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر اسم المغسلة وعنوانها في المهمة التالية.'**
+  String get help3Body;
+
+  /// No description provided for @help4.
+  ///
+  /// In ar, this message translates to:
+  /// **'خذ الأكياس النظيفة'**
+  String get help4;
+
+  /// No description provided for @help4Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعطيك المغسلة رمزاً آخر من 4 أرقام.'**
+  String get help4Body;
+
+  /// No description provided for @help5.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوصلها وخذ المال'**
+  String get help5;
+
+  /// No description provided for @help5Body.
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر المبلغ بأرقام كبيرة. إن كان الطلب مدفوعاً فلا تأخذ شيئاً.'**
+  String get help5Body;
+
+  /// No description provided for @helpOffline.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا إنترنت؟ أكمل عملك. يرسل الهاتف كل شيء حين يعود الاتصال.'**
+  String get helpOffline;
+
+  /// No description provided for @vehicle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المركبة'**
+  String get vehicle;
+
+  /// No description provided for @duty.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخدمة'**
+  String get duty;
+
+  /// No description provided for @laundryNamed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغسلة {name}'**
+  String laundryNamed(String name);
+
+  /// No description provided for @task_pickup.
+  ///
+  /// In ar, this message translates to:
+  /// **'خذ الأكياس من {name}'**
+  String task_pickup(String name);
+
+  /// No description provided for @task_dropoff.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترك الأكياس في {name}'**
+  String task_dropoff(String name);
+
+  /// No description provided for @task_collect.
+  ///
+  /// In ar, this message translates to:
+  /// **'خذ الأكياس النظيفة من {name}'**
+  String task_collect(String name);
+
+  /// No description provided for @task_delivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوصل الأكياس إلى {name}'**
+  String task_delivery(String name);
+
+  /// No description provided for @thenTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعدها إلى: {name}'**
+  String thenTo(String name);
+
+  /// No description provided for @cashOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{held} من أصل {limit}'**
+  String cashOf(String held, String limit);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -99,7 +99,7 @@ class _DropoffViewState extends ConsumerState<DropoffView> with Acting {
     final half = orders.any((o) => _some(o, _ticked) && !_all(o, _ticked));
     return StopFrame(
       stop: stop,
-      title: stop.title,
+      title: laundryOf(t, stop.title),
       subtitle: t.leaveBags(
         orders.fold(0, (sum, order) => sum + order.letters.length),
       ),
@@ -111,6 +111,7 @@ class _DropoffViewState extends ConsumerState<DropoffView> with Acting {
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
         ),
+        if (half || full.isEmpty) MissingText(t.missingDropoff),
         TayyButton(
           label: t.confirmDropoff,
           large: true,
@@ -120,8 +121,7 @@ class _DropoffViewState extends ConsumerState<DropoffView> with Acting {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(t.bagsToLeave, style: TayyText.name),
-          const SizedBox(height: 12),
+          TodoTitle(1, t.tickLeft),
           for (final order in orders)
             _OrderBags(
               stop: order,
@@ -191,7 +191,7 @@ class _CollectViewState extends ConsumerState<CollectView> with Acting {
     return StopFrame(
       stop: stop,
       title: t.collectTitle,
-      subtitle: stop.title,
+      subtitle: laundryOf(t, stop.title),
       bottom: [
         TayyButton.outline(
           label: t.wrongBag,
@@ -200,6 +200,7 @@ class _CollectViewState extends ConsumerState<CollectView> with Acting {
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
         ),
+        if (half || ready.isEmpty) MissingText(t.missingCollect),
         TayyButton(
           label: t.confirmCollect,
           large: true,
@@ -211,6 +212,8 @@ class _CollectViewState extends ConsumerState<CollectView> with Acting {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          TodoTitle(1, t.tickTaken),
+          TodoTitle(2, t.askLaundryCode),
           for (final order in orders)
             _OrderBags(
               key: ValueKey(order.id),

@@ -47,7 +47,7 @@ void main() {
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
     expect(find.text('Sidi Brahim'), findsOneWidget);
-    expect(find.text('Mariem Ahmed'), findsOneWidget);
+    expect(find.text('Prendre les sacs chez Mariem Ahmed'), findsOneWidget);
     expect(RoundServer.body(server.seen[2])['phone'], '+22236000011');
   });
 
@@ -100,7 +100,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tournée'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sidi Brahim'));
+    await tester.tap(find.text('Mon profil'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Attendez l’envoi'), findsOneWidget);
     await tester.tap(find.text('Se déconnecter'));
