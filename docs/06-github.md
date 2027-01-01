@@ -191,7 +191,7 @@ One workflow, `ci.yml`, runs when you open or update a pull request. It looks at
 - Every Monday morning everything runs, to catch what broke without you.
 - Nothing runs on a push to a branch without a pull request, and nothing runs twice after the merge.
 
-Three more workflows arrive with their phase: `deploy.yml` in phase 1 (staging after each merge into `develop`), `apps.yml` in phase 2 (signed Android test builds), and `release.yml` in phase 8 (production by tag). They do not exist yet, because they need your servers and keys.
+Three more workflows arrive with their phase: `deploy.yml` in phase 1 (staging after each merge into `develop`), `apps.yml` in phase 2 (signed Android test builds), and `release.yml` in phase 8 (production by tag). `release.yml` does not exist yet, because it needs your servers and keys. `apps.yml` waits for the keys in infra/README.md.
 
 **Minutes.** A private repository gets [2 000 minutes a month on the free plan, 3 000 on Pro](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), counted on Linux. A pull request that touches one folder should use under 10. The whole project should use about 20. That leaves room for several pull requests a day.
 

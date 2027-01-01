@@ -46,6 +46,23 @@ PostgreSQL with PostGIS, the API, Caddy with the admin, and the nightly backup.
 7. **Create the owner.** `docker compose --env-file .env --env-file images.env run --rm api admin set --email owner@... --name "..." --role owner`,
    type the password, and add the link it prints to your authenticator app.
 
+## Test builds on phones once
+
+One click on GitHub (Actions, `apps`, Run workflow) builds the staging app and sends it to Google Play's internal track.
+It needs staging above, and this, once:
+
+1. **Google Play account** (docs/08-launch.md). Create an app with the id `mr.tayy.customer.staging`, and add the emails of
+   your testers in Testing, Internal testing.
+2. **Upload key.** On your computer, with the `keytool` of Android Studio (`jbr/bin`):
+   `keytool -genkeypair -keystore tayy-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000`.
+   Keep the file and its password in your password manager. Never put them in this folder.
+3. **Environment `staging` on GitHub**, two secrets: `ANDROID_UPLOAD_KEY` (the output of `base64 -w0 tayy-upload.jks`) and
+   `ANDROID_UPLOAD_KEY_PASSWORD`.
+4. **First build.** Run the workflow, download the file from its page, and upload it by hand in Google Play: Google asks for
+   that the first time.
+5. **Then by itself.** In Google Cloud, create a service account with the Google Play Android Developer API, invite its email in
+   the Play Console with the right to release to testing tracks, and store its JSON key as the secret `PLAY_SERVICE_ACCOUNT`.
+
 ## Backups and the drill
 
 - `docker compose exec backup sh /backup.sh now` makes a copy at once.
