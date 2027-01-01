@@ -152,13 +152,13 @@ It is used standing up, in the sun, with one hand. The main button names the pla
 
 ## Laundry app
 
-Two tabs and three actions. The person using it is washing, not reading.
+Two tabs and three actions. The person using it is washing, not reading. Until phase 5 brings مستحقاتي, the second tab is the laundry itself: its load, pausing new orders, the language and sign out.
 
 | # | Screen | Uses | How it behaves |
 | --- | --- | --- | --- |
 | 1 | تسجيل الدخول | `pinLogin`, `changePin` | One sign-in per person, so the history says who counted |
 | 2 | أعمال من طيّ | `listJobs`, `receiveJob`, `readyJob` | Earliest deadline first. The button follows the state: استلمت الأكياس, then عدّ القطع, then الغسيل جاهز. A ready card shows the collection code in large digits |
-| 3 | عدّ القطع | `countJob`, `laundryIssue` | A long press on the number opens a keypad for big loads. The total is the laundry’s amount, 600 for TY-2481, never the customer’s 638 |
+| 3 | عدّ القطع | `countJob`, `laundryIssue` | A tap on the number opens a keypad for big loads. The total is the laundry’s amount, 600 for TY-2481, never the customer’s 638 |
 | 4 | مستحقاتي | `getEarnings`, `listPayouts` | Adds up the days since the last payout. A tap on a payout lists its orders |
 
 - **مشكلة؟ اتصل بطيّ** opens two choices: report with a photo, or call. A stain reported before washing protects the laundry and you.

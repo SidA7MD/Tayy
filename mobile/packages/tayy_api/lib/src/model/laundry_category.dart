@@ -18,7 +18,15 @@ part 'laundry_category.g.dart';
 )
 class LaundryCategory {
   /// Returns a new [LaundryCategory] instance.
-  LaundryCategory({required this.id, required this.name, required this.price});
+  LaundryCategory({
+    required this.id,
+
+    required this.name,
+
+    required this.price,
+
+    required this.quantity,
+  });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
   final String id;
@@ -30,16 +38,25 @@ class LaundryCategory {
   @JsonKey(name: r'price', required: true, includeIfNull: false)
   final int price;
 
+  /// Pieces counted. Null before the count.
+  @JsonKey(name: r'quantity', required: true, includeIfNull: true)
+  final int? quantity;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is LaundryCategory &&
           other.id == id &&
           other.name == name &&
-          other.price == price;
+          other.price == price &&
+          other.quantity == quantity;
 
   @override
-  int get hashCode => id.hashCode + name.hashCode + price.hashCode;
+  int get hashCode =>
+      id.hashCode +
+      name.hashCode +
+      price.hashCode +
+      (quantity == null ? 0 : quantity.hashCode);
 
   factory LaundryCategory.fromJson(Map<String, dynamic> json) =>
       _$LaundryCategoryFromJson(json);

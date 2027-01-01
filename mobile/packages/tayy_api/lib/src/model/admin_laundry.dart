@@ -32,6 +32,8 @@ class AdminLaundry {
 
     required this.dailyCapacity,
 
+    required this.load,
+
     required this.acceptingJobs,
 
     required this.contractSignedOn,
@@ -60,6 +62,10 @@ class AdminLaundry {
 
   @JsonKey(name: r'dailyCapacity', required: true, includeIfNull: false)
   final int dailyCapacity;
+
+  /// Pieces it has to wash now.
+  @JsonKey(name: r'load', required: true, includeIfNull: false)
+  final int load;
 
   @JsonKey(name: r'acceptingJobs', required: true, includeIfNull: false)
   final bool acceptingJobs;
@@ -92,6 +98,7 @@ class AdminLaundry {
           other.addressLine == addressLine &&
           other.location == location &&
           other.dailyCapacity == dailyCapacity &&
+          other.load == load &&
           other.acceptingJobs == acceptingJobs &&
           other.contractSignedOn == contractSignedOn &&
           other.payoutPhone == payoutPhone &&
@@ -106,6 +113,7 @@ class AdminLaundry {
       addressLine.hashCode +
       location.hashCode +
       dailyCapacity.hashCode +
+      load.hashCode +
       acceptingJobs.hashCode +
       (contractSignedOn == null ? 0 : contractSignedOn.hashCode) +
       (payoutPhone == null ? 0 : payoutPhone.hashCode) +

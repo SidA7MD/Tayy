@@ -173,6 +173,7 @@ class TayyField extends StatelessWidget {
     this.prefix,
     this.maxLength,
     this.maxLines = 1,
+    this.autofocus = false,
     this.obscure = false,
     this.onNavy = false,
   });
@@ -192,6 +193,7 @@ class TayyField extends StatelessWidget {
   /// Typing stops there. No counter is shown.
   final int? maxLength;
   final int maxLines;
+  final bool autofocus;
 
   /// Dots instead of what is typed, for a PIN.
   final bool obscure;
@@ -219,6 +221,7 @@ class TayyField extends StatelessWidget {
       autofillHints: autofillHints,
       maxLength: maxLength,
       maxLines: maxLines,
+      autofocus: autofocus,
       obscureText: obscure,
       textDirection: ltr ? TextDirection.ltr : null,
       // Typed left to right, and still beginning where the eye begins.
@@ -592,6 +595,7 @@ class TayyCounter extends StatelessWidget {
     this.max = 500,
     this.emphasis = false,
     this.caption,
+    this.onType,
   });
 
   final int value;
@@ -604,6 +608,9 @@ class TayyCounter extends StatelessWidget {
   final int max;
   final bool emphasis;
   final String? caption;
+
+  /// Called when the number itself is touched, to type a big one instead of tapping plus forty times.
+  final VoidCallback? onType;
 
   @override
   Widget build(BuildContext context) {
@@ -661,7 +668,18 @@ class TayyCounter extends StatelessWidget {
             ),
           )
         else
-          SizedBox(width: 30, child: number),
+          SizedBox(
+            width: onType == null ? 30 : 48,
+            height: onType == null ? null : 48,
+            child: onType == null
+                ? number
+                : InkWell(
+                    onTap: onType,
+                    onLongPress: onType,
+                    borderRadius: TayyRadius.control,
+                    child: Center(child: number),
+                  ),
+          ),
         button(TayyIcons.plus, moreLabel, value + 1, filled: emphasis),
       ],
     );

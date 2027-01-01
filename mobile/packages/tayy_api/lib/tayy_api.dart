@@ -93,6 +93,7 @@ export 'package:tayy_api/src/model/laundry_category.dart';
 export 'package:tayy_api/src/model/laundry_job.dart';
 export 'package:tayy_api/src/model/laundry_load.dart';
 export 'package:tayy_api/src/model/laundry_me.dart';
+export 'package:tayy_api/src/model/laundry_user.dart';
 export 'package:tayy_api/src/model/live_position.dart';
 export 'package:tayy_api/src/model/mfa_challenge.dart';
 export 'package:tayy_api/src/model/mfa_verify.dart';

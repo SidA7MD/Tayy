@@ -1,0 +1,216 @@
+{
+  "@@locale": "fr",
+  "otherLanguage": "العربية",
+  "phone": "Numéro de téléphone",
+  "phoneWrong": "Un numéro mauritanien de 8 chiffres qui commence par 2, 3 ou 4",
+  "pin": "Code PIN",
+  "pinWrong": "Six chiffres",
+  "signIn": "Se connecter",
+  "newPinTitle": "Choisissez votre code PIN",
+  "newPinBody": "Six chiffres que vous seul connaissez, à la place du code reçu.",
+  "currentPin": "Code actuel",
+  "newPin": "Nouveau code",
+  "repeatPin": "Répétez le nouveau code",
+  "pinDifferent": "Les deux codes sont différents",
+  "save": "Enregistrer",
+  "retry": "Réessayer",
+  "maintenanceTitle": "Tayy est en maintenance",
+  "maintenanceBody": "Nous améliorons le service. Revenez dans un moment.",
+  "updateTitle": "Mettez l’application à jour",
+  "updateButton": "Mettre à jour",
+  "offlineTitle": "Pas de connexion",
+  "errorTitle": "Une erreur est survenue",
+  "errorBody": "Réessayez dans un moment.",
+  "language": "Langue",
+  "signOut": "Se déconnecter",
+  "error_credentials_invalid": "Numéro ou code PIN incorrect.",
+  "error_current_pin_wrong": "Le code actuel est incorrect.",
+  "error_pin_too_simple": "Ce code est trop facile à deviner. Choisissez-en un autre.",
+  "error_rate_limited": "Trop de tentatives. Attendez une minute.",
+  "error_validation_failed": "Vérifiez ce que vous avez écrit.",
+  "error_offline": "Pas de connexion internet.",
+  "hourMorning": "{hour}",
+  "@hourMorning": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "hourNoon": "{hour}",
+  "@hourNoon": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "hourEvening": "{hour}",
+  "@hourEvening": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "version": "Version {number}",
+  "@version": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "bagCount": "{count, plural, one{{count} sac} other{{count} sacs}}",
+  "@bagCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pieceCount": "{count, plural, one{{count} pièce} other{{count} pièces}}",
+  "@pieceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "laundryNamed": "laverie {name}",
+  "@laundryNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appTitle": "Tayy pour les laveries",
+  "tagline": "Lavez ce que Tayy vous envoie, et dites-nous quand c’est prêt.",
+  "accountsFromTayy": "Tayy crée les comptes après la signature du contrat.",
+  "updateBody": "Cette version est trop ancienne. Mettez-la à jour pour continuer.",
+  "tabJobs": "Travaux",
+  "tabLaundry": "Laverie",
+  "today": "aujourd’hui",
+  "tomorrow": "demain",
+  "yesterday": "hier",
+  "readyBefore": "Prêt {day} avant {hour}",
+  "@readyBefore": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "state_incoming": "En route",
+  "state_to_count": "Nouveau",
+  "state_washing": "En lavage",
+  "state_ready": "Prêt",
+  "state_gone": "Parti",
+  "state_hold": "Suspendu",
+  "sectionTodo": "À faire",
+  "sectionReady": "En attente du livreur",
+  "sectionComing": "En route vers vous",
+  "noJobs": "Aucun travail pour le moment. Il apparaîtra ici.",
+  "offlineJobs": "Pas de connexion. Voici les derniers travaux connus.",
+  "paused": "Vous ne recevez plus de nouvelles commandes. Changez-le dans « Laverie ».",
+  "driverComes": "le livreur vient le prendre",
+  "notCollectedYet": "le livreur n’a pas encore pris les sacs",
+  "holdBody": "Tayy règle un problème sur cette commande. Ne la lavez pas avant notre appel.",
+  "receive": "J’ai reçu les sacs",
+  "receiveTitle": "Recevoir les sacs",
+  "receiveBody": "Cochez chaque sac reçu, avec son numéro de sceau.",
+  "tickAll": "Cochez tous les sacs.",
+  "countTitle": "Compter les pièces",
+  "countHint": "Touchez le nombre pour l’écrire. Vous pourrez corriger pendant 15 minutes.",
+  "correctHint": "Corrigez le nombre, puis enregistrez.",
+  "howMany": "Combien : {name}",
+  "@howMany": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneLess": "Retirer : {what}",
+  "@oneLess": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "oneMore": "Ajouter : {what}",
+  "@oneMore": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "separateWhites": "Blanc séparé",
+  "lightStarch": "Amidon léger",
+  "startWashing": "Commencer le lavage",
+  "saveCount": "Enregistrer la correction",
+  "fixCountUntil": "Corriger le nombre (jusqu’à {hour})",
+  "@fixCountUntil": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "washingDone": "C’est prêt",
+  "readyTitle": "Tout est prêt ?",
+  "readyBody": "{pieces} lavées et remises dans leurs sacs. Le livreur viendra les prendre.",
+  "@readyBody": {
+    "placeholders": {
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "readyYes": "Oui, tout est prêt",
+  "notYet": "Pas encore",
+  "sayCode": "Lisez ce code au livreur",
+  "problem": "Un problème ?",
+  "problemCall": "Un problème ? Prévenez Tayy",
+  "callTayy": "Appeler Tayy",
+  "issueTitle": "Quel est le problème ?",
+  "issue_stain": "Une tache avant le lavage",
+  "issue_damaged": "Un vêtement déchiré ou abîmé",
+  "issue_wrong_bag": "Un sac manque ou n’est pas de cette commande",
+  "issue_missing_piece": "Une pièce manque",
+  "issue_other": "Autre problème",
+  "wrongBagHint": "Cette commande s’arrête jusqu’à la réponse de Tayy.",
+  "note": "Note (facultatif)",
+  "photo": "Prendre une photo",
+  "photoTaken": "Photo prête, en prendre une autre",
+  "sendIssue": "Envoyer à Tayy",
+  "issueSent": "Tayy a reçu le problème.",
+  "jobClosedTitle": "Cette commande a changé",
+  "jobClosedBody": "Quelqu’un d’autre l’a fait, ou Tayy l’a changée.",
+  "backToJobs": "Retour aux travaux",
+  "load": "Charge de la laverie",
+  "loadOf": "{load} pièces par jour",
+  "@loadOf": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "newOrders": "Nouvelles commandes",
+  "accept": "J’en reçois",
+  "pause": "En pause",
+  "pauseHint": "En pause, vous gardez les commandes déjà envoyées.",
+  "pausedByTayy": "Tayy a mis votre laverie en pause. Appelez-nous.",
+  "error_account_locked": "Compte bloqué. Réessayez dans 15 minutes ou appelez Tayy.",
+  "error_bags_mismatch": "Ce ne sont pas les sacs de cette commande.",
+  "error_count_empty": "Comptez au moins une pièce.",
+  "error_count_locked": "Les 15 minutes sont passées. Appelez Tayy pour corriger.",
+  "error_changed": "Cette commande a changé, ou le téléphone du livreur n’a pas encore envoyé. Réessayez bientôt ou appelez Tayy."
+}

@@ -7,7 +7,7 @@ on:
       app:
         description: Which app
         type: choice
-        options: [customer, driver] # laundry arrives with phase 4
+        options: [customer, driver, laundry]
         default: customer
 
 concurrency:

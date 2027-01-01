@@ -13,6 +13,8 @@ abstract class _$LaundryCategoryCWProxy {
 
   LaundryCategory price(int price);
 
+  LaundryCategory quantity(int? quantity);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `LaundryCategory(...).copyWith.fieldName(value)`.
@@ -21,7 +23,7 @@ abstract class _$LaundryCategoryCWProxy {
   /// ```dart
   /// LaundryCategory(...).copyWith(id: 12, name: "My name")
   /// ```
-  LaundryCategory call({String id, Name name, int price});
+  LaundryCategory call({String id, Name name, int price, int? quantity});
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -40,6 +42,9 @@ class _$LaundryCategoryCWProxyImpl implements _$LaundryCategoryCWProxy {
   @override
   LaundryCategory price(int price) => call(price: price);
 
+  @override
+  LaundryCategory quantity(int? quantity) => call(quantity: quantity);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `LaundryCategory(...).copyWith.fieldName(value)`.
@@ -53,6 +58,7 @@ class _$LaundryCategoryCWProxyImpl implements _$LaundryCategoryCWProxy {
     Object? id = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),
     Object? price = const $CopyWithPlaceholder(),
+    Object? quantity = const $CopyWithPlaceholder(),
   }) {
     return LaundryCategory(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -67,6 +73,10 @@ class _$LaundryCategoryCWProxyImpl implements _$LaundryCategoryCWProxy {
           ? _value.price
           // ignore: cast_nullable_to_non_nullable
           : price as int,
+      quantity: quantity == const $CopyWithPlaceholder()
+          ? _value.quantity
+          // ignore: cast_nullable_to_non_nullable
+          : quantity as int?,
     );
   }
 }
@@ -84,7 +94,7 @@ extension $LaundryCategoryCopyWith on LaundryCategory {
 
 LaundryCategory _$LaundryCategoryFromJson(Map<String, dynamic> json) =>
     $checkedCreate('LaundryCategory', json, ($checkedConvert) {
-      $checkKeys(json, requiredKeys: const ['id', 'name', 'price']);
+      $checkKeys(json, requiredKeys: const ['id', 'name', 'price', 'quantity']);
       final val = LaundryCategory(
         id: $checkedConvert('id', (v) => v as String),
         name: $checkedConvert(
@@ -92,6 +102,7 @@ LaundryCategory _$LaundryCategoryFromJson(Map<String, dynamic> json) =>
           (v) => Name.fromJson(v as Map<String, dynamic>),
         ),
         price: $checkedConvert('price', (v) => (v as num).toInt()),
+        quantity: $checkedConvert('quantity', (v) => (v as num?)?.toInt()),
       );
       return val;
     });
@@ -101,4 +112,5 @@ Map<String, dynamic> _$LaundryCategoryToJson(LaundryCategory instance) =>
       'id': instance.id,
       'name': instance.name.toJson(),
       'price': instance.price,
+      'quantity': instance.quantity,
     };

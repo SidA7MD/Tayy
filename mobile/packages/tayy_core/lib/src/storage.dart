@@ -68,4 +68,16 @@ class Preferences {
 
   Future<void> setDriverPhone(String? phone) =>
       _storage.write(key: 'tayy.driver.phone', value: phone);
+
+  /// The jobs of the laundry as the server last sent them, as JSON.
+  Future<String?> laundryJobs() => _storage.read(key: 'tayy.laundry.jobs');
+
+  Future<void> setLaundryJobs(String? json) =>
+      _storage.write(key: 'tayy.laundry.jobs', value: json);
+
+  /// The counts someone started and has not sent, by order, as JSON: a call in the middle of a count loses nothing.
+  Future<String?> laundryCounts() => _storage.read(key: 'tayy.laundry.counts');
+
+  Future<void> setLaundryCounts(String? json) =>
+      _storage.write(key: 'tayy.laundry.counts', value: json);
 }

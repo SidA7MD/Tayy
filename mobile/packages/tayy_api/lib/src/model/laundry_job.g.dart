@@ -13,6 +13,8 @@ abstract class _$LaundryJobCWProxy {
 
   LaundryJob state(LaundryJobStateEnum state);
 
+  LaundryJob onHold(bool onHold);
+
   LaundryJob bagLetters(List<String> bagLetters);
 
   LaundryJob separateWhites(bool separateWhites);
@@ -26,6 +28,8 @@ abstract class _$LaundryJobCWProxy {
   LaundryJob amount(int? amount);
 
   LaundryJob collectionCode(String? collectionCode);
+
+  LaundryJob countEditableUntil(DateTime? countEditableUntil);
 
   LaundryJob categories(List<LaundryCategory> categories);
 
@@ -41,6 +45,7 @@ abstract class _$LaundryJobCWProxy {
     String orderId,
     String code,
     LaundryJobStateEnum state,
+    bool onHold,
     List<String> bagLetters,
     bool separateWhites,
     bool lightStarch,
@@ -48,6 +53,7 @@ abstract class _$LaundryJobCWProxy {
     int? pieces,
     int? amount,
     String? collectionCode,
+    DateTime? countEditableUntil,
     List<LaundryCategory> categories,
   });
 }
@@ -67,6 +73,9 @@ class _$LaundryJobCWProxyImpl implements _$LaundryJobCWProxy {
 
   @override
   LaundryJob state(LaundryJobStateEnum state) => call(state: state);
+
+  @override
+  LaundryJob onHold(bool onHold) => call(onHold: onHold);
 
   @override
   LaundryJob bagLetters(List<String> bagLetters) =>
@@ -93,6 +102,10 @@ class _$LaundryJobCWProxyImpl implements _$LaundryJobCWProxy {
       call(collectionCode: collectionCode);
 
   @override
+  LaundryJob countEditableUntil(DateTime? countEditableUntil) =>
+      call(countEditableUntil: countEditableUntil);
+
+  @override
   LaundryJob categories(List<LaundryCategory> categories) =>
       call(categories: categories);
 
@@ -109,6 +122,7 @@ class _$LaundryJobCWProxyImpl implements _$LaundryJobCWProxy {
     Object? orderId = const $CopyWithPlaceholder(),
     Object? code = const $CopyWithPlaceholder(),
     Object? state = const $CopyWithPlaceholder(),
+    Object? onHold = const $CopyWithPlaceholder(),
     Object? bagLetters = const $CopyWithPlaceholder(),
     Object? separateWhites = const $CopyWithPlaceholder(),
     Object? lightStarch = const $CopyWithPlaceholder(),
@@ -116,6 +130,7 @@ class _$LaundryJobCWProxyImpl implements _$LaundryJobCWProxy {
     Object? pieces = const $CopyWithPlaceholder(),
     Object? amount = const $CopyWithPlaceholder(),
     Object? collectionCode = const $CopyWithPlaceholder(),
+    Object? countEditableUntil = const $CopyWithPlaceholder(),
     Object? categories = const $CopyWithPlaceholder(),
   }) {
     return LaundryJob(
@@ -131,6 +146,10 @@ class _$LaundryJobCWProxyImpl implements _$LaundryJobCWProxy {
           ? _value.state
           // ignore: cast_nullable_to_non_nullable
           : state as LaundryJobStateEnum,
+      onHold: onHold == const $CopyWithPlaceholder() || onHold == null
+          ? _value.onHold
+          // ignore: cast_nullable_to_non_nullable
+          : onHold as bool,
       bagLetters:
           bagLetters == const $CopyWithPlaceholder() || bagLetters == null
           ? _value.bagLetters
@@ -163,6 +182,10 @@ class _$LaundryJobCWProxyImpl implements _$LaundryJobCWProxy {
           ? _value.collectionCode
           // ignore: cast_nullable_to_non_nullable
           : collectionCode as String?,
+      countEditableUntil: countEditableUntil == const $CopyWithPlaceholder()
+          ? _value.countEditableUntil
+          // ignore: cast_nullable_to_non_nullable
+          : countEditableUntil as DateTime?,
       categories:
           categories == const $CopyWithPlaceholder() || categories == null
           ? _value.categories
@@ -191,6 +214,7 @@ LaundryJob _$LaundryJobFromJson(Map<String, dynamic> json) =>
           'orderId',
           'code',
           'state',
+          'onHold',
           'bagLetters',
           'separateWhites',
           'lightStarch',
@@ -198,6 +222,7 @@ LaundryJob _$LaundryJobFromJson(Map<String, dynamic> json) =>
           'pieces',
           'amount',
           'collectionCode',
+          'countEditableUntil',
           'categories',
         ],
       );
@@ -212,6 +237,7 @@ LaundryJob _$LaundryJobFromJson(Map<String, dynamic> json) =>
             unknownValue: LaundryJobStateEnum.unknownDefaultOpenApi,
           ),
         ),
+        onHold: $checkedConvert('onHold', (v) => v as bool),
         bagLetters: $checkedConvert(
           'bagLetters',
           (v) => (v as List<dynamic>).map((e) => e as String).toList(),
@@ -222,6 +248,10 @@ LaundryJob _$LaundryJobFromJson(Map<String, dynamic> json) =>
         pieces: $checkedConvert('pieces', (v) => (v as num?)?.toInt()),
         amount: $checkedConvert('amount', (v) => (v as num?)?.toInt()),
         collectionCode: $checkedConvert('collectionCode', (v) => v as String?),
+        countEditableUntil: $checkedConvert(
+          'countEditableUntil',
+          (v) => v == null ? null : DateTime.parse(v as String),
+        ),
         categories: $checkedConvert(
           'categories',
           (v) => (v as List<dynamic>)
@@ -237,6 +267,7 @@ Map<String, dynamic> _$LaundryJobToJson(LaundryJob instance) =>
       'orderId': instance.orderId,
       'code': instance.code,
       'state': _$LaundryJobStateEnumEnumMap[instance.state]!,
+      'onHold': instance.onHold,
       'bagLetters': instance.bagLetters,
       'separateWhites': instance.separateWhites,
       'lightStarch': instance.lightStarch,
@@ -244,6 +275,7 @@ Map<String, dynamic> _$LaundryJobToJson(LaundryJob instance) =>
       'pieces': instance.pieces,
       'amount': instance.amount,
       'collectionCode': instance.collectionCode,
+      'countEditableUntil': instance.countEditableUntil?.toIso8601String(),
       'categories': instance.categories.map((e) => e.toJson()).toList(),
     };
 

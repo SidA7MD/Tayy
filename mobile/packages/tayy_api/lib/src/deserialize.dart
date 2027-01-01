@@ -64,6 +64,7 @@ import 'package:tayy_api/src/model/laundry_category.dart';
 import 'package:tayy_api/src/model/laundry_job.dart';
 import 'package:tayy_api/src/model/laundry_load.dart';
 import 'package:tayy_api/src/model/laundry_me.dart';
+import 'package:tayy_api/src/model/laundry_user.dart';
 import 'package:tayy_api/src/model/live_position.dart';
 import 'package:tayy_api/src/model/mfa_challenge.dart';
 import 'package:tayy_api/src/model/mfa_verify.dart';
@@ -312,6 +313,8 @@ ReturnType deserialize<ReturnType, BaseType>(
       return LaundryLoad.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'LaundryMe':
       return LaundryMe.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'LaundryUser':
+      return LaundryUser.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'LivePosition':
       return LivePosition.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'MfaChallenge':

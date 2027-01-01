@@ -25,6 +25,8 @@ class LaundryJob {
 
     required this.state,
 
+    required this.onHold,
+
     required this.bagLetters,
 
     required this.separateWhites,
@@ -38,6 +40,8 @@ class LaundryJob {
     required this.amount,
 
     required this.collectionCode,
+
+    required this.countEditableUntil,
 
     required this.categories,
   });
@@ -56,6 +60,11 @@ class LaundryJob {
   )
   final LaundryJobStateEnum state;
 
+  /// Tayy is looking at a problem. Nothing can be done until it is solved.
+  @JsonKey(name: r'onHold', required: true, includeIfNull: false)
+  final bool onHold;
+
+  /// Empty until the driver has sealed the bags.
   @JsonKey(name: r'bagLetters', required: true, includeIfNull: false)
   final List<String> bagLetters;
 
@@ -80,6 +89,10 @@ class LaundryJob {
   @JsonKey(name: r'collectionCode', required: true, includeIfNull: true)
   final String? collectionCode;
 
+  /// The count can be corrected until then. Null when it cannot.
+  @JsonKey(name: r'countEditableUntil', required: true, includeIfNull: true)
+  final DateTime? countEditableUntil;
+
   @JsonKey(name: r'categories', required: true, includeIfNull: false)
   final List<LaundryCategory> categories;
 
@@ -90,6 +103,7 @@ class LaundryJob {
           other.orderId == orderId &&
           other.code == code &&
           other.state == state &&
+          other.onHold == onHold &&
           other.bagLetters == bagLetters &&
           other.separateWhites == separateWhites &&
           other.lightStarch == lightStarch &&
@@ -97,6 +111,7 @@ class LaundryJob {
           other.pieces == pieces &&
           other.amount == amount &&
           other.collectionCode == collectionCode &&
+          other.countEditableUntil == countEditableUntil &&
           other.categories == categories;
 
   @override
@@ -104,6 +119,7 @@ class LaundryJob {
       orderId.hashCode +
       code.hashCode +
       state.hashCode +
+      onHold.hashCode +
       bagLetters.hashCode +
       separateWhites.hashCode +
       lightStarch.hashCode +
@@ -111,6 +127,7 @@ class LaundryJob {
       (pieces == null ? 0 : pieces.hashCode) +
       (amount == null ? 0 : amount.hashCode) +
       (collectionCode == null ? 0 : collectionCode.hashCode) +
+      (countEditableUntil == null ? 0 : countEditableUntil.hashCode) +
       categories.hashCode;
 
   factory LaundryJob.fromJson(Map<String, dynamic> json) =>

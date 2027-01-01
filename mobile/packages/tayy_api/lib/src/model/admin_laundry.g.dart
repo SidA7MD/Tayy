@@ -19,6 +19,8 @@ abstract class _$AdminLaundryCWProxy {
 
   AdminLaundry dailyCapacity(int dailyCapacity);
 
+  AdminLaundry load(int load);
+
   AdminLaundry acceptingJobs(bool acceptingJobs);
 
   AdminLaundry contractSignedOn(DateTime? contractSignedOn);
@@ -44,6 +46,7 @@ abstract class _$AdminLaundryCWProxy {
     String addressLine,
     Point location,
     int dailyCapacity,
+    int load,
     bool acceptingJobs,
     DateTime? contractSignedOn,
     String? payoutPhone,
@@ -80,6 +83,9 @@ class _$AdminLaundryCWProxyImpl implements _$AdminLaundryCWProxy {
       call(dailyCapacity: dailyCapacity);
 
   @override
+  AdminLaundry load(int load) => call(load: load);
+
+  @override
   AdminLaundry acceptingJobs(bool acceptingJobs) =>
       call(acceptingJobs: acceptingJobs);
 
@@ -113,6 +119,7 @@ class _$AdminLaundryCWProxyImpl implements _$AdminLaundryCWProxy {
     Object? addressLine = const $CopyWithPlaceholder(),
     Object? location = const $CopyWithPlaceholder(),
     Object? dailyCapacity = const $CopyWithPlaceholder(),
+    Object? load = const $CopyWithPlaceholder(),
     Object? acceptingJobs = const $CopyWithPlaceholder(),
     Object? contractSignedOn = const $CopyWithPlaceholder(),
     Object? payoutPhone = const $CopyWithPlaceholder(),
@@ -146,6 +153,10 @@ class _$AdminLaundryCWProxyImpl implements _$AdminLaundryCWProxy {
           ? _value.dailyCapacity
           // ignore: cast_nullable_to_non_nullable
           : dailyCapacity as int,
+      load: load == const $CopyWithPlaceholder() || load == null
+          ? _value.load
+          // ignore: cast_nullable_to_non_nullable
+          : load as int,
       acceptingJobs:
           acceptingJobs == const $CopyWithPlaceholder() || acceptingJobs == null
           ? _value.acceptingJobs
@@ -193,6 +204,7 @@ AdminLaundry _$AdminLaundryFromJson(Map<String, dynamic> json) =>
           'addressLine',
           'location',
           'dailyCapacity',
+          'load',
           'acceptingJobs',
           'contractSignedOn',
           'payoutPhone',
@@ -216,6 +228,7 @@ AdminLaundry _$AdminLaundryFromJson(Map<String, dynamic> json) =>
           'dailyCapacity',
           (v) => (v as num).toInt(),
         ),
+        load: $checkedConvert('load', (v) => (v as num).toInt()),
         acceptingJobs: $checkedConvert('acceptingJobs', (v) => v as bool),
         contractSignedOn: $checkedConvert(
           'contractSignedOn',
@@ -243,6 +256,7 @@ Map<String, dynamic> _$AdminLaundryToJson(AdminLaundry instance) =>
       'addressLine': instance.addressLine,
       'location': instance.location.toJson(),
       'dailyCapacity': instance.dailyCapacity,
+      'load': instance.load,
       'acceptingJobs': instance.acceptingJobs,
       'contractSignedOn': instance.contractSignedOn?.toIso8601String(),
       'payoutPhone': instance.payoutPhone,

@@ -13,6 +13,7 @@ import 'package:dio/dio.dart';
 import 'package:tayy_api/src/api_util.dart';
 import 'package:tayy_api/src/model/admin_laundry.dart';
 import 'package:tayy_api/src/model/admin_laundry_input.dart';
+import 'package:tayy_api/src/model/laundry_user.dart';
 import 'package:tayy_api/src/model/new_pin.dart';
 import 'package:tayy_api/src/model/problem.dart';
 import 'package:tayy_api/src/model/staff_input.dart';
@@ -375,6 +376,93 @@ class AdminLaundriesApi {
     }
 
     return Response<List<AdminLaundry>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// List the sign-ins of a laundry
+  ///
+  ///
+  /// Parameters:
+  /// * [laundryId]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [List<LaundryUser>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<List<LaundryUser>>> listLaundryUsers({
+    required String laundryId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/laundries/{laundryId}/users'.replaceAll(
+      '{'
+      r'laundryId'
+      '}',
+      encodePathParameter(laundryId),
+    );
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'apiKey',
+            'name': 'adminCookie',
+            'keyName': '__Host-tayy',
+            'where': '',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    List<LaundryUser>? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<List<LaundryUser>, LaundryUser>(
+              rawData,
+              'List<LaundryUser>',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<List<LaundryUser>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
