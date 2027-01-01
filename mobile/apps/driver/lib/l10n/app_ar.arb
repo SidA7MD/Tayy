@@ -1,0 +1,239 @@
+{
+  "@@locale": "ar",
+  "otherLanguage": "Français",
+  "appTitle": "طيّ للسائقين",
+  "tagline": "جولتك، عنواناً بعد عنوان.",
+  "accountsFromTayy": "تنشئ إدارة طيّ حسابات السائقين.",
+  "phone": "رقم الهاتف",
+  "phoneWrong": "رقم موريتاني من 8 أرقام يبدأ بـ 2 أو 3 أو 4",
+  "pin": "الرمز السري",
+  "pinWrong": "ستة أرقام",
+  "signIn": "دخول",
+  "newPinTitle": "اختر رمزك السري",
+  "newPinBody": "ستة أرقام تعرفها وحدك، بدل الرمز الذي استلمته.",
+  "currentPin": "الرمز الحالي",
+  "newPin": "الرمز الجديد",
+  "repeatPin": "أعد كتابة الرمز الجديد",
+  "pinDifferent": "الرمزان مختلفان",
+  "save": "حفظ",
+  "retry": "إعادة المحاولة",
+  "maintenanceTitle": "طيّ في صيانة",
+  "maintenanceBody": "نحسّن الخدمة. عد بعد قليل.",
+  "updateTitle": "حدّث التطبيق",
+  "updateBody": "هذه النسخة قديمة. حدّثها لتكمل جولتك.",
+  "updateButton": "تحديث",
+  "offlineTitle": "لا يوجد اتصال",
+  "errorTitle": "حدث خطأ",
+  "errorBody": "أعد المحاولة بعد قليل.",
+  "round": "الجولة",
+  "remaining": "متبقية",
+  "done": "منجزة",
+  "cashHeld": "النقد معك",
+  "onDuty": "في الخدمة",
+  "offDuty": "خارج الخدمة",
+  "startNext": "ابدأ المهمة التالية",
+  "continueStop": "تابع المهمة الحالية",
+  "noStops": "لا توجد مهام اليوم. ستظهر هنا حين تُسند إليك.",
+  "offlineRound": "لا يوجد اتصال. جولتك محفوظة في الهاتف.",
+  "stuckTitle": "طلب يحتاج إلى الإدارة",
+  "callDispatch": "اتصل بالإدارة",
+  "settled": "تم الحل، أزل الرسالة",
+  "dispatch": "إدارة طيّ",
+  "kind_pickup": "استلام",
+  "kind_dropoff": "إيداع",
+  "kind_collect": "أخذ",
+  "kind_delivery": "توصيل",
+  "kind_other": "مهمة",
+  "stop_done": "تم",
+  "stop_failed": "لم يتم",
+  "stopClosedTitle": "هذه المهمة مغلقة",
+  "stopClosedBody": "أُنجزت أو غيّرتها الإدارة.",
+  "backToRound": "العودة إلى الجولة",
+  "setOff": "انطلق",
+  "arrived": "وصلت",
+  "openInMaps": "افتح في خرائط Google",
+  "callCustomer": "اتصال بالزبون",
+  "callLaundry": "اتصال بالمغسلة",
+  "pickupFirst": "استلم أكياس هذا الطلب من الزبون أولاً.",
+  "collectFirst": "خذ أكياس هذا الطلب من المغسلة أولاً.",
+  "sealTitle": "رقّم واختم الأكياس",
+  "sealBody": "ضع ختماً على كل كيس أمام الزبون.",
+  "addBag": "+ كيس آخر",
+  "removeBag": "إزالة الكيس",
+  "customerCode": "رمز الزبون",
+  "customerCodeWhy": "يؤكد أن الأكياس أُخذت من صاحبها.",
+  "noCode": "لا يوجد رمز؟",
+  "noCodeWhy": "لماذا لا يوجد رمز؟",
+  "haveCode": "لدي الرمز",
+  "noCode_no_phone": "الهاتف ليس مع الزبون",
+  "noCode_refused": "رفض إعطاء الرمز",
+  "noCode_other": "سبب آخر",
+  "confirmPickup": "تأكيد الاستلام",
+  "customerProblem": "مشكلة مع الزبون",
+  "laundryProblem": "مشكلة في المغسلة",
+  "bagsToLeave": "الأكياس المطلوب تسليمها",
+  "laundryConfirms": "تؤكد المغسلة الاستلام من تطبيقها.",
+  "confirmDropoff": "سلّمت الأكياس",
+  "collectTitle": "خذ الأكياس الجاهزة",
+  "laundryCode": "رمز المغسلة",
+  "wrongBag": "الكيس غير مطابق",
+  "confirmCollect": "أخذت الأكياس",
+  "amountDue": "المبلغ المطلوب",
+  "paid": "مدفوع",
+  "cash": "نقداً",
+  "bankily": "بنكيلي",
+  "bankilyReference": "مرجع التحويل",
+  "bagsGiven": "سلّمت الأكياس للزبون",
+  "confirmDelivery": "تم التوصيل",
+  "troubleTitle": "ما المشكلة؟",
+  "reason_no_answer": "الزبون لا يجيب",
+  "reason_absent": "الزبون غير موجود",
+  "reason_refused": "الزبون يرفض",
+  "reason_wrong_address": "العنوان خاطئ",
+  "reason_bag_mismatch": "كيس ناقص أو ليس لنا أو ختمه مكسور",
+  "reason_laundry_closed": "المغسلة مغلقة",
+  "reason_other": "سبب آخر",
+  "whichOrder": "أي طلب؟",
+  "note": "ملاحظة (اختياري)",
+  "photo": "التقط صورة (اختياري)",
+  "photoAsked": "التقط صورة للكيس",
+  "photoTaken": "✓ الصورة جاهزة، التقط أخرى",
+  "closeStop": "إغلاق المهمة",
+  "next_dispatch": "تُغلق المهمة، وتقرر الإدارة ما بعدها. تابع جولتك.",
+  "next_delivery": "أعد الأكياس إلى المكتب. ستحدد الإدارة موعداً جديداً.",
+  "next_laundry_closed": "احتفظ بالأكياس معك. ستختار الإدارة مغسلة أخرى.",
+  "next_bag_mismatch": "يتوقف الطلب حتى تراجعه الإدارة. لا تأخذ الكيس المشكوك فيه.",
+  "language": "اللغة",
+  "signOut": "تسجيل الخروج",
+  "error_credentials_invalid": "الرقم أو الرمز السري غير صحيح.",
+  "error_current_pin_wrong": "الرمز الحالي غير صحيح.",
+  "error_account_locked": "الحساب مقفل. أعد المحاولة بعد 15 دقيقة أو اتصل بالإدارة.",
+  "error_pin_too_simple": "هذا الرمز سهل التخمين. اختر غيره.",
+  "error_rate_limited": "محاولات كثيرة. انتظر دقيقة.",
+  "error_validation_failed": "راجع ما كتبته.",
+  "error_off_duty": "ابدأ الخدمة أولاً من أعلى الجولة.",
+  "error_code_wrong": "الرمز غير صحيح. اطلبه مرة أخرى.",
+  "error_bags_mismatch": "هذه ليست أكياس هذا الطلب.",
+  "error_amount_mismatch": "تغيّر المبلغ المطلوب. راجعه ثم أكّد.",
+  "error_reference_used": "استُعمل هذا المرجع لطلب آخر.",
+  "error_changed": "تغيّر هذا الطلب. لا تكمل قبل الاتصال بالإدارة.",
+  "error_offline": "لا يوجد اتصال بالإنترنت.",
+  "beforeHour": "قبل {hour}",
+  "@beforeHour": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursBetween": "{from} – {to}",
+  "@hoursBetween": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "hourMorning": "{hour} صباحاً",
+  "@hourMorning": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "hourNoon": "{hour} ظهراً",
+  "@hourNoon": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "hourEvening": "{hour} مساءً",
+  "@hourEvening": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "dueAt": "الموعد المطلوب: {day} قبل {hour}",
+  "@dueAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "stuckOrder": "الطلب {code} متوقف",
+  "@stuckOrder": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "version": "النسخة {number}",
+  "@version": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "bagCount": "{count, plural, one{كيس واحد} two{كيسان} few{{count} أكياس} many{{count} كيساً} other{{count} كيس}}",
+  "@bagCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pieceCount": "{count, plural, one{قطعة واحدة} two{قطعتان} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}",
+  "@pieceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaveBags": "{count, plural, one{تسليم كيس واحد} two{تسليم كيسين} few{تسليم {count} أكياس} many{تسليم {count} كيساً} other{تسليم {count} كيس}}",
+  "@leaveBags": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "unsent": "{count, plural, one{إجراء واحد لم يُرسل بعد} two{إجراءان لم يُرسلا بعد} few{{count} إجراءات لم تُرسل بعد} many{{count} إجراءً لم يُرسل بعد} other{{count} إجراء لم يُرسل بعد}}",
+  "@unsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "signOutLater": "{count, plural, one{انتظر إرسال إجراء واحد قبل الخروج.} two{انتظر إرسال إجراءين قبل الخروج.} few{انتظر إرسال {count} إجراءات قبل الخروج.} many{انتظر إرسال {count} إجراءً قبل الخروج.} other{انتظر إرسال {count} إجراء قبل الخروج.}}",
+  "@signOutLater": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noAnswerRule": "«الزبون لا يجيب» متاح بعد 10 دقائق من الوصول واتصالين. اتصالاتك: {calls}",
+  "@noAnswerRule": {
+    "placeholders": {
+      "calls": {
+        "type": "int"
+      }
+    }
+  }
+}

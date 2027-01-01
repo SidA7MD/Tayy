@@ -50,4 +50,22 @@ class Preferences {
   /// Null forgets it.
   Future<void> setBookingDraft(String? json) =>
       _storage.write(key: 'tayy.booking', value: json);
+
+  /// The driver's round as the server last sent it, and what it does not have yet, as JSON. Both hold addresses and
+  /// phone numbers: like everything here, they are encrypted on the phone.
+  Future<String?> driverDay() => _storage.read(key: 'tayy.driver.day');
+
+  Future<void> setDriverDay(String? json) =>
+      _storage.write(key: 'tayy.driver.day', value: json);
+
+  Future<String?> driverQueue() => _storage.read(key: 'tayy.driver.queue');
+
+  Future<void> setDriverQueue(String? json) =>
+      _storage.write(key: 'tayy.driver.queue', value: json);
+
+  /// Whose round this phone holds.
+  Future<String?> driverPhone() => _storage.read(key: 'tayy.driver.phone');
+
+  Future<void> setDriverPhone(String? phone) =>
+      _storage.write(key: 'tayy.driver.phone', value: phone);
 }

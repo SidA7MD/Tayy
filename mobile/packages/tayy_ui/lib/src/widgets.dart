@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
@@ -135,6 +136,8 @@ class TayyField extends StatelessWidget {
     this.autofillHints,
     this.prefix,
     this.maxLength,
+    this.obscure = false,
+    this.onNavy = false,
   });
 
   final String label;
@@ -151,11 +154,21 @@ class TayyField extends StatelessWidget {
   /// Typing stops there. No counter is shown.
   final int? maxLength;
 
+  /// Dots instead of what is typed, for a PIN.
+  final bool obscure;
+
+  /// Light text on the raised navy, for a field on a dark screen.
+  final bool onNavy;
+
   @override
   Widget build(BuildContext context) {
-    const border = OutlineInputBorder(
+    final ink = onNavy ? Colors.white : TayyColors.navy;
+    final text = TayyText.body.copyWith(color: ink);
+    final border = OutlineInputBorder(
       borderRadius: TayyRadius.control,
-      borderSide: BorderSide(color: TayyColors.line),
+      borderSide: BorderSide(
+        color: onNavy ? TayyColors.muted : TayyColors.line,
+      ),
     );
     return TextField(
       controller: controller,
@@ -163,22 +176,140 @@ class TayyField extends StatelessWidget {
       onChanged: onChanged,
       autofillHints: autofillHints,
       maxLength: maxLength,
+      obscureText: obscure,
       textDirection: ltr ? TextDirection.ltr : null,
-      style: TayyText.body,
+      cursorColor: ink,
+      style: text,
       decoration: InputDecoration(
         labelText: label,
         errorText: error,
         counterText: maxLength == null ? null : '',
         prefixText: prefix,
-        prefixStyle: TayyText.body,
+        labelStyle: onNavy ? text.copyWith(color: TayyColors.line) : null,
+        errorStyle: onNavy ? text.copyWith(color: TayyColors.amber) : null,
+        prefixStyle: text,
         filled: true,
-        fillColor: TayyColors.card,
+        fillColor: onNavy ? TayyColors.navyRaised : TayyColors.card,
         border: border,
         enabledBorder: border,
         focusedBorder: border.copyWith(
-          borderSide: const BorderSide(color: TayyColors.navy, width: 1.5),
+          borderSide: BorderSide(
+            color: onNavy ? TayyColors.amber : TayyColors.navy,
+            width: 1.5,
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// A short code in boxes, large enough to read in the sun. Digits go left to right in Arabic too.
+class TayyCode extends StatefulWidget {
+  const TayyCode({
+    super.key,
+    required this.label,
+    required this.onChanged,
+    this.length = 4,
+    this.error,
+  });
+
+  final String label;
+  final ValueChanged<String> onChanged;
+  final int length;
+  final String? error;
+
+  @override
+  State<TayyCode> createState() => _TayyCodeState();
+}
+
+class _TayyCodeState extends State<TayyCode> {
+  final _code = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _code.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(widget.label, style: TayyText.name),
+        const SizedBox(height: 8),
+        // One hidden field takes the typing; the boxes only show it.
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(
+            children: [
+              Opacity(
+                opacity: 0,
+                child: Semantics(
+                  label: widget.label,
+                  child: TextField(
+                    controller: _code,
+                    focusNode: _focus,
+                    keyboardType: TextInputType.number,
+                    maxLength: widget.length,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: (value) {
+                      setState(() {});
+                      widget.onChanged(value);
+                    },
+                  ),
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  _focus.requestFocus();
+                  // The keyboard may have been closed while the field kept the focus.
+                  SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+                },
+                child: Row(
+                  children: [
+                    for (var i = 0; i < widget.length; i++)
+                      Expanded(
+                        child: Container(
+                          height: 64,
+                          margin: EdgeInsetsDirectional.only(
+                            end: i == widget.length - 1 ? 0 : 8,
+                          ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: TayyColors.card,
+                            borderRadius: TayyRadius.control,
+                            border: Border.all(
+                              color: widget.error != null
+                                  ? TayyColors.error
+                                  : i == _code.text.length
+                                  ? TayyColors.navy
+                                  : TayyColors.line,
+                              width: i == _code.text.length ? 1.5 : 1,
+                            ),
+                          ),
+                          child: Text(
+                            i < _code.text.length ? _code.text[i] : '',
+                            style: TayyText.amount,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (widget.error != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            widget.error!,
+            style: tayyText(14, FontWeight.w400, color: TayyColors.error),
+          ),
+        ],
+      ],
     );
   }
 }

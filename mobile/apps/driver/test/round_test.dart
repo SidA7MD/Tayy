@@ -1,0 +1,301 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tayy_ui/tayy_ui.dart';
+
+import 'fakes.dart';
+
+/// The round and its stops, on a server that moves as the API does.
+void main() {
+  late RoundServer server;
+  late Phone phone;
+  late MemoryPreferences preferences;
+  late DateTime now;
+
+  setUp(() {
+    server = RoundServer();
+    phone = Phone();
+    preferences = MemoryPreferences();
+    now = DateTime.utc(2027, 1, 4, 16);
+  });
+
+  Future<void> open(WidgetTester tester, {String language = 'fr'}) => openApp(
+    tester,
+    server,
+    language: language,
+    tokens: signedIn(),
+    preferences: preferences,
+    phone: phone,
+    clock: () => now,
+  );
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.ensureVisible(find.text(text).first);
+    await tester.tap(find.text(text).first);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> typeCode(WidgetTester tester, String code) async {
+    await tester.enterText(find.byType(TextField).first, code);
+    await tester.pumpAndSettle();
+  }
+
+  /// From the round to the customer's door.
+  Future<void> arrive(WidgetTester tester) async {
+    await tap(tester, 'Commencer l’arrêt suivant');
+    await tap(tester, 'Je suis arrivé');
+  }
+
+  Future<void> seal(WidgetTester tester) async {
+    await tap(tester, '\u2066TY-2481-A\u2069');
+    await tap(tester, '\u2066TY-2481-B\u2069');
+  }
+
+  Map<String, dynamic> last(String action) => RoundServer.body(
+    server.seen.lastWhere((r) => r.path.endsWith('/$action')),
+  );
+
+  testWidgets('the round shows the numbers of the server', (tester) async {
+    await open(tester);
+
+    expect(find.text('Sidi Brahim'), findsOneWidget);
+    expect(find.text('4'), findsWidgets);
+    expect(find.text('2\u00a0340'), findsOneWidget);
+    expect(find.text('Teyarett · 16h – 18h'), findsOneWidget);
+    expect(find.text('Teyarett · avant 19h'), findsOneWidget);
+    expect(find.text('En-Nour'), findsNWidgets(2));
+  });
+
+  testWidgets('in Arabic, as in the design', (tester) async {
+    await open(tester, language: 'ar');
+
+    expect(find.text('ابدأ المهمة التالية'), findsOneWidget);
+    expect(find.text('● في الخدمة'), findsOneWidget);
+    expect(find.text('تيارت · 4 – 6 مساءً'), findsOneWidget);
+    expect(find.text('إيداع'), findsOneWidget);
+  });
+
+  testWidgets('off duty, nothing starts', (tester) async {
+    await open(tester);
+    await tap(tester, '● En service');
+    expect(find.text('● Hors service'), findsOneWidget);
+    await tap(tester, 'Commencer l’arrêt suivant');
+
+    expect(find.textContaining('Passez d’abord en service'), findsOneWidget);
+    expect(server.writes, isEmpty);
+  });
+
+  testWidgets('a whole pickup: the way, the seals, one more bag, the code', (
+    tester,
+  ) async {
+    await open(tester);
+    await tap(tester, 'Commencer l’arrêt suivant');
+    expect(find.text('Porte bleue, sonnez deux fois'), findsOneWidget);
+    await tap(tester, 'Ouvrir dans Google Maps');
+    await tap(tester, 'Appeler le client');
+    expect(phone.directions, ['18.1265,-15.9558']);
+    expect(phone.calls, ['+22245000000']);
+
+    await tap(tester, 'Je suis arrivé');
+    await seal(tester);
+    await tap(tester, '+ Un autre sac');
+    await typeCode(tester, '4196');
+    await tap(tester, 'Confirmer la collecte');
+    expect(
+      find.text('Confirmer la collecte'),
+      findsOneWidget,
+    ); // C is not sealed
+    await tap(tester, '\u2066TY-2481-C\u2069');
+    await tap(tester, 'Confirmer la collecte');
+
+    expect(find.text('Commencer l’arrêt suivant'), findsOneWidget);
+    expect(last('pickup')['bagLetters'], ['A', 'B', 'C']);
+    expect(last('pickup')['code'], '4196');
+    expect(server.writes, [
+      '/driver/stops/s1/start',
+      '/driver/stops/s1/arrive',
+      '/driver/stops/s1/pickup',
+    ]);
+  });
+
+  testWidgets('a wrong code is typed again at the door', (tester) async {
+    final right = server.answers['POST /driver/stops/s1/pickup']!;
+    server.on(
+      'POST',
+      '/driver/stops/s1/pickup',
+      (r) => RoundServer.body(r)['code'] == '4196'
+          ? right(r)
+          : (422, problem('code_wrong', 422)),
+    );
+    await open(tester);
+    await arrive(tester);
+    await seal(tester);
+    await typeCode(tester, '0000');
+    await tap(tester, 'Confirmer la collecte');
+    expect(find.textContaining('Code incorrect'), findsOneWidget);
+
+    await typeCode(tester, '4196');
+    await tap(tester, 'Confirmer la collecte');
+    expect(find.text('Commencer l’arrêt suivant'), findsOneWidget);
+    final keys = {
+      for (final r in server.seen)
+        if (r.path.endsWith('/pickup')) r.headers['Idempotency-Key'],
+    };
+    expect(keys, hasLength(2));
+  });
+
+  testWidgets('without a code, the reason goes instead', (tester) async {
+    await open(tester);
+    await arrive(tester);
+    await seal(tester);
+    await tap(tester, 'Pas de code ?');
+    await tap(tester, 'Il refuse de le donner');
+    await tap(tester, 'Confirmer la collecte');
+
+    expect(last('pickup')['codeMissingReason'], 'refused');
+    expect(last('pickup')['code'], isNull);
+  });
+
+  testWidgets(
+    'three stops in airplane mode, the app closed, and every record right',
+    (tester) async {
+      await open(tester);
+      server.offline = true;
+      await arrive(tester);
+      await seal(tester);
+      await typeCode(tester, '4196');
+      now = now.add(const Duration(minutes: 5));
+      await tap(tester, 'Confirmer la collecte');
+      expect(find.text('3 actions pas encore envoyées'), findsOneWidget);
+
+      // The laundry: the seals of the pickup are known, though the server was never asked.
+      await arrive(tester);
+      await seal(tester);
+      await tap(tester, 'J’ai déposé les sacs');
+      expect(find.text('6 actions pas encore envoyées'), findsOneWidget);
+
+      // Closed and opened again, still without network.
+      await open(tester);
+      expect(find.text('6 actions pas encore envoyées'), findsOneWidget);
+      await arrive(tester);
+      await tap(tester, '\u2066TY-2468-A\u2069');
+      await typeCode(tester, '2037');
+      await tap(tester, 'J’ai pris les sacs');
+      expect(server.writes, isEmpty);
+
+      server.offline = false;
+      await tester.pump(const Duration(minutes: 5));
+      await tester.pumpAndSettle();
+
+      expect(server.writes, [
+        for (final (stop, action) in const [
+          ('s1', 'start'),
+          ('s1', 'arrive'),
+          ('s1', 'pickup'),
+          ('s2', 'start'),
+          ('s2', 'arrive'),
+          ('s2', 'dropoff'),
+          ('s3', 'start'),
+          ('s3', 'arrive'),
+          ('s3', 'collect'),
+        ])
+          '/driver/stops/$stop/$action',
+      ]);
+      expect(last('pickup')['occurredAt'], startsWith('2027-01-04T16:05'));
+      expect(last('dropoff')['bagLetters'], ['A', 'B']);
+      expect(find.textContaining('pas encore envoyée'), findsNothing);
+      expect(find.text('Aïcha Mohamed'), findsOneWidget);
+    },
+  );
+
+  testWidgets('an order that changed meanwhile asks to call, and lets go', (
+    tester,
+  ) async {
+    await open(tester);
+    server.offline = true;
+    await arrive(tester);
+    await tap(tester, 'Tournée');
+    server
+      ..offline = false
+      ..on(
+        'POST',
+        '/driver/stops/s1/start',
+        (_) => (409, problem('invalid_transition', 409)),
+      );
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('La commande \u2066TY-2481\u2069 est bloquée'),
+      findsOneWidget,
+    );
+    await tap(tester, 'Appeler Tayy');
+    expect(phone.calls, ['+22245000000']);
+    await tap(tester, 'C’est réglé, retirer ce message');
+    expect(find.textContaining('est bloquée'), findsNothing);
+  });
+
+  testWidgets('a delivery: the amount, cash, and what the driver holds', (
+    tester,
+  ) async {
+    server.statuses
+      ..['s1'] = 'done'
+      ..['s2'] = 'handed_over'
+      ..['s3'] = 'done'
+      ..['s4'] = 'arrived';
+    final deliver = server.answers['POST /driver/stops/s4/deliver']!;
+    server.on('POST', '/driver/stops/s4/deliver', (r) {
+      server.cash += 362;
+      return deliver(r);
+    });
+    await open(tester);
+    await tap(tester, 'Continuer l’arrêt en cours');
+    expect(find.text('362\u00a0MRU'), findsOneWidget);
+    await tap(tester, 'Livré');
+    expect(server.writes, isEmpty); // the bags are not handed over yet
+    await tap(tester, 'J’ai remis les sacs au client');
+    await tap(tester, 'Livré');
+
+    expect(last('deliver')['method'], 'cash');
+    expect(last('deliver')['amount'], 362);
+    expect(find.text('2\u00a0702'), findsOneWidget);
+  });
+
+  testWidgets('a transfer asks for its reference', (tester) async {
+    server.statuses
+      ..['s1'] = 'done'
+      ..['s2'] = 'handed_over'
+      ..['s3'] = 'done'
+      ..['s4'] = 'arrived';
+    await open(tester);
+    await tap(tester, 'Continuer l’arrêt en cours');
+    await tap(tester, 'Bankily');
+    await tap(tester, 'J’ai remis les sacs au client');
+    await tap(tester, 'Livré');
+    expect(server.writes, isEmpty);
+    await typeCode(tester, 'BK-77120');
+    await tap(tester, 'Livré');
+
+    expect(last('deliver')['method'], 'bankily');
+    expect(last('deliver')['reference'], 'BK-77120');
+    expect(find.text('2\u00a0340'), findsOneWidget);
+  });
+
+  testWidgets('nobody answers: after two calls and ten minutes', (
+    tester,
+  ) async {
+    await open(tester);
+    await arrive(tester);
+    await tap(tester, 'Un problème avec le client');
+    await tap(tester, 'Le client ne répond pas');
+    expect(find.textContaining('Vos appels : 0'), findsOneWidget);
+    await tap(tester, 'Appeler le client');
+    await tap(tester, 'Appeler le client');
+    now = now.add(const Duration(minutes: 11));
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pumpAndSettle();
+    await tap(tester, 'Le client ne répond pas');
+    expect(find.textContaining('Tayy décide de la suite'), findsOneWidget);
+    await tap(tester, 'Fermer cet arrêt');
+
+    expect(last('fail')['reason'], 'no_answer');
+    expect(find.text('Échoué'), findsOneWidget);
+  });
+}

@@ -51,7 +51,7 @@ PostgreSQL with PostGIS, the API, Caddy with the admin, and the nightly backup.
 One click on GitHub (Actions, `apps`, Run workflow) builds the staging app and sends it to Google Play's internal track.
 It needs staging above, and this, once:
 
-1. **Google Play account** (docs/08-launch.md). Create an app with the id `mr.tayy.customer.staging`, and add the emails of
+1. **Google Play account** (docs/08-launch.md). Create an app with the id `mr.tayy.customer.staging`, and later one with `mr.tayy.driver.staging`, and add the emails of
    your testers in Testing, Internal testing.
 2. **Upload key.** On your computer, with the `keytool` of Android Studio (`jbr/bin`):
    `keytool -genkeypair -keystore tayy-upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000`.

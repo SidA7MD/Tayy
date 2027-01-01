@@ -4,6 +4,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Set by .github/workflows/apps.yml. Without them: the real app id, signed with the debug key of this computer.
+val staging = System.getenv("TAYY_ENV") == "staging"
+val uploadKey: String? = System.getenv("TAYY_UPLOAD_KEY_FILE")
+
 android {
     namespace = "mr.tayy.driver"
     compileSdk = flutter.compileSdkVersion
@@ -15,8 +19,10 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "mr.tayy.driver"
+        // Staging has its own id and name, so both live on the same phone.
+        if (staging) applicationIdSuffix = ".staging"
+        manifestPlaceholders["appLabel"] = if (staging) "طيّ للسائقين تجربة" else "طيّ للسائقين"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,11 +35,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (uploadKey != null) {
+            create("upload") {
+                storeFile = file(uploadKey)
+                storePassword = System.getenv("TAYY_UPLOAD_KEY_PASSWORD")
+                keyAlias = "upload"
+                keyPassword = System.getenv("TAYY_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (uploadKey != null) "upload" else "debug")
         }
     }
 }
