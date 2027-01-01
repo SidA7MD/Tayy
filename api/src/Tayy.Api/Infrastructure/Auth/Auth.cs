@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -17,6 +19,11 @@ public static class Auth
         public const string Driver = "driver";
         public const string Laundry = "laundry";
     }
+
+    /// <summary>The policy of changePin: a driver or a laundry, even with a PIN that must be changed.</summary>
+    public const string Staff = "staff";
+
+    private const string MustChangePin = "must_change_pin";
 
     public sealed class JwtOptions
     {
@@ -65,6 +72,15 @@ public static class Auth
                         if (!live)
                         {
                             context.Fail("Session ended.");
+                            return;
+                        }
+
+                        // Asked every time, not written in the token: a reset counts at once, and so does the new PIN.
+                        if (context.Principal?.FindFirst("app")?.Value is Apps.Driver or Apps.Laundry
+                            && await context.HttpContext.RequestServices.GetRequiredService<Sessions>()
+                                .MustChangePinAsync(Sessions.UserId(context.Principal), context.HttpContext.RequestAborted))
+                        {
+                            context.Principal.AddIdentity(new ClaimsIdentity([new Claim(MustChangePin, "true")]));
                         }
                     },
                 };
@@ -72,10 +88,13 @@ public static class Auth
 
         services.AddAuthorizationBuilder()
             .AddPolicy(Apps.Customer, policy => policy.RequireClaim("app", Apps.Customer))
-            .AddPolicy(Apps.Driver, policy => policy.RequireClaim("app", Apps.Driver))
-            .AddPolicy(Apps.Laundry, policy => policy.RequireClaim("app", Apps.Laundry));
+            .AddPolicy(Apps.Driver, policy => policy.RequireClaim("app", Apps.Driver).RequireAssertion(HasOwnPin))
+            .AddPolicy(Apps.Laundry, policy => policy.RequireClaim("app", Apps.Laundry).RequireAssertion(HasOwnPin))
+            .AddPolicy(Staff, policy => policy.RequireClaim("app", Apps.Driver, Apps.Laundry));
         return services;
     }
+
+    private static bool HasOwnPin(AuthorizationHandlerContext context) => !context.User.HasClaim(MustChangePin, "true");
 
     private static SigningKey LoadKey(JwtOptions options, IHostEnvironment environment, ILogger logger)
     {

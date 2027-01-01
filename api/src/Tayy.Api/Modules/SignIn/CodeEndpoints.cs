@@ -270,7 +270,7 @@ public static partial class CodeEndpoints
         return TypedResults.Created("/v1/customer/me", tokens);
     }
 
-    private static void AddDeviceErrors(DeviceInfo? device, Dictionary<string, string[]> errors)
+    internal static void AddDeviceErrors(DeviceInfo? device, Dictionary<string, string[]> errors)
     {
         if (device is null || string.IsNullOrWhiteSpace(device.Name) || string.IsNullOrWhiteSpace(device.AppVersion)
             || device.Platform is not ("android" or "ios" or "web"))

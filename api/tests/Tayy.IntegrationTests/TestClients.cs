@@ -51,17 +51,34 @@ internal static class TestClients
         }
     }
 
-    public static async Task<HttpClient> CustomerAsync(this ApiFixture fixture, Guid customerId)
+    public static Task<HttpClient> CustomerAsync(this ApiFixture fixture, Guid customerId) => fixture.PhoneAsync(customerId, Auth.Apps.Customer);
+
+    public static Task<HttpClient> DriverAsync(this ApiFixture fixture, Guid driverId) => fixture.PhoneAsync(driverId, Auth.Apps.Driver);
+
+    private static async Task<HttpClient> PhoneAsync(this ApiFixture fixture, Guid userId, string app)
     {
         var (sessions, scope) = fixture.Resolve<Sessions>();
         using (scope)
         {
-            var tokens = sessions.Start(customerId, Auth.Apps.Customer, new DeviceInfo("Itel", "android", "1.0.0"), ip: null);
+            var tokens = sessions.Start(userId, app, new DeviceInfo("Itel", "android", "1.0.0"), ip: null);
             await scope.ServiceProvider.GetRequiredService<TayyDb>().SaveChangesAsync();
-            var client = fixture.Api.CreateClient();
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokens.AccessToken);
-            return client;
+            return fixture.WithToken(tokens.AccessToken);
         }
+    }
+
+    public static HttpClient WithToken(this ApiFixture fixture, string accessToken)
+    {
+        var client = fixture.Api.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        return client;
+    }
+
+    /// <summary>A write of a phone or the admin that must be safe to repeat.</summary>
+    public static Task<HttpResponseMessage> Once(this HttpClient client, string path, object body, Guid? key = null)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, path) { Content = JsonContent.Create(body) };
+        request.Headers.Add("Idempotency-Key", (key ?? Guid.NewGuid()).ToString());
+        return client.SendAsync(request);
     }
 
     public static async Task<JsonElement> Json(this Task<HttpResponseMessage> sent, HttpStatusCode status = HttpStatusCode.OK)
