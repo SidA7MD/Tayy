@@ -41,7 +41,10 @@ import 'package:thiyabi_api/src/model/delivery_report.dart';
 import 'package:thiyabi_api/src/model/device.dart';
 import 'package:thiyabi_api/src/model/dispatch_input.dart';
 import 'package:thiyabi_api/src/model/dispatch_options.dart';
+import 'package:thiyabi_api/src/model/driver_day.dart';
+import 'package:thiyabi_api/src/model/driver_history.dart';
 import 'package:thiyabi_api/src/model/driver_me.dart';
+import 'package:thiyabi_api/src/model/driver_mission.dart';
 import 'package:thiyabi_api/src/model/driver_option.dart';
 import 'package:thiyabi_api/src/model/dropoff_done.dart';
 import 'package:thiyabi_api/src/model/duty.dart';
@@ -61,6 +64,8 @@ import 'package:thiyabi_api/src/model/issue_resolve.dart';
 import 'package:thiyabi_api/src/model/issue_update.dart';
 import 'package:thiyabi_api/src/model/item_input.dart';
 import 'package:thiyabi_api/src/model/laundry_category.dart';
+import 'package:thiyabi_api/src/model/laundry_history.dart';
+import 'package:thiyabi_api/src/model/laundry_history_item.dart';
 import 'package:thiyabi_api/src/model/laundry_job.dart';
 import 'package:thiyabi_api/src/model/laundry_load.dart';
 import 'package:thiyabi_api/src/model/laundry_me.dart';
@@ -263,8 +268,16 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'DispatchOptions':
       return DispatchOptions.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'DriverDay':
+      return DriverDay.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'DriverHistory':
+      return DriverHistory.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'DriverMe':
       return DriverMe.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'DriverMission':
+      return DriverMission.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'DriverOption':
       return DriverOption.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'DropoffDone':
@@ -306,6 +319,12 @@ ReturnType deserialize<ReturnType, BaseType>(
       return ItemInput.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'LaundryCategory':
       return LaundryCategory.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'LaundryHistory':
+      return LaundryHistory.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'LaundryHistoryItem':
+      return LaundryHistoryItem.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'LaundryJob':
       return LaundryJob.fromJson(value as Map<String, dynamic>) as ReturnType;

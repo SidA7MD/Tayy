@@ -765,6 +765,168 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'تغيّر هذا الطلب، أو لم تصلنا بعد تحديثات السائق. حاول بعد قليل أو اتصل بالإدارة.'**
   String get error_changed;
+
+  /// No description provided for @tabMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحقاتي'**
+  String get tabMoney;
+
+  /// No description provided for @moneySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما كسبته وما دُفع لك'**
+  String get moneySubtitle;
+
+  /// No description provided for @moneyWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ في الانتظار'**
+  String get moneyWaiting;
+
+  /// No description provided for @nextPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة القادمة: {day}'**
+  String nextPayout(String day);
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعمال المنتهية'**
+  String get historyTitle;
+
+  /// No description provided for @historyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن طلب أو اختر شهرًا'**
+  String get historyHint;
+
+  /// No description provided for @sinceLastPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُدفع بعد'**
+  String get sinceLastPayout;
+
+  /// No description provided for @nothingWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مبالغ في الانتظار. يظهر هنا كل طلب عندما يجهز.'**
+  String get nothingWaiting;
+
+  /// No description provided for @payouts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات'**
+  String get payouts;
+
+  /// No description provided for @noPayouts.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا دفعات حتى الآن. تُدفع المستحقات كل خميس.'**
+  String get noPayouts;
+
+  /// No description provided for @showMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get showMore;
+
+  /// No description provided for @orderCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{طلب واحد} two{طلبان} few{{count} طلبات} many{{count} طلبًا} other{{count} طلب}}'**
+  String orderCount(int count);
+
+  /// No description provided for @untilDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {day}'**
+  String untilDay(String day);
+
+  /// No description provided for @referenceOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنكيلي {reference}'**
+  String referenceOf(String reference);
+
+  /// No description provided for @payoutPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع'**
+  String get payoutPaid;
+
+  /// No description provided for @payoutPrepared.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التحضير'**
+  String get payoutPrepared;
+
+  /// No description provided for @paymentWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الانتظار'**
+  String get paymentWaiting;
+
+  /// No description provided for @payoutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات هذه الدفعة'**
+  String get payoutTitle;
+
+  /// No description provided for @findOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب'**
+  String get findOrder;
+
+  /// No description provided for @monthBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر السابق'**
+  String get monthBefore;
+
+  /// No description provided for @monthAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر التالي'**
+  String get monthAfter;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلب بهذا الرقم.'**
+  String get nothingFound;
+
+  /// No description provided for @nothingThatMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أعمال منتهية في هذا الشهر.'**
+  String get nothingThatMonth;
+
+  /// No description provided for @monthEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما كسبته في هذا الشهر'**
+  String get monthEarned;
+
+  /// No description provided for @ordersWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get ordersWord;
+
+  /// No description provided for @piecesWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'القطع'**
+  String get piecesWord;
+
+  /// No description provided for @jobAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة هذا العمل'**
+  String get jobAmount;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

@@ -705,4 +705,90 @@ class L10nFr extends L10n {
 
   @override
   String get chooseDistrict => 'Choisir un quartier';
+
+  @override
+  String get payWithBankily => 'Payer avec Bankily';
+
+  @override
+  String get payNow => 'Payer';
+
+  @override
+  String payAmount(String amount) {
+    return 'Payer $amount';
+  }
+
+  @override
+  String get toPay => 'À payer';
+
+  @override
+  String get payHow =>
+      'Créez un code de paiement dans l’application Bankily, puis écrivez-le ici avec votre numéro Bankily.';
+
+  @override
+  String get bankilyPhone => 'Votre numéro Bankily';
+
+  @override
+  String get bankilyCode => 'Code de paiement';
+
+  @override
+  String get bankilyCodeWrong => 'De 4 à 8 chiffres';
+
+  @override
+  String get bankilyCodeSafe =>
+      'Ce code sert une seule fois. Nous ne le gardons pas.';
+
+  @override
+  String get waitingTitle => 'Bankily répond';
+
+  @override
+  String get waitingBody =>
+      'Cela peut prendre 20 secondes. Gardez cette page ouverte.';
+
+  @override
+  String get unclearTitle => 'Vérification en cours';
+
+  @override
+  String get unclearBody =>
+      'Bankily n’a pas encore confirmé. Ne payez pas une deuxième fois : nous continuons à vérifier, même si vous fermez cette page.';
+
+  @override
+  String get paidTitle => 'C’est payé';
+
+  @override
+  String get paidBody => 'Merci. Vous n’avez rien à payer au livreur.';
+
+  @override
+  String get seeOrder => 'Voir la commande';
+
+  @override
+  String get payment_paid => 'Payé';
+
+  @override
+  String get payment_pending =>
+      'Paiement en cours de vérification. Ne payez pas une deuxième fois.';
+
+  @override
+  String get payment_refunded => 'Remboursé';
+
+  @override
+  String get payment_part_refunded => 'Remboursé en partie';
+
+  @override
+  String get error_payment_refused =>
+      'Bankily a refusé. Vérifiez le numéro, le code et votre solde. Rien n’a été pris.';
+
+  @override
+  String get error_bankily_unavailable =>
+      'Bankily ne répond pas. Rien n’a été pris. Vous pouvez aussi payer à la livraison.';
+
+  @override
+  String get error_already_paid => 'Cette commande est déjà payée.';
+
+  @override
+  String get error_payment_pending =>
+      'Un paiement est déjà en cours de vérification. Ne payez pas une deuxième fois.';
+
+  @override
+  String get error_not_final_price =>
+      'Le prix n’est pas encore définitif. Réessayez un peu plus tard.';
 }

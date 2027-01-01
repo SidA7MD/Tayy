@@ -1077,6 +1077,222 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'اذهب إلى {name}'**
   String goToLaundry(String name);
+
+  /// No description provided for @tabCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقد'**
+  String get tabCash;
+
+  /// No description provided for @cashSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلّمه للمكتب كل مساء'**
+  String get cashSubtitle;
+
+  /// No description provided for @cashToHandOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقد معي'**
+  String get cashToHandOver;
+
+  /// No description provided for @noCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نقد معك الآن.'**
+  String get noCash;
+
+  /// No description provided for @paymentCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{دفعة واحدة} two{دفعتان} few{{count} دفعات} many{{count} دفعة} other{{count} دفعة}}'**
+  String paymentCount(int count);
+
+  /// No description provided for @sendFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{إجراء واحد لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.} two{إجراءان لم يُرسلا بعد. انتظر الشبكة ثم سلّم النقد.} few{{count} إجراءات لم تُرسل بعد. انتظر الشبكة ثم سلّم النقد.} many{{count} إجراءً لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.} other{{count} إجراء لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.}}'**
+  String sendFirst(int count);
+
+  /// No description provided for @officeCounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتب يعدّ ما سلّمته'**
+  String get officeCounts;
+
+  /// No description provided for @nextHandover.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقد الجديد يُسلَّم بعد أن ينتهي المكتب من العد.'**
+  String get nextHandover;
+
+  /// No description provided for @cashLines.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أين جاء'**
+  String get cashLines;
+
+  /// No description provided for @pastHandovers.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سلّمته سابقًا'**
+  String get pastHandovers;
+
+  /// No description provided for @noHandovers.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تسلّم أي نقد بعد.'**
+  String get noHandovers;
+
+  /// No description provided for @handOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسليم النقد'**
+  String get handOver;
+
+  /// No description provided for @handOverBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عُدّ النقد أولًا ثم اكتب المبلغ.'**
+  String get handOverBody;
+
+  /// No description provided for @youCounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم عددت؟ (أوقية)'**
+  String get youCounted;
+
+  /// No description provided for @handOverConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلّمت النقد للمكتب'**
+  String get handOverConfirm;
+
+  /// No description provided for @handedOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إبلاغ المكتب.'**
+  String get handedOver;
+
+  /// No description provided for @cashMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينقص {amount}. عُدّ مرة أخرى.'**
+  String cashMissing(String amount);
+
+  /// No description provided for @cashExtra.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة {amount}.'**
+  String cashExtra(String amount);
+
+  /// No description provided for @waitingOffice.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد العد'**
+  String get waitingOffice;
+
+  /// No description provided for @exact.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطابق'**
+  String get exact;
+
+  /// No description provided for @short.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناقص'**
+  String get short;
+
+  /// No description provided for @over.
+  ///
+  /// In ar, this message translates to:
+  /// **'زائد'**
+  String get over;
+
+  /// No description provided for @myDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيامي السابقة'**
+  String get myDays;
+
+  /// No description provided for @myDaysHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام والنقد، شهرًا بشهر'**
+  String get myDaysHint;
+
+  /// No description provided for @noDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مهام منتهية في هذا الشهر.'**
+  String get noDays;
+
+  /// No description provided for @cashTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقد الذي استلمته'**
+  String get cashTaken;
+
+  /// No description provided for @missionsWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'المهام'**
+  String get missionsWord;
+
+  /// No description provided for @daysWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام'**
+  String get daysWord;
+
+  /// No description provided for @missionCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{مهمة واحدة} two{مهمتان} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}'**
+  String missionCount(int count);
+
+  /// No description provided for @monthBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر السابق'**
+  String get monthBefore;
+
+  /// No description provided for @monthAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر التالي'**
+  String get monthAfter;
+
+  /// No description provided for @dayAndTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} · {time}'**
+  String dayAndTime(String day, String time);
+
+  /// No description provided for @error_handover_open.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتب لم يعدّ التسليم السابق بعد.'**
+  String get error_handover_open;
+
+  /// No description provided for @error_nothing_to_hand_over.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نقد معك لتسليمه.'**
+  String get error_nothing_to_hand_over;
+
+  /// No description provided for @wasMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقص {amount}'**
+  String wasMissing(String amount);
+
+  /// No description provided for @wasExtra.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة {amount}'**
+  String wasExtra(String amount);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

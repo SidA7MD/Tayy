@@ -23,6 +23,8 @@ abstract class _$PayoutCWProxy {
 
   Payout paidAt(DateTime? paidAt);
 
+  Payout payoutPhone(String? payoutPhone);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `Payout(...).copyWith.fieldName(value)`.
@@ -40,6 +42,7 @@ abstract class _$PayoutCWProxy {
     PayoutStatusEnum status,
     String? reference,
     DateTime? paidAt,
+    String? payoutPhone,
   });
 }
 
@@ -74,6 +77,9 @@ class _$PayoutCWProxyImpl implements _$PayoutCWProxy {
   @override
   Payout paidAt(DateTime? paidAt) => call(paidAt: paidAt);
 
+  @override
+  Payout payoutPhone(String? payoutPhone) => call(payoutPhone: payoutPhone);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `Payout(...).copyWith.fieldName(value)`.
@@ -92,6 +98,7 @@ class _$PayoutCWProxyImpl implements _$PayoutCWProxy {
     Object? status = const $CopyWithPlaceholder(),
     Object? reference = const $CopyWithPlaceholder(),
     Object? paidAt = const $CopyWithPlaceholder(),
+    Object? payoutPhone = const $CopyWithPlaceholder(),
   }) {
     return Payout(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -127,6 +134,10 @@ class _$PayoutCWProxyImpl implements _$PayoutCWProxy {
           ? _value.paidAt
           // ignore: cast_nullable_to_non_nullable
           : paidAt as DateTime?,
+      payoutPhone: payoutPhone == const $CopyWithPlaceholder()
+          ? _value.payoutPhone
+          // ignore: cast_nullable_to_non_nullable
+          : payoutPhone as String?,
     );
   }
 }
@@ -157,6 +168,7 @@ Payout _$PayoutFromJson(Map<String, dynamic> json) => $checkedCreate(
         'status',
         'reference',
         'paidAt',
+        'payoutPhone',
       ],
     );
     final val = Payout(
@@ -178,6 +190,7 @@ Payout _$PayoutFromJson(Map<String, dynamic> json) => $checkedCreate(
         'paidAt',
         (v) => v == null ? null : DateTime.parse(v as String),
       ),
+      payoutPhone: $checkedConvert('payoutPhone', (v) => v as String?),
     );
     return val;
   },
@@ -192,6 +205,7 @@ Map<String, dynamic> _$PayoutToJson(Payout instance) => <String, dynamic>{
   'status': _$PayoutStatusEnumEnumMap[instance.status]!,
   'reference': instance.reference,
   'paidAt': instance.paidAt?.toIso8601String(),
+  'payoutPhone': instance.payoutPhone,
 };
 
 const _$PayoutStatusEnumEnumMap = {

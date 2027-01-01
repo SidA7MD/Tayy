@@ -19,6 +19,8 @@ abstract class _$FinanceSummaryCWProxy {
 
   FinanceSummary refunds(int refunds);
 
+  FinanceSummary cashShortage(int cashShortage);
+
   FinanceSummary margin(int margin);
 
   FinanceSummary cashWithDrivers(int cashWithDrivers);
@@ -44,6 +46,7 @@ abstract class _$FinanceSummaryCWProxy {
     int revenue,
     int laundryCost,
     int refunds,
+    int cashShortage,
     int margin,
     int cashWithDrivers,
     int cashAtOffice,
@@ -76,6 +79,10 @@ class _$FinanceSummaryCWProxyImpl implements _$FinanceSummaryCWProxy {
 
   @override
   FinanceSummary refunds(int refunds) => call(refunds: refunds);
+
+  @override
+  FinanceSummary cashShortage(int cashShortage) =>
+      call(cashShortage: cashShortage);
 
   @override
   FinanceSummary margin(int margin) => call(margin: margin);
@@ -112,6 +119,7 @@ class _$FinanceSummaryCWProxyImpl implements _$FinanceSummaryCWProxy {
     Object? revenue = const $CopyWithPlaceholder(),
     Object? laundryCost = const $CopyWithPlaceholder(),
     Object? refunds = const $CopyWithPlaceholder(),
+    Object? cashShortage = const $CopyWithPlaceholder(),
     Object? margin = const $CopyWithPlaceholder(),
     Object? cashWithDrivers = const $CopyWithPlaceholder(),
     Object? cashAtOffice = const $CopyWithPlaceholder(),
@@ -144,6 +152,11 @@ class _$FinanceSummaryCWProxyImpl implements _$FinanceSummaryCWProxy {
           ? _value.refunds
           // ignore: cast_nullable_to_non_nullable
           : refunds as int,
+      cashShortage:
+          cashShortage == const $CopyWithPlaceholder() || cashShortage == null
+          ? _value.cashShortage
+          // ignore: cast_nullable_to_non_nullable
+          : cashShortage as int,
       margin: margin == const $CopyWithPlaceholder() || margin == null
           ? _value.margin
           // ignore: cast_nullable_to_non_nullable
@@ -186,51 +199,51 @@ extension $FinanceSummaryCopyWith on FinanceSummary {
 // JsonSerializableGenerator
 // **************************************************************************
 
-FinanceSummary _$FinanceSummaryFromJson(Map<String, dynamic> json) =>
-    $checkedCreate('FinanceSummary', json, ($checkedConvert) {
-      $checkKeys(
-        json,
-        requiredKeys: const [
-          'from',
-          'to',
-          'orders',
-          'revenue',
-          'laundryCost',
-          'refunds',
-          'margin',
-          'cashWithDrivers',
-          'cashAtOffice',
-          'bankilyBalance',
-          'owedToLaundries',
-        ],
-      );
-      final val = FinanceSummary(
-        from: $checkedConvert('from', (v) => DateTime.parse(v as String)),
-        to: $checkedConvert('to', (v) => DateTime.parse(v as String)),
-        orders: $checkedConvert('orders', (v) => (v as num).toInt()),
-        revenue: $checkedConvert('revenue', (v) => (v as num).toInt()),
-        laundryCost: $checkedConvert('laundryCost', (v) => (v as num).toInt()),
-        refunds: $checkedConvert('refunds', (v) => (v as num).toInt()),
-        margin: $checkedConvert('margin', (v) => (v as num).toInt()),
-        cashWithDrivers: $checkedConvert(
-          'cashWithDrivers',
-          (v) => (v as num).toInt(),
-        ),
-        cashAtOffice: $checkedConvert(
-          'cashAtOffice',
-          (v) => (v as num).toInt(),
-        ),
-        bankilyBalance: $checkedConvert(
-          'bankilyBalance',
-          (v) => (v as num).toInt(),
-        ),
-        owedToLaundries: $checkedConvert(
-          'owedToLaundries',
-          (v) => (v as num).toInt(),
-        ),
-      );
-      return val;
-    });
+FinanceSummary _$FinanceSummaryFromJson(
+  Map<String, dynamic> json,
+) => $checkedCreate('FinanceSummary', json, ($checkedConvert) {
+  $checkKeys(
+    json,
+    requiredKeys: const [
+      'from',
+      'to',
+      'orders',
+      'revenue',
+      'laundryCost',
+      'refunds',
+      'cashShortage',
+      'margin',
+      'cashWithDrivers',
+      'cashAtOffice',
+      'bankilyBalance',
+      'owedToLaundries',
+    ],
+  );
+  final val = FinanceSummary(
+    from: $checkedConvert('from', (v) => DateTime.parse(v as String)),
+    to: $checkedConvert('to', (v) => DateTime.parse(v as String)),
+    orders: $checkedConvert('orders', (v) => (v as num).toInt()),
+    revenue: $checkedConvert('revenue', (v) => (v as num).toInt()),
+    laundryCost: $checkedConvert('laundryCost', (v) => (v as num).toInt()),
+    refunds: $checkedConvert('refunds', (v) => (v as num).toInt()),
+    cashShortage: $checkedConvert('cashShortage', (v) => (v as num).toInt()),
+    margin: $checkedConvert('margin', (v) => (v as num).toInt()),
+    cashWithDrivers: $checkedConvert(
+      'cashWithDrivers',
+      (v) => (v as num).toInt(),
+    ),
+    cashAtOffice: $checkedConvert('cashAtOffice', (v) => (v as num).toInt()),
+    bankilyBalance: $checkedConvert(
+      'bankilyBalance',
+      (v) => (v as num).toInt(),
+    ),
+    owedToLaundries: $checkedConvert(
+      'owedToLaundries',
+      (v) => (v as num).toInt(),
+    ),
+  );
+  return val;
+});
 
 Map<String, dynamic> _$FinanceSummaryToJson(FinanceSummary instance) =>
     <String, dynamic>{
@@ -240,6 +253,7 @@ Map<String, dynamic> _$FinanceSummaryToJson(FinanceSummary instance) =>
       'revenue': instance.revenue,
       'laundryCost': instance.laundryCost,
       'refunds': instance.refunds,
+      'cashShortage': instance.cashShortage,
       'margin': instance.margin,
       'cashWithDrivers': instance.cashWithDrivers,
       'cashAtOffice': instance.cashAtOffice,

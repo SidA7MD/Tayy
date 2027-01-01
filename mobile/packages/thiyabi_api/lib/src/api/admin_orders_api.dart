@@ -31,7 +31,7 @@ class AdminOrdersApi {
   const AdminOrdersApi(this._dio);
 
   /// Adjust the price
-  ///
+  /// After the count and before any payment.
   ///
   /// Parameters:
   /// * [orderId]

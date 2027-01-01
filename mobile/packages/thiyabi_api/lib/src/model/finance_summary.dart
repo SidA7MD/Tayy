@@ -30,6 +30,8 @@ class FinanceSummary {
 
     required this.refunds,
 
+    required this.cashShortage,
+
     required this.margin,
 
     required this.cashWithDrivers,
@@ -62,6 +64,11 @@ class FinanceSummary {
   @JsonKey(name: r'refunds', required: true, includeIfNull: false)
   final int refunds;
 
+  /// What was missing when the cash was counted.
+  @JsonKey(name: r'cashShortage', required: true, includeIfNull: false)
+  final int cashShortage;
+
+  /// Revenue less the laundries, the refunds and the missing cash.
   @JsonKey(name: r'margin', required: true, includeIfNull: false)
   final int margin;
 
@@ -89,6 +96,7 @@ class FinanceSummary {
           other.revenue == revenue &&
           other.laundryCost == laundryCost &&
           other.refunds == refunds &&
+          other.cashShortage == cashShortage &&
           other.margin == margin &&
           other.cashWithDrivers == cashWithDrivers &&
           other.cashAtOffice == cashAtOffice &&
@@ -103,6 +111,7 @@ class FinanceSummary {
       revenue.hashCode +
       laundryCost.hashCode +
       refunds.hashCode +
+      cashShortage.hashCode +
       margin.hashCode +
       cashWithDrivers.hashCode +
       cashAtOffice.hashCode +

@@ -389,5 +389,37 @@
   "newToThiyabi": "جديد على ثيابي؟",
   "signUpBody": "ثلاث معلومات ويصبح طلبك الأول جاهزاً.",
   "createMyAccount": "إنشاء الحساب",
-  "chooseDistrict": "اختر الحي"
+  "chooseDistrict": "اختر الحي",
+  "payWithBankily": "الدفع عبر بنكيلي",
+  "payNow": "ادفع",
+  "payAmount": "ادفع {amount}",
+  "@payAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "toPay": "المبلغ المطلوب",
+  "payHow": "أنشئ رمز دفع في تطبيق بنكيلي، ثم اكتبه هنا مع رقمك في بنكيلي.",
+  "bankilyPhone": "رقمك في بنكيلي",
+  "bankilyCode": "رمز الدفع",
+  "bankilyCodeWrong": "من 4 إلى 8 أرقام",
+  "bankilyCodeSafe": "يُستعمل الرمز مرة واحدة ولا نحتفظ به.",
+  "waitingTitle": "ننتظر رد بنكيلي",
+  "waitingBody": "قد يستغرق ذلك 20 ثانية. لا تغلق الصفحة.",
+  "unclearTitle": "ما زلنا نتحقق",
+  "unclearBody": "لم يؤكد بنكيلي بعد. لا تدفع مرة أخرى: نتابع نحن، ويمكنك إغلاق الصفحة.",
+  "paidTitle": "تم الدفع",
+  "paidBody": "شكرًا. لا شيء تدفعه للسائق.",
+  "seeOrder": "عرض الطلب",
+  "payment_paid": "مدفوع",
+  "payment_pending": "نتحقق من الدفع. لا تدفع مرة أخرى.",
+  "payment_refunded": "تم استرداد المبلغ",
+  "payment_part_refunded": "استُرد جزء من المبلغ",
+  "error_payment_refused": "رفض بنكيلي الدفع. تحقق من الرقم والرمز والرصيد. لم يُسحب أي مبلغ.",
+  "error_bankily_unavailable": "بنكيلي لا يجيب الآن. لم يُسحب أي مبلغ. يمكنك الدفع عند التسليم.",
+  "error_already_paid": "هذا الطلب مدفوع.",
+  "error_payment_pending": "هناك دفعة قيد التحقق. لا تدفع مرة أخرى.",
+  "error_not_final_price": "السعر ليس نهائيًا بعد. حاول بعد قليل."
 }

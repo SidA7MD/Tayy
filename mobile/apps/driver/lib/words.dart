@@ -1,3 +1,4 @@
+import 'package:thiyabi_api/session/session.dart';
 import 'package:thiyabi_api/thiyabi_api.dart';
 import 'package:thiyabi_core/thiyabi_core.dart';
 import 'package:thiyabi_ui/thiyabi_ui.dart';
@@ -19,9 +20,32 @@ String refusal(L10n t, String code) => switch (code) {
   'amount_mismatch' => t.error_amount_mismatch,
   'reference_used' => t.error_reference_used,
   'invalid_transition' || 'not_found' => t.error_changed,
+  'handover_open' => t.error_handover_open,
+  'nothing_to_hand_over' => t.error_nothing_to_hand_over,
   'offline' => t.error_offline,
   _ => t.errorBody,
 };
+
+/// The same, from whatever was thrown.
+String refusalOf(L10n t, Object error) =>
+    refusal(t, ApiProblem.from(error).code);
+
+/// "Mercredi 30 décembre" at the start of a line.
+String sentence(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+/// A day of the API, 2026-12-30, in Nouakchott: UTC all year, wherever the phone thinks it is.
+DateTime dayOf(DateTime day) => DateTime.utc(day.year, day.month, day.day);
+
+/// 2026-12, as the API asks for a month.
+String monthKey(DateTime month) =>
+    '${month.year}-${month.month.toString().padLeft(2, '0')}';
+
+String timeOf(L10n t, DateTime at) => isolate(formatTime(at, localeOf(t)));
+
+/// "30 décembre · 16:05".
+String momentOf(L10n t, DateTime at) =>
+    t.dayAndTime(formatDate(at, localeOf(t)), timeOf(t, at));
 
 AppLocale localeOf(L10n t) =>
     t.localeName == 'fr' ? AppLocale.fr : AppLocale.ar;

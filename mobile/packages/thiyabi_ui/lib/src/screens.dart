@@ -705,3 +705,154 @@ class ThiyabiMessage extends StatelessWidget {
     ),
   );
 }
+
+/// The one big number of a page on navy, with what it is and what happens to it: money that waits, cash to hand over.
+class ThiyabiAmount extends StatelessWidget {
+  const ThiyabiAmount({
+    super.key,
+    required this.label,
+    required this.amount,
+    this.line,
+    this.foot,
+  });
+
+  final String label;
+  final String amount;
+  final String? line;
+
+  /// Smaller numbers under it, side by side.
+  final List<({String value, String label})>? foot;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsetsDirectional.symmetric(
+      horizontal: 20,
+      vertical: 18,
+    ),
+    decoration: const BoxDecoration(
+      color: ThiyabiColors.navy,
+      borderRadius: ThiyabiRadius.card,
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          label,
+          style: thiyabiText(13, FontWeight.w400, color: ThiyabiColors.onNavy),
+        ),
+        const SizedBox(height: 2),
+        // A large amount on a small phone gets smaller, never cut.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(
+            amount,
+            style: thiyabiText(32, FontWeight.w700, color: ThiyabiColors.amber),
+          ),
+        ),
+        if (line != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            line!,
+            style: thiyabiText(
+              13,
+              FontWeight.w400,
+              color: Colors.white,
+              height: 1.45,
+            ),
+          ),
+        ],
+        if (foot case final foot?) ...[
+          const Padding(
+            padding: EdgeInsetsDirectional.symmetric(vertical: 14),
+            child: Divider(height: 1, color: ThiyabiColors.navyLine),
+          ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final part in foot)
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        part.value,
+                        style: thiyabiText(
+                          17,
+                          FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        part.label,
+                        style: thiyabiText(
+                          12,
+                          FontWeight.w400,
+                          color: ThiyabiColors.onNavy,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+/// One month, and an arrow to the one before and the one after. Without [onNext] it is the last one.
+class ThiyabiMonth extends StatelessWidget {
+  const ThiyabiMonth({
+    super.key,
+    required this.label,
+    required this.previous,
+    required this.next,
+    required this.onPrevious,
+    this.onNext,
+  });
+
+  final String label;
+
+  /// Read aloud, and shown on a long press.
+  final String previous;
+  final String next;
+  final VoidCallback onPrevious;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsetsDirectional.all(3),
+    decoration: BoxDecoration(
+      color: ThiyabiColors.card,
+      borderRadius: ThiyabiRadius.control,
+      border: Border.all(color: ThiyabiColors.line),
+    ),
+    child: Row(
+      children: [
+        // Both arrows are the same drawing, which turns by itself in Arabic.
+        IconButton(
+          tooltip: previous,
+          onPressed: onPrevious,
+          icon: const RotatedBox(
+            quarterTurns: 2,
+            child: Icon(ThiyabiIcons.chevronRight, size: 20),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: thiyabiText(15, FontWeight.w600),
+          ),
+        ),
+        IconButton(
+          tooltip: next,
+          onPressed: onNext,
+          icon: const Icon(ThiyabiIcons.chevronRight, size: 20),
+        ),
+      ],
+    ),
+  );
+}

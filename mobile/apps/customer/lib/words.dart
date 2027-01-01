@@ -24,6 +24,11 @@ String refusal(L10n t, String code) => switch (code) {
   'below_minimum' => t.error_below_minimum,
   'too_many_open_orders' => t.error_too_many_open_orders,
   'booking_closed' => t.error_booking_closed,
+  'payment_refused' => t.error_payment_refused,
+  'bankily_unavailable' => t.error_bankily_unavailable,
+  'already_paid' => t.error_already_paid,
+  'payment_pending' => t.error_payment_pending,
+  'not_final_price' => t.error_not_final_price,
   'offline' => t.error_offline,
   _ => t.errorBody,
 };

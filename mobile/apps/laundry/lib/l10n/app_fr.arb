@@ -212,5 +212,60 @@
   "error_bags_mismatch": "Ce ne sont pas les sacs de cette commande.",
   "error_count_empty": "Comptez au moins une pièce.",
   "error_count_locked": "Les 15 minutes sont passées. Appelez Thiyabi pour corriger.",
-  "error_changed": "Cette commande a changé, ou le téléphone du livreur n’a pas encore envoyé. Réessayez bientôt ou appelez Thiyabi."
+  "error_changed": "Cette commande a changé, ou le téléphone du livreur n’a pas encore envoyé. Réessayez bientôt ou appelez Thiyabi.",
+  "tabMoney": "Mes gains",
+  "moneySubtitle": "Ce que vous avez gagné, ce qui est payé",
+  "moneyWaiting": "Argent en attente",
+  "nextPayout": "Prochain versement : {day}",
+  "@nextPayout": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTitle": "Travaux terminés",
+  "historyHint": "Chercher une commande, voir un mois",
+  "sinceLastPayout": "Pas encore versé",
+  "nothingWaiting": "Rien en attente. Chaque commande prête s’ajoute ici.",
+  "payouts": "Versements",
+  "noPayouts": "Aucun versement pour l’instant. Vous êtes payé chaque jeudi.",
+  "showMore": "Afficher plus",
+  "orderCount": "{count, plural, one{{count} commande} other{{count} commandes}}",
+  "@orderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "untilDay": "jusqu’au {day}",
+  "@untilDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceOf": "Bankily {reference}",
+  "@referenceOf": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutPaid": "Payé",
+  "payoutPrepared": "En préparation",
+  "paymentWaiting": "En attente",
+  "payoutTitle": "Commandes de ce versement",
+  "findOrder": "Numéro de commande",
+  "monthBefore": "Mois précédent",
+  "monthAfter": "Mois suivant",
+  "nothingFound": "Aucune commande avec ce numéro.",
+  "nothingThatMonth": "Aucun travail terminé ce mois-ci.",
+  "monthEarned": "Gagné ce mois-ci",
+  "ordersWord": "commandes",
+  "piecesWord": "pièces",
+  "jobAmount": "Ce travail vous rapporte"
 }

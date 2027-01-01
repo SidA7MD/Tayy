@@ -155,6 +155,11 @@ class _JobsViewState extends ConsumerState<JobsView> {
               ],
               const SizedBox(height: 10),
             ],
+          ThiyabiButton.outline(
+            label: t.historyTitle,
+            icon: ThiyabiIcons.orders,
+            onPressed: () => context.push('/history'),
+          ),
         ],
       ),
     );

@@ -326,5 +326,100 @@
         "type": "String"
       }
     }
+  },
+  "tabCash": "النقد",
+  "cashSubtitle": "سلّمه للمكتب كل مساء",
+  "cashToHandOver": "النقد معي",
+  "noCash": "لا نقد معك الآن.",
+  "paymentCount": "{count, plural, one{دفعة واحدة} two{دفعتان} few{{count} دفعات} many{{count} دفعة} other{{count} دفعة}}",
+  "@paymentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendFirst": "{count, plural, one{إجراء واحد لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.} two{إجراءان لم يُرسلا بعد. انتظر الشبكة ثم سلّم النقد.} few{{count} إجراءات لم تُرسل بعد. انتظر الشبكة ثم سلّم النقد.} many{{count} إجراءً لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.} other{{count} إجراء لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.}}",
+  "@sendFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "officeCounts": "المكتب يعدّ ما سلّمته",
+  "nextHandover": "النقد الجديد يُسلَّم بعد أن ينتهي المكتب من العد.",
+  "cashLines": "من أين جاء",
+  "pastHandovers": "ما سلّمته سابقًا",
+  "noHandovers": "لم تسلّم أي نقد بعد.",
+  "handOver": "تسليم النقد",
+  "handOverBody": "عُدّ النقد أولًا ثم اكتب المبلغ.",
+  "youCounted": "كم عددت؟ (أوقية)",
+  "handOverConfirm": "سلّمت النقد للمكتب",
+  "handedOver": "تم إبلاغ المكتب.",
+  "cashMissing": "ينقص {amount}. عُدّ مرة أخرى.",
+  "@cashMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashExtra": "زيادة {amount}.",
+  "@cashExtra": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingOffice": "قيد العد",
+  "exact": "مطابق",
+  "short": "ناقص",
+  "over": "زائد",
+  "myDays": "أيامي السابقة",
+  "myDaysHint": "المهام والنقد، شهرًا بشهر",
+  "noDays": "لا مهام منتهية في هذا الشهر.",
+  "cashTaken": "النقد الذي استلمته",
+  "missionsWord": "المهام",
+  "daysWord": "الأيام",
+  "missionCount": "{count, plural, one{مهمة واحدة} two{مهمتان} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}",
+  "@missionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthBefore": "الشهر السابق",
+  "monthAfter": "الشهر التالي",
+  "dayAndTime": "{day} · {time}",
+  "@dayAndTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "error_handover_open": "المكتب لم يعدّ التسليم السابق بعد.",
+  "error_nothing_to_hand_over": "لا نقد معك لتسليمه.",
+  "wasMissing": "نقص {amount}",
+  "@wasMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wasExtra": "زيادة {amount}",
+  "@wasExtra": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

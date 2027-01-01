@@ -156,6 +156,52 @@ class RoundServer extends FakeServer {
       return answers['GET /driver/me']!(r);
     });
     on('GET', '/driver/round', (_) => (200, round()));
+    on('GET', '/driver/cash', (_) => (200, statement()));
+    on('GET', '/driver/cash/handovers', (_) => (200, handovers));
+    on('POST', '/driver/cash/handovers', (r) {
+      handovers.insert(0, handover('h1', body(r)['declared'] as int));
+      cash = 0;
+      return (201, handovers.first);
+    });
+    on(
+      'GET',
+      '/driver/history',
+      (r) => (
+        200,
+        r.uri.queryParameters['month'] == '2027-01'
+            ? {
+                'month': '2027-01',
+                'missions': 2,
+                'cash': 638,
+                'days': [
+                  {
+                    'day': '2027-01-04',
+                    'cash': 638,
+                    'missions': [
+                      {
+                        'orderCode': 'TY-2466',
+                        'type': 'delivery',
+                        'at': '2027-01-04T15:05:00Z',
+                        'cash': 638,
+                      },
+                      {
+                        'orderCode': 'TY-2470',
+                        'type': 'pickup',
+                        'at': '2027-01-04T12:45:00Z',
+                        'cash': 0,
+                      },
+                    ],
+                  },
+                ],
+              }
+            : {
+                'month': r.uri.queryParameters['month'],
+                'missions': 0,
+                'cash': 0,
+                'days': <Object?>[],
+              },
+      ),
+    );
     for (final id in statuses.keys) {
       on('GET', '/driver/stops/$id', (_) => (200, stop(id)));
       for (final (action, status) in const [
@@ -185,6 +231,43 @@ class RoundServer extends FakeServer {
       }
     }
   }
+
+  final handovers = <Map<String, Object?>>[
+    handover('h0', 1200, counted: 1190, expected: 1200),
+  ];
+
+  static Map<String, Object?> handover(
+    String id,
+    int declared, {
+    int? counted,
+    int expected = 2340,
+  }) => {
+    'id': id,
+    'driverName': 'Sidi Brahim',
+    'expected': expected,
+    'declared': declared,
+    'counted': counted,
+    'difference': counted == null ? null : counted - expected,
+    'status': counted == null ? 'declared' : 'confirmed',
+    'declaredAt': '2027-01-04T20:30:00Z',
+  };
+
+  Map<String, Object?> statement() => {
+    'balance': cash,
+    'lines': [
+      if (cash > 0)
+        {
+          'orderCode': 'TY-2466',
+          'customer': 'Mariem Ahmed',
+          'amount': cash,
+          'at': '2027-01-04T15:05:00Z',
+        },
+    ],
+    'tasksDone': 9,
+    'openHandover': handovers
+        .where((h) => h['status'] == 'declared')
+        .firstOrNull,
+  };
 
   bool onDuty = true;
   int cash = 2340;

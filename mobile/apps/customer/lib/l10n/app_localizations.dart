@@ -1293,6 +1293,156 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'اختر الحي'**
   String get chooseDistrict;
+
+  /// No description provided for @payWithBankily.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عبر بنكيلي'**
+  String get payWithBankily;
+
+  /// No description provided for @payNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع'**
+  String get payNow;
+
+  /// No description provided for @payAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع {amount}'**
+  String payAmount(String amount);
+
+  /// No description provided for @toPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المطلوب'**
+  String get toPay;
+
+  /// No description provided for @payHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ رمز دفع في تطبيق بنكيلي، ثم اكتبه هنا مع رقمك في بنكيلي.'**
+  String get payHow;
+
+  /// No description provided for @bankilyPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك في بنكيلي'**
+  String get bankilyPhone;
+
+  /// No description provided for @bankilyCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الدفع'**
+  String get bankilyCode;
+
+  /// No description provided for @bankilyCodeWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 4 إلى 8 أرقام'**
+  String get bankilyCodeWrong;
+
+  /// No description provided for @bankilyCodeSafe.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُستعمل الرمز مرة واحدة ولا نحتفظ به.'**
+  String get bankilyCodeSafe;
+
+  /// No description provided for @waitingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ننتظر رد بنكيلي'**
+  String get waitingTitle;
+
+  /// No description provided for @waitingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يستغرق ذلك 20 ثانية. لا تغلق الصفحة.'**
+  String get waitingBody;
+
+  /// No description provided for @unclearTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما زلنا نتحقق'**
+  String get unclearTitle;
+
+  /// No description provided for @unclearBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يؤكد بنكيلي بعد. لا تدفع مرة أخرى: نتابع نحن، ويمكنك إغلاق الصفحة.'**
+  String get unclearBody;
+
+  /// No description provided for @paidTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الدفع'**
+  String get paidTitle;
+
+  /// No description provided for @paidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكرًا. لا شيء تدفعه للسائق.'**
+  String get paidBody;
+
+  /// No description provided for @seeOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الطلب'**
+  String get seeOrder;
+
+  /// No description provided for @payment_paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع'**
+  String get payment_paid;
+
+  /// No description provided for @payment_pending.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتحقق من الدفع. لا تدفع مرة أخرى.'**
+  String get payment_pending;
+
+  /// No description provided for @payment_refunded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استرداد المبلغ'**
+  String get payment_refunded;
+
+  /// No description provided for @payment_part_refunded.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُرد جزء من المبلغ'**
+  String get payment_part_refunded;
+
+  /// No description provided for @error_payment_refused.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض بنكيلي الدفع. تحقق من الرقم والرمز والرصيد. لم يُسحب أي مبلغ.'**
+  String get error_payment_refused;
+
+  /// No description provided for @error_bankily_unavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنكيلي لا يجيب الآن. لم يُسحب أي مبلغ. يمكنك الدفع عند التسليم.'**
+  String get error_bankily_unavailable;
+
+  /// No description provided for @error_already_paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الطلب مدفوع.'**
+  String get error_already_paid;
+
+  /// No description provided for @error_payment_pending.
+  ///
+  /// In ar, this message translates to:
+  /// **'هناك دفعة قيد التحقق. لا تدفع مرة أخرى.'**
+  String get error_payment_pending;
+
+  /// No description provided for @error_not_final_price.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر ليس نهائيًا بعد. حاول بعد قليل.'**
+  String get error_not_final_price;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

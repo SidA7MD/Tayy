@@ -81,6 +81,11 @@ class _OrderViewState extends ConsumerState<OrderView> {
                 label: t.cancelOrder,
                 onPressed: _busy ? null : () => _cancel(order),
               )
+            : order.actions.contains('pay_bankily')
+            ? ThiyabiButton(
+                label: t.payWithBankily,
+                onPressed: () => context.push('/orders/${order.id}/pay'),
+              )
             : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -108,6 +113,10 @@ class _OrderViewState extends ConsumerState<OrderView> {
             ],
             _PriceCard(order: order),
             const SizedBox(height: 10),
+            if (_paymentOf(t, order) case (final text, final tone)?) ...[
+              ThiyabiRow(icon: ThiyabiIcons.cash, tone: tone, title: text),
+              const SizedBox(height: 10),
+            ],
             if (order.actions.contains('change_slot')) ...[
               ThiyabiRow(
                 icon: ThiyabiIcons.clock,
@@ -146,6 +155,25 @@ class _OrderViewState extends ConsumerState<OrderView> {
     };
   }
 }
+
+/// What became of the money, once something has. Before that, the price says enough.
+(String, BadgeTone)? _paymentOf(L10n t, CustomerOrder order) =>
+    switch (order.paymentStatus) {
+      CustomerOrderPaymentStatusEnum.paid => (t.payment_paid, BadgeTone.green),
+      CustomerOrderPaymentStatusEnum.pending => (
+        t.payment_pending,
+        BadgeTone.amber,
+      ),
+      CustomerOrderPaymentStatusEnum.refunded => (
+        t.payment_refunded,
+        BadgeTone.blue,
+      ),
+      CustomerOrderPaymentStatusEnum.partRefunded => (
+        t.payment_part_refunded,
+        BadgeTone.blue,
+      ),
+      _ => null,
+    };
 
 /// Large enough to read aloud to the driver.
 class _PickupCode extends StatelessWidget {

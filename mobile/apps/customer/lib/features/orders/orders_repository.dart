@@ -38,6 +38,22 @@ class OrdersRepository {
     idempotencyKey: key,
     reason: Reason(reason: reason),
   )).data!;
+
+  /// The passcode goes through once and is kept nowhere. The same [key] sent again gets the first answer.
+  Future<Payment> pay(
+    String id, {
+    required String phone,
+    required String passcode,
+    required String key,
+  }) async => (await _session.api.getCustomerOrdersApi().payWithBankily(
+    orderId: id,
+    idempotencyKey: key,
+    bankilyPayInput: BankilyPayInput(payerPhone: phone, passcode: passcode),
+  )).data!;
+
+  Future<Payment> payment(String id) async =>
+      (await _session.api.getCustomerOrdersApi().getPayment(paymentId: id))
+          .data!;
 }
 
 final ordersRepositoryProvider = Provider<OrdersRepository>(

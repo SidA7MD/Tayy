@@ -595,4 +595,156 @@ class L10nAr extends L10n {
   String goToLaundry(String name) {
     return 'اذهب إلى $name';
   }
+
+  @override
+  String get tabCash => 'النقد';
+
+  @override
+  String get cashSubtitle => 'سلّمه للمكتب كل مساء';
+
+  @override
+  String get cashToHandOver => 'النقد معي';
+
+  @override
+  String get noCash => 'لا نقد معك الآن.';
+
+  @override
+  String paymentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دفعة',
+      many: '$count دفعة',
+      few: '$count دفعات',
+      two: 'دفعتان',
+      one: 'دفعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sendFirst(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إجراء لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.',
+      many: '$count إجراءً لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.',
+      few: '$count إجراءات لم تُرسل بعد. انتظر الشبكة ثم سلّم النقد.',
+      two: 'إجراءان لم يُرسلا بعد. انتظر الشبكة ثم سلّم النقد.',
+      one: 'إجراء واحد لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get officeCounts => 'المكتب يعدّ ما سلّمته';
+
+  @override
+  String get nextHandover =>
+      'النقد الجديد يُسلَّم بعد أن ينتهي المكتب من العد.';
+
+  @override
+  String get cashLines => 'من أين جاء';
+
+  @override
+  String get pastHandovers => 'ما سلّمته سابقًا';
+
+  @override
+  String get noHandovers => 'لم تسلّم أي نقد بعد.';
+
+  @override
+  String get handOver => 'تسليم النقد';
+
+  @override
+  String get handOverBody => 'عُدّ النقد أولًا ثم اكتب المبلغ.';
+
+  @override
+  String get youCounted => 'كم عددت؟ (أوقية)';
+
+  @override
+  String get handOverConfirm => 'سلّمت النقد للمكتب';
+
+  @override
+  String get handedOver => 'تم إبلاغ المكتب.';
+
+  @override
+  String cashMissing(String amount) {
+    return 'ينقص $amount. عُدّ مرة أخرى.';
+  }
+
+  @override
+  String cashExtra(String amount) {
+    return 'زيادة $amount.';
+  }
+
+  @override
+  String get waitingOffice => 'قيد العد';
+
+  @override
+  String get exact => 'مطابق';
+
+  @override
+  String get short => 'ناقص';
+
+  @override
+  String get over => 'زائد';
+
+  @override
+  String get myDays => 'أيامي السابقة';
+
+  @override
+  String get myDaysHint => 'المهام والنقد، شهرًا بشهر';
+
+  @override
+  String get noDays => 'لا مهام منتهية في هذا الشهر.';
+
+  @override
+  String get cashTaken => 'النقد الذي استلمته';
+
+  @override
+  String get missionsWord => 'المهام';
+
+  @override
+  String get daysWord => 'الأيام';
+
+  @override
+  String missionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة',
+      many: '$count مهمة',
+      few: '$count مهام',
+      two: 'مهمتان',
+      one: 'مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get monthBefore => 'الشهر السابق';
+
+  @override
+  String get monthAfter => 'الشهر التالي';
+
+  @override
+  String dayAndTime(String day, String time) {
+    return '$day · $time';
+  }
+
+  @override
+  String get error_handover_open => 'المكتب لم يعدّ التسليم السابق بعد.';
+
+  @override
+  String get error_nothing_to_hand_over => 'لا نقد معك لتسليمه.';
+
+  @override
+  String wasMissing(String amount) {
+    return 'نقص $amount';
+  }
+
+  @override
+  String wasExtra(String amount) {
+    return 'زيادة $amount';
+  }
 }

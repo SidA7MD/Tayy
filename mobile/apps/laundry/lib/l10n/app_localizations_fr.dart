@@ -402,4 +402,101 @@ class L10nFr extends L10n {
   @override
   String get error_changed =>
       'Cette commande a changé, ou le téléphone du livreur n’a pas encore envoyé. Réessayez bientôt ou appelez Thiyabi.';
+
+  @override
+  String get tabMoney => 'Mes gains';
+
+  @override
+  String get moneySubtitle => 'Ce que vous avez gagné, ce qui est payé';
+
+  @override
+  String get moneyWaiting => 'Argent en attente';
+
+  @override
+  String nextPayout(String day) {
+    return 'Prochain versement : $day';
+  }
+
+  @override
+  String get historyTitle => 'Travaux terminés';
+
+  @override
+  String get historyHint => 'Chercher une commande, voir un mois';
+
+  @override
+  String get sinceLastPayout => 'Pas encore versé';
+
+  @override
+  String get nothingWaiting =>
+      'Rien en attente. Chaque commande prête s’ajoute ici.';
+
+  @override
+  String get payouts => 'Versements';
+
+  @override
+  String get noPayouts =>
+      'Aucun versement pour l’instant. Vous êtes payé chaque jeudi.';
+
+  @override
+  String get showMore => 'Afficher plus';
+
+  @override
+  String orderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commandes',
+      one: '$count commande',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String untilDay(String day) {
+    return 'jusqu’au $day';
+  }
+
+  @override
+  String referenceOf(String reference) {
+    return 'Bankily $reference';
+  }
+
+  @override
+  String get payoutPaid => 'Payé';
+
+  @override
+  String get payoutPrepared => 'En préparation';
+
+  @override
+  String get paymentWaiting => 'En attente';
+
+  @override
+  String get payoutTitle => 'Commandes de ce versement';
+
+  @override
+  String get findOrder => 'Numéro de commande';
+
+  @override
+  String get monthBefore => 'Mois précédent';
+
+  @override
+  String get monthAfter => 'Mois suivant';
+
+  @override
+  String get nothingFound => 'Aucune commande avec ce numéro.';
+
+  @override
+  String get nothingThatMonth => 'Aucun travail terminé ce mois-ci.';
+
+  @override
+  String get monthEarned => 'Gagné ce mois-ci';
+
+  @override
+  String get ordersWord => 'commandes';
+
+  @override
+  String get piecesWord => 'pièces';
+
+  @override
+  String get jobAmount => 'Ce travail vous rapporte';
 }

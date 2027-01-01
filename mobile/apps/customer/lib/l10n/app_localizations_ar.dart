@@ -692,4 +692,85 @@ class L10nAr extends L10n {
 
   @override
   String get chooseDistrict => 'اختر الحي';
+
+  @override
+  String get payWithBankily => 'الدفع عبر بنكيلي';
+
+  @override
+  String get payNow => 'ادفع';
+
+  @override
+  String payAmount(String amount) {
+    return 'ادفع $amount';
+  }
+
+  @override
+  String get toPay => 'المبلغ المطلوب';
+
+  @override
+  String get payHow =>
+      'أنشئ رمز دفع في تطبيق بنكيلي، ثم اكتبه هنا مع رقمك في بنكيلي.';
+
+  @override
+  String get bankilyPhone => 'رقمك في بنكيلي';
+
+  @override
+  String get bankilyCode => 'رمز الدفع';
+
+  @override
+  String get bankilyCodeWrong => 'من 4 إلى 8 أرقام';
+
+  @override
+  String get bankilyCodeSafe => 'يُستعمل الرمز مرة واحدة ولا نحتفظ به.';
+
+  @override
+  String get waitingTitle => 'ننتظر رد بنكيلي';
+
+  @override
+  String get waitingBody => 'قد يستغرق ذلك 20 ثانية. لا تغلق الصفحة.';
+
+  @override
+  String get unclearTitle => 'ما زلنا نتحقق';
+
+  @override
+  String get unclearBody =>
+      'لم يؤكد بنكيلي بعد. لا تدفع مرة أخرى: نتابع نحن، ويمكنك إغلاق الصفحة.';
+
+  @override
+  String get paidTitle => 'تم الدفع';
+
+  @override
+  String get paidBody => 'شكرًا. لا شيء تدفعه للسائق.';
+
+  @override
+  String get seeOrder => 'عرض الطلب';
+
+  @override
+  String get payment_paid => 'مدفوع';
+
+  @override
+  String get payment_pending => 'نتحقق من الدفع. لا تدفع مرة أخرى.';
+
+  @override
+  String get payment_refunded => 'تم استرداد المبلغ';
+
+  @override
+  String get payment_part_refunded => 'استُرد جزء من المبلغ';
+
+  @override
+  String get error_payment_refused =>
+      'رفض بنكيلي الدفع. تحقق من الرقم والرمز والرصيد. لم يُسحب أي مبلغ.';
+
+  @override
+  String get error_bankily_unavailable =>
+      'بنكيلي لا يجيب الآن. لم يُسحب أي مبلغ. يمكنك الدفع عند التسليم.';
+
+  @override
+  String get error_already_paid => 'هذا الطلب مدفوع.';
+
+  @override
+  String get error_payment_pending => 'هناك دفعة قيد التحقق. لا تدفع مرة أخرى.';
+
+  @override
+  String get error_not_final_price => 'السعر ليس نهائيًا بعد. حاول بعد قليل.';
 }

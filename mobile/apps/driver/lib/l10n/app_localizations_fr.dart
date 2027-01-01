@@ -595,4 +595,151 @@ class L10nFr extends L10n {
   String goToLaundry(String name) {
     return 'Aller à la $name';
   }
+
+  @override
+  String get tabCash => 'Ma caisse';
+
+  @override
+  String get cashSubtitle => 'À remettre au bureau chaque soir';
+
+  @override
+  String get cashToHandOver => 'Argent à remettre';
+
+  @override
+  String get noCash => 'Vous n’avez pas d’argent pour l’instant.';
+
+  @override
+  String paymentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paiements reçus',
+      one: '$count paiement reçu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sendFirst(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count actions pas encore envoyées. Attendez le réseau avant de remettre l’argent.',
+      one:
+          '$count action pas encore envoyée. Attendez le réseau avant de remettre l’argent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get officeCounts => 'Le bureau compte votre remise';
+
+  @override
+  String get nextHandover =>
+      'Vous remettrez le nouvel argent quand le bureau aura fini de compter.';
+
+  @override
+  String get cashLines => 'D’où il vient';
+
+  @override
+  String get pastHandovers => 'Mes remises';
+
+  @override
+  String get noHandovers => 'Vous n’avez encore rien remis.';
+
+  @override
+  String get handOver => 'Remettre l’argent';
+
+  @override
+  String get handOverBody => 'Comptez d’abord, puis écrivez le montant.';
+
+  @override
+  String get youCounted => 'Combien avez-vous compté ? (MRU)';
+
+  @override
+  String get handOverConfirm => 'J’ai remis l’argent au bureau';
+
+  @override
+  String get handedOver => 'Le bureau est prévenu.';
+
+  @override
+  String cashMissing(String amount) {
+    return 'Il manque $amount. Recomptez.';
+  }
+
+  @override
+  String cashExtra(String amount) {
+    return '$amount en trop.';
+  }
+
+  @override
+  String get waitingOffice => 'En attente';
+
+  @override
+  String get exact => 'Juste';
+
+  @override
+  String get short => 'Manque';
+
+  @override
+  String get over => 'En trop';
+
+  @override
+  String get myDays => 'Mes journées';
+
+  @override
+  String get myDaysHint => 'Missions et argent, mois par mois';
+
+  @override
+  String get noDays => 'Aucune mission terminée ce mois-ci.';
+
+  @override
+  String get cashTaken => 'Argent reçu';
+
+  @override
+  String get missionsWord => 'missions';
+
+  @override
+  String get daysWord => 'jours';
+
+  @override
+  String missionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count missions',
+      one: '$count mission',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get monthBefore => 'Mois précédent';
+
+  @override
+  String get monthAfter => 'Mois suivant';
+
+  @override
+  String dayAndTime(String day, String time) {
+    return '$day · $time';
+  }
+
+  @override
+  String get error_handover_open =>
+      'Le bureau n’a pas encore compté la remise précédente.';
+
+  @override
+  String get error_nothing_to_hand_over =>
+      'Vous n’avez pas d’argent à remettre.';
+
+  @override
+  String wasMissing(String amount) {
+    return 'Il manquait $amount';
+  }
+
+  @override
+  String wasExtra(String amount) {
+    return '$amount en trop';
+  }
 }

@@ -396,4 +396,103 @@ class L10nAr extends L10n {
   @override
   String get error_changed =>
       'تغيّر هذا الطلب، أو لم تصلنا بعد تحديثات السائق. حاول بعد قليل أو اتصل بالإدارة.';
+
+  @override
+  String get tabMoney => 'مستحقاتي';
+
+  @override
+  String get moneySubtitle => 'ما كسبته وما دُفع لك';
+
+  @override
+  String get moneyWaiting => 'مبلغ في الانتظار';
+
+  @override
+  String nextPayout(String day) {
+    return 'الدفعة القادمة: $day';
+  }
+
+  @override
+  String get historyTitle => 'الأعمال المنتهية';
+
+  @override
+  String get historyHint => 'ابحث عن طلب أو اختر شهرًا';
+
+  @override
+  String get sinceLastPayout => 'لم تُدفع بعد';
+
+  @override
+  String get nothingWaiting =>
+      'لا مبالغ في الانتظار. يظهر هنا كل طلب عندما يجهز.';
+
+  @override
+  String get payouts => 'الدفعات';
+
+  @override
+  String get noPayouts => 'لا دفعات حتى الآن. تُدفع المستحقات كل خميس.';
+
+  @override
+  String get showMore => 'عرض المزيد';
+
+  @override
+  String orderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب',
+      many: '$count طلبًا',
+      few: '$count طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String untilDay(String day) {
+    return 'حتى $day';
+  }
+
+  @override
+  String referenceOf(String reference) {
+    return 'بنكيلي $reference';
+  }
+
+  @override
+  String get payoutPaid => 'مدفوع';
+
+  @override
+  String get payoutPrepared => 'قيد التحضير';
+
+  @override
+  String get paymentWaiting => 'في الانتظار';
+
+  @override
+  String get payoutTitle => 'طلبات هذه الدفعة';
+
+  @override
+  String get findOrder => 'رقم الطلب';
+
+  @override
+  String get monthBefore => 'الشهر السابق';
+
+  @override
+  String get monthAfter => 'الشهر التالي';
+
+  @override
+  String get nothingFound => 'لا يوجد طلب بهذا الرقم.';
+
+  @override
+  String get nothingThatMonth => 'لا أعمال منتهية في هذا الشهر.';
+
+  @override
+  String get monthEarned => 'ما كسبته في هذا الشهر';
+
+  @override
+  String get ordersWord => 'الطلبات';
+
+  @override
+  String get piecesWord => 'القطع';
+
+  @override
+  String get jobAmount => 'قيمة هذا العمل';
 }

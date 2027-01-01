@@ -326,5 +326,100 @@
         "type": "String"
       }
     }
+  },
+  "tabCash": "Ma caisse",
+  "cashSubtitle": "À remettre au bureau chaque soir",
+  "cashToHandOver": "Argent à remettre",
+  "noCash": "Vous n’avez pas d’argent pour l’instant.",
+  "paymentCount": "{count, plural, one{{count} paiement reçu} other{{count} paiements reçus}}",
+  "@paymentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendFirst": "{count, plural, one{{count} action pas encore envoyée. Attendez le réseau avant de remettre l’argent.} other{{count} actions pas encore envoyées. Attendez le réseau avant de remettre l’argent.}}",
+  "@sendFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "officeCounts": "Le bureau compte votre remise",
+  "nextHandover": "Vous remettrez le nouvel argent quand le bureau aura fini de compter.",
+  "cashLines": "D’où il vient",
+  "pastHandovers": "Mes remises",
+  "noHandovers": "Vous n’avez encore rien remis.",
+  "handOver": "Remettre l’argent",
+  "handOverBody": "Comptez d’abord, puis écrivez le montant.",
+  "youCounted": "Combien avez-vous compté ? (MRU)",
+  "handOverConfirm": "J’ai remis l’argent au bureau",
+  "handedOver": "Le bureau est prévenu.",
+  "cashMissing": "Il manque {amount}. Recomptez.",
+  "@cashMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashExtra": "{amount} en trop.",
+  "@cashExtra": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingOffice": "En attente",
+  "exact": "Juste",
+  "short": "Manque",
+  "over": "En trop",
+  "myDays": "Mes journées",
+  "myDaysHint": "Missions et argent, mois par mois",
+  "noDays": "Aucune mission terminée ce mois-ci.",
+  "cashTaken": "Argent reçu",
+  "missionsWord": "missions",
+  "daysWord": "jours",
+  "missionCount": "{count, plural, one{{count} mission} other{{count} missions}}",
+  "@missionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthBefore": "Mois précédent",
+  "monthAfter": "Mois suivant",
+  "dayAndTime": "{day} · {time}",
+  "@dayAndTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "error_handover_open": "Le bureau n’a pas encore compté la remise précédente.",
+  "error_nothing_to_hand_over": "Vous n’avez pas d’argent à remettre.",
+  "wasMissing": "Il manquait {amount}",
+  "@wasMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wasExtra": "{amount} en trop",
+  "@wasExtra": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }
