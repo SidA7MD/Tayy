@@ -166,6 +166,35 @@ public sealed class DispatchTests(ApiFixture fixture) : IClassFixture<ApiFixture
     private static object[] Example() =>
         [new { categoryId = Boubou, quantity = 4 }, new { categoryId = Melhfa, quantity = 5 }, new { categoryId = Other, quantity = 10 }];
 
+    [Fact]
+    public async Task The_ledger_follows_a_correction_and_adds_up_to_zero()
+    {
+        var admin = await fixture.AdminAsync("owner");
+        var driverId = await fixture.NewDriverAsync();
+        var id = await fixture.DispatchedAsync(admin, driverId);
+
+        await admin.PutAtAsync(id, "ready");
+        Assert.Equal(-600, await Balance(id, $"payable:laundry:{EnNour}"));
+        await admin.PutAtAsync(id, "washing"); // not ready after all
+        Assert.Equal(0, await Balance(id, $"payable:laundry:{EnNour}"));
+        await admin.PutAtAsync(id, "ready");
+        await Force(admin, id, new { to = "delivered", reason = "Panne", payment = new { method = "cash", amount = 638, occurredAt = DateTimeOffset.UtcNow } }).Json();
+
+        Assert.Equal(-600, await Balance(id, $"payable:laundry:{EnNour}"));
+        Assert.Equal(600, await Balance(id, "laundry_cost"));
+        Assert.Equal(-638, await Balance(id, "revenue"));
+        Assert.Equal(0, await Balance(id, "receivable"));
+        Assert.Equal(638, await Balance(id, $"cash:driver:{driverId}"));
+        var list = await admin.GetAsync("/v1/admin/drivers").Json();
+        Assert.Equal(638, list.EnumerateArray().Single(d => d.GetProperty("id").GetGuid() == driverId).GetProperty("cashOnHand").GetInt32());
+    }
+
+    private async Task<int> Balance(Guid orderId, string account)
+    {
+        await using var db = fixture.NewDb();
+        return await db.LedgerLines.Where(l => l.Entry.OrderId == orderId && l.Account.Code == account).SumAsync(l => l.Amount);
+    }
+
     private static async Task<HttpResponseMessage> Dispatch(
         HttpClient admin, Guid orderId, Guid laundryId, Guid driverId, string? version = null, bool acceptOverCapacity = false)
     {

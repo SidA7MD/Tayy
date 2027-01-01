@@ -8,6 +8,7 @@ using Tayy.Api.Infrastructure.Database.Entities;
 using Tayy.Api.Infrastructure.Errors;
 using Tayy.Api.Infrastructure.Idempotency;
 using Tayy.Api.Modules.Catalog;
+using Tayy.Api.Modules.Finance;
 using Tayy.Api.Modules.Rounds;
 using Tayy.Domain;
 using PaymentRow = Tayy.Api.Infrastructure.Database.Entities.Payment;
@@ -79,6 +80,7 @@ public static class CorrectionEndpoints
         else
         {
             OrderMoves.Force(db, order, to, actor, now, new { reason, corrected = true });
+            await Ledger.PostLaundryEarnedAsync(db, order, actor.UserId, now, cancellationToken);
         }
 
         Audit.Add(db, http, now, "order.corrected", "order", order.Id, new { status = from }, new { status = to, reason });
@@ -155,6 +157,7 @@ public static class CorrectionEndpoints
             return errors;
         }
 
+        await Ledger.PostDeliveredAsync(db, order, total, actor.UserId, now, cancellationToken);
         order.PaymentStatus = "paid";
         if (due <= 0)
         {
@@ -162,7 +165,7 @@ public static class CorrectionEndpoints
         }
 
         order.PaymentMethod = payment.Method!;
-        db.Payments.Add(new PaymentRow
+        var paid = new PaymentRow
         {
             Id = Guid.CreateVersion7(now),
             OrderId = order.Id,
@@ -175,7 +178,9 @@ public static class CorrectionEndpoints
             CreatedAt = payment.OccurredAt!.Value.UtcDateTime,
             ConfirmedAt = now.UtcDateTime,
             ConfirmedBy = actor.UserId,
-        });
+        };
+        db.Payments.Add(paid);
+        await Ledger.PostPaymentAsync(db, order, paid, actor.UserId, now, cancellationToken);
         return null;
     }
 
