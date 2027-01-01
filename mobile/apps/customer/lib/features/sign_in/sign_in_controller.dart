@@ -11,10 +11,11 @@ import '../start/start_check.dart';
 class SignedIn extends Notifier<bool> {
   @override
   bool build() {
-    final subscription = ref
-        .read(sessionProvider)
-        .signedOut
-        .listen((_) => state = false);
+    final subscription = ref.read(sessionProvider).signedOut.listen((_) {
+      state = false;
+      // The next person on this phone never sees the booking the last one started.
+      ref.read(preferencesProvider).setBookingDraft(null).ignore();
+    });
     ref.onDispose(subscription.cancel);
     return ref.watch(initialSignedInProvider);
   }

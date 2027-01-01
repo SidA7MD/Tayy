@@ -158,7 +158,7 @@ Margin = revenue − laundry cost − claims − cash shortage.
 
 ## Endpoints
 
-125 operations in 17 groups. Each one carries the phase that builds it, so “build all operations with `x-phase: 3`” is a complete instruction for Claude Code.
+126 operations in 17 groups. Each one carries the phase that builds it, so “build all operations with `x-phase: 3`” is a complete instruction for Claude Code.
 
 | Group | Operations | Phases | What it covers |
 | --- | --- | --- | --- |
@@ -170,7 +170,7 @@ Margin = revenue − laundry cost − claims − cash shortage.
 | Laundry | 10 | 4, 5 | Jobs, receive, count, ready, earnings |
 | Files | 1 | 3 | Upload link for a photo |
 | Admin: dashboard | 2 | 6 | Today’s numbers, live events |
-| Admin: orders | 11 | 2, 3, 5 | List, phone order, dispatch, corrections, history |
+| Admin: orders | 12 | 2, 3, 5 | List, phone order, windows, dispatch, corrections, history |
 | Admin: laundries | 5 | 2, 4 | Partners and their sign-ins |
 | Admin: services and prices | 5 | 2 | Garments, dated price lists |
 | Admin: app control | 5 | 2 | Settings, windows, holidays |

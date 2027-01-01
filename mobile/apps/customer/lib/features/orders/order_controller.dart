@@ -19,17 +19,25 @@ class OrderController extends AsyncNotifier<CustomerOrder> {
       ref.watch(ordersRepositoryProvider).order(orderId);
 
   /// Cancels, then shows the order as the API returned it. Answers the API's code when it refuses, else null.
-  Future<String?> cancel(String reason) async {
+  Future<String?> cancel(String reason) => _write(
+    () => ref
+        .read(ordersRepositoryProvider)
+        .cancel(
+          orderId,
+          reason: reason,
+          key: _keys.putIfAbsent(reason, newIdempotencyKey),
+        ),
+  );
+
+  /// Moves the pickup or changes the address, until the driver sets off. Same answer as [cancel].
+  Future<String?> change(OrderChange change) =>
+      _write(() => ref.read(ordersRepositoryProvider).change(orderId, change));
+
+  Future<String?> _write(Future<CustomerOrder> Function() send) async {
     try {
-      final cancelled = await ref
-          .read(ordersRepositoryProvider)
-          .cancel(
-            orderId,
-            reason: reason,
-            key: _keys.putIfAbsent(reason, newIdempotencyKey),
-          );
+      final order = await send();
       if (!ref.mounted) return null;
-      state = AsyncData(cancelled);
+      state = AsyncData(order);
       ref
         ..invalidate(homeProvider)
         ..invalidate(ordersProvider);

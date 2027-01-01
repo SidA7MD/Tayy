@@ -16,6 +16,14 @@ String refusal(L10n t, String code) => switch (code) {
   'validation_failed' => t.error_validation_failed,
   'order_locked' => t.error_order_locked,
   'not_found' => t.error_not_found,
+  'slot_full' => t.error_slot_full,
+  'slot_closed' => t.error_slot_closed,
+  'zone_closed' => t.error_zone_closed,
+  'location_outside_zone' => t.error_location_outside_zone,
+  'address_in_use' => t.error_address_in_use,
+  'below_minimum' => t.error_below_minimum,
+  'too_many_open_orders' => t.error_too_many_open_orders,
+  'booking_closed' => t.error_booking_closed,
   'offline' => t.error_offline,
   _ => t.errorBody,
 };
@@ -32,6 +40,18 @@ String hourOf(L10n t, DateTime at) {
   if (minutes < 12 * 60) return t.hourMorning(hour);
   return minutes <= 14 * 60 ? t.hourNoon(hour) : t.hourEvening(hour);
 }
+
+/// "De 16h à 18h", without the day.
+String hoursOf(L10n t, Slot slot) => sentence(
+  t.hoursFromTo(formatHour(slot.from, localeOf(t)), hourOf(t, slot.to)),
+);
+
+/// The picture and color of a garment. One added later in the admin gets the shirt.
+(IconData, BadgeTone) garmentIcon(String icon) => switch (icon) {
+  'boubou' => (Icons.checkroom_outlined, BadgeTone.amber),
+  'melhfa' => (Icons.dry_cleaning_outlined, BadgeTone.blue),
+  _ => (Icons.local_laundry_service_outlined, BadgeTone.green),
+};
 
 /// Today, tomorrow, or the weekday and the date. Nouakchott is UTC+0 all year.
 String dayOf(L10n t, DateTime at, DateTime now) {

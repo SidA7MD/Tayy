@@ -1,10 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { adminLogout } from '@/api/generated/sign-in/sign-in';
 import { ApiError } from '@/api/http';
 import { can, useSession } from '@/lib/session';
-import { Button, Problem } from '@/ui/controls';
+import { Problem } from '@/ui/controls';
+import { PageHeader } from '@/ui/page-header';
 import { type Section, sections } from './sections';
 
 /** Every page behind sign-in. Without a session, sign-in first, then back to the page asked for. */
@@ -32,8 +34,9 @@ export function RequireSession() {
 }
 
 function Layout() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { data: session } = useSession();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const queries = useQueryClient();
 
@@ -45,41 +48,44 @@ function Layout() {
 
   return (
     <div className="flex min-h-screen bg-page text-navy">
-      <nav className="w-64 shrink-0 border-line border-e bg-navy p-4 text-card">
-        <p className="px-3 py-2 font-semibold text-xl">طيّ · Tayy</p>
+      <nav className="sticky top-0 flex h-screen w-44 shrink-0 flex-col overflow-y-auto bg-navy p-3 text-card">
+        <p dir="ltr" className="px-3 py-2 text-start font-semibold text-lg">
+          tayy admin
+        </p>
         <ul className="mt-6 space-y-1">
           {sections
             .filter((section) => can(session, section.permission))
-            .map((section) => (
-              <li key={section.key}>
-                <NavLink
-                  to={section.path}
-                  className={({ isActive }) =>
-                    `block rounded-control px-3 py-2 ${isActive ? 'bg-navy-raised text-amber' : 'hover:bg-navy-raised'}`
-                  }
-                >
-                  {t(`sections.${section.key}`)}
-                </NavLink>
-              </li>
-            ))}
+            .map((section) => {
+              // A section may hold several pages: /app-control/windows still lights "Contrôle de l'application".
+              const here = pathname.split('/')[1] === section.path.split('/')[1];
+              return (
+                <li key={section.key}>
+                  <Link
+                    to={section.path}
+                    aria-current={here ? 'page' : undefined}
+                    className={`block rounded-control px-3 py-2 text-sm ${here ? 'bg-amber font-semibold text-navy' : 'hover:bg-navy-raised'}`}
+                  >
+                    {t(`sections.${section.key}`)}
+                  </Link>
+                </li>
+              );
+            })}
         </ul>
-      </nav>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-end gap-2 border-line border-b bg-card px-6 py-3">
-          <p className="me-auto text-muted">
-            {t('shell.connected', { role: t(`roles.${session?.role}`) })} · {session?.fullName}
+        <div className="mt-auto px-3 pt-6 text-line text-xs">
+          <p>{t('shell.connected', { role: t(`roles.${session?.role}`) })}</p>
+          <p>
+            <bdi>{session?.fullName}</bdi>
           </p>
-          <Button tone="quiet" onClick={() => void i18n.changeLanguage(i18n.language === 'ar' ? 'fr' : 'ar')}>
-            {t('common.otherLanguage')}
-          </Button>
-          <Button tone="quiet" onClick={() => void signOut()}>
+          <button type="button" className="mt-2 py-1 underline" onClick={() => void signOut()}>
             {t('shell.signOut')}
-          </Button>
-        </header>
-        <main className="flex-1 p-6">
+          </button>
+        </div>
+      </nav>
+      <main className="min-w-0 flex-1 p-6">
+        <Suspense fallback={<div aria-busy="true" />}>
           <Outlet />
-        </main>
-      </div>
+        </Suspense>
+      </main>
     </div>
   );
 }
@@ -93,7 +99,7 @@ export function SectionPage({ section }: { section: Section }) {
   }
   return (
     <section>
-      <h1 className="font-semibold text-2xl">{t(`sections.${section.key}`)}</h1>
+      <PageHeader title={t(`sections.${section.key}`)} />
       <p className="mt-2 text-muted">{t('shell.comingIn', { phase: section.phase })}</p>
     </section>
   );

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Tayy.Api.Infrastructure.Database;
 using Tayy.Api.Infrastructure.Database.Entities;
 using Tayy.Domain;
+using EventRow = Tayy.Api.Infrastructure.Database.Entities.OrderEvent;
 
 namespace Tayy.Api.Modules.Orders;
 
@@ -64,6 +65,41 @@ public static class OrderMoves
     }
 
     /// <summary>
+    /// Puts a locked order in any state of the main path, for a correction by hand: OrderFlow is not asked. The times of the
+    /// states it is now past are filled with now where nobody recorded them, and those it has not reached are cleared.
+    /// The caller fills what the state needs and saves.
+    /// </summary>
+    public static void Force(TayyDb db, Order order, string to, Actor actor, DateTimeOffset now, object data)
+    {
+        var from = order.Status;
+        var at = now.UtcDateTime;
+        DateTime? Time(string state, DateTime? known) => OrderStatus.IsAtLeast(to, state) ? known ?? at : null;
+        order.Status = to;
+        order.DispatchedAt = Time(OrderStatus.Dispatched, order.DispatchedAt);
+        order.PickedUpAt = Time(OrderStatus.PickedUp, order.PickedUpAt);
+        order.AtLaundryAt = Time(OrderStatus.AtLaundry, order.AtLaundryAt);
+        order.CountedAt = Time(OrderStatus.Washing, order.CountedAt);
+        order.ReadyAt = Time(OrderStatus.Ready, order.ReadyAt);
+        order.OutAt = Time(OrderStatus.OutForDelivery, order.OutAt);
+        order.DeliveredAt = Time(OrderStatus.Delivered, order.DeliveredAt);
+        AddLine(db, order, from, actor, now, data);
+    }
+
+    /// <summary>Cancels a locked order from any open state, for a correction by hand, and saves.</summary>
+    public static Task ForceCancelAsync(
+        TayyDb db, Order order, string reason, Actor actor, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        // The driver has already been: that place was used.
+        var freesPlace = order.Status is OrderStatus.Placed or OrderStatus.Dispatched or OrderStatus.PickupEnRoute;
+        var from = order.Status;
+        order.Status = OrderStatus.Cancelled;
+        order.CancelledAt = now.UtcDateTime;
+        order.CancelledBy = actor.UserId;
+        AddLine(db, order, from, actor, now, new { reason, corrected = true });
+        return FinishCancelAsync(db, order, reason, freesPlace, cancellationToken);
+    }
+
+    /// <summary>
     /// Cancels a locked order and saves: the place in the window is free again, and no driver keeps a stop for it.
     /// False, with nothing changed, when it is too late for this person.
     /// </summary>
@@ -75,13 +111,23 @@ public static class OrderMoves
             return false;
         }
 
+        await FinishCancelAsync(db, order, reason, freesPlace: true, cancellationToken);
+        return true;
+    }
+
+    private static async Task FinishCancelAsync(
+        TayyDb db, Order order, string reason, bool freesPlace, CancellationToken cancellationToken)
+    {
         order.CancelReason = reason;
         await db.SaveChangesAsync(cancellationToken);
-        await db.Database.ExecuteSqlInterpolatedAsync(
-            $"update slots set reserved = reserved - 1 where id = {order.SlotId} and reserved > 0", cancellationToken);
+        if (freesPlace)
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"update slots set reserved = reserved - 1 where id = {order.SlotId} and reserved > 0", cancellationToken);
+        }
+
         await db.Database.ExecuteSqlInterpolatedAsync(
             $"update stops set status = 'cancelled' where order_id = {order.Id} and status not in ('done', 'failed', 'cancelled')", cancellationToken);
-        return true;
     }
 
     /// <summary>Adds a new order with the first line of its history.</summary>
@@ -93,8 +139,21 @@ public static class OrderMoves
         AddLine(db, order, from: null, actor, now, data: null);
     }
 
+    /// <summary>A line of history for something other than the state.</summary>
+    public static void AddNote(TayyDb db, Order order, string type, Actor actor, DateTimeOffset now, object data) =>
+        db.OrderEvents.Add(new EventRow
+        {
+            Id = Guid.CreateVersion7(now),
+            OrderId = order.Id,
+            Type = type,
+            ActorId = actor.UserId,
+            ActorKind = actor.Kind,
+            Data = JsonSerializer.Serialize(data, JsonSerializerOptions.Web),
+            CreatedAt = now.UtcDateTime,
+        });
+
     private static void AddLine(TayyDb db, Order order, string? from, Actor actor, DateTimeOffset now, object? data) =>
-        db.OrderEvents.Add(new OrderEvent
+        db.OrderEvents.Add(new EventRow
         {
             Id = Guid.CreateVersion7(now),
             OrderId = order.Id,

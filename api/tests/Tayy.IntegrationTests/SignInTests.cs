@@ -49,6 +49,37 @@ public sealed class SignInTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task Someone_who_ordered_by_phone_signs_up_and_keeps_the_same_account()
+    {
+        var phone = NewPhone();
+        var id = Guid.CreateVersion7();
+        await using (var db = fixture.NewDb())
+        {
+            db.Users.Add(new User
+            {
+                Id = id,
+                Kind = "customer",
+                FullName = "Khadi",
+                Phone = phone,
+                Locale = "ar",
+                Status = "active",
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var verified = await Json(await Verify(await RequestCode(phone), "0000"));
+        Assert.Equal("signup_required", verified.GetProperty("outcome").GetString());
+        var tokens = await Json(await SignUp(verified.GetProperty("signupToken").GetString()!, "2026-12"));
+
+        var me = await Profile(tokens.GetProperty("accessToken").GetString()!);
+        Assert.Equal("Khadijetou Mint Ali", me.GetProperty("fullName").GetString());
+        await using var after = fixture.NewDb();
+        Assert.Equal(id, (await after.Users.AsNoTracking().SingleAsync(u => u.Phone == phone)).Id);
+    }
+
+    [Fact]
     public async Task Asking_for_a_code_looks_the_same_for_a_known_and_an_unknown_phone()
     {
         var known = await Json(await Post("/v1/auth/otp", new { phone = "+22222000032", purpose = "login" }));

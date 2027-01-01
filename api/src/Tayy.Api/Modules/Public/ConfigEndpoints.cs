@@ -35,8 +35,14 @@ public static class ConfigEndpoints
     private static async Task<Ok<PublicConfig>> GetPublicConfig(
         TayyDb db, IConfiguration configuration, HttpResponse response, CancellationToken cancellationToken)
     {
-        var settings = await SettingValues.LoadAsync(db, cancellationToken);
-        var config = new PublicConfig(
+        var config = Shown(await SettingValues.LoadAsync(db, cancellationToken), configuration);
+        response.Headers.CacheControl = "public, max-age=60";
+        return TypedResults.Ok(config);
+    }
+
+    /// <summary>The settings with their starting values, also for the page that changes them.</summary>
+    internal static PublicConfig Shown(SettingValues settings, IConfiguration configuration) =>
+        new(
             Maintenance: settings.Read("maintenance", false),
             MaintenanceMessage: settings.Read<Name?>("maintenanceMessage", null),
             MinVersion: settings.Read("minVersion", new JsonObject()),
@@ -47,8 +53,4 @@ public static class ConfigEndpoints
             PrivacyUrl: settings.Read("privacyUrl", "https://tayy.mr/privacy"),
             BankilyEnabled: settings.Read("bankilyEnabled", false),
             BookingDays: settings.Read("bookingDays", DefaultBookingDays));
-
-        response.Headers.CacheControl = "public, max-age=60";
-        return TypedResults.Ok(config);
-    }
 }

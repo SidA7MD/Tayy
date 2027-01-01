@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:tayy_api/session/session.dart';
 import 'package:tayy_api/tayy_api.dart';
 import 'package:tayy_core/tayy_core.dart';
@@ -114,6 +115,13 @@ class _Content extends StatelessWidget {
                     : windowOf(t, home.nextSlot!, now),
                 style: tayyText(18, FontWeight.w600),
               ),
+              if (home.nextSlot != null) ...[
+                const SizedBox(height: 12),
+                TayyButton(
+                  label: t.book,
+                  onPressed: () => context.push('/book'),
+                ),
+              ],
             ],
           ),
         ),
@@ -127,8 +135,8 @@ class _Content extends StatelessWidget {
         const SizedBox(height: 10),
         for (final category in home.categories) ...[
           TayyRow(
-            icon: _iconOf(category.icon).$1,
-            tone: _iconOf(category.icon).$2,
+            icon: garmentIcon(category.icon).$1,
+            tone: garmentIcon(category.icon).$2,
             title: nameOf(t, category.name),
             trailing: Text(
               formatMoney(category.price, localeOf(t)),
@@ -140,11 +148,4 @@ class _Content extends StatelessWidget {
       ],
     );
   }
-
-  /// A garment added later in the admin gets the shirt.
-  static (IconData, BadgeTone) _iconOf(String icon) => switch (icon) {
-    'boubou' => (Icons.checkroom_outlined, BadgeTone.amber),
-    'melhfa' => (Icons.dry_cleaning_outlined, BadgeTone.blue),
-    _ => (Icons.local_laundry_service_outlined, BadgeTone.green),
-  };
 }

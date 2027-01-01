@@ -39,26 +39,33 @@ public static class CustomerOrders
             return null;
         }
 
-        // The order keeps a copy of the address. While the saved one still says the same, the app gets its id, to order again.
-        var saved = await AddressEndpoints.Mine(db, customerId).AsNoTracking()
-            .Where(a => a.ZoneId == order.ZoneId && a.Label == order.AddressLabel && a.Line == order.AddressLine)
-            .Select(a => new { a.Id, a.Kind, a.IsDefault })
-            .FirstOrDefaultAsync(cancellationToken);
-
         return new CustomerOrder(
             order.Id, order.Code!, order.Status, order.OnHold, order.DeclaredBags, order.SeparateWhites, order.LightStarch,
             new Slot(order.SlotId, order.PickupFrom, order.PickupTo, SlotEndpoints.StateOf(order.Slot, now), order.ReturnDueAt),
             order.ReturnDueAt,
-            new Address(
-                saved?.Id ?? Guid.Empty, saved?.Kind ?? "other", order.AddressLabel,
-                new Zone(order.Zone.Id, order.Zone.Code, new Name(order.Zone.NameAr, order.Zone.NameFr), order.Zone.IsOpen),
-                order.AddressLine, order.DriverNote, new MapPoint(order.Location.Y, order.Location.X), saved?.IsDefault ?? false),
+            await AddressOf(db, order, cancellationToken),
             PriceOf(order),
             TimelineOf(order),
             order.Status is OrderStatus.Placed or OrderStatus.Dispatched or OrderStatus.PickupEnRoute ? order.PickupCode : null,
             order.PaymentMethod, order.PaymentStatus,
             ActionsOf(order),
             order.PlacedAt, order.DeliveredAt);
+    }
+
+    /// <summary>
+    /// The order keeps a copy of the address. While the saved one still says the same, the app gets its id, to order again.
+    /// Needs the order's Zone.
+    /// </summary>
+    internal static async Task<Address> AddressOf(TayyDb db, Row order, CancellationToken cancellationToken)
+    {
+        var saved = await AddressEndpoints.Mine(db, order.CustomerId).AsNoTracking()
+            .Where(a => a.ZoneId == order.ZoneId && a.Label == order.AddressLabel && a.Line == order.AddressLine)
+            .Select(a => new { a.Id, a.Kind, a.IsDefault })
+            .FirstOrDefaultAsync(cancellationToken);
+        return new Address(
+            saved?.Id ?? Guid.Empty, saved?.Kind ?? "other", order.AddressLabel,
+            new Zone(order.Zone.Id, order.Zone.Code, new Name(order.Zone.NameAr, order.Zone.NameFr), order.Zone.IsOpen),
+            order.AddressLine, order.DriverNote, new MapPoint(order.Location.Y, order.Location.X), saved?.IsDefault ?? false);
     }
 
     public static IQueryable<Row> Open(IQueryable<Row> orders) =>
@@ -73,11 +80,16 @@ public static class CustomerOrders
             o.Total ?? o.EstimatedTotal, o.PlacedAt, o.ReturnDueAt));
 
     /// <summary>The buttons of the app. Each one arrives with the operation behind it.</summary>
-    private static List<string> ActionsOf(Row order) =>
-        OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Customer, order.OnHold) ? ["cancel"] : [];
+    private static List<string> ActionsOf(Row order)
+    {
+        var actions = new List<string>();
+        if (OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Customer, order.OnHold)) actions.Add("cancel");
+        if (OrderFlow.AllowsChange(order.Status, ActorKind.Customer, order.OnHold)) actions.AddRange(["change_slot", "change_address"]);
+        return actions;
+    }
 
     /// <summary>What the laundry counted, else what the customer guessed, at the prices copied when it was placed. Null without either.</summary>
-    private static Price? PriceOf(Row order)
+    internal static Price? PriceOf(Row order)
     {
         var kind = order.CountedAt is null ? "estimate" : "counted";
         var items = order.OrderItems.Where(i => i.Kind == kind).OrderBy(i => i.Category.Sort).ThenBy(i => i.Category.Code).ToList();

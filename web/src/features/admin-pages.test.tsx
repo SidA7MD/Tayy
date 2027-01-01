@@ -1,0 +1,336 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { HttpResponse, http as mock } from 'msw';
+import { setupServer } from 'msw/node';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import i18n from '@/i18n';
+import { routes } from '@/routes';
+import { exampleOrder } from './prices/example';
+
+/** Task 2.12: laundries, prices, windows, districts and settings, changed on screen. */
+const owner = ['orders.read', 'partners.manage', 'prices.manage', 'settings.manage'];
+let permissions = owner;
+let writes: { method: string; path: string; match: string | null; body: Record<string, unknown> }[] = [];
+
+const laundry = {
+  id: 'l1',
+  name: { ar: 'النور', fr: 'En-Nour' },
+  phone: '+22245000401',
+  addressLine: 'Avenue principale',
+  location: { lat: 18.128, lng: -15.952 },
+  dailyCapacity: 150,
+  acceptingJobs: true,
+  contractSignedOn: '2026-12-15',
+  payoutPhone: '+22245000401',
+  status: 'active',
+  owed: 22560,
+};
+const garment = (code: string, fr: string, ar: string, customerPrice: number, laundryPrice: number) => ({
+  id: `c-${code}`,
+  code,
+  name: { ar, fr },
+  icon: code,
+  isActive: true,
+  customerPrice,
+  laundryPrice,
+});
+const garments = [
+  garment('boubou', 'Boubou', 'دراعة', 52, 50),
+  garment('melhfa', 'Melhfa', 'ملحفة', 22, 20),
+  garment('other', 'Autres vêtements', 'ملابس أخرى', 32, 30),
+];
+const rows = garments.map(({ id, customerPrice, laundryPrice }) => ({
+  categoryId: id,
+  customerPrice,
+  laundryPrice,
+}));
+const window = (weekday: number, from: string, to: string) => ({
+  id: `w-${weekday}-${from}`,
+  weekday,
+  from,
+  to,
+  capacity: 20,
+  cutoffMinutes: 60,
+  returnDays: 1,
+  returnBy: '19:00',
+  laundryReadyBy: '14:00',
+  isActive: true,
+});
+const settings = {
+  maintenance: false,
+  maintenanceMessage: null,
+  bookingOpen: true,
+  bookingDays: 4,
+  minVersion: { customer: { android: '0.1.0' } },
+  deliveryFee: 0,
+  freeDeliveryFrom: null,
+  minimumOrder: 0,
+  averagePiecesPerBag: 10,
+  claimWindowHours: 48,
+  supportWhatsApp: '+22245000000',
+  supportHours: '08:00-22:00',
+  bankilyEnabled: false,
+};
+let settingsVersion = '"v1-gzip"';
+
+const keep = async (request: Request) => {
+  writes.push({
+    method: request.method,
+    path: new URL(request.url).pathname.replace('/v1/admin', ''),
+    match: request.headers.get('If-Match'),
+    body: (await request.json()) as Record<string, unknown>,
+  });
+};
+const refuse = (status: number, code: string, errors?: Record<string, string[]>) =>
+  HttpResponse.json({ code, errors }, { status });
+const saves = (method: 'post' | 'put' | 'patch', path: string, reply: (body: never) => Response) =>
+  api.use(
+    mock[method](`*/v1/admin${path}`, async ({ request }) => {
+      await keep(request);
+      return reply(writes.at(-1)?.body as never);
+    }),
+  );
+
+const api = setupServer(
+  mock.get('*/v1/auth/admin/session', () =>
+    HttpResponse.json({ userId: 'u1', fullName: 'Aïcha', role: 'owner', permissions, csrfToken: 'csrf' }),
+  ),
+  mock.get('*/v1/admin/laundries', () =>
+    HttpResponse.json([laundry, { ...laundry, id: 'l2', status: 'paused' }]),
+  ),
+  mock.get('*/v1/admin/laundries/l1', () => HttpResponse.json(laundry)),
+  mock.get('*/v1/admin/zones', () =>
+    HttpResponse.json([{ id: 'z1', code: 'ksar', name: { ar: 'لكصر', fr: 'Ksar' }, isOpen: false }]),
+  ),
+  mock.get('*/v1/admin/categories', () => HttpResponse.json(garments)),
+  mock.get('*/v1/admin/prices', () =>
+    HttpResponse.json([
+      { id: 'p2', effectiveFrom: '2099-01-01T00:00:00Z', note: 'Hausse', prices: rows },
+      { id: 'p1', effectiveFrom: '2026-12-01T00:00:00Z', note: null, prices: rows },
+    ]),
+  ),
+  mock.get('*/v1/admin/settings', () => HttpResponse.json(settings, { headers: { ETag: settingsVersion } })),
+  mock.get('*/v1/admin/slot-templates', () =>
+    HttpResponse.json([
+      window(1, '12:00', '14:00'),
+      window(1, '16:00', '18:00'),
+      window(2, '16:00', '18:00'),
+    ]),
+  ),
+);
+
+beforeAll(() => api.listen());
+afterEach(async () => {
+  api.resetHandlers();
+  permissions = owner;
+  writes = [];
+  settingsVersion = '"v1-gzip"';
+  await i18n.changeLanguage('fr');
+});
+afterAll(() => api.close());
+
+function open(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  return router;
+}
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const type = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+test('laundries show their capacity, what is owed, and why one gets nothing', async () => {
+  open('/laundries');
+  const table = within(await screen.findByRole('table'));
+  expect(table.getAllByText('22 560 MRU')).toHaveLength(2);
+  expect(table.getByText('Reçoit des commandes')).toBeTruthy();
+  expect(table.getByText('En pause')).toBeTruthy();
+});
+
+test('a laundry is changed as a whole, and the list opens again', async () => {
+  saves('patch', '/laundries/l1', () => HttpResponse.json({ ...laundry, dailyCapacity: 200 }));
+  const router = open('/laundries/l1');
+  await screen.findByDisplayValue('En-Nour');
+  type('Pièces par jour', '200');
+  type('Numéro Bankily pour ses versements', '');
+  click('Enregistrer');
+
+  await waitFor(() => expect(router.state.location.pathname).toBe('/laundries'));
+  expect(writes[0]?.body).toEqual({
+    name: { fr: 'En-Nour', ar: 'النور' },
+    phone: '+22245000401',
+    addressLine: 'Avenue principale',
+    location: { lat: 18.128, lng: -15.952 },
+    dailyCapacity: 200,
+    contractSignedOn: '2026-12-15',
+    payoutPhone: null,
+    status: 'active',
+  });
+});
+
+test('a new laundry names what is missing', async () => {
+  open('/laundries/new');
+  await screen.findByLabelText('Nom en français');
+  click('Enregistrer');
+  await waitFor(() => expect(screen.getAllByText('Vérifiez ce champ').length).toBeGreaterThan(3));
+  expect(writes).toHaveLength(0);
+});
+
+test('a district opens with an outline pasted from geojson.io', async () => {
+  let outlined = false;
+  saves('patch', '/zones/z1', (body: { area?: unknown }) => {
+    outlined = !!body.area;
+    return outlined
+      ? HttpResponse.json({})
+      : refuse(400, 'validation_failed', { area: ['required_to_open'] });
+  });
+  open('/zones');
+  fireEvent.click(await screen.findByRole('button', { name: 'Ksar' }));
+  fireEvent.click(screen.getByLabelText('Ouvert aux clients'));
+  click('Enregistrer');
+  expect(await screen.findByText('Il faut un contour pour ouvrir ce quartier')).toBeTruthy();
+
+  const ring = [
+    [-15.98, 18.1],
+    [-15.93, 18.1],
+    [-15.93, 18.15],
+    [-15.98, 18.1],
+  ];
+  type('Contour (GeoJSON)', JSON.stringify({ type: 'Polygon', coordinates: [ring] }));
+  click('Enregistrer');
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(writes.at(-1)?.body).toMatchObject({
+    code: 'ksar',
+    isOpen: true,
+    area: { type: 'MultiPolygon', coordinates: [[ring]] },
+  });
+});
+
+test('the example order gives 638, 600 and 38', () => {
+  expect(exampleOrder(rows, garments)).toEqual({ customer: 638, laundry: 600, margin: 38 });
+  expect(exampleOrder(rows.slice(1), garments)).toBeUndefined();
+});
+
+test('new prices are compared with the old ones before they are published', async () => {
+  saves('post', '/prices', () => HttpResponse.json({}, { status: 201 }));
+  open('/prices');
+  await screen.findByText('En vigueur');
+  expect(screen.getByText('À venir')).toBeTruthy();
+  click('Modifier les prix');
+  const dialog = within(screen.getByRole('dialog'));
+  const boubou = within(dialog.getByRole('group', { name: 'Boubou' }));
+  fireEvent.change(boubou.getByLabelText('Client paie'), { target: { value: '5x' } });
+  click('Comparer avant de publier');
+  expect(await screen.findByText('Un nombre entier')).toBeTruthy();
+
+  fireEvent.change(boubou.getByLabelText('Client paie'), { target: { value: '62' } });
+  type('À partir du', '2099-02-01');
+  click('Comparer avant de publier');
+  expect(await screen.findByText('678 MRU')).toBeTruthy(); // 638 and 4 times 10 more
+  expect(screen.getByText(/votre marge 78 MRU/)).toBeTruthy();
+  click('Publier ces prix');
+
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(writes[0]?.body).toEqual({
+    effectiveFrom: '2099-02-01T00:00:00Z',
+    note: null,
+    prices: [{ categoryId: 'c-boubou', customerPrice: 62, laundryPrice: 50 }, ...rows.slice(1)],
+  });
+});
+
+test('a garment waiting to be counted cannot be taken off', async () => {
+  saves('patch', '/categories/c-melhfa', () => refuse(409, 'category_in_use'));
+  open('/prices');
+  fireEvent.click(await screen.findByRole('button', { name: 'Melhfa' }));
+  fireEvent.click(screen.getByLabelText('Proposé aux clients'));
+  click('Enregistrer');
+  expect(await screen.findByText(/commandes non comptées/)).toBeTruthy();
+  expect(writes[0]?.body).toMatchObject({ code: 'melhfa', isActive: false });
+});
+
+test('settings go back whole, with the version they were read with', async () => {
+  saves('put', '/settings', (body: object) => HttpResponse.json(body, { headers: { ETag: '"v2"' } }));
+  open('/app-control/settings');
+  await screen.findByLabelText('Les clients peuvent commander');
+  type('Frais de livraison (MRU)', '50');
+  type('Livraison gratuite à partir de (MRU)', '500');
+  type('Clients · iPhone', '1.2.0');
+  click('Enregistrer');
+
+  expect(await screen.findByText('Réglages enregistrés.')).toBeTruthy();
+  expect(writes[0]?.match).toBe('"v1"'); // the proxy's mark is not part of it
+  expect(writes[0]?.body).toEqual({
+    ...settings,
+    deliveryFee: 50,
+    freeDeliveryFrom: 500,
+    minVersion: { customer: { android: '0.1.0', ios: '1.2.0' } },
+  });
+
+  type('Commande minimum (MRU)', '100');
+  click('Enregistrer');
+  await waitFor(() => expect(writes[1]?.match).toBe('"v2"'));
+});
+
+test('two owners at once: the second reads again before saving', async () => {
+  saves('put', '/settings', () => refuse(412, 'version_conflict'));
+  open('/app-control/settings');
+  await screen.findByLabelText('Les clients peuvent commander');
+  type('Message en français', 'Pause');
+  click('Enregistrer');
+  expect(await screen.findByText('Vérifiez ce champ')).toBeTruthy(); // half of the customers would read nothing
+  type('Message en arabe', 'توقف');
+  click('Enregistrer');
+
+  expect(await screen.findByText(/vient de changer les réglages/)).toBeTruthy();
+  settingsVersion = '"v9"';
+  click('Relire les réglages');
+  await waitFor(() =>
+    expect((screen.getByLabelText('Message en français') as HTMLInputElement).value).toBe(''),
+  );
+});
+
+test('a window changes for one day, or for every day at that hour', async () => {
+  saves('put', '/slot-templates/:id', (body: object) => HttpResponse.json(body));
+  open('/app-control/windows');
+  fireEvent.click(await screen.findByRole('button', { name: 'lundi 16:00' }));
+  type('Places', '30');
+  fireEvent.click(screen.getByLabelText('Appliquer à tous les jours de la semaine'));
+  click('Enregistrer');
+
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(writes.map((write) => write.path)).toEqual([
+    '/slot-templates/w-1-16:00',
+    '/slot-templates/w-2-16:00',
+  ]);
+  expect(writes[1]?.body).toEqual({ ...window(2, '16:00', '18:00'), capacity: 30 });
+});
+
+test('closing days lists the customers to call', async () => {
+  saves('post', '/slot-closures', () =>
+    HttpResponse.json([{ id: 'o1', code: 'TY-2481', customer: 'Mariem Ahmed' }], { status: 201 }),
+  );
+  open('/app-control/holidays');
+  await screen.findByLabelText('Premier jour');
+  type('Premier jour', '2027-03-20');
+  type('Dernier jour', '2027-03-21');
+  type('Raison', 'Aïd');
+  click('Fermer ces jours');
+
+  expect(await screen.findByText('Jours fermés. 1 client à appeler :')).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'TY-2481' }).getAttribute('href')).toBe('/orders?order=TY-2481');
+  expect(writes[0]?.body).toEqual({
+    from: '2027-03-20T00:00:00Z',
+    to: '2027-03-22T00:00:00.000Z',
+    reason: 'Aïd',
+  });
+});
+
+test('a role without the permission reads the refusal, in Arabic too', async () => {
+  permissions = ['orders.read'];
+  await i18n.changeLanguage('ar');
+  open('/app-control/windows');
+  expect(await screen.findByText('دورك لا يسمح بهذا.')).toBeTruthy();
+});

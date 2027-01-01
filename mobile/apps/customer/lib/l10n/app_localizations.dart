@@ -517,7 +517,7 @@ abstract class L10n {
   /// No description provided for @error_order_locked.
   ///
   /// In ar, this message translates to:
-  /// **'لم يعد بالإمكان إلغاء الطلب هنا. تواصل مع الدعم.'**
+  /// **'فات الأوان لتغيير الطلب من هنا. تواصل مع الدعم.'**
   String get error_order_locked;
 
   /// No description provided for @error_not_found.
@@ -741,6 +741,498 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'اللغة'**
   String get language;
+
+  /// No description provided for @book.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب الاستلام'**
+  String get book;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {step} من {total}'**
+  String stepOf(int step, int total);
+
+  /// No description provided for @goBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع'**
+  String get goBack;
+
+  /// No description provided for @bagsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كم كيساً لديك؟'**
+  String get bagsTitle;
+
+  /// No description provided for @bagsSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع ملابسك في أي كيس. نعدّ القطع بعد الاستلام.'**
+  String get bagsSubtitle;
+
+  /// No description provided for @bagsCaption.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{كيس} two{كيسان} few{أكياس} many{كيساً} other{كيس}}'**
+  String bagsCaption(int count);
+
+  /// No description provided for @oneLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنقاص {what}'**
+  String oneLess(String what);
+
+  /// No description provided for @oneMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة {what}'**
+  String oneMore(String what);
+
+  /// No description provided for @bagsWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكياس'**
+  String get bagsWord;
+
+  /// No description provided for @washing.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغسيل'**
+  String get washing;
+
+  /// No description provided for @separateWhites.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصل الأبيض'**
+  String get separateWhites;
+
+  /// No description provided for @lightStarch.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشا خفيف'**
+  String get lightStarch;
+
+  /// No description provided for @estimateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدير السعر (اختياري)'**
+  String get estimateTitle;
+
+  /// No description provided for @estimateHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف عدد القطع تقريباً'**
+  String get estimateHint;
+
+  /// No description provided for @estimatedAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ التقديري'**
+  String get estimatedAmount;
+
+  /// No description provided for @slotTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متى نأتي إليك؟'**
+  String get slotTitle;
+
+  /// No description provided for @slot_full.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممتلئ'**
+  String get slot_full;
+
+  /// No description provided for @slot_past.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى'**
+  String get slot_past;
+
+  /// No description provided for @slot_closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير متاح'**
+  String get slot_closed;
+
+  /// No description provided for @noSlotThatDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مواعيد في هذا اليوم.'**
+  String get noSlotThatDay;
+
+  /// No description provided for @returnTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الإرجاع'**
+  String get returnTitle;
+
+  /// No description provided for @addressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان الاستلام'**
+  String get addressTitle;
+
+  /// No description provided for @noAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد عنوان محفوظ بعد.'**
+  String get noAddress;
+
+  /// No description provided for @driverNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة للسائق'**
+  String get driverNote;
+
+  /// No description provided for @useAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد هذا العنوان'**
+  String get useAddress;
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع طلبك'**
+  String get reviewTitle;
+
+  /// No description provided for @change.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير'**
+  String get change;
+
+  /// No description provided for @payOnReturn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عند الإرجاع'**
+  String get payOnReturn;
+
+  /// No description provided for @payCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقداً'**
+  String get payCash;
+
+  /// No description provided for @payBankily.
+  ///
+  /// In ar, this message translates to:
+  /// **'عبر بنكيلي'**
+  String get payBankily;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كيف تدفع عند إرجاع ملابسك؟'**
+  String get payTitle;
+
+  /// No description provided for @finalAfterCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُحدَّد المبلغ النهائي بعد عدّ القطع.'**
+  String get finalAfterCount;
+
+  /// No description provided for @confirmOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الطلب'**
+  String get confirmOrder;
+
+  /// No description provided for @bookedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حجز الاستلام'**
+  String get bookedTitle;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب رقم {code}'**
+  String orderNumber(String code);
+
+  /// No description provided for @pickupWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام'**
+  String get pickupWord;
+
+  /// No description provided for @returnWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإرجاع'**
+  String get returnWord;
+
+  /// No description provided for @bookedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع الأكياس قرب الباب. رمز الاستلام في صفحة طلبك: أعطه للسائق عند تسليم الأكياس.'**
+  String get bookedHint;
+
+  /// No description provided for @followOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الطلب'**
+  String get followOrder;
+
+  /// No description provided for @backHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى الرئيسية'**
+  String get backHome;
+
+  /// No description provided for @error_slot_full.
+  ///
+  /// In ar, this message translates to:
+  /// **'امتلأ هذا الموعد. اختر موعداً آخر.'**
+  String get error_slot_full;
+
+  /// No description provided for @error_slot_closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد هذا الموعد متاحاً. اختر موعداً آخر.'**
+  String get error_slot_closed;
+
+  /// No description provided for @error_zone_closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نخدم هذا الحي بعد. اختر عنواناً آخر.'**
+  String get error_zone_closed;
+
+  /// No description provided for @error_below_minimum.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ أقل من الحد الأدنى للطلب.'**
+  String get error_below_minimum;
+
+  /// No description provided for @error_too_many_open_orders.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك ثلاثة طلبات جارية. انتظر انتهاء أحدها.'**
+  String get error_too_many_open_orders;
+
+  /// No description provided for @error_booking_closed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجز متوقف الآن. حاول لاحقاً.'**
+  String get error_booking_closed;
+
+  /// No description provided for @myAddresses.
+  ///
+  /// In ar, this message translates to:
+  /// **'عناويني'**
+  String get myAddresses;
+
+  /// No description provided for @addAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عنوان جديد'**
+  String get addAddress;
+
+  /// No description provided for @defaultAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'الافتراضي'**
+  String get defaultAddress;
+
+  /// No description provided for @newAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان جديد'**
+  String get newAddress;
+
+  /// No description provided for @editAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العنوان'**
+  String get editAddress;
+
+  /// No description provided for @addressSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'املأ هذا وأنت أمام الباب'**
+  String get addressSubtitle;
+
+  /// No description provided for @saveAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ العنوان'**
+  String get saveAddress;
+
+  /// No description provided for @removeAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف العنوان'**
+  String get removeAddress;
+
+  /// No description provided for @keepAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاحتفاظ به'**
+  String get keepAddress;
+
+  /// No description provided for @removeAddressTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تحذف «{label}»؟'**
+  String removeAddressTitle(String label);
+
+  /// No description provided for @addressHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنزل'**
+  String get addressHome;
+
+  /// No description provided for @addressWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتب'**
+  String get addressWork;
+
+  /// No description provided for @addressOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر'**
+  String get addressOther;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العنوان'**
+  String get addressLabel;
+
+  /// No description provided for @addressLabelRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعطِ العنوان اسماً'**
+  String get addressLabelRequired;
+
+  /// No description provided for @addressLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشارع والبيت'**
+  String get addressLine;
+
+  /// No description provided for @addressLineRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'صف مكان البيت'**
+  String get addressLineRequired;
+
+  /// No description provided for @pinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع على الخريطة'**
+  String get pinTitle;
+
+  /// No description provided for @pinHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصل السائق إلى هذه النقطة.'**
+  String get pinHint;
+
+  /// No description provided for @pinRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد موقعك أولاً'**
+  String get pinRequired;
+
+  /// No description provided for @pinSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد الموقع'**
+  String get pinSaved;
+
+  /// No description provided for @pinPrecise.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدقة {meters} م'**
+  String pinPrecise(int meters);
+
+  /// No description provided for @pinRough.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدقة ضعيفة ({meters} م). اخرج إلى الباب وأعد المحاولة.'**
+  String pinRough(int meters);
+
+  /// No description provided for @checkOnMap.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق على الخريطة'**
+  String get checkOnMap;
+
+  /// No description provided for @useMyPosition.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعمال موقعي الحالي'**
+  String get useMyPosition;
+
+  /// No description provided for @usePositionAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الموقع من جديد'**
+  String get usePositionAgain;
+
+  /// No description provided for @locating.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تحديد الموقع…'**
+  String get locating;
+
+  /// No description provided for @locationOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'خدمة الموقع مطفأة في هاتفك.'**
+  String get locationOff;
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحتاج إلى إذن الموقع لوضع العنوان.'**
+  String get locationDenied;
+
+  /// No description provided for @locationBlocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذن الموقع مرفوض. اسمح به من إعدادات الهاتف.'**
+  String get locationBlocked;
+
+  /// No description provided for @locationNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نجد موقعك. اخرج إلى الباب وأعد المحاولة.'**
+  String get locationNotFound;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get openSettings;
+
+  /// No description provided for @makeDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'جعله العنوان الافتراضي'**
+  String get makeDefault;
+
+  /// No description provided for @error_location_outside_zone.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الموقع خارج الحي المختار، أو في حي لا نخدمه بعد.'**
+  String get error_location_outside_zone;
+
+  /// No description provided for @error_address_in_use.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه.'**
+  String get error_address_in_use;
+
+  /// No description provided for @useSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد هذا الموعد'**
+  String get useSlot;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

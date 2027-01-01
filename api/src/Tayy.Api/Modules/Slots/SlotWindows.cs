@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Tayy.Api.Infrastructure.Database;
+using Tayy.Api.Infrastructure.Database.Entities;
 
 namespace Tayy.Api.Modules.Slots;
 
@@ -23,28 +24,39 @@ public static class SlotWindows
     /// Creates the missing windows from <paramref name="today"/> to seven days ahead; returns how many.
     /// Running it again, or twice at once, changes nothing: a window that exists keeps its places and its state.
     /// </summary>
-    public static async Task<int> OpenAsync(TayyDb db, DateOnly today, CancellationToken cancellationToken)
+    public static Task<int> OpenAsync(TayyDb db, DateOnly today, CancellationToken cancellationToken) =>
+        OpenAsync(db, today, today.AddDays(DaysAhead), cancellationToken);
+
+    /// <summary>The same, up to and including <paramref name="last"/>, so a holiday can be closed before its windows exist.</summary>
+    public static async Task<int> OpenAsync(TayyDb db, DateOnly first, DateOnly last, CancellationToken cancellationToken)
     {
         var weekly = await db.SlotTemplates.AsNoTracking().Where(t => t.IsActive).ToListAsync(cancellationToken);
         var opened = 0;
-        for (var ahead = 0; ahead <= DaysAhead; ahead++)
+        for (var day = first; day <= last; day = day.AddDays(1))
         {
-            var day = today.AddDays(ahead);
             foreach (var window in weekly.Where(t => t.Weekday == (int)day.DayOfWeek))
             {
-                var startsAt = day.ToDateTime(window.StartsAt, DateTimeKind.Utc);
-                var back = day.AddDays(window.ReturnDays);
+                var hours = HoursOf(window, day);
                 opened += await db.Database.ExecuteSqlInterpolatedAsync($"""
                     insert into slots (id, day, starts_at, ends_at, bookable_until, return_due_at, laundry_due_at, capacity)
-                    values ({Guid.CreateVersion7()}, {day}, {startsAt}, {day.ToDateTime(window.EndsAt, DateTimeKind.Utc)},
-                            {startsAt.AddMinutes(-window.CutoffMinutes)}, {back.ToDateTime(window.ReturnBy, DateTimeKind.Utc)},
-                            {back.ToDateTime(window.LaundryReadyBy, DateTimeKind.Utc)}, {window.Capacity})
+                    values ({Guid.CreateVersion7()}, {day}, {hours.StartsAt}, {hours.EndsAt}, {hours.BookableUntil}, {hours.ReturnDueAt},
+                            {hours.LaundryDueAt}, {window.Capacity})
                     on conflict (day, starts_at) do nothing
                     """, cancellationToken);
             }
         }
 
         return opened;
+    }
+
+    /// <summary>The hours of a weekly window on one day.</summary>
+    public static (DateTime StartsAt, DateTime EndsAt, DateTime BookableUntil, DateTime ReturnDueAt, DateTime LaundryDueAt) HoursOf(
+        SlotTemplate window, DateOnly day)
+    {
+        var startsAt = day.ToDateTime(window.StartsAt, DateTimeKind.Utc);
+        var back = day.AddDays(window.ReturnDays);
+        return (startsAt, day.ToDateTime(window.EndsAt, DateTimeKind.Utc), startsAt.AddMinutes(-window.CutoffMinutes),
+            back.ToDateTime(window.ReturnBy, DateTimeKind.Utc), back.ToDateTime(window.LaundryReadyBy, DateTimeKind.Utc));
     }
 
     /// <summary>

@@ -10,6 +10,17 @@
   --color-card: #fffbf2;
   --color-line: #e9e2d4;
   --color-muted: #5d5c5a;
+  /* A background and a darker text for each badge (docs/02-product.md). */
+  --color-badge-amber: #f6eeda;
+  --color-badge-amber-text: #6b4e00;
+  --color-badge-orange: #f6e4da;
+  --color-badge-orange-text: #8a3f12;
+  --color-badge-blue: #e2ecea;
+  --color-badge-blue-text: #1f5673;
+  --color-badge-green: #e0e6da;
+  --color-badge-green-text: #2f5b3c;
+  --color-badge-red: #f0e2dc;
+  --color-badge-red-text: #8a2331;
   --radius-card: 1rem;
   --radius-control: 0.75rem;
 }

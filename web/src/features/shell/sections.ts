@@ -8,7 +8,7 @@ export const sections = [
   { key: 'laundries', path: '/laundries', permission: 'partners.manage', phase: 2 },
   { key: 'prices', path: '/prices', permission: 'prices.manage', phase: 2 },
   { key: 'appControl', path: '/app-control/settings', permission: 'settings.manage', phase: 2 },
-  { key: 'drivers', path: '/drivers', permission: 'partners.manage', phase: 2 },
+  { key: 'drivers', path: '/zones', permission: 'partners.manage', phase: 2 },
   { key: 'finance', path: '/finance', permission: 'finance.confirm', phase: 5 },
   { key: 'complaints', path: '/complaints', permission: 'complaints.answer', phase: 7 },
   { key: 'messages', path: '/messages', permission: 'messages.send', phase: 7 },

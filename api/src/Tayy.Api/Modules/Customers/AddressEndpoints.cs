@@ -196,6 +196,19 @@ public static class AddressEndpoints
     /// <summary>The fields first, then the pin: it must fall inside the chosen district, and that district must be open.</summary>
     private static async Task<ProblemHttpResult?> Check(AddressInput body, TayyDb db, CancellationToken cancellationToken)
     {
+        var errors = await ErrorsOf(body, db, cancellationToken);
+        if (errors.Count > 0)
+        {
+            return Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong", errors);
+        }
+
+        return await db.Zones.AnyAsync(z => z.Id == body.ZoneId && z.IsOpen, cancellationToken) && await IsInside(body, db, cancellationToken)
+            ? null
+            : Problems.Refuse(StatusCodes.Status422UnprocessableEntity, ErrorCodes.LocationOutsideZone, "The pin is outside an open district");
+    }
+
+    internal static async Task<Dictionary<string, string[]>> ErrorsOf(AddressInput body, TayyDb db, CancellationToken cancellationToken)
+    {
         var errors = new Dictionary<string, string[]>();
         if (body.Kind is not ("home" or "work" or "other")) errors["kind"] = ["one_of:home,work,other"];
         if (body.Label?.Trim().Length is not (>= 1 and <= 60)) errors["label"] = ["length:1-60"];
@@ -203,21 +216,17 @@ public static class AddressEndpoints
         if (body.DriverNote?.Trim().Length > 200) errors["driverNote"] = ["length:0-200"];
         if (body.Location is not { Lat: >= -90 and <= 90, Lng: >= -180 and <= 180 }) errors["location"] = ["invalid"];
         if (body.ZoneId is null || !await db.Zones.AnyAsync(z => z.Id == body.ZoneId, cancellationToken)) errors["zoneId"] = ["unknown"];
-        if (errors.Count > 0)
-        {
-            return Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong", errors);
-        }
-
-        // A district without an outline serves nobody yet: the database answers "not inside".
-        var pin = PinOf(body);
-        var served = await db.Zones.AnyAsync(
-            z => z.Id == body.ZoneId && z.IsOpen && z.Area != null && z.Area.Covers(pin), cancellationToken);
-        return served
-            ? null
-            : Problems.Refuse(StatusCodes.Status422UnprocessableEntity, ErrorCodes.LocationOutsideZone, "The pin is outside an open district");
+        return errors;
     }
 
-    private static void Fill(Row row, AddressInput body)
+    /// <summary>A district without an outline serves nobody yet: the database answers "not inside".</summary>
+    internal static Task<bool> IsInside(AddressInput body, TayyDb db, CancellationToken cancellationToken)
+    {
+        var pin = PinOf(body);
+        return db.Zones.AnyAsync(z => z.Id == body.ZoneId && z.Area != null && z.Area.Covers(pin), cancellationToken);
+    }
+
+    internal static void Fill(Row row, AddressInput body)
     {
         row.Kind = body.Kind!;
         row.Label = body.Label!.Trim();

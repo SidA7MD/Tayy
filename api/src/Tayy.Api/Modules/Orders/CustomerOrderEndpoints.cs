@@ -1,10 +1,8 @@
 using System.Security.Claims;
-using System.Security.Cryptography;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Tayy.Api.Infrastructure.Auth;
 using Tayy.Api.Infrastructure.Database;
-using Tayy.Api.Infrastructure.Database.Entities;
 using Tayy.Api.Infrastructure.Errors;
 using Tayy.Api.Infrastructure.Idempotency;
 using Tayy.Api.Modules.Catalog;
@@ -24,9 +22,20 @@ public sealed record OrderInput(
 public sealed record OrderSummaryPage(List<OrderSummary> Items, string? NextCursor);
 
 /// <summary>Contract: Reason.</summary>
-public sealed record ReasonInput(string? Reason, string? Note);
+public sealed record ReasonInput(string? Reason, string? Note)
+{
+    public ProblemHttpResult? Check()
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (Reason?.Trim().Length is not (>= 1 and <= 300)) errors["reason"] = ["length:1-300"];
+        if (Note?.Trim().Length > 300) errors["note"] = ["length:0-300"];
+        return errors.Count == 0
+            ? null
+            : Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong", errors);
+    }
+}
 
-/// <summary>createOrder, listOrders, getOrder and cancelOrder. Under /v1/customer, which only a customer token opens.</summary>
+/// <summary>createOrder, listOrders, getOrder, changeOrder and cancelOrder. Under /v1/customer, which only a customer token opens.</summary>
 public static class CustomerOrderEndpoints
 {
     private const int MostOpenOrders = 3;
@@ -36,6 +45,7 @@ public static class CustomerOrderEndpoints
         customerApi.MapPost("/orders", CreateOrder).WithName("createOrder").WithIdempotency();
         customerApi.MapGet("/orders", ListOrders).WithName("listOrders");
         customerApi.MapGet("/orders/{orderId:guid}", GetOrder).WithName("getOrder");
+        customerApi.MapPatch("/orders/{orderId:guid}", ChangeOrder).WithName("changeOrder");
         customerApi.MapPost("/orders/{orderId:guid}/cancel", CancelOrder).WithName("cancelOrder").WithIdempotency();
         return customerApi;
     }
@@ -82,12 +92,9 @@ public static class CustomerOrderEndpoints
     private static async Task<Results<Ok<CustomerOrder>, ProblemHttpResult>> CancelOrder(
         Guid orderId, ReasonInput body, ClaimsPrincipal user, TayyDb db, TimeProvider time, CancellationToken cancellationToken)
     {
-        var reason = TextOrNull(body.Reason);
-        var note = TextOrNull(body.Note);
-        if (reason?.Length is not (>= 1 and <= 300) || note?.Length > 300)
+        if (body.Check() is { } refusal)
         {
-            return Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong",
-                new Dictionary<string, string[]> { ["reason"] = ["length:1-300"], ["note"] = ["length:0-300"] });
+            return refusal;
         }
 
         var now = time.GetUtcNow();
@@ -99,7 +106,7 @@ public static class CustomerOrderEndpoints
             return Missing();
         }
 
-        if (!await OrderMoves.TryCancelAsync(db, order, reason, note, new Actor(ActorKind.Customer, customerId), now, cancellationToken))
+        if (!await OrderMoves.TryCancelAsync(db, order, body.Reason!.Trim(), TextOrNull(body.Note), new Actor(ActorKind.Customer, customerId), now, cancellationToken))
         {
             return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.OrderLocked, "Too late to cancel in the app");
         }
@@ -166,63 +173,57 @@ public static class CustomerOrderEndpoints
         }
 
         // The last check, because it takes the place. Anything that fails after it gives the place back with the transaction.
-        var place = await SlotWindows.TakePlaceAsync(db, body.SlotId!.Value, now, cancellationToken);
-        if (place != PlaceResult.Taken)
+        var account = await db.Users.AsNoTracking().SingleAsync(u => u.Id == customerId, cancellationToken);
+        var (place, order) = await OrderBooking.PlaceAsync(db, new Booking(
+            "app", new Actor(ActorKind.Customer, customerId), customerId, account.FullName, account.Phone!, address,
+            body.DriverNote is null ? address.DriverNote : TextOrNull(body.DriverNote), body.SlotId!.Value, body.Bags!.Value,
+            body.SeparateWhites ?? false, body.LightStarch ?? false, TextOrNull(body.Note), body.PaymentMethod!,
+            prices.VersionId.Value, chosen, estimate), now, cancellationToken);
+        if (order is null)
         {
             return place == PlaceResult.Full
                 ? Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.SlotFull, "Slot is full")
                 : Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.SlotClosed, "Slot is closed");
         }
 
-        var slot = await db.Slots.AsNoTracking().SingleAsync(s => s.Id == body.SlotId, cancellationToken);
-        var customer = await db.Users.AsNoTracking().SingleAsync(u => u.Id == customerId, cancellationToken);
-        var order = new Order
-        {
-            Id = Guid.CreateVersion7(now),
-            CustomerId = customerId,
-            Source = "app",
-            DeclaredBags = body.Bags!.Value,
-            SeparateWhites = body.SeparateWhites ?? false,
-            LightStarch = body.LightStarch ?? false,
-            CustomerNote = TextOrNull(body.Note),
-            SlotId = slot.Id,
-            PickupFrom = slot.StartsAt,
-            PickupTo = slot.EndsAt,
-            LaundryDueAt = slot.LaundryDueAt,
-            ReturnDueAt = slot.ReturnDueAt,
-            ContactName = customer.FullName,
-            ContactPhone = customer.Phone!,
-            ZoneId = address.ZoneId,
-            AddressLabel = address.Label,
-            AddressLine = address.Line,
-            DriverNote = body.DriverNote is null ? address.DriverNote : TextOrNull(body.DriverNote),
-            Location = address.Location,
-            PriceVersionId = prices.VersionId.Value,
-            EstimatedTotal = chosen.Count > 0 ? estimate.Total : null,
-            DeliveryFee = estimate.DeliveryFee,
-            PaymentMethod = body.PaymentMethod!,
-            PaymentStatus = "unpaid",
-            PickupCode = NewCode(),
-            LaundryCode = NewCode(),
-        };
-        OrderMoves.Place(db, order, new Actor(ActorKind.Customer, customerId), now);
-        db.OrderItems.AddRange(chosen.Select(c => new OrderItem
-        {
-            OrderId = order.Id,
-            Kind = "estimate",
-            CategoryId = c.Category.Id,
-            Quantity = c.Quantity,
-            CustomerUnitPrice = c.Category.CustomerPrice,
-            LaundryUnitPrice = c.Category.LaundryPrice,
-        }));
-        await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         var created = await CustomerOrders.ReadAsync(db, customerId, order.Id, now, cancellationToken);
         return TypedResults.Created($"/v1/customer/orders/{order.Id}", created!);
     }
 
-    private static string? TextOrNull(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+    /// <summary>Until the driver sets off.</summary>
+    private static async Task<Results<Ok<CustomerOrder>, ProblemHttpResult>> ChangeOrder(
+        Guid orderId, OrderChange body, ClaimsPrincipal user, TayyDb db, TimeProvider time, CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        var customerId = Sessions.UserId(user);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var order = await OrderMoves.LockAsync(db, orderId, cancellationToken);
+        if (order is null || order.CustomerId != customerId)
+        {
+            return Missing();
+        }
 
-    private static string NewCode() => RandomNumberGenerator.GetInt32(10_000).ToString("D4", System.Globalization.CultureInfo.InvariantCulture);
+        var (errors, place) = await OrderChanges.ApplyAsync(db, order, body, new Actor(ActorKind.Customer, customerId), now, cancellationToken);
+        if (errors is not null)
+        {
+            return Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong", errors);
+        }
+
+        switch (place)
+        {
+            case ChangeResult.Locked:
+                return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.OrderLocked, "Too late to change it in the app");
+            case ChangeResult.SlotFull:
+                return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.SlotFull, "Slot is full");
+            case ChangeResult.SlotClosed:
+                return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.SlotClosed, "Slot is closed");
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return TypedResults.Ok((await CustomerOrders.ReadAsync(db, customerId, orderId, now, cancellationToken))!);
+    }
+
+    private static string? TextOrNull(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }

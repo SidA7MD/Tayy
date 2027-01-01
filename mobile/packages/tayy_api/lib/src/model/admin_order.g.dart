@@ -45,6 +45,8 @@ abstract class _$AdminOrderCWProxy {
 
   AdminOrder issues(List<Issue> issues);
 
+  AdminOrder pickupCode(String? pickupCode);
+
   AdminOrder actions(List<String> actions);
 
   AdminOrder version(String version);
@@ -77,6 +79,7 @@ abstract class _$AdminOrderCWProxy {
     String paymentStatus,
     List<Payment> payments,
     List<Issue> issues,
+    String? pickupCode,
     List<String> actions,
     String version,
   });
@@ -150,6 +153,9 @@ class _$AdminOrderCWProxyImpl implements _$AdminOrderCWProxy {
   AdminOrder issues(List<Issue> issues) => call(issues: issues);
 
   @override
+  AdminOrder pickupCode(String? pickupCode) => call(pickupCode: pickupCode);
+
+  @override
   AdminOrder actions(List<String> actions) => call(actions: actions);
 
   @override
@@ -184,6 +190,7 @@ class _$AdminOrderCWProxyImpl implements _$AdminOrderCWProxy {
     Object? paymentStatus = const $CopyWithPlaceholder(),
     Object? payments = const $CopyWithPlaceholder(),
     Object? issues = const $CopyWithPlaceholder(),
+    Object? pickupCode = const $CopyWithPlaceholder(),
     Object? actions = const $CopyWithPlaceholder(),
     Object? version = const $CopyWithPlaceholder(),
   }) {
@@ -267,6 +274,10 @@ class _$AdminOrderCWProxyImpl implements _$AdminOrderCWProxy {
           ? _value.issues
           // ignore: cast_nullable_to_non_nullable
           : issues as List<Issue>,
+      pickupCode: pickupCode == const $CopyWithPlaceholder()
+          ? _value.pickupCode
+          // ignore: cast_nullable_to_non_nullable
+          : pickupCode as String?,
       actions: actions == const $CopyWithPlaceholder() || actions == null
           ? _value.actions
           // ignore: cast_nullable_to_non_nullable
@@ -316,6 +327,7 @@ AdminOrder _$AdminOrderFromJson(Map<String, dynamic> json) => $checkedCreate(
         'paymentStatus',
         'payments',
         'issues',
+        'pickupCode',
         'actions',
         'version',
       ],
@@ -386,6 +398,7 @@ AdminOrder _$AdminOrderFromJson(Map<String, dynamic> json) => $checkedCreate(
             .map((e) => Issue.fromJson(e as Map<String, dynamic>))
             .toList(),
       ),
+      pickupCode: $checkedConvert('pickupCode', (v) => v as String?),
       actions: $checkedConvert(
         'actions',
         (v) => (v as List<dynamic>).map((e) => e as String).toList(),
@@ -418,6 +431,7 @@ Map<String, dynamic> _$AdminOrderToJson(AdminOrder instance) =>
       'paymentStatus': instance.paymentStatus,
       'payments': instance.payments.map((e) => e.toJson()).toList(),
       'issues': instance.issues.map((e) => e.toJson()).toList(),
+      'pickupCode': instance.pickupCode,
       'actions': instance.actions,
       'version': instance.version,
     };

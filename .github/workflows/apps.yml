@@ -1,0 +1,75 @@
+# One click: the staging app, signed, on the phones of the testers through Google Play's internal track.
+# The keys it needs are in infra/README.md, "Test builds on phones once".
+name: apps
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Which app
+        type: choice
+        options: [customer] # driver arrives with phase 3, laundry with phase 4
+        default: customer
+
+concurrency:
+  group: apps-${{ inputs.app }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    defaults:
+      run:
+        working-directory: mobile/apps/${{ inputs.app }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: The upload key
+        env:
+          KEY: ${{ secrets.ANDROID_UPLOAD_KEY }}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::add the secret ANDROID_UPLOAD_KEY first, see infra/README.md"; exit 1; }
+          base64 -d <<<"$KEY" > "$RUNNER_TEMP/upload.jks"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.x # the same as in ci.yml
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+        working-directory: mobile
+      - name: Build
+        env:
+          TAYY_ENV: staging
+          TAYY_UPLOAD_KEY_FILE: ${{ runner.temp }}/upload.jks
+          TAYY_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        # Google Play refuses a number it has seen, and the run number only goes up.
+        run: flutter build appbundle --release --build-number "$GITHUB_RUN_NUMBER" --dart-define-from-file=env/staging.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.app }}-staging-${{ github.run_number }}
+          path: mobile/apps/${{ inputs.app }}/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+      - name: Is Google Play connected
+        id: play
+        env:
+          ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$ACCOUNT" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::not sent to Google Play: download the file below and upload it by hand"; fi
+      - if: steps.play.outputs.ready == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
+          packageName: mr.tayy.${{ inputs.app }}.staging
+          releaseFiles: mobile/apps/${{ inputs.app }}/build/app/outputs/bundle/release/app-release.aab
+          track: internal
+          status: completed
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"

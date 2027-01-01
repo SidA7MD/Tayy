@@ -1,7 +1,43 @@
+import { type ComponentType, lazy } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
+import { Allowed } from '@/features/shell/allowed';
 import { sections } from '@/features/shell/sections';
 import { RequireSession, SectionPage } from '@/features/shell/shell';
 import { CodePage, SignInPage } from '@/features/sign-in/sign-in-pages';
+
+// A section loads when it is opened.
+const NewOrderPage = lazy(() => import('@/features/orders/new-order-page'));
+const OrdersPage = lazy(() => import('@/features/orders/orders-page'));
+const LaundriesPage = lazy(() => import('@/features/laundries/laundries-page'));
+const LaundryPage = lazy(() => import('@/features/laundries/laundry-page'));
+const PricesPage = lazy(() => import('@/features/prices/prices-page'));
+const SettingsPage = lazy(() => import('@/features/app-control/settings-page'));
+const WindowsPage = lazy(() => import('@/features/app-control/windows-page'));
+const HolidaysPage = lazy(() => import('@/features/app-control/holidays-page'));
+const ZonesPage = lazy(() => import('@/features/zones/zones-page'));
+
+/** A page behind the permission of its section. */
+const page = (path: string, permission: string, Page: ComponentType): RouteObject => ({
+  path,
+  element: (
+    <Allowed to={permission}>
+      <Page />
+    </Allowed>
+  ),
+});
+
+const built: RouteObject[] = [
+  page('/orders', 'orders.read', OrdersPage),
+  page('/orders/new', 'orders.create', NewOrderPage),
+  page('/laundries', 'partners.manage', LaundriesPage),
+  page('/laundries/new', 'partners.manage', LaundryPage),
+  page('/laundries/:laundryId', 'partners.manage', LaundryPage),
+  page('/prices', 'prices.manage', PricesPage),
+  page('/app-control/settings', 'settings.manage', SettingsPage),
+  page('/app-control/windows', 'prices.manage', WindowsPage),
+  page('/app-control/holidays', 'prices.manage', HolidaysPage),
+  page('/zones', 'partners.manage', ZonesPage),
+];
 
 export const routes: RouteObject[] = [
   { path: '/sign-in', element: <SignInPage /> },
@@ -11,7 +47,11 @@ export const routes: RouteObject[] = [
     children: [
       // Before phase 6 the address of the admin opens Commandes.
       { index: true, element: <Navigate to="/orders" replace /> },
-      ...sections.map((section) => ({ path: section.path, element: <SectionPage section={section} /> })),
+      ...built,
+      // The sections of the later phases say when they arrive.
+      ...sections
+        .filter((section) => !built.some((route) => route.path === section.path))
+        .map((section) => ({ path: section.path, element: <SectionPage section={section} /> })),
       { path: '*', element: <Navigate to="/orders" replace /> },
     ],
   },

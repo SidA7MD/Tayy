@@ -16,6 +16,12 @@ public static class OrderStatus
 
     public static readonly IReadOnlyList<string> All =
         [Placed, Dispatched, PickupEnRoute, PickedUp, AtLaundry, Washing, Ready, OutForDelivery, Delivered, Cancelled];
+
+    private static readonly List<string> MainPath = [.. All.Where(s => s != Cancelled)];
+
+    /// <summary>Whether an order in this state has reached the mark. A cancelled one has reached nothing.</summary>
+    public static bool IsAtLeast(string status, string mark) =>
+        MainPath.IndexOf(status) is var reached and >= 0 && reached >= MainPath.IndexOf(mark);
 }
 
 /// <summary>Who moves an order, spelled as order_events.actor_kind.</summary>
@@ -57,6 +63,11 @@ public static class OrderFlow
         [(OrderStatus.Dispatched, OrderStatus.Cancelled)] = [ActorKind.Customer, ActorKind.Admin],
         [(OrderStatus.PickupEnRoute, OrderStatus.Cancelled)] = [ActorKind.Admin],
     };
+
+    /// <summary>Window, address, note and way to pay may change until the driver sets off. On hold, only by the admin.</summary>
+    public static bool AllowsChange(string status, string actorKind, bool onHold = false) =>
+        status is OrderStatus.Placed or OrderStatus.Dispatched
+        && (actorKind == ActorKind.Admin || (actorKind == ActorKind.Customer && !onHold));
 
     /// <summary>An order on hold waits where it is: until it is released, only the admin moves it.</summary>
     public static bool Allows(string from, string to, string actorKind, bool onHold = false) =>

@@ -1,34 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { adminLogin, adminMfa } from '@/api/generated/sign-in/sign-in';
 import { ApiError, setCsrf } from '@/api/http';
+import { useRefusal } from '@/lib/refusal';
 import { sessionKey } from '@/lib/session';
-import { Button, Field } from '@/ui/controls';
+import { Button, Field, RefusalText } from '@/ui/controls';
 
 type Arrival = { from?: string; mfaToken?: string };
 
 const passwordStep = z.object({ email: z.email(), password: z.string().min(1) });
 const codeStep = z.object({ code: z.string().regex(/^[0-9]{6}$/) });
-
-/** The message for a refusal: the API's code, translated. Anything unexpected shows its trace id. */
-function useRefusal() {
-  const { t } = useTranslation();
-  const [refusal, setRefusal] = useState<{ message: string; traceId?: string }>();
-  const fail = (error: unknown) => {
-    const code = error instanceof ApiError ? error.code : 'unknown';
-    const known = t(`errors.${code}`, { defaultValue: '' });
-    setRefusal({
-      message: known || t('errors.unknown'),
-      traceId: known ? undefined : (error as ApiError)?.traceId,
-    });
-  };
-  return { refusal, fail, clear: () => setRefusal(undefined) };
-}
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
@@ -45,16 +30,6 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
         {children}
       </section>
     </main>
-  );
-}
-
-function RefusalText({ refusal }: { refusal?: { message: string; traceId?: string } }) {
-  if (!refusal) return null;
-  return (
-    <div role="alert" className="mt-4 text-red-700 text-sm">
-      <p>{refusal.message}</p>
-      {refusal.traceId ? <p className="mt-1 text-muted text-xs">{refusal.traceId}</p> : null}
-    </div>
   );
 }
 

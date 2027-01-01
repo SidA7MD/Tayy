@@ -3,7 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:tayy_ui/tayy_ui.dart';
 
 import 'features/account/account_view.dart';
+import 'features/addresses/address_form.dart';
+import 'features/addresses/addresses_view.dart';
+import 'features/booking/booking_view.dart';
 import 'features/home/home_view.dart';
+import 'features/orders/change_view.dart';
 import 'features/orders/order_view.dart';
 import 'features/orders/orders_view.dart';
 import 'features/sign_in/sign_in_controller.dart';
@@ -56,10 +60,30 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(
+        path: '/addresses',
+        builder: (context, state) => const AddressesView(),
+      ),
+      GoRoute(
+        path: '/addresses/new',
+        builder: (context, state) => const AddressForm(),
+      ),
+      GoRoute(
+        path: '/addresses/:id',
+        builder: (context, state) =>
+            AddressForm(addressId: state.pathParameters['id']),
+      ),
+      GoRoute(path: '/book', builder: (context, state) => const BookingView()),
+      GoRoute(
         path: '/orders/:id',
         builder: (context, state) =>
             OrderView(orderId: state.pathParameters['id']!),
       ),
+      for (final part in OrderPart.values)
+        GoRoute(
+          path: '/orders/:id/${part.name}',
+          builder: (context, state) =>
+              ChangeOrderView(orderId: state.pathParameters['id']!, part: part),
+        ),
       GoRoute(
         path: '/welcome',
         builder: (context, state) => const WelcomeView(),

@@ -43,4 +43,11 @@ class Preferences {
 
   Future<void> setLanguage(String code) =>
       _storage.write(key: 'tayy.language', value: code);
+
+  /// The booking someone started, as JSON (docs/05-mobile.md: closing the app loses nothing).
+  Future<String?> bookingDraft() => _storage.read(key: 'tayy.booking');
+
+  /// Null forgets it.
+  Future<void> setBookingDraft(String? json) =>
+      _storage.write(key: 'tayy.booking', value: json);
 }

@@ -133,7 +133,7 @@
   "cancel_wrong_address": "العنوان غير صحيح",
   "cancel_other": "سبب آخر",
   "keepOrder": "الاحتفاظ بالطلب",
-  "error_order_locked": "لم يعد بالإمكان إلغاء الطلب هنا. تواصل مع الدعم.",
+  "error_order_locked": "فات الأوان لتغيير الطلب من هنا. تواصل مع الدعم.",
   "error_not_found": "لم نجد هذا الطلب.",
   "tabHome": "الرئيسية",
   "tabOrders": "طلباتي",
@@ -238,5 +238,146 @@
   "step_counted": "تم عدّ القطع",
   "step_ready": "جاهز",
   "step_delivered": "التوصيل",
-  "language": "اللغة"
+  "language": "اللغة",
+  "book": "اطلب الاستلام",
+  "stepOf": "الخطوة {step} من {total}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "goBack": "رجوع",
+  "bagsTitle": "كم كيساً لديك؟",
+  "bagsSubtitle": "ضع ملابسك في أي كيس. نعدّ القطع بعد الاستلام.",
+  "bagsCaption": "{count, plural, one{كيس} two{كيسان} few{أكياس} many{كيساً} other{كيس}}",
+  "@bagsCaption": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "oneLess": "إنقاص {what}",
+  "@oneLess": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "oneMore": "زيادة {what}",
+  "@oneMore": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "bagsWord": "الأكياس",
+  "washing": "الغسيل",
+  "separateWhites": "فصل الأبيض",
+  "lightStarch": "نشا خفيف",
+  "estimateTitle": "تقدير السعر (اختياري)",
+  "estimateHint": "أضف عدد القطع تقريباً",
+  "estimatedAmount": "المبلغ التقديري",
+  "slotTitle": "متى نأتي إليك؟",
+  "slot_full": "ممتلئ",
+  "slot_past": "انتهى",
+  "slot_closed": "غير متاح",
+  "noSlotThatDay": "لا مواعيد في هذا اليوم.",
+  "returnTitle": "موعد الإرجاع",
+  "addressTitle": "عنوان الاستلام",
+  "noAddress": "لا يوجد عنوان محفوظ بعد.",
+  "driverNote": "ملاحظة للسائق",
+  "useAddress": "اعتماد هذا العنوان",
+  "reviewTitle": "راجع طلبك",
+  "change": "تغيير",
+  "payOnReturn": "الدفع عند الإرجاع",
+  "payCash": "نقداً",
+  "payBankily": "عبر بنكيلي",
+  "payTitle": "كيف تدفع عند إرجاع ملابسك؟",
+  "finalAfterCount": "يُحدَّد المبلغ النهائي بعد عدّ القطع.",
+  "confirmOrder": "تأكيد الطلب",
+  "bookedTitle": "تم حجز الاستلام",
+  "orderNumber": "طلب رقم {code}",
+  "@orderNumber": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupWord": "الاستلام",
+  "returnWord": "الإرجاع",
+  "bookedHint": "ضع الأكياس قرب الباب. رمز الاستلام في صفحة طلبك: أعطه للسائق عند تسليم الأكياس.",
+  "followOrder": "متابعة الطلب",
+  "backHome": "العودة إلى الرئيسية",
+  "error_slot_full": "امتلأ هذا الموعد. اختر موعداً آخر.",
+  "error_slot_closed": "لم يعد هذا الموعد متاحاً. اختر موعداً آخر.",
+  "error_zone_closed": "لا نخدم هذا الحي بعد. اختر عنواناً آخر.",
+  "error_below_minimum": "المبلغ أقل من الحد الأدنى للطلب.",
+  "error_too_many_open_orders": "لديك ثلاثة طلبات جارية. انتظر انتهاء أحدها.",
+  "error_booking_closed": "الحجز متوقف الآن. حاول لاحقاً.",
+  "myAddresses": "عناويني",
+  "addAddress": "إضافة عنوان جديد",
+  "defaultAddress": "الافتراضي",
+  "newAddress": "عنوان جديد",
+  "editAddress": "تعديل العنوان",
+  "addressSubtitle": "املأ هذا وأنت أمام الباب",
+  "saveAddress": "حفظ العنوان",
+  "removeAddress": "حذف العنوان",
+  "keepAddress": "الاحتفاظ به",
+  "removeAddressTitle": "هل تحذف «{label}»؟",
+  "@removeAddressTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "addressHome": "المنزل",
+  "addressWork": "المكتب",
+  "addressOther": "آخر",
+  "addressLabel": "اسم العنوان",
+  "addressLabelRequired": "أعطِ العنوان اسماً",
+  "addressLine": "الشارع والبيت",
+  "addressLineRequired": "صف مكان البيت",
+  "pinTitle": "الموقع على الخريطة",
+  "pinHint": "يصل السائق إلى هذه النقطة.",
+  "pinRequired": "حدد موقعك أولاً",
+  "pinSaved": "تم تحديد الموقع",
+  "pinPrecise": "بدقة {meters} م",
+  "@pinPrecise": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "pinRough": "الدقة ضعيفة ({meters} م). اخرج إلى الباب وأعد المحاولة.",
+  "@pinRough": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "checkOnMap": "تحقق على الخريطة",
+  "useMyPosition": "استعمال موقعي الحالي",
+  "usePositionAgain": "تحديد الموقع من جديد",
+  "locating": "جارٍ تحديد الموقع…",
+  "locationOff": "خدمة الموقع مطفأة في هاتفك.",
+  "locationDenied": "نحتاج إلى إذن الموقع لوضع العنوان.",
+  "locationBlocked": "إذن الموقع مرفوض. اسمح به من إعدادات الهاتف.",
+  "locationNotFound": "لم نجد موقعك. اخرج إلى الباب وأعد المحاولة.",
+  "openSettings": "فتح الإعدادات",
+  "makeDefault": "جعله العنوان الافتراضي",
+  "error_location_outside_zone": "هذا الموقع خارج الحي المختار، أو في حي لا نخدمه بعد.",
+  "error_address_in_use": "طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه.",
+  "useSlot": "اعتماد هذا الموعد"
 }

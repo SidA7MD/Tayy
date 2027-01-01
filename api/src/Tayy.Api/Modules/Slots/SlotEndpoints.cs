@@ -27,10 +27,16 @@ public static class SlotEndpoints
 
     private static async Task<Ok<List<SlotDay>>> ListSlots(TayyDb db, TimeProvider time, CancellationToken cancellationToken)
     {
-        var now = time.GetUtcNow().UtcDateTime;
-        var today = DateOnly.FromDateTime(now);
         var settings = await SettingValues.LoadAsync(db, cancellationToken);
         var days = settings.Read("bookingDays", ConfigEndpoints.DefaultBookingDays);
+        return TypedResults.Ok(await ReadAsync(db, days, time.GetUtcNow(), cancellationToken));
+    }
+
+    /// <summary>Today and the days after it, each with its windows.</summary>
+    internal static async Task<List<SlotDay>> ReadAsync(TayyDb db, int days, DateTimeOffset at, CancellationToken cancellationToken)
+    {
+        var now = at.UtcDateTime;
+        var today = DateOnly.FromDateTime(now);
         var end = today.AddDays(days);
 
         var slots = await db.Slots.AsNoTracking()
@@ -47,6 +53,6 @@ public static class SlotEndpoints
 
         // A day without windows is still a day the customer sees.
         var byDay = slots.ToLookup(s => s.Day, s => s.Slot);
-        return TypedResults.Ok(Enumerable.Range(0, days).Select(today.AddDays).Select(day => new SlotDay(day, [.. byDay[day]])).ToList());
+        return [.. Enumerable.Range(0, days).Select(today.AddDays).Select(day => new SlotDay(day, [.. byDay[day]]))];
     }
 }

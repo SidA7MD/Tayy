@@ -49,6 +49,23 @@ public sealed class OrderFlowTests
         Assert.True(OrderFlow.Allows(OrderStatus.Placed, OrderStatus.Cancelled, ActorKind.Admin, onHold: true));
     }
 
+    [Theory]
+    [InlineData("washing", "picked_up", true)]
+    [InlineData("washing", "washing", true)]
+    [InlineData("washing", "ready", false)]
+    [InlineData("cancelled", "placed", false)]
+    public void The_main_path_has_an_order(string status, string mark, bool reached) =>
+        Assert.Equal(reached, OrderStatus.IsAtLeast(status, mark));
+
+    [Fact]
+    public void An_order_changes_only_until_the_driver_sets_off()
+    {
+        Assert.Equal(["placed", "dispatched"], OrderStatus.All.Where(s => OrderFlow.AllowsChange(s, ActorKind.Customer)));
+        Assert.Equal(["placed", "dispatched"], OrderStatus.All.Where(s => OrderFlow.AllowsChange(s, ActorKind.Admin, onHold: true)));
+        Assert.False(OrderFlow.AllowsChange(OrderStatus.Placed, ActorKind.Customer, onHold: true));
+        Assert.False(OrderFlow.AllowsChange(OrderStatus.Placed, ActorKind.Driver));
+    }
+
     [Fact]
     public void An_unknown_state_or_person_moves_nothing()
     {

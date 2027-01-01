@@ -30,6 +30,8 @@ const support = {
 let session: typeof owner | null = null;
 const signedOut: string[] = [];
 const api = setupServer(
+  mock.get('*/v1/admin/orders', () => HttpResponse.json({ items: [], nextCursor: null })),
+  mock.get('*/v1/admin/laundries', () => HttpResponse.json([])),
   mock.get('*/v1/auth/admin/session', () =>
     session ? HttpResponse.json(session) : HttpResponse.json({ code: 'unauthenticated' }, { status: 401 }),
   ),
@@ -124,7 +126,7 @@ test('the address of the admin opens Commandes until the dashboard exists', asyn
 
   expect(await screen.findByRole('heading', { name: 'Commandes' })).toBeTruthy();
   expect(router.state.location.pathname).toBe('/orders');
-  expect(screen.getByText('Cette section arrive en phase 2.')).toBeTruthy();
+  expect(await screen.findByText('Aucune commande ici.')).toBeTruthy();
 });
 
 test('signing out sends the CSRF token and returns to sign-in', async () => {
