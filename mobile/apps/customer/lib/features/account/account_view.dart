@@ -40,8 +40,8 @@ class AccountView extends ConsumerWidget {
         header: Row(
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: 50,
+              height: 50,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -49,10 +49,10 @@ class AccountView extends ConsumerWidget {
               ),
               child: Text(
                 me.fullName.characters.first,
-                style: tayyText(22, FontWeight.w600, color: TayyColors.amber),
+                style: tayyText(20, FontWeight.w600, color: TayyColors.amber),
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
             Expanded(
               child: TayyHeader(
                 title: me.fullName,
@@ -65,25 +65,26 @@ class AccountView extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TayyRow(
-              icon: Icons.location_on_outlined,
+              icon: TayyIcons.mapPin,
               tone: BadgeTone.orange,
               title: t.district,
               second: nameOf(t, me.zone.name),
             ),
             const SizedBox(height: 10),
             TayyRow(
-              icon: Icons.home_outlined,
+              icon: TayyIcons.home,
               tone: BadgeTone.amber,
               title: t.myAddresses,
               trailing: const Icon(
-                Icons.chevron_right,
+                TayyIcons.chevronRight,
+                size: 18,
                 color: TayyColors.muted,
               ),
               onTap: () => context.push('/addresses'),
             ),
             const SizedBox(height: 10),
             TayyRow(
-              icon: Icons.language,
+              icon: TayyIcons.globe,
               tone: BadgeTone.blue,
               title: t.language,
               trailing: Text(t.otherLanguage, style: TayyText.name),
@@ -92,6 +93,7 @@ class AccountView extends ConsumerWidget {
             const SizedBox(height: 32),
             TayyButton.outline(
               label: t.signOut,
+              icon: TayyIcons.signOut,
               onPressed: () => _signOut(ref),
             ),
           ],

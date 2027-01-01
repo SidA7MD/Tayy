@@ -368,6 +368,7 @@ public partial class TayyDb : DbContext
                 .HasColumnName("user_id");
             entity.Property(e => e.CashLimit)
                 .HasDefaultValue(10000)
+                .HasSentinel(-1) // zero is a real limit
                 .HasColumnName("cash_limit");
             entity.Property(e => e.DutySince).HasColumnName("duty_since");
             entity.Property(e => e.OnDuty).HasColumnName("on_duty");

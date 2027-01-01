@@ -23,8 +23,6 @@ public sealed record AdminSession(Guid UserId, string FullName, string Role, IRe
 public static class AdminEndpoints
 {
     private const string MfaAudience = "tayy-mfa";
-    private const int MaxFailures = 5;
-    private static readonly TimeSpan LockFor = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan MfaLifetime = TimeSpan.FromMinutes(5);
     private static readonly JsonWebTokenHandler Jwt = new() { SetDefaultTimesOnTokenCreation = false };
 
@@ -60,7 +58,7 @@ public static class AdminEndpoints
         {
             if (account is not null)
             {
-                await RecordFailure(db, account.Id, now, cancellationToken);
+                await SignInFailures.RecordAsync(db, account.Id, now, cancellationToken);
             }
 
             return Problems.Refuse(StatusCodes.Status401Unauthorized, ErrorCodes.CredentialsInvalid, "Wrong email or password");
@@ -109,7 +107,7 @@ public static class AdminEndpoints
         var secret = protection.TotpProtector().Unprotect(account.TotpSecret);
         if (!Totp.Verify(secret, body.Code, now))
         {
-            await RecordFailure(db, account.Id, now, cancellationToken);
+            await SignInFailures.RecordAsync(db, account.Id, now, cancellationToken);
             return Problems.Refuse(StatusCodes.Status401Unauthorized, ErrorCodes.MfaInvalid, "Wrong code");
         }
 
@@ -145,14 +143,4 @@ public static class AdminEndpoints
             .Join(db.AdminRoles, x => x.u.Id, r => r.UserId, (x, r) =>
                 new Account(x.u.Id, x.u.FullName, r.Role, x.c.SecretHash, x.c.TotpSecret, x.c.LockedUntil))
             .SingleOrDefaultAsync(cancellationToken);
-
-    // One guarded statement: the fifth failure locks the account for 15 minutes and starts the count again.
-    private static Task RecordFailure(TayyDb db, Guid userId, DateTimeOffset now, CancellationToken cancellationToken) =>
-        db.Database.ExecuteSqlInterpolatedAsync($"""
-            update credentials set
-              locked_until = case when failed_attempts + 1 >= {MaxFailures} then {(now + LockFor).UtcDateTime} else locked_until end,
-              failed_attempts = case when failed_attempts + 1 >= {MaxFailures} then 0 else failed_attempts + 1 end,
-              updated_at = {now.UtcDateTime}
-            where user_id = {userId}
-            """, cancellationToken);
 }

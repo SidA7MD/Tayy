@@ -94,6 +94,15 @@ public sealed class Sessions(TayyDb db, TimeProvider time, Auth.SigningKey key, 
     public Task<bool> IsLiveAsync(Guid sessionId, CancellationToken cancellationToken) =>
         db.Sessions.AnyAsync(s => s.Id == sessionId && s.RevokedAt == null, cancellationToken);
 
+    /// <summary>A driver or a laundry still uses the PIN that was handed over.</summary>
+    public Task<bool> MustChangePinAsync(Guid userId, CancellationToken cancellationToken) =>
+        db.Credentials.AnyAsync(c => c.UserId == userId && c.MustChange, cancellationToken);
+
+    /// <summary>Signs a person out everywhere.</summary>
+    public static Task EndAllAsync(TayyDb db, Guid userId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        db.Database.ExecuteSqlInterpolatedAsync(
+            $"update sessions set revoked_at = {now.UtcDateTime} where user_id = {userId} and revoked_at is null", cancellationToken);
+
     private Task EndChainAsync(Guid from, CancellationToken cancellationToken) =>
         db.Database.ExecuteSqlInterpolatedAsync($"""
             with recursive chain as (

@@ -5,7 +5,9 @@ library;
 
 export 'package:material_ui/material_ui.dart';
 
+export 'src/brand.dart';
 export 'src/colors.dart';
+export 'src/icons.dart';
 export 'src/screens.dart';
 export 'src/theme.dart';
 export 'src/widgets.dart';

@@ -1,0 +1,322 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:driver/app.dart';
+import 'package:driver/calls.dart';
+import 'package:driver/features/day/day_repository.dart';
+import 'package:driver/features/sign_in/sign_in_controller.dart';
+import 'package:driver/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:tayy_api/session/session.dart';
+import 'package:tayy_core/tayy_core.dart';
+import 'package:tayy_ui/tayy_ui.dart';
+
+/// The answers of the API, path by path, as the contract writes them.
+class FakeServer implements HttpClientAdapter {
+  final answers = <String, (int, Object?) Function(RequestOptions request)>{};
+  final seen = <RequestOptions>[];
+  bool offline = false;
+
+  void on(
+    String method,
+    String path,
+    (int, Object?) Function(RequestOptions request) answer,
+  ) => answers['$method $path'] = answer;
+
+  /// The writes, in the order they came.
+  List<String> get writes => [
+    for (final r in seen)
+      if (r.method == 'POST') _path(r),
+  ];
+
+  static String _path(RequestOptions r) =>
+      Uri.parse(r.path).path.replaceFirst('/v1', '');
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    if (offline) {
+      throw DioException.connectionError(
+        requestOptions: options,
+        reason: 'offline',
+      );
+    }
+    seen.add(options);
+    final answer = answers['${options.method} ${_path(options)}'];
+    if (answer == null) {
+      throw StateError('no answer for ${options.method} ${options.path}');
+    }
+    final (status, body) = answer(options);
+    return ResponseBody.fromString(
+      body == null ? '' : jsonEncode(body),
+      status,
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class MemoryTokens implements TokenStore {
+  MemoryTokens([this.tokens]);
+
+  StoredTokens? tokens;
+
+  @override
+  Future<void> clear() async => tokens = null;
+
+  @override
+  Future<StoredTokens?> read() async => tokens;
+
+  @override
+  Future<void> write(StoredTokens t) async => tokens = t;
+}
+
+class MemoryPreferences extends Preferences {
+  String? saved;
+  String? day;
+  String? queue;
+  String? phone;
+
+  @override
+  Future<String?> language() async => saved;
+
+  @override
+  Future<void> setLanguage(String code) async => saved = code;
+
+  @override
+  Future<String?> driverDay() async => day;
+
+  @override
+  Future<void> setDriverDay(String? json) async => day = json;
+
+  @override
+  Future<String?> driverQueue() async => queue;
+
+  @override
+  Future<void> setDriverQueue(String? json) async => queue = json;
+
+  @override
+  Future<String?> driverPhone() async => phone;
+
+  @override
+  Future<void> setDriverPhone(String? value) async => phone = value;
+}
+
+const config = {
+  'maintenance': false,
+  'maintenanceMessage': null,
+  'minVersion': <String, Object?>{},
+  'supportWhatsApp': '+22245000000',
+  'supportHours': '08:00-22:00',
+  'termsVersion': '2026-12',
+  'termsUrl': 'https://tayy.mr/terms',
+  'privacyUrl': 'https://tayy.mr/privacy',
+  'bankilyEnabled': false,
+  'bookingDays': 4,
+};
+
+Map<String, Object?> problem(String code, int status) => {
+  'type': 'https://api.tayy.mr/errors/$code',
+  'title': code,
+  'status': status,
+  'code': code,
+};
+
+/// A server that keeps the round of docs/02-product.md, TY-2481 and TY-2468, and moves it as the API does.
+class RoundServer extends FakeServer {
+  RoundServer() {
+    on('GET', '/public/config', (_) => (200, config));
+    on(
+      'GET',
+      '/driver/me',
+      (_) => (
+        200,
+        {
+          'id': 'd1',
+          'fullName': 'Sidi Brahim',
+          'phone': '+22236000011',
+          'vehicle': 'Moto',
+          'onDuty': onDuty,
+          'cashLimit': 10000,
+        },
+      ),
+    );
+    on('PUT', '/driver/duty', (r) {
+      onDuty = body(r)['onDuty'] as bool;
+      return answers['GET /driver/me']!(r);
+    });
+    on('GET', '/driver/round', (_) => (200, round()));
+    for (final id in statuses.keys) {
+      on('GET', '/driver/stops/$id', (_) => (200, stop(id)));
+      for (final (action, status) in const [
+        ('start', 'en_route'),
+        ('arrive', 'arrived'),
+        ('pickup', 'done'),
+        ('dropoff', 'handed_over'),
+        ('collect', 'done'),
+        ('deliver', 'done'),
+        ('fail', 'failed'),
+      ]) {
+        on('POST', '/driver/stops/$id/$action', (r) {
+          statuses[id] = status;
+          if (action == 'pickup') {
+            letters = (body(r)['bagLetters'] as List).cast<String>();
+          }
+          return (
+            200,
+            {
+              'stop': stop(id),
+              'cashOnHand': cash,
+              'remaining': 0,
+              'nextStopId': null,
+            },
+          );
+        });
+      }
+    }
+  }
+
+  bool onDuty = true;
+  int cash = 2340;
+  List<String> letters = [];
+  final statuses = {
+    's1': 'pending',
+    's2': 'pending',
+    's3': 'pending',
+    's4': 'pending',
+  };
+  static const _types = {
+    's1': 'pickup',
+    's2': 'laundry_dropoff',
+    's3': 'laundry_collect',
+    's4': 'delivery',
+  };
+
+  static Map<String, dynamic> body(RequestOptions r) => r.data is String
+      ? jsonDecode(r.data as String) as Map<String, dynamic>
+      : (jsonDecode(jsonEncode(r.data)) as Map<String, dynamic>);
+
+  bool _first(String id) => id == 's1' || id == 's2';
+  bool _laundry(String id) => id == 's2' || id == 's3';
+  String _code(String id) => _first(id) ? 'TY-2481' : 'TY-2468';
+
+  Map<String, Object?> round() => {
+    'day': '2027-01-04',
+    'remaining': 4,
+    'done': 0,
+    'cashOnHand': cash,
+    'version': 1,
+    'stops': [
+      for (final (i, id) in statuses.keys.indexed)
+        {
+          'id': id,
+          'type': _types[id],
+          'status': statuses[id],
+          'position': i + 1,
+          'title': _laundry(id) ? 'En-Nour' : _name(id),
+          'zone': _laundry(id) ? null : {'ar': 'تيارت', 'fr': 'Teyarett'},
+          'from': id == 's1' ? '2027-01-04T16:00:00Z' : null,
+          'to': switch (id) {
+            's1' => '2027-01-04T18:00:00Z',
+            's4' => '2027-01-04T19:00:00Z',
+            _ => null,
+          },
+          'orderCode': _code(id),
+          'bags': _first(id) ? 2 : 1,
+        },
+    ],
+  };
+
+  String _name(String id) => id == 's1' ? 'Mariem Ahmed' : 'Aïcha Mohamed';
+
+  Map<String, Object?> stop(String id) => {
+    'id': id,
+    'type': _types[id],
+    'status': statuses[id],
+    'orderId': _first(id) ? 'o1' : 'o2',
+    'orderCode': _code(id),
+    'contact': {
+      'name': _laundry(id) ? 'En-Nour' : _name(id),
+      'phone': '+22245000000',
+    },
+    'line': _laundry(id) ? 'Avenue principale' : 'Îlot K, villa 214',
+    'note': id == 's1' ? 'Porte bleue, sonnez deux fois' : null,
+    'location': {'lat': 18.1265, 'lng': -15.9558},
+    'from': null,
+    'to': null,
+    'bagLetters': _first(id) ? letters : ['A'],
+    'expectedBags': _first(id) ? 2 : 1,
+    'pieces': _first(id) ? null : 11,
+    'codeRequired': id == 's1' || id == 's3',
+    'laundryDueAt': id == 's2' ? '2027-01-05T14:00:00Z' : null,
+    'amountDue': id == 's4' ? 362 : null,
+    'paymentMethod': id == 's4' ? 'cash' : null,
+  };
+}
+
+/// What the app asked the phone to do.
+class Phone {
+  final calls = <String>[];
+  final directions = <String>[];
+  String? photo;
+}
+
+/// The whole app, on the fake server, in the given language.
+Future<void> openApp(
+  WidgetTester tester,
+  FakeServer server, {
+  String language = 'fr',
+  MemoryTokens? tokens,
+  MemoryPreferences? preferences,
+  Phone? phone,
+  DateTime Function()? clock,
+}) async {
+  await initializeDateFormatting();
+  tester.view.physicalSize = const Size(390, 1400) * 3;
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  final store = tokens ?? MemoryTokens();
+  await tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(),
+      overrides: [
+        sessionProvider.overrideWithValue(
+          TayySession(
+            baseUrl: 'https://api.test/v1',
+            store: store,
+            adapter: server,
+          ),
+        ),
+        uploadProvider.overrideWithValue(Dio()..httpClientAdapter = server),
+        preferencesProvider.overrideWithValue(
+          preferences ?? MemoryPreferences(),
+        ),
+        initialSignedInProvider.overrideWithValue(store.tokens != null),
+        initialLocaleProvider.overrideWithValue(Locale(language)),
+        clockProvider.overrideWithValue(
+          clock ?? () => DateTime.utc(2027, 1, 4, 16),
+        ),
+        callProvider.overrideWithValue((n) async => phone?.calls.add(n)),
+        directionsProvider.overrideWithValue(
+          (lat, lng) async => phone?.directions.add('$lat,$lng'),
+        ),
+        cameraProvider.overrideWithValue(() async => phone?.photo),
+      ],
+      child: const DriverApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+MemoryTokens signedIn() =>
+    MemoryTokens(const StoredTokens(access: 'a', refresh: 'r'));

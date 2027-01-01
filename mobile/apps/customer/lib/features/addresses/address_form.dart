@@ -274,22 +274,13 @@ class _FormState extends ConsumerState<_Form> {
             ),
             const SizedBox(height: 16),
           ],
-          Row(
-            children: [
-              for (final (i, (kind, word)) in [
-                (AddressInputKindEnum.home, t.addressHome),
-                (AddressInputKindEnum.work, t.addressWork),
-                (AddressInputKindEnum.other, t.addressOther),
-              ].indexed) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: TayyToggle(
-                    label: word,
-                    on: _kind == kind,
-                    onChanged: (_) => setState(() => _kind = kind),
-                  ),
-                ),
-              ],
+          TayySegments(
+            value: _kind,
+            onChanged: (kind) => setState(() => _kind = kind),
+            options: [
+              (AddressInputKindEnum.home, t.addressHome),
+              (AddressInputKindEnum.work, t.addressWork),
+              (AddressInputKindEnum.other, t.addressOther),
             ],
           ),
           const SizedBox(height: 16),
@@ -412,7 +403,7 @@ class _Pin extends StatelessWidget {
       children: [
         if (pin != null) ...[
           TayyRow(
-            icon: Icons.location_on,
+            icon: TayyIcons.mapPin,
             tone: BadgeTone.green,
             title: t.pinSaved,
             second: meters == null
@@ -431,6 +422,7 @@ class _Pin extends StatelessWidget {
           const SizedBox(height: 10),
         ],
         TayyButton.outline(
+          icon: TayyIcons.mapPin,
           label: locating
               ? t.locating
               : pin == null

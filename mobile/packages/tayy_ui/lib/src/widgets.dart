@@ -1,47 +1,82 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
+import 'icons.dart';
 import 'theme.dart';
 
-/// One filled amber button per screen; the second action is an outline. At least 48 dp high, 56 in the driver app.
+/// One filled amber button per screen; the second action is an outline. 52 dp high, easy to hit with a thumb.
 class TayyButton extends StatelessWidget {
   const TayyButton({
     super.key,
     required this.label,
     required this.onPressed,
+    this.icon,
     this.outline = false,
-    this.large = false,
+    this.onNavy = false,
   });
 
   const TayyButton.outline({
     super.key,
     required this.label,
     required this.onPressed,
-    this.large = false,
+    this.icon,
+    this.onNavy = false,
   }) : outline = true;
 
   final String label;
   final VoidCallback? onPressed;
+
+  /// Before the words, when it says the same thing faster: a phone, an arrow on a map.
+  final IconData? icon;
   final bool outline;
-  final bool large;
+
+  /// On a dark screen: a light outline.
+  final bool onNavy;
 
   @override
   Widget build(BuildContext context) {
-    final size = Size.fromHeight(large ? 56 : 48);
-    final shape = const RoundedRectangleBorder(
-      borderRadius: TayyRadius.control,
+    const size = Size.fromHeight(52);
+    const shape = RoundedRectangleBorder(borderRadius: TayyRadius.control);
+    final ink = onPressed == null
+        ? TayyColors.muted
+        : outline && onNavy
+        ? Colors.white
+        : TayyColors.navy;
+    final text = Text(
+      label,
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: TayyText.button.copyWith(color: ink),
     );
-    final text = Text(label, style: TayyText.button);
+    final child = icon == null
+        ? text
+        : Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18, color: ink),
+              const SizedBox(width: 8),
+              Flexible(child: text),
+            ],
+          );
     if (outline) {
       return OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           minimumSize: size,
           shape: shape,
-          foregroundColor: TayyColors.navy,
-          side: const BorderSide(color: TayyColors.navy, width: 1.5),
+          foregroundColor: ink,
+          side: BorderSide(
+            color: onNavy
+                ? TayyColors.navyLine
+                : onPressed == null
+                ? TayyColors.line
+                : TayyColors.navy,
+            width: 1.2,
+          ),
         ),
-        child: text,
+        child: child,
       );
     }
     return FilledButton(
@@ -49,11 +84,12 @@ class TayyButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         minimumSize: size,
         shape: shape,
+        elevation: 0,
         backgroundColor: TayyColors.amber,
         foregroundColor: TayyColors.navy,
         disabledBackgroundColor: TayyColors.line,
       ),
-      child: text,
+      child: child,
     );
   }
 }
@@ -74,12 +110,12 @@ class TayyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? TayyColors.amberSoft : TayyColors.card,
+      color: TayyColors.card,
       shape: RoundedRectangleBorder(
         borderRadius: TayyRadius.card,
         side: BorderSide(
           color: selected ? TayyColors.navy : TayyColors.line,
-          width: selected ? 1.5 : 1,
+          width: selected ? 1.3 : 1,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -122,7 +158,7 @@ class TayyBadge extends StatelessWidget {
   }
 }
 
-/// A field with 12 px corners. Phone numbers and codes pass [ltr] so they stay left to right in Arabic.
+/// A field with its name above it. Phone numbers and codes pass [ltr] so they stay left to right in Arabic.
 class TayyField extends StatelessWidget {
   const TayyField({
     super.key,
@@ -132,9 +168,13 @@ class TayyField extends StatelessWidget {
     this.keyboardType,
     this.ltr = false,
     this.onChanged,
+    this.onSubmitted,
     this.autofillHints,
     this.prefix,
     this.maxLength,
+    this.maxLines = 1,
+    this.obscure = false,
+    this.onNavy = false,
   });
 
   final String label;
@@ -143,42 +183,356 @@ class TayyField extends StatelessWidget {
   final TextInputType? keyboardType;
   final bool ltr;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final Iterable<String>? autofillHints;
 
-  /// Fixed text before what is typed, such as +222.
+  /// Fixed text before what is typed, such as +222. Always shown, so nobody types it again.
   final String? prefix;
 
   /// Typing stops there. No counter is shown.
   final int? maxLength;
+  final int maxLines;
+
+  /// Dots instead of what is typed, for a PIN.
+  final bool obscure;
+
+  /// Light text on the raised navy, for a field on a dark screen.
+  final bool onNavy;
 
   @override
   Widget build(BuildContext context) {
-    const border = OutlineInputBorder(
-      borderRadius: TayyRadius.control,
-      borderSide: BorderSide(color: TayyColors.line),
-    );
-    return TextField(
+    final ink = onNavy ? Colors.white : TayyColors.navy;
+    final wrong = onNavy ? TayyColors.amber : TayyColors.error;
+    final text = tayyText(16, FontWeight.w400, color: ink);
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: TayyRadius.control,
+          borderSide: BorderSide(color: color, width: width),
+        );
+    final arabic = Directionality.of(context) == TextDirection.rtl;
+    Widget field = TextField(
+      key: ValueKey(label),
       controller: controller,
       keyboardType: keyboardType,
       onChanged: onChanged,
+      onSubmitted: onSubmitted,
       autofillHints: autofillHints,
       maxLength: maxLength,
+      maxLines: maxLines,
+      obscureText: obscure,
       textDirection: ltr ? TextDirection.ltr : null,
-      style: TayyText.body,
+      // Typed left to right, and still beginning where the eye begins.
+      textAlign: ltr && arabic && prefix == null
+          ? TextAlign.right
+          : TextAlign.start,
+      cursorColor: ink,
+      style: text,
       decoration: InputDecoration(
-        labelText: label,
-        errorText: error,
         counterText: maxLength == null ? null : '',
-        prefixText: prefix,
-        prefixStyle: TayyText.body,
+        prefixIcon: prefix == null
+            ? null
+            : Padding(
+                padding: const EdgeInsetsDirectional.only(start: 16, end: 10),
+                child: Text(
+                  prefix!,
+                  style: text.copyWith(
+                    color: onNavy ? TayyColors.onNavy : TayyColors.muted,
+                  ),
+                ),
+              ),
+        prefixIconConstraints: const BoxConstraints(),
+        contentPadding: EdgeInsetsDirectional.fromSTEB(
+          prefix == null ? 16 : 0,
+          17,
+          16,
+          17,
+        ),
         filled: true,
-        fillColor: TayyColors.card,
-        border: border,
-        enabledBorder: border,
-        focusedBorder: border.copyWith(
-          borderSide: const BorderSide(color: TayyColors.navy, width: 1.5),
+        fillColor: onNavy ? TayyColors.navyRaised : TayyColors.card,
+        enabledBorder: border(
+          error != null
+              ? wrong
+              : onNavy
+              ? TayyColors.navyLine
+              : TayyColors.line,
+        ),
+        focusedBorder: border(onNavy ? TayyColors.amber : TayyColors.navy, 1.3),
+      ),
+    );
+    if (ltr) {
+      field = Directionality(textDirection: TextDirection.ltr, child: field);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Read with the field itself, not twice.
+        ExcludeSemantics(child: TayyLabel(label, onNavy: onNavy)),
+        Semantics(label: label, child: field),
+        if (error != null) _Wrong(error!, color: wrong),
+      ],
+    );
+  }
+}
+
+class _Wrong extends StatelessWidget {
+  const _Wrong(this.text, {this.color = TayyColors.error});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: 2, top: 6),
+    child: Text(
+      text,
+      style: tayyText(13, FontWeight.w400, color: color, height: 1.4),
+    ),
+  );
+}
+
+/// The name of a field, above it.
+class TayyLabel extends StatelessWidget {
+  const TayyLabel(this.text, {super.key, this.onNavy = false});
+
+  final String text;
+  final bool onNavy;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: 2, bottom: 7),
+    child: Text(
+      text,
+      style: tayyText(
+        13,
+        FontWeight.w400,
+        color: onNavy ? TayyColors.onNavy : TayyColors.muted,
+      ),
+    ),
+  );
+}
+
+/// A field that is chosen from a short list instead of typed.
+class TayyPicker<T> extends StatelessWidget {
+  const TayyPicker({
+    super.key,
+    required this.label,
+    required this.hint,
+    required this.options,
+    required this.onChanged,
+    this.value,
+    this.error,
+  });
+
+  final String label;
+  final String hint;
+
+  /// Empty while the list is being read: the field then waits.
+  final List<({T value, String label, String? note})> options;
+  final T? value;
+  final ValueChanged<T> onChanged;
+  final String? error;
+
+  Future<void> _choose(BuildContext context) async {
+    FocusScope.of(context).unfocus();
+    final chosen = await showModalBottomSheet<T>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(label, style: tayyText(20, FontWeight.w700)),
+              const SizedBox(height: 14),
+              for (final option in options) ...[
+                TayyCard(
+                  selected: option.value == value,
+                  onTap: () => Navigator.pop(context, option.value),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          option.label,
+                          style: tayyText(15, FontWeight.w600),
+                        ),
+                      ),
+                      if (option.note case final note?) ...[
+                        TayyBadge(label: note, tone: BadgeTone.amber),
+                        const SizedBox(width: 10),
+                      ],
+                      TayyRadio(selected: option.value == value),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+            ],
+          ),
         ),
       ),
+    );
+    if (chosen != null) onChanged(chosen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final current = options.where((o) => o.value == value).firstOrNull;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TayyLabel(label),
+        Material(
+          color: TayyColors.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: TayyRadius.control,
+            side: BorderSide(
+              color: error == null ? TayyColors.line : TayyColors.error,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: options.isEmpty ? null : () => _choose(context),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 54),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        current?.label ?? hint,
+                        style: tayyText(
+                          16,
+                          FontWeight.w400,
+                          color: current == null
+                              ? TayyColors.muted
+                              : TayyColors.navy,
+                        ),
+                      ),
+                    ),
+                    if (current?.note case final note?) ...[
+                      TayyBadge(label: note, tone: BadgeTone.amber),
+                      const SizedBox(width: 10),
+                    ],
+                    const Icon(
+                      TayyIcons.chevronDown,
+                      size: 18,
+                      color: TayyColors.muted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (error != null) _Wrong(error!),
+      ],
+    );
+  }
+}
+
+/// A short code in boxes, large enough to read in the sun. Digits go left to right in Arabic too.
+class TayyCode extends StatefulWidget {
+  const TayyCode({
+    super.key,
+    required this.label,
+    required this.onChanged,
+    this.length = 4,
+    this.error,
+  });
+
+  final String label;
+  final ValueChanged<String> onChanged;
+  final int length;
+  final String? error;
+
+  @override
+  State<TayyCode> createState() => _TayyCodeState();
+}
+
+class _TayyCodeState extends State<TayyCode> {
+  final _code = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _code.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ExcludeSemantics(child: TayyLabel(widget.label)),
+        // One hidden field takes the typing; the boxes only show it.
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(
+            children: [
+              Opacity(
+                opacity: 0,
+                child: Semantics(
+                  label: widget.label,
+                  child: TextField(
+                    controller: _code,
+                    focusNode: _focus,
+                    keyboardType: TextInputType.number,
+                    maxLength: widget.length,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    onChanged: (value) {
+                      setState(() {});
+                      widget.onChanged(value);
+                    },
+                  ),
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  _focus.requestFocus();
+                  // The keyboard may have been closed while the field kept the focus.
+                  SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+                },
+                child: Row(
+                  children: [
+                    for (var i = 0; i < widget.length; i++)
+                      Expanded(
+                        child: Container(
+                          height: 58,
+                          margin: EdgeInsetsDirectional.only(
+                            end: i == widget.length - 1 ? 0 : 10,
+                          ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: TayyColors.card,
+                            borderRadius: TayyRadius.control,
+                            border: Border.all(
+                              color: widget.error != null
+                                  ? TayyColors.error
+                                  : i == _code.text.length
+                                  ? TayyColors.navy
+                                  : TayyColors.line,
+                              width: i == _code.text.length ? 1.3 : 1,
+                            ),
+                          ),
+                          child: Text(
+                            i < _code.text.length ? _code.text[i] : '',
+                            style: tayyText(24, FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (widget.error != null) _Wrong(widget.error!),
+      ],
     );
   }
 }
@@ -296,7 +650,7 @@ class TayyCounter extends StatelessWidget {
     return Row(
       mainAxisSize: emphasis ? MainAxisSize.max : MainAxisSize.min,
       children: [
-        button(Icons.remove, lessLabel, value - 1),
+        button(TayyIcons.minus, lessLabel, value - 1),
         if (emphasis)
           Expanded(
             child: Column(
@@ -308,13 +662,13 @@ class TayyCounter extends StatelessWidget {
           )
         else
           SizedBox(width: 30, child: number),
-        button(Icons.add, moreLabel, value + 1, filled: emphasis),
+        button(TayyIcons.plus, moreLabel, value + 1, filled: emphasis),
       ],
     );
   }
 }
 
-/// The round mark at the end of a card that can be chosen.
+/// The round mark at the end of something that is chosen alone.
 class TayyRadio extends StatelessWidget {
   const TayyRadio({super.key, required this.selected});
 
@@ -324,64 +678,99 @@ class TayyRadio extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 20,
     height: 20,
+    alignment: Alignment.center,
     decoration: BoxDecoration(
       shape: BoxShape.circle,
-      color: selected ? TayyColors.amber : null,
-      border: Border.all(color: selected ? TayyColors.amber : TayyColors.line),
+      color: selected ? TayyColors.navy : null,
+      border: selected ? null : Border.all(color: TayyColors.edge, width: 1.3),
     ),
     child: selected
-        ? const Icon(Icons.circle, size: 8, color: TayyColors.navy)
+        ? const DecoratedBox(
+            decoration: BoxDecoration(
+              color: TayyColors.amber,
+              shape: BoxShape.circle,
+            ),
+            child: SizedBox.square(dimension: 8),
+          )
         : null,
   );
 }
 
-/// A choice that is on or off, such as "whites apart". On, it has the navy border and a check.
+/// The square mark of something that can be ticked, as beside the terms and the bags.
+class TayyTick extends StatelessWidget {
+  const TayyTick({super.key, required this.on});
+
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 22,
+    height: 22,
+    decoration: BoxDecoration(
+      color: on ? TayyColors.navy : TayyColors.card,
+      borderRadius: const BorderRadius.all(Radius.circular(7)),
+      border: Border.all(
+        color: on ? TayyColors.navy : TayyColors.edge,
+        width: 1.2,
+      ),
+    ),
+    child: on
+        ? const Icon(TayyIcons.check, size: 14, color: Colors.white)
+        : null,
+  );
+}
+
+/// A choice that is on or off, such as "whites apart", or one of a few when [single].
 class TayyToggle extends StatelessWidget {
   const TayyToggle({
     super.key,
     required this.label,
     required this.on,
     required this.onChanged,
+    this.single = false,
+    this.trailing,
   });
 
   final String label;
   final bool on;
   final ValueChanged<bool> onChanged;
 
+  /// Only one of the list can be chosen: a round mark instead of a square one.
+  final bool single;
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
       checked: on,
+      inMutuallyExclusiveGroup: single,
       child: Material(
-        color: on ? TayyColors.amberSoft : TayyColors.card,
+        color: TayyColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: TayyRadius.control,
           side: BorderSide(
             color: on ? TayyColors.navy : TayyColors.line,
-            width: on ? 1.5 : 1,
+            width: on ? 1.3 : 1,
           ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => onChanged(!on),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: 50),
             child: Padding(
               padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: 12,
+                horizontal: 14,
                 vertical: 8,
               ),
               child: Row(
                 children: [
-                  Icon(
-                    on ? Icons.check_circle : Icons.circle_outlined,
-                    size: 18,
-                    color: on ? TayyColors.navy : TayyColors.muted,
-                  ),
-                  const SizedBox(width: 8),
+                  if (single) TayyRadio(selected: on) else TayyTick(on: on),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Text(label, style: tayyText(14, FontWeight.w600)),
+                    child: Text(label, style: tayyText(15, FontWeight.w500)),
                   ),
+                  ?trailing,
                 ],
               ),
             ),
@@ -390,6 +779,70 @@ class TayyToggle extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Two or three choices side by side, such as cash or Bankily. The chosen one is navy.
+class TayySegments<T> extends StatelessWidget {
+  const TayySegments({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final List<(T, String)> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (final (i, (option, label)) in options.indexed) ...[
+        if (i > 0) const SizedBox(width: 10),
+        Expanded(
+          child: Semantics(
+            selected: option == value,
+            button: true,
+            child: Material(
+              color: option == value ? TayyColors.navy : TayyColors.card,
+              shape: RoundedRectangleBorder(
+                borderRadius: TayyRadius.control,
+                side: BorderSide(
+                  color: option == value ? TayyColors.navy : TayyColors.line,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => onChanged(option),
+                child: SizedBox(
+                  height: 48,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 8,
+                    ),
+                    // Three words on a small phone get smaller, never cut.
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: tayyText(
+                          15,
+                          FontWeight.w600,
+                          color: option == value
+                              ? Colors.white
+                              : TayyColors.navy,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
 }
 
 /// A day to choose: its name over its number. The chosen one is navy.
@@ -472,7 +925,7 @@ class TayyPromise extends StatelessWidget {
           style: tayyText(12, FontWeight.w400, color: TayyColors.amber),
         ),
         const SizedBox(height: 2),
-        Text(line, style: tayyText(16, FontWeight.w600, color: Colors.white)),
+        Text(line, style: tayyText(15, FontWeight.w600, color: Colors.white)),
       ],
     ),
   );

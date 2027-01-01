@@ -8,6 +8,7 @@ using Tayy.Api.Infrastructure.Database.Entities;
 using Tayy.Api.Infrastructure.Errors;
 using Tayy.Api.Infrastructure.Idempotency;
 using Tayy.Api.Modules.Partners;
+using Tayy.Api.Modules.Rounds;
 using Tayy.Domain;
 
 namespace Tayy.Api.Modules.Orders;
@@ -32,6 +33,11 @@ public static class DispatchEndpoints
             .RequirePermission(Permissions.OrdersDispatch).WithIdempotency();
         return adminApi;
     }
+
+    /// <summary>Until the driver sets off, and again when a laundry did not take the bags: the driver keeps them meanwhile.</summary>
+    public static bool MayDispatch(string status, IEnumerable<Stop> stops) =>
+        status is OrderStatus.Placed or OrderStatus.Dispatched
+        || (status == OrderStatus.PickedUp && !stops.Any(s => s.Type == StopType.Dropoff && s.Status is not ("failed" or "cancelled")));
 
     private static async Task<Results<Ok<DispatchOptions>, ProblemHttpResult>> GetOptions(
         Guid orderId, TayyDb db, CancellationToken cancellationToken)
@@ -83,7 +89,7 @@ public static class DispatchEndpoints
             return Problems.Refuse(StatusCodes.Status412PreconditionFailed, ErrorCodes.VersionConflict, "Someone changed the order");
         }
 
-        if (order.Status is not (OrderStatus.Placed or OrderStatus.Dispatched))
+        if (!MayDispatch(order.Status, await db.Stops.Where(s => s.OrderId == orderId).ToListAsync(cancellationToken)))
         {
             return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.InvalidTransition, "The driver has set off");
         }
@@ -119,56 +125,22 @@ public static class DispatchEndpoints
         }
 
         order.LaundryId = laundry.Id;
-        OrderMoves.TryMove(db, order, OrderStatus.Dispatched, new Actor(ActorKind.Admin, Sessions.UserId(user)), now,
-            new { laundry = laundry.Name, driver = driver.FullName });
-        await GiveToAsync(db, order, driver.UserId, now, cancellationToken);
+        order.OnHold = false; // dispatch has looked at it
+        var actor = new Actor(ActorKind.Admin, Sessions.UserId(user));
+        var choice = new { laundry = laundry.Name, driver = driver.FullName };
+        if (order.Status == OrderStatus.PickedUp)
+        {
+            OrderMoves.AddNote(db, order, "laundry_changed", actor, now, choice);
+        }
+        else
+        {
+            OrderMoves.TryMove(db, order, OrderStatus.Dispatched, actor, now, choice);
+        }
+
+        await RoundPlanner.PlanPickupAsync(db, order, driver.UserId, now, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return TypedResults.Ok((await AdminOrders.ReadAsync(db, orderId, user, now, cancellationToken))!);
-    }
-
-    /// <summary>The pickup and the drop-off, at the end of the driver's round of that day. The same driver keeps the stops as they are.</summary>
-    private static async Task GiveToAsync(TayyDb db, Order order, Guid driverId, DateTimeOffset now, CancellationToken cancellationToken)
-    {
-        var live = await db.Stops.Where(s => s.OrderId == order.Id && s.Status != "failed" && s.Status != "cancelled").ToListAsync(cancellationToken);
-        if (live.Count == 2 && live.All(s => s.DriverId == driverId))
-        {
-            return;
-        }
-
-        // Before the new ones: the database allows one live stop of each kind.
-        foreach (var stop in live)
-        {
-            stop.Status = "cancelled";
-        }
-
-        await db.SaveChangesAsync(cancellationToken);
-        var day = DateOnly.FromDateTime(order.PickupFrom);
-        var last = await db.Stops.Where(s => s.DriverId == driverId && s.Day == day).MaxAsync(s => (int?)s.Position, cancellationToken) ?? 0;
-        db.Stops.Add(new Stop
-        {
-            Id = Guid.CreateVersion7(now),
-            OrderId = order.Id,
-            DriverId = driverId,
-            Type = "pickup",
-            Day = day,
-            Position = last + 1,
-            Status = "pending",
-            WindowFrom = order.PickupFrom,
-            WindowTo = order.PickupTo,
-            Attempt = 1,
-        });
-        db.Stops.Add(new Stop
-        {
-            Id = Guid.CreateVersion7(now),
-            OrderId = order.Id,
-            DriverId = driverId,
-            Type = "laundry_dropoff",
-            Day = day,
-            Position = last + 2,
-            Status = "pending",
-            Attempt = 1,
-        });
     }
 
     private static ProblemHttpResult Invalid(Dictionary<string, string[]> errors) =>

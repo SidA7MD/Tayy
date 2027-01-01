@@ -48,12 +48,6 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get tagline => 'غسيلك يُستلم من بابك ويعود غداً';
-
-  @override
-  String get signIn => 'تسجيل الدخول';
-
-  @override
   String get createAccount => 'إنشاء حساب';
 
   @override
@@ -661,4 +655,41 @@ class L10nAr extends L10n {
 
   @override
   String get useSlot => 'اعتماد هذا الموعد';
+
+  @override
+  String get welcomeTitle => 'غسيلك،';
+
+  @override
+  String get welcomePromise => 'دون عناء.';
+
+  @override
+  String get welcomeBody =>
+      'نأخذ كيس ملابسك من باب بيتك، ونعيده نظيفاً في اليوم التالي.';
+
+  @override
+  String get start => 'ابدأ الآن';
+
+  @override
+  String get haveAccount => 'لدي حساب';
+
+  @override
+  String get welcomeBack => 'مرحباً بعودتك';
+
+  @override
+  String get signInBody => 'سجّل الدخول برقم هاتفك.';
+
+  @override
+  String get sendCode => 'أرسل لي الرمز';
+
+  @override
+  String get newToTayy => 'جديد على طيّ؟';
+
+  @override
+  String get signUpBody => 'ثلاث معلومات ويصبح طلبك الأول جاهزاً.';
+
+  @override
+  String get createMyAccount => 'إنشاء الحساب';
+
+  @override
+  String get chooseDistrict => 'اختر الحي';
 }

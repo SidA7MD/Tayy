@@ -1,21 +1,33 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:tayy_api/session/session.dart';
+import 'package:tayy_core/tayy_core.dart';
 import 'package:tayy_ui/tayy_ui.dart';
 
-void main() {
-  runApp(const TayyApp());
-}
+import 'app.dart';
+import 'config.dart';
+import 'features/sign_in/sign_in_controller.dart';
+import 'providers.dart';
 
-/// The driver app. Its screens arrive with their tasks; for now it shows that the Tayy theme and font load.
-class TayyApp extends StatelessWidget {
-  const TayyApp({super.key});
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting();
+  final preferences = Preferences();
+  // Arabic for every driver, whatever the phone speaks, until he chooses French. The button is on every main screen.
+  final language = await preferences.language() ?? 'ar';
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Tayy',
-      theme: tayyTheme(),
-      home: Scaffold(
-        body: Center(child: Text('طيّ · Tayy', style: TayyText.title)),
-      ),
-    );
-  }
+  final session = TayySession(baseUrl: apiBaseUrl, store: SecureTokenStore());
+  final signedIn = await session.isSignedIn;
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        sessionProvider.overrideWithValue(session),
+        initialSignedInProvider.overrideWithValue(signedIn),
+        preferencesProvider.overrideWithValue(preferences),
+        initialLocaleProvider.overrideWithValue(Locale(language)),
+      ],
+      child: const DriverApp(),
+    ),
+  );
 }

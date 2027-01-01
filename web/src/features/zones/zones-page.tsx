@@ -11,25 +11,25 @@ import {
   useListAdminZones,
 } from '@/api/generated/admin-drivers-and-zones/admin-drivers-and-zones';
 import type { Zone, ZoneInput } from '@/api/generated/tayyAPI.schemas';
+import { DriversHeader } from '@/features/drivers/tabs';
 import { showFieldErrors, useFieldText } from '@/lib/form';
 import { useRefusal } from '@/lib/refusal';
 import { Badge } from '@/ui/badge';
 import { Button, Checkbox, Field, RefusalText, TextArea } from '@/ui/controls';
 import { Dialog } from '@/ui/dialog';
-import { PageHeader } from '@/ui/page-header';
 import { Loaded, Sheet, Table } from '@/ui/states';
 import { outlineOf } from './outline';
 
-/** "Livreurs et zones": the districts we serve. The drivers join them in phase 3. */
+/** "Livreurs et zones": the districts we serve. The drivers are the other tab. */
 export default function ZonesPage() {
   const { t } = useTranslation();
   const zones = useListAdminZones();
   const [open, setOpen] = useState<Zone | 'new'>();
   return (
     <section>
-      <PageHeader title={t('sections.drivers')} subtitle={t('zones.subtitle')}>
+      <DriversHeader subtitle={t('zones.subtitle')}>
         <Button onClick={() => setOpen('new')}>{t('zones.new')}</Button>
-      </PageHeader>
+      </DriversHeader>
       <Sheet>
         <Loaded query={zones}>
           {(rows) => (
@@ -59,7 +59,6 @@ export default function ZonesPage() {
           )}
         </Loaded>
       </Sheet>
-      <p className="mt-4 text-muted text-sm">{t('zones.driversLater')}</p>
       {open ? (
         <ZoneDialog zone={open === 'new' ? undefined : open} onClose={() => setOpen(undefined)} />
       ) : null}

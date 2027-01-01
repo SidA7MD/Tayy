@@ -8,10 +8,13 @@ export const sections = [
   { key: 'laundries', path: '/laundries', permission: 'partners.manage', phase: 2 },
   { key: 'prices', path: '/prices', permission: 'prices.manage', phase: 2 },
   { key: 'appControl', path: '/app-control/settings', permission: 'settings.manage', phase: 2 },
-  { key: 'drivers', path: '/zones', permission: 'partners.manage', phase: 2 },
+  { key: 'drivers', path: '/drivers', permission: 'partners.manage', phase: 3 },
   { key: 'finance', path: '/finance', permission: 'finance.confirm', phase: 5 },
   { key: 'complaints', path: '/complaints', permission: 'complaints.answer', phase: 7 },
   { key: 'messages', path: '/messages', permission: 'messages.send', phase: 7 },
 ] as const;
+
+/** Pages that belong to a section under another address. */
+export const sectionOf: Record<string, string> = { zones: 'drivers', rounds: 'drivers' };
 
 export type Section = (typeof sections)[number];

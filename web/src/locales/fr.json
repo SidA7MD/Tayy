@@ -67,7 +67,9 @@
     "date_in_past": "Cette liste ne peut pas commencer dans le passé.",
     "category_in_use": "Des commandes non comptées contiennent ce vêtement. Réessayez après leur comptage.",
     "capacity_below_reserved": "Plus de places sont déjà réservées dans un créneau à venir.",
-    "settings_conflict": "Quelqu’un vient de changer les réglages. Relisez-les avant de recommencer."
+    "settings_conflict": "Quelqu’un vient de changer les réglages. Relisez-les avant de recommencer.",
+    "round_changed": "La tournée vient de changer. Regardez le nouvel ordre, puis recommencez.",
+    "wrong_sequence": "Une commande se collecte avant d’être déposée, et se retire avant d’être livrée."
   },
   "orders": {
     "subtitle": "Suivre, attribuer et corriger chaque commande",
@@ -188,7 +190,13 @@
     },
     "history": {
       "title": "Historique",
-      "changed": "Modifiée"
+      "changed": "Modifiée",
+      "types": {
+        "delivery_planned": "Retour planifié",
+        "laundry_changed": "Autre laverie choisie",
+        "handed_to_laundry": "Sacs déposés à la laverie",
+        "issue_opened": "Problème signalé"
+      }
     },
     "new": {
       "title": "Nouvelle commande",
@@ -231,6 +239,27 @@
         "bags": "Entre 1 et 20 sacs",
         "pieces": "Vérifiez le nombre de pièces",
         "paymentMethod": "Vérifiez le paiement"
+      }
+    },
+    "wayBack": {
+      "title": "Retour au client",
+      "day": "Jour de livraison",
+      "plan": "Planifier le retour"
+    },
+    "issues": {
+      "title": "Problèmes signalés",
+      "types": {
+        "missing_piece": "Pièce manquante",
+        "damaged": "Vêtement abîmé",
+        "stain": "Tache",
+        "wrong_bag": "Sac qui ne correspond pas",
+        "late": "Retard",
+        "price": "Prix",
+        "payment": "Paiement",
+        "customer_absent": "Client absent",
+        "code_mismatch": "Code absent ou faux",
+        "behaviour": "Comportement",
+        "other": "Autre"
       }
     }
   },
@@ -285,8 +314,7 @@
     "isOpen": "Ouvert aux clients",
     "outline": "Contour (GeoJSON)",
     "outlineHint": "Dessinez le quartier, puis collez ici tout le texte de droite :",
-    "outlineKeep": "Laissez vide pour garder le contour actuel.",
-    "driversLater": "Les livreurs arrivent ici en phase 3."
+    "outlineKeep": "Laissez vide pour garder le contour actuel."
   },
   "prices": {
     "subtitle": "Ce que paie le client, ce que reçoit la laverie",
@@ -391,5 +419,69 @@
       "call_one": "Jours fermés. {{count}} client à appeler :",
       "call_other": "Jours fermés. {{count}} clients à appeler :"
     }
+  },
+  "drivers": {
+    "subtitle": "Qui livre, dans quels quartiers, et l’argent qu’il porte",
+    "tabs": {
+      "drivers": "Livreurs",
+      "zones": "Quartiers"
+    },
+    "new": "Nouveau livreur",
+    "create": "Créer et voir le code PIN",
+    "empty": "Aucun livreur. Ajoutez le premier.",
+    "columns": {
+      "name": "Nom",
+      "phone": "Téléphone",
+      "zones": "Quartiers",
+      "cash": "Espèces",
+      "status": "État",
+      "round": "Tournée"
+    },
+    "states": {
+      "onDuty": "En service",
+      "offDuty": "Hors service",
+      "blocked": "Bloqué"
+    },
+    "overLimit": "Limite : {{limit}}",
+    "seeRound": "Voir la tournée",
+    "vehicle": "Véhicule",
+    "plate": "Plaque",
+    "cashLimit": "Espèces au maximum (MRU)",
+    "block": "Bloquer ce livreur : son téléphone est déconnecté",
+    "resetPin": "Nouveau code PIN",
+    "resetWarning": "L’ancien code ne marchera plus et son téléphone sera déconnecté.",
+    "pin": {
+      "title": "Code PIN à donner",
+      "hint": "Il ne s’affiche qu’une fois. À la première connexion, l’application demande d’en choisir un autre.",
+      "given": "Je l’ai donné"
+    }
+  },
+  "rounds": {
+    "subtitle": "Déplacez un arrêt pour changer l’ordre",
+    "day": "Jour",
+    "remaining": "Restants",
+    "done": "Terminés",
+    "cash": "Espèces",
+    "empty": "Aucun arrêt ce jour-là.",
+    "back": "Tous les livreurs",
+    "before": "avant {{time}}",
+    "up": "Monter : {{name}}",
+    "down": "Descendre : {{name}}",
+    "types": {
+      "pickup": "Collecte",
+      "laundry_dropoff": "Dépôt",
+      "laundry_collect": "Retrait",
+      "delivery": "Livraison"
+    },
+    "statuses": {
+      "pending": "À faire",
+      "en_route": "En route",
+      "arrived": "Sur place",
+      "handed_over": "Déposé",
+      "done": "Fait",
+      "failed": "Échoué"
+    },
+    "bags_one": "{{count}} sac",
+    "bags_other": "{{count}} sacs"
   }
 }

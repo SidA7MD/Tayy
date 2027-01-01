@@ -395,7 +395,7 @@ The API reads its settings from the environment. `.env.example` lists the names.
 | `Verify__ApiKey` | ChinqIT |
 | `Bankily__BaseUrl`, `Bankily__Username`, `Bankily__Password` | B-PAY |
 | `Firebase__CredentialsPath` | Push messages |
-| `Storage__Endpoint`, `Storage__Bucket`, `Storage__Key`, `Storage__Secret` | Photos and backups |
+| `Storage__Endpoint`, `Storage__Bucket`, `Storage__Region`, `Storage__Key`, `Storage__Secret` | Photos and backups. Empty on your computer: photos go to a temporary folder |
 | `Sentry__Dsn` | Error reports |
 | `Run__Mode` | `api` or `worker` |
 

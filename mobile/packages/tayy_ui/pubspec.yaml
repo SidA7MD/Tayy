@@ -24,3 +24,6 @@ flutter:
     - family: ReadexPro
       fonts:
         - asset: fonts/ReadexPro.ttf
+    - family: TayyIcons
+      fonts:
+        - asset: fonts/TayyIcons.ttf

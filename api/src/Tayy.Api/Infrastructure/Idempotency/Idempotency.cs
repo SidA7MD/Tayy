@@ -18,6 +18,9 @@ public static class Idempotency
     public const string Header = "Idempotency-Key";
     public static readonly TimeSpan KeptFor = TimeSpan.FromHours(48);
 
+    /// <summary>No request takes this long: a key still without an answer belongs to one that died with the server.</summary>
+    public static readonly TimeSpan GivenUpAfter = TimeSpan.FromMinutes(3);
+
     private sealed record Marker;
 
     private sealed record Kept(byte[] RequestHash, int? ResponseCode, string? ResponseBody);
@@ -63,13 +66,15 @@ public static class Idempotency
         var db = context.RequestServices.GetRequiredService<TayyDb>();
         var now = context.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow();
 
-        // One guarded statement claims the key: a new key, or one kept longer than 48 hours.
+        // One guarded statement claims the key: a new key, one kept longer than 48 hours, or one whose request died half way.
         var claimed = await db.Database.ExecuteSqlInterpolatedAsync($"""
             insert into idempotency_keys (user_id, key, request_hash, created_at)
             values ({userId}, {key}, {hash}, {now})
             on conflict (user_id, key) do update
               set request_hash = excluded.request_hash, response_code = null, response_body = null, created_at = excluded.created_at
               where idempotency_keys.created_at < {now - KeptFor}
+                or (idempotency_keys.response_code is null and idempotency_keys.request_hash = excluded.request_hash
+                    and idempotency_keys.created_at < {now - GivenUpAfter})
             """, cancellationToken) == 1;
 
         if (!claimed)

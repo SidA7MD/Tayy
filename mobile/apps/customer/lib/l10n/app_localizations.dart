@@ -166,18 +166,6 @@ abstract class L10n {
   /// **'المرجع: {traceId}'**
   String errorReference(String traceId);
 
-  /// No description provided for @tagline.
-  ///
-  /// In ar, this message translates to:
-  /// **'غسيلك يُستلم من بابك ويعود غداً'**
-  String get tagline;
-
-  /// No description provided for @signIn.
-  ///
-  /// In ar, this message translates to:
-  /// **'تسجيل الدخول'**
-  String get signIn;
-
   /// No description provided for @createAccount.
   ///
   /// In ar, this message translates to:
@@ -1233,6 +1221,78 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'اعتماد هذا الموعد'**
   String get useSlot;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'غسيلك،'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomePromise.
+  ///
+  /// In ar, this message translates to:
+  /// **'دون عناء.'**
+  String get welcomePromise;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نأخذ كيس ملابسك من باب بيتك، ونعيده نظيفاً في اليوم التالي.'**
+  String get welcomeBody;
+
+  /// No description provided for @start.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الآن'**
+  String get start;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'لدي حساب'**
+  String get haveAccount;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً بعودتك'**
+  String get welcomeBack;
+
+  /// No description provided for @signInBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول برقم هاتفك.'**
+  String get signInBody;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل لي الرمز'**
+  String get sendCode;
+
+  /// No description provided for @newToTayy.
+  ///
+  /// In ar, this message translates to:
+  /// **'جديد على طيّ؟'**
+  String get newToTayy;
+
+  /// No description provided for @signUpBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثلاث معلومات ويصبح طلبك الأول جاهزاً.'**
+  String get signUpBody;
+
+  /// No description provided for @createMyAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الحساب'**
+  String get createMyAccount;
+
+  /// No description provided for @chooseDistrict.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الحي'**
+  String get chooseDistrict;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

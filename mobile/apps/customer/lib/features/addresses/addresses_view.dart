@@ -10,9 +10,9 @@ import '../start/start_views.dart';
 import 'addresses_controller.dart';
 
 (IconData, BadgeTone) addressIcon(AddressKindEnum kind) => switch (kind) {
-  AddressKindEnum.home => (Icons.home_outlined, BadgeTone.amber),
-  AddressKindEnum.work => (Icons.work_outline, BadgeTone.blue),
-  _ => (Icons.location_on_outlined, BadgeTone.orange),
+  AddressKindEnum.home => (TayyIcons.home, BadgeTone.amber),
+  AddressKindEnum.work => (TayyIcons.briefcase, BadgeTone.blue),
+  _ => (TayyIcons.mapPin, BadgeTone.orange),
 };
 
 /// "عناويني", from the account: every saved address, each opening its form.

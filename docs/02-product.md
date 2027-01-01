@@ -160,7 +160,9 @@ Amber on cream has a contrast of 1.6 to 1. Never write amber text on a light bac
 
 - The lettering matches Readex Pro, the Arabic companion of Lexend. One font file covers both alphabets, and it is free to embed.
 - Weights: 400 for text, 600 for names and buttons, 700 for big amounts.
-- Cards have 16 px corners, buttons and fields 12 px, the sheet that covers the navy header 28 px.
+- Cards have 18 px corners, buttons and fields 16 px, the sheet that covers the navy header 28 px.
+- Buttons are 52 px high, with one filled amber button per screen. The name of a field is above it. Nothing that can be touched is smaller than 48 px, even when it looks smaller.
+- Icons are thin lines from [Lucide](https://lucide.dev), with a boubou and a melhfa of our own. The mark of Tayy is a folded cloth with an amber corner; the launcher icon adds a motorbike for drivers and a washing machine for laundries.
 - One filled amber button per screen. The second action is an outline.
 - The selected card has a 1.5 px navy border.
 

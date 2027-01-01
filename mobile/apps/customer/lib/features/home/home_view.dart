@@ -53,17 +53,13 @@ class _Header extends StatelessWidget {
         if (home.defaultAddress case final address?) ...[
           Text(
             t.pickupFrom,
-            style: tayyText(12, FontWeight.w400, color: TayyColors.line),
+            style: tayyText(12, FontWeight.w400, color: TayyColors.onNavy),
           ),
           const SizedBox(height: 2),
           Row(
             children: [
-              const Icon(
-                Icons.location_on_outlined,
-                size: 18,
-                color: TayyColors.amber,
-              ),
-              const SizedBox(width: 4),
+              const Icon(TayyIcons.mapPin, size: 16, color: TayyColors.amber),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   '${address.label} · ${nameOf(t, address.zone.name)}',
@@ -74,7 +70,7 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
         ],
         TayyHeader(
           title: morning

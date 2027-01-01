@@ -12,8 +12,6 @@
   "errorTitle": "Une erreur est survenue",
   "errorBody": "Réessayez dans un moment.",
   "errorReference": "Référence : {traceId}",
-  "tagline": "Votre linge collecté à votre porte, rendu demain",
-  "signIn": "Se connecter",
   "createAccount": "Créer un compte",
   "phone": "Numéro de téléphone",
   "phoneWrong": "Un numéro mauritanien de 8 chiffres, commençant par 2, 3 ou 4",
@@ -189,5 +187,17 @@
   "makeDefault": "En faire l’adresse par défaut",
   "error_location_outside_zone": "Cette position est en dehors du quartier choisi, ou dans un quartier que nous ne desservons pas encore.",
   "error_address_in_use": "Une commande en cours utilise cette adresse. Supprimez-la une fois la commande terminée.",
-  "useSlot": "Choisir ce créneau"
+  "useSlot": "Choisir ce créneau",
+  "welcomeTitle": "Votre linge,",
+  "welcomePromise": "sans effort.",
+  "welcomeBody": "Nous prenons votre sac de linge à votre porte et le rendons propre le lendemain.",
+  "start": "Commencer",
+  "haveAccount": "J’ai un compte",
+  "welcomeBack": "Bon retour",
+  "signInBody": "Connectez-vous avec votre numéro de téléphone.",
+  "sendCode": "Recevoir le code",
+  "newToTayy": "Nouveau chez Tayy ?",
+  "signUpBody": "Trois informations, et votre première commande est prête.",
+  "createMyAccount": "Créer mon compte",
+  "chooseDistrict": "Choisir un quartier"
 }

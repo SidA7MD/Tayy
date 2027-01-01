@@ -113,9 +113,9 @@ class _Tabs extends StatelessWidget {
         current: shell.currentIndex,
         onTap: shell.goBranch,
         tabs: [
-          (icon: Icons.home_outlined, label: t.tabHome),
-          (icon: Icons.receipt_long_outlined, label: t.tabOrders),
-          (icon: Icons.person_outline, label: t.tabAccount),
+          (icon: TayyIcons.home, label: t.tabHome),
+          (icon: TayyIcons.orders, label: t.tabOrders),
+          (icon: TayyIcons.person, label: t.tabAccount),
         ],
       ),
     );

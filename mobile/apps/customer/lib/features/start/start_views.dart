@@ -60,14 +60,9 @@ class _Splash extends StatelessWidget {
   const _Splash();
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => const Scaffold(
     backgroundColor: TayyColors.navy,
-    body: Center(
-      child: Text(
-        'طيّ',
-        style: tayyText(40, FontWeight.w700, color: TayyColors.amber),
-      ),
-    ),
+    body: Center(child: TayyMark(size: 72)),
   );
 }
 
@@ -87,43 +82,15 @@ class MessageScreen extends ConsumerWidget {
   final ({String label, VoidCallback onPressed})? action;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton(
-                  onPressed: ref.read(localeProvider.notifier).toggle,
-                  child: Text(
-                    L10n.of(context).otherLanguage,
-                    style: TayyText.name,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Text(title, style: TayyText.title, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              Text(body, style: TayyText.body, textAlign: TextAlign.center),
-              if (note != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  note!,
-                  style: TayyText.second,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              const Spacer(),
-              if (action case final a?)
-                TayyButton(label: a.label, onPressed: a.onPressed),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => TayyMessage(
+    title: title,
+    body: body,
+    note: note,
+    language: TayyLanguagePill(
+      label: L10n.of(context).otherLanguage,
+      onNavy: false,
+      onPressed: ref.read(localeProvider.notifier).toggle,
+    ),
+    action: action,
+  );
 }

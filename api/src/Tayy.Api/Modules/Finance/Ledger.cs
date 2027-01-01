@@ -1,0 +1,80 @@
+using Microsoft.EntityFrameworkCore;
+using Tayy.Api.Infrastructure.Database;
+using Tayy.Api.Infrastructure.Database.Entities;
+using Tayy.Domain;
+using PaymentRow = Tayy.Api.Infrastructure.Database.Entities.Payment;
+
+namespace Tayy.Api.Modules.Finance;
+
+/// <summary>
+/// The only place that writes to the ledger. Each event is one entry, in the transaction of the change that caused it; the
+/// database refuses an entry that does not add up to zero, and the same event twice.
+/// </summary>
+public static class Ledger
+{
+    internal sealed record Line(string Account, int Amount);
+
+    /// <summary>
+    /// Makes the ledger say what the laundry has earned for this locked order: its price once the order is ready, nothing
+    /// before. Call it whenever that may have changed.
+    /// </summary>
+    public static async Task PostLaundryEarnedAsync(
+        TayyDb db, Order order, Guid? actorId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var written = await db.Database.SqlQuery<Line>($"""
+            select a.code as "Account", sum(l.amount)::int as "Amount"
+            from ledger_entries e join ledger_lines l on l.entry_id = e.id join ledger_accounts a on a.id = l.account_id
+            where e.order_id = {order.Id} and (a.code = 'laundry_cost' or a.code like 'payable:laundry:%')
+            group by a.code
+            """).ToListAsync(cancellationToken);
+        var earned = OrderStatus.IsAtLeast(order.Status, OrderStatus.Ready);
+        var lines = LedgerPostings.LaundryEarned(
+            earned ? order.LaundryId : null, earned ? order.LaundryCost ?? 0 : 0, written.ToDictionary(w => w.Account, w => w.Amount));
+        var first = !await db.LedgerEntries.AnyAsync(e => e.Type == "laundry_earned" && e.SourceId == order.Id, cancellationToken);
+        await PostAsync(db, first ? "laundry_earned" : "correction", first ? order.Id : Guid.CreateVersion7(now), order, lines, actorId, now, cancellationToken);
+    }
+
+    public static Task PostDeliveredAsync(TayyDb db, Order order, int total, Guid? actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        PostAsync(db, "order_delivered", order.Id, order, LedgerPostings.Delivered(total), actorId, now, cancellationToken);
+
+    /// <summary>Only a confirmed payment: a transfer typed at the door is money once it is found on the statement.</summary>
+    public static Task PostPaymentAsync(
+        TayyDb db, Order order, PaymentRow payment, Guid? actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        payment.Status == "confirmed"
+            ? PostAsync(db, "payment", payment.Id, order, LedgerPostings.Paid(payment.Method, payment.Amount, payment.CollectedBy), actorId, now, cancellationToken)
+            : Task.CompletedTask;
+
+    private static async Task PostAsync(
+        TayyDb db, string type, Guid sourceId, Order order, IReadOnlyList<Posting> lines, Guid? actorId, DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        if (lines.Count == 0)
+        {
+            return;
+        }
+
+        var codes = lines.Select(l => l.Account).ToList();
+        foreach (var code in codes.Order(StringComparer.Ordinal))
+        {
+            // A new driver or laundry has no account until its first line.
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                insert into ledger_accounts (id, code, kind, owner_id)
+                values ({Guid.CreateVersion7(now)}, {code}, {LedgerCode.KindOf(code)}, {LedgerCode.OwnerOf(code)})
+                on conflict (code) do nothing
+                """, cancellationToken);
+        }
+
+        var accounts = await db.LedgerAccounts.AsNoTracking().Where(a => codes.Contains(a.Code)).ToDictionaryAsync(a => a.Code, a => a.Id, cancellationToken);
+        db.LedgerEntries.Add(new LedgerEntry
+        {
+            Id = Guid.CreateVersion7(now),
+            Type = type,
+            SourceId = sourceId,
+            OrderId = order.Id,
+            Memo = $"{order.Code} {type}",
+            CreatedBy = actorId,
+            CreatedAt = now.UtcDateTime,
+            LedgerLines = [.. lines.Select(l => new LedgerLine { AccountId = accounts[l.Account], Amount = l.Amount })],
+        });
+    }
+}

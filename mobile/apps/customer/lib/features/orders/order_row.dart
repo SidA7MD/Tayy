@@ -22,7 +22,7 @@ class OrderRow extends StatelessWidget {
         status != OrderSummaryStatusEnum.cancelled;
     final (label, tone) = statusOf(t, status.value);
     return TayyRow(
-      icon: Icons.local_mall_outlined,
+      icon: TayyIcons.bag,
       tone: tone,
       title: loadOf(t, order.bags, order.pieces),
       second: [

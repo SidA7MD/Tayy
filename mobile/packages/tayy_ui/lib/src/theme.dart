@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'colors.dart';
 
-/// Corners: cards 16, buttons and fields 12, the sheet over the navy header 28 (docs/02-product.md).
+/// Corners: cards 18, buttons and fields 16, the sheet over the navy header 28 (docs/02-product.md).
 abstract final class TayyRadius {
-  static const card = BorderRadius.all(Radius.circular(16));
-  static const control = BorderRadius.all(Radius.circular(12));
+  static const card = BorderRadius.all(Radius.circular(18));
+  static const control = BorderRadius.all(Radius.circular(16));
   static const sheet = BorderRadius.vertical(top: Radius.circular(28));
 }
 
@@ -31,7 +31,12 @@ abstract final class TayyText {
   static final title = tayyText(22, FontWeight.w600);
   static final name = tayyText(16, FontWeight.w600);
   static final body = tayyText(15, FontWeight.w400, height: 1.4);
-  static final second = tayyText(13, FontWeight.w400, color: TayyColors.muted);
+  static final second = tayyText(
+    13,
+    FontWeight.w400,
+    color: TayyColors.muted,
+    height: 1.45,
+  );
   static final button = tayyText(16, FontWeight.w600);
 }
 
@@ -58,6 +63,21 @@ ThemeData tayyTheme() {
       labelLarge: TayyText.button,
     ),
     dividerColor: TayyColors.line,
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: TayyColors.amber,
+      strokeWidth: 3,
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: TayyColors.navy,
+      contentTextStyle: TayyText.body.copyWith(color: Colors.white),
+      shape: const RoundedRectangleBorder(borderRadius: TayyRadius.control),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: TayyColors.page,
+      shape: RoundedRectangleBorder(borderRadius: TayyRadius.sheet),
+      showDragHandle: true,
+    ),
     materialTapTargetSize: MaterialTapTargetSize.padded,
   );
 }

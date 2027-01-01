@@ -421,7 +421,7 @@ class _Review extends ConsumerWidget {
         children: [
           if (slot != null)
             TayyRow(
-              icon: Icons.schedule,
+              icon: TayyIcons.clock,
               tone: BadgeTone.amber,
               title: windowOf(t, slot, now),
               second: t.comingBack(beforeOf(t, slot.returnBy, now)),
@@ -431,7 +431,7 @@ class _Review extends ConsumerWidget {
           const SizedBox(height: 10),
           if (address != null)
             TayyRow(
-              icon: Icons.location_on_outlined,
+              icon: TayyIcons.mapPin,
               tone: BadgeTone.orange,
               title: address.label,
               second: address.line,
@@ -445,7 +445,7 @@ class _Review extends ConsumerWidget {
             ),
           const SizedBox(height: 10),
           TayyRow(
-            icon: Icons.payments_outlined,
+            icon: TayyIcons.cash,
             tone: BadgeTone.blue,
             title: t.payOnReturn,
             second: _paymentOf(t, draft.payment),
@@ -505,14 +505,9 @@ class _Booked extends ConsumerWidget {
         child: Column(
           children: [
             const SizedBox(height: 24),
-            Container(
-              width: 72,
-              height: 72,
-              decoration: const BoxDecoration(
-                color: TayyColors.card,
-                borderRadius: TayyRadius.card,
-              ),
-              child: const Icon(Icons.check, size: 40, color: TayyColors.navy),
+            const TayyMark(
+              size: 64,
+              child: Icon(TayyIcons.check, size: 30, color: TayyColors.navy),
             ),
             const SizedBox(height: 20),
             Text(
@@ -523,7 +518,7 @@ class _Booked extends ConsumerWidget {
             const SizedBox(height: 4),
             Text(
               t.orderNumber(isolate(order.code)),
-              style: tayyText(13, FontWeight.w400, color: TayyColors.line),
+              style: tayyText(13, FontWeight.w400, color: TayyColors.onNavy),
             ),
             const SizedBox(height: 16),
           ],
@@ -547,14 +542,14 @@ class _Booked extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TayyRow(
-            icon: Icons.local_mall_outlined,
+            icon: TayyIcons.bag,
             tone: BadgeTone.amber,
             title: windowOf(t, order.pickup, now),
             second: t.pickupWord,
           ),
           const SizedBox(height: 10),
           TayyRow(
-            icon: Icons.home_outlined,
+            icon: TayyIcons.home,
             tone: BadgeTone.green,
             title: sentence(beforeOf(t, order.returnBy, now)),
             second: t.returnWord,

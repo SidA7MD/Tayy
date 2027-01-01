@@ -119,7 +119,7 @@ void main() {
     expect(find.text('Position enregistrée'), findsOneWidget);
     expect(find.textContaining('À 8 m près'), findsOneWidget);
     await tester.enterText(
-      find.widgetWithText(TextField, 'Rue et maison'),
+      find.byKey(const ValueKey('Rue et maison')),
       'Avenue principale',
     );
     await tap(tester, 'Enregistrer l’adresse');
@@ -169,7 +169,7 @@ void main() {
     await tap(tester, 'Ajouter une adresse');
     await tap(tester, 'Utiliser ma position');
     await tester.enterText(
-      find.widgetWithText(TextField, 'Rue et maison'),
+      find.byKey(const ValueKey('Rue et maison')),
       'Avenue principale',
     );
     await tap(tester, 'Enregistrer l’adresse');
@@ -200,7 +200,7 @@ void main() {
     expect(find.textContaining('commande en cours'), findsOneWidget);
 
     await tester.enterText(
-      find.widgetWithText(TextField, 'Rue et maison'),
+      find.byKey(const ValueKey('Rue et maison')),
       'Îlot C',
     );
     await tap(tester, 'Enregistrer l’adresse');

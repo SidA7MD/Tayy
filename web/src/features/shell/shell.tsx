@@ -7,7 +7,7 @@ import { ApiError } from '@/api/http';
 import { can, useSession } from '@/lib/session';
 import { Problem } from '@/ui/controls';
 import { PageHeader } from '@/ui/page-header';
-import { type Section, sections } from './sections';
+import { type Section, sectionOf, sections } from './sections';
 
 /** Every page behind sign-in. Without a session, sign-in first, then back to the page asked for. */
 export function RequireSession() {
@@ -57,7 +57,8 @@ function Layout() {
             .filter((section) => can(session, section.permission))
             .map((section) => {
               // A section may hold several pages: /app-control/windows still lights "Contrôle de l'application".
-              const here = pathname.split('/')[1] === section.path.split('/')[1];
+              const first = pathname.split('/')[1] ?? '';
+              const here = (sectionOf[first] ?? first) === section.path.split('/')[1];
               return (
                 <li key={section.key}>
                   <Link
