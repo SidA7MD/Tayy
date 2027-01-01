@@ -102,15 +102,15 @@ The same 85 tasks are in `docs/backlog.json`, and become GitHub issues with one 
 
 ## Phase 5: Money
 
-**Weeks 14 to 16.** Every ouguiya is explained. It builds 17 API operations (`x-phase: 5` in the contract).
+**Weeks 14 to 16.** Every ouguiya is explained. It builds 21 API operations (`x-phase: 5` in the contract).
 
 - [ ] **Cash statement and handover** (api). A gap between declared and counted cash is recorded against the driver.
 - [ ] **Weekly payouts** (api). Preparing Thursday’s payouts twice creates them once.
 - [ ] **Bankily in the app** (api). An unclear answer stays pending and is checked every minute. The customer is never charged twice.
 - [ ] **Transfers at the door and refunds** (api). One Bankily reference can pay one order only.
 - [ ] **Customer: pay with Bankily** (mobile). Waiting, success, refusal and “still checking” each have a screen.
-- [ ] **Driver: cash and handover** (mobile). The list adds up to the total, and the button closes the day.
-- [ ] **Laundry: earnings and payouts** (mobile). Days, pieces and the last payout match finance.
+- [ ] **Driver: cash and handover** (mobile). The list adds up to the total, and the button closes the day. He reads his past days and handovers.
+- [ ] **Laundry: earnings and payouts** (mobile). Days, pieces and the last payout match finance. Every finished job can be found again.
 - [ ] **Finance** (web). Summary, handovers, payouts, payments to check, export.
 
 **Move on when:** After a simulated week, cash held, office cash and Bankily match what customers paid minus what laundries received, to the ouguiya.

@@ -1753,6 +1753,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '429':
+          description: '`rate_limited`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '503':
           description: '`bankily_unavailable`'
           content:
@@ -2497,6 +2503,36 @@ paths:
       - bearer: []
       x-phase: 5
   /driver/cash/handovers:
+    get:
+      operationId: listMyHandovers
+      tags:
+      - Driver
+      summary: List your handovers
+      description: The last 30, newest first.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Handover'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearer: []
+      x-phase: 5
     post:
       operationId: declareHandover
       tags:
@@ -2537,6 +2573,51 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: '`idempotency_conflict`, `work_in_progress`, `handover_open`, `nothing_to_hand_over`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearer: []
+      x-phase: 5
+  /driver/history:
+    get:
+      operationId: getDriverHistory
+      tags:
+      - Driver
+      summary: Read a month of your work
+      description: Only finished missions. Never the name, phone or address of a customer.
+      parameters:
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+          examples:
+          - 2026-12
+        description: Defaults to this month.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverHistory'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
           content:
             application/problem+json:
               schema:
@@ -3073,6 +3154,114 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PayoutPage'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearer: []
+      x-phase: 5
+  /laundry/payouts/{payoutId}/orders:
+    get:
+      operationId: listPayoutOrders
+      tags:
+      - Laundry
+      summary: List the orders of a payout
+      parameters:
+      - name: payoutId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LaundryHistoryItem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: '`not_found`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearer: []
+      x-phase: 5
+  /laundry/history:
+    get:
+      operationId: listLaundryHistory
+      tags:
+      - Laundry
+      summary: Read the jobs you finished
+      description: One month, newest first, or every month when `q` is sent.
+      parameters:
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+          examples:
+          - 2026-12
+        description: Defaults to this month.
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Part of an order number, such as 2481.
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+        description: From the previous page.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: 1 to 100, default 20.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryHistory'
         '400':
           description: '`validation_failed`'
           content:
@@ -3811,6 +4000,7 @@ paths:
       tags:
       - 'Admin: orders'
       summary: Adjust the price
+      description: After the count and before any payment.
       parameters:
       - name: orderId
         in: path
@@ -8589,6 +8779,155 @@ components:
       - nextPayoutOn
       - days
       - lastPayout
+    DriverMission:
+      type: object
+      description: A mission that is done. A pickup ends at the laundry, a delivery at the customer.
+      properties:
+        orderCode: &id001
+          type: string
+          examples:
+          - TY-2481
+        type:
+          type: string
+          enum:
+          - pickup
+          - delivery
+        at: &id002
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T16:20:00Z'
+        cash:
+          type: integer
+          minimum: 0
+          description: Cash taken for it.
+          examples:
+          - 638
+      required:
+      - orderCode
+      - type
+      - at
+      - cash
+    DriverDay:
+      type: object
+      description: One day of work.
+      properties:
+        day:
+          type: string
+          format: date
+          examples:
+          - '2026-12-30'
+        cash:
+          type: integer
+          minimum: 0
+          examples:
+          - 2340
+        missions:
+          type: array
+          items:
+            $ref: '#/components/schemas/DriverMission'
+      required:
+      - day
+      - cash
+      - missions
+    DriverHistory:
+      type: object
+      description: A month of work, the latest day first. Days without work are not listed.
+      properties:
+        month:
+          type: string
+          examples:
+          - 2026-12
+        missions:
+          type: integer
+          examples:
+          - 184
+        cash:
+          type: integer
+          minimum: 0
+          examples:
+          - 61200
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/DriverDay'
+      required:
+      - month
+      - missions
+      - cash
+      - days
+    LaundryHistoryItem:
+      type: object
+      description: A job that was finished. Never contains the customer's name, phone, address or price.
+      properties:
+        orderId:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+        code: *id001
+        readyAt: *id002
+        pieces:
+          type: integer
+          examples:
+          - 19
+        amount:
+          type: integer
+          minimum: 0
+          examples:
+          - 600
+        payment:
+          type: string
+          enum:
+          - waiting
+          - prepared
+          - paid
+      required:
+      - orderId
+      - code
+      - readyAt
+      - pieces
+      - amount
+      - payment
+    LaundryHistory:
+      type: object
+      description: Finished jobs. The totals count every job of the month or of the search, on all pages.
+      properties:
+        month:
+          type:
+          - string
+          - 'null'
+          description: Null for a search.
+          examples:
+          - 2026-12
+        orders:
+          type: integer
+          examples:
+          - 184
+        pieces:
+          type: integer
+          examples:
+          - 3120
+        amount:
+          type: integer
+          minimum: 0
+          examples:
+          - 93600
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryHistoryItem'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - month
+      - orders
+      - pieces
+      - amount
+      - items
+      - nextCursor
     Payout:
       type: object
       description: A weekly payment to a laundry.
@@ -8632,6 +8971,13 @@ components:
           format: date-time
           examples:
           - '2026-12-30T16:20:00Z'
+        payoutPhone:
+          type:
+          - string
+          - 'null'
+          description: The Bankily number that receives it.
+          examples:
+          - '+22245000401'
       required:
       - id
       - laundryName
@@ -8641,6 +8987,7 @@ components:
       - status
       - reference
       - paidAt
+      - payoutPhone
     Availability:
       type: object
       description: Stop or restart new jobs.
@@ -9721,8 +10068,12 @@ components:
         refunds:
           type: integer
           minimum: 0
+        cashShortage:
+          type: integer
+          description: What was missing when the cash was counted.
         margin:
           type: integer
+          description: Revenue less the laundries, the refunds and the missing cash.
         cashWithDrivers:
           type: integer
           minimum: 0
@@ -9740,6 +10091,7 @@ components:
       - revenue
       - laundryCost
       - refunds
+      - cashShortage
       - margin
       - cashWithDrivers
       - cashAtOffice

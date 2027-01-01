@@ -62,9 +62,12 @@ public static class CorrectionEndpoints
             return Problems.Refuse(StatusCodes.Status404NotFound, ErrorCodes.NotFound, "No such order");
         }
 
+        // Its price is in a payout: the laundry has been told, or has the money.
+        var inPayout = await db.PayoutOrders.AnyAsync(p => p.OrderId == orderId, cancellationToken);
         var from = order.Status;
         var needsLaundry = to is not (OrderStatus.Placed or OrderStatus.Cancelled);
-        if (!Allowed(from) || from == to || (needsLaundry && order.LaundryId is null))
+        if (!Allowed(from) || from == to || (needsLaundry && order.LaundryId is null)
+            || (inPayout && (body.Items is not null || !OrderStatus.IsAtLeast(to, OrderStatus.Ready))))
         {
             return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.InvalidTransition, "Not from this state");
         }
@@ -144,6 +147,7 @@ public static class CorrectionEndpoints
         var total = checked(order.ItemsTotal!.Value + order.DeliveryFee - order.Discount + order.Adjustment);
         var due = total - await db.Payments.Where(p => p.OrderId == order.Id && p.Status == "confirmed").SumAsync(p => p.Amount, cancellationToken);
         var errors = new Dictionary<string, string[]>();
+        if (await db.Payments.AnyAsync(p => p.OrderId == order.Id && p.Status == "pending", cancellationToken)) errors["payment"] = ["pending"];
         if (payment.Method is not ("cash" or "bankily" or "already_paid")) errors["payment.method"] = ["one_of:cash,bankily,already_paid"];
         else if ((payment.Method == "already_paid") != (due <= 0)) errors["payment.method"] = [due <= 0 ? "already_paid" : "not_paid"];
         if (payment.Amount != Math.Max(due, 0)) errors["payment.amount"] = [$"must_equal:{Math.Max(due, 0)}"];

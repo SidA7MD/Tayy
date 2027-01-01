@@ -50,6 +50,7 @@ public sealed class ApiFixture : IAsyncLifetime
             host.UseEnvironment("Testing");
             host.UseSetting("ConnectionStrings:Main", ConnectionString);
             host.UseSetting("Verify:Mode", "fixed");
+            host.UseSetting("Bankily:Mode", "fake");
             host.ConfigureServices(services => services.AddSingleton<IStartupFilter, TestAddress>());
         });
     }

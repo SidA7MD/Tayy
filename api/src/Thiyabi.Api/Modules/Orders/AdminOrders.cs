@@ -5,6 +5,7 @@ using Thiyabi.Api.Infrastructure.Auth;
 using Thiyabi.Api.Infrastructure.Database;
 using Thiyabi.Api.Modules.Catalog;
 using Thiyabi.Api.Modules.Customers;
+using Thiyabi.Api.Modules.Finance;
 using Thiyabi.Api.Modules.Partners;
 using Thiyabi.Api.Modules.Rounds;
 using Thiyabi.Api.Modules.Slots;
@@ -98,7 +99,7 @@ public static class AdminOrders
             .Include(o => o.Slot)
             .Include(o => o.Zone)
             .Include(o => o.OrderBags)
-            .Include(o => o.Payments)
+            .Include(o => o.Payments).ThenInclude(p => p.BankilyAttempts)
             .Include(o => o.Issues)
             .Include(o => o.Stops).ThenInclude(s => s.Driver).ThenInclude(d => d.User)
             .SingleOrDefaultAsync(o => o.Id == orderId, cancellationToken);
@@ -124,7 +125,7 @@ public static class AdminOrders
             [.. order.OrderBags.Select(b => b.Letter.ToString()).Order(StringComparer.Ordinal)],
             driver, laundry, price, laundryCost, price?.Total - laundryCost, order.PaymentStatus,
             [.. order.Payments.OrderBy(p => p.CreatedAt).Select(p => new Payment(
-                p.Id, p.Method, p.Amount, p.Status, p.ProviderReference, FailureCode: null, p.CreatedAt))],
+                p.Id, p.Method, p.Amount, p.Status, p.ProviderReference, p.BankilyAttempts.FirstOrDefault(a => a.Status == "failed")?.ErrorCode, p.CreatedAt))],
             [.. order.Issues.OrderBy(i => i.CreatedAt).Select(i => new Issue(
                 i.Id, i.Number, order.Code!, i.Type, i.Status, i.Resolution, i.RefundAmount, i.CreatedAt))],
             CodeFor(order, user), ActionsOf(order, user), version);
@@ -166,5 +167,9 @@ public static class AdminOrders
                 ? ["cancel"] : Array.Empty<string>(),
             .. CorrectionEndpoints.Allowed(order.Status) && user.HasClaim("permission", Permissions.OrdersCorrect)
                 ? ["correct"] : Array.Empty<string>(),
+            .. PaymentEndpoints.MayAdjust(order) && user.HasClaim("permission", Permissions.OrdersAdjustPrice)
+                ? ["adjust_price"] : Array.Empty<string>(),
+            .. order.Payments.Any(p => p.Status == "confirmed") && user.HasClaim("permission", Permissions.FinanceConfirm)
+                ? ["refund"] : Array.Empty<string>(),
         ];
 }

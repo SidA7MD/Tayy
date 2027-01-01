@@ -28,7 +28,7 @@ There are two ways to be paid with Bankily. Start with the first: it needs a mer
 1. **At the door, from the first order.** The customer transfers to your [merchant code or QR](https://www.techafricanews.com/?p=2423), and the driver types the reference in the app. You compare it with your Bankily statement in “payments to check”.
 2. **Inside the app, from phase 5.** The customer types a passcode made in the Bankily app, and B-PAY confirms the payment.
 
-What this documentation says about B-PAY comes from [another developer’s public project](https://github.com/abdelalaoui/omraty-backend/pull/83), not from BPM. It is good enough to plan with and not good enough to go live with.
+What this documentation says about B-PAY comes from [another developer’s public project](https://github.com/abdelalaoui/omraty-backend/pull/83), not from BPM. It is good enough to plan with and not good enough to go live with. The code of `Infrastructure/Bankily` follows it: compare every name in `BpayBankily` with the specification of BPM before the first real payment.
 
 ### What to ask BPM
 

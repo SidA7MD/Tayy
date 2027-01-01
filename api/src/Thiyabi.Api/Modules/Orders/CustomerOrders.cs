@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Thiyabi.Api.Infrastructure.Database;
 using Thiyabi.Api.Modules.Catalog;
 using Thiyabi.Api.Modules.Customers;
+using Thiyabi.Api.Modules.Finance;
 using Thiyabi.Api.Modules.Public;
+using Thiyabi.Api.Modules.Settings;
 using Thiyabi.Api.Modules.Slots;
 using Thiyabi.Domain;
 using Row = Thiyabi.Api.Infrastructure.Database.Entities.Order;
@@ -48,7 +50,7 @@ public static class CustomerOrders
             TimelineOf(order),
             order.Status is OrderStatus.Placed or OrderStatus.Dispatched or OrderStatus.PickupEnRoute ? order.PickupCode : null,
             order.PaymentMethod, order.PaymentStatus,
-            ActionsOf(order),
+            ActionsOf(order, await SettingValues.LoadAsync(db, cancellationToken), now),
             order.PlacedAt, order.DeliveredAt);
     }
 
@@ -80,11 +82,12 @@ public static class CustomerOrders
             o.Total ?? o.EstimatedTotal, o.PlacedAt, o.ReturnDueAt));
 
     /// <summary>The buttons of the app. Each one arrives with the operation behind it.</summary>
-    private static List<string> ActionsOf(Row order)
+    private static List<string> ActionsOf(Row order, SettingValues settings, DateTimeOffset now)
     {
         var actions = new List<string>();
         if (OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Customer, order.OnHold)) actions.Add("cancel");
         if (OrderFlow.AllowsChange(order.Status, ActorKind.Customer, order.OnHold)) actions.AddRange(["change_slot", "change_address"]);
+        if (BankilyPayments.MayPay(order, settings, now)) actions.Add("pay_bankily");
         return actions;
     }
 

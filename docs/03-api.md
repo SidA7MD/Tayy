@@ -158,7 +158,7 @@ Margin = revenue − laundry cost − claims − cash shortage.
 
 ## Endpoints
 
-127 operations in 17 groups. Each one carries the phase that builds it, so “build all operations with `x-phase: 3`” is a complete instruction for Claude Code.
+134 operations in 17 groups. Each one carries the phase that builds it, so “build all operations with `x-phase: 3`” is a complete instruction for Claude Code.
 
 | Group | Operations | Phases | What it covers |
 | --- | --- | --- | --- |
@@ -166,8 +166,8 @@ Margin = revenue − laundry cost − claims − cash shortage.
 | Sign-in | 13 | 1, 3, 6, 7 | Codes, PIN, admin, tokens, devices |
 | Customer account | 10 | 1, 2, 6, 7 | Home, profile, addresses, notifications |
 | Customer orders | 13 | 2, 5, 6, 7 | Windows, estimate, booking, tracking, Bankily, problems |
-| Driver | 15 | 3, 5, 6 | Duty, round, the seven stop actions, positions, cash |
-| Laundry | 10 | 4, 5 | Jobs, receive, count, ready, earnings |
+| Driver | 17 | 3, 5, 6 | Duty, round, the seven stop actions, positions, cash |
+| Laundry | 12 | 4, 5 | Jobs, receive, count, ready, earnings, history |
 | Files | 1 | 3 | Upload link for a photo |
 | Admin: dashboard | 2 | 6 | Today’s numbers, live events |
 | Admin: orders | 12 | 2, 3, 5 | List, phone order, windows, dispatch, corrections, history |
@@ -212,6 +212,8 @@ The contract comes first. To change an operation, edit `docs/openapi.yaml`, then
 
 This follows what a public Mauritanian project learned [while connecting to B-PAY](https://github.com/abdelalaoui/omraty-backend/pull/83). Check each point against the specification BPM gives you.
 
+The price must be final: ready, or counted more than 15 minutes ago, when the laundry can no longer correct it. After five refusals in an hour, the order waits.
+
 1. The customer creates a passcode in the Bankily app, then types it in Thiyabi with their Bankily number.
 2. The API saves the attempt with its own operation id **before** calling Bankily. The passcode is never saved or logged.
 3. It calls `/payment` and waits up to 45 seconds. That project saw [answers take about 20](https://github.com/abdelalaoui/omraty-backend/pull/84).
@@ -224,13 +226,13 @@ This follows what a public Mauritanian project learned [while connecting to B-PA
 1. The stop shows the amount due, or 0 when the customer already paid.
 2. The driver confirms the same amount, in cash or by transfer with its reference. A different amount is refused.
 3. In one transaction the stop is done, the order is delivered, and the ledger gets its entries.
-4. In the evening the driver declares the cash. You count it and confirm. A gap is recorded against the driver, and the next day starts at zero.
+4. In the evening the driver declares the cash. What he takes after it belongs to the next handover. You count it and confirm. A gap is recorded against the driver.
 
 ### Thursday payout
 
 1. “Prepare” gathers, for each laundry, the orders its drivers collected up to Wednesday midnight and that no payout covers yet.
 2. You send the money with Bankily and type the reference.
-3. The laundry sees the payout. Pressing “Prepare” twice changes nothing, because an order can belong to one payout only.
+3. The laundry sees the payout as soon as it is prepared. From then on, the count and the laundry of its orders cannot be corrected any more. Pressing “Prepare” twice changes nothing, because an order can belong to one payout only.
 
 ## Errors, retries and conflicts
 
@@ -393,6 +395,7 @@ The API reads its settings from the environment. `.env.example` lists the names.
 | `ConnectionStrings__Main` | PostgreSQL address |
 | `Jwt__PrivateKey` | Signs tokens. Rotate once a year |
 | `Verify__ApiKey` | ChinqIT |
+| `Bankily__Mode` | `off` until BPM gives the access, then `bpay`. `fake` on your computer: passcode 0000 is refused, 9999 stays unclear for a minute, 5555 finds Bankily down, any other pays |
 | `Bankily__BaseUrl`, `Bankily__Username`, `Bankily__Password` | B-PAY |
 | `Firebase__CredentialsPath` | Push messages |
 | `Storage__Endpoint`, `Storage__Bucket`, `Storage__Region`, `Storage__Key`, `Storage__Secret` | Photos and backups. Empty on your computer: photos go to a temporary folder |

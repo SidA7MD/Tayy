@@ -96,7 +96,7 @@ public sealed class AdminOrderTests(ApiFixture fixture) : IClassFixture<ApiFixtu
         Assert.Equal(["A", "B"], order.GetProperty("bagLetters").EnumerateArray().Select(l => l.GetString()));
         Assert.NotEqual(0, order.GetProperty("laundry").GetProperty("load").GetInt32());
         Assert.NotEmpty(order.GetProperty("version").GetString()!);
-        Assert.Equal(["correct"], order.GetProperty("actions").EnumerateArray().Select(a => a.GetString()));
+        Assert.Equal(["correct", "adjust_price"], order.GetProperty("actions").EnumerateArray().Select(a => a.GetString()));
     }
 
     [Fact]

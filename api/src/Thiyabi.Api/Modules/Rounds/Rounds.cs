@@ -69,7 +69,7 @@ public static class Rounds
                 s.Code!, s.Sealed == 0 ? s.DeclaredBags : s.Sealed)).ToList();
         return new Round(
             day, stops.Count(s => Waiting.Contains(s.Status)), stops.Count(s => s.Status is "done" or "handed_over"),
-            await DriverCash.OfAsync(db, driverId, cancellationToken), stops, VersionOf(stops.Select(s => s.Id)));
+            await DriverCash.ToHandOverAsync(db, driverId, cancellationToken), stops, VersionOf(stops.Select(s => s.Id)));
     }
 
     /// <summary>A number that changes when the stops or their order change, so two people who reorder do not undo each other.</summary>
@@ -116,7 +116,7 @@ public static class Rounds
         var waiting = await StopsOf(db, stop.DriverId, today, today).AsNoTracking()
             .Where(s => Waiting.Contains(s.Status)).Select(s => s.Id).ToListAsync(cancellationToken);
         return new StopResult(
-            await StopAsync(db, stop.Id, language, cancellationToken), await DriverCash.OfAsync(db, stop.DriverId, cancellationToken),
+            await StopAsync(db, stop.Id, language, cancellationToken), await DriverCash.ToHandOverAsync(db, stop.DriverId, cancellationToken),
             waiting.Count, waiting.Where(id => id != stop.Id).Select(id => (Guid?)id).FirstOrDefault());
     }
 

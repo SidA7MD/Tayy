@@ -83,7 +83,7 @@ Each feature has three layers, and calls go one way only.
 | State | `flutter_riverpod` | One way to do it, in the three apps |
 | Navigation | `go_router` | Links from push messages open the right screen |
 | Network | `dio` | Adds the token, renews it once, adds the idempotency key |
-| API client | `dart-dio`, from openapi-generator | `scripts/generate-dart-client.sh` writes the 127 operations from the contract. Version 7.29.0 was run on it. A state added later does not crash an old app |
+| API client | `dart-dio`, from openapi-generator | `scripts/generate-dart-client.sh` writes the 134 operations from the contract. Version 7.29.0 was run on it. A state added later does not crash an old app |
 | Kept on the phone | `flutter_secure_storage` | Driver’s round and queue, encrypted: they hold addresses and phone numbers. `drift` the day it is too big for that |
 | Secrets | `flutter_secure_storage` | Tokens |
 | Map | `google_maps_flutter` | Free on phones, see Maps below |
@@ -127,7 +127,7 @@ The four booking steps share one draft, saved on the phone. Closing the app in s
 
 ## Driver app
 
-It opens in Arabic on every phone, and the language button is on every main screen. The driver sees **missions**, not stops: take the bags on one side, bring them to the other. One card holds both, joined by a line, with the address of the one to do now, and the counters count missions. The small light at the top is green while he is on duty; off duty, nothing starts and the main button turns it on. Two tabs: the round and the profile.
+It opens in Arabic on every phone, and the language button is on every main screen. The driver sees **missions**, not stops: take the bags on one side, bring them to the other. One card holds both, joined by a line, with the address of the one to do now, and the counters count missions. The small light at the top is green while he is on duty; off duty, nothing starts and the main button turns it on. Three tabs: the round, the cash and the profile, which opens the days he has worked.
 
 It is used standing up, in the sun, with one hand. The main button names the place to go, amounts and codes are large, and no action needs typing except the code.
 
@@ -140,7 +140,8 @@ It is used standing up, in the sun, with one hand. The main button names the pla
 | 5 | التسليم للمغسلة | `completeDropoff` | Tick each bag. The driver leaves at once; the laundry confirms on its side |
 | 6 | الأخذ من المغسلة | `completeCollect` | Several ready orders of one laundry appear together, each with its own code |
 | 7 | التوصيل والدفع | `completeDelivery` | Shows مدفوع and no choice when the customer paid in the app. Bankily at the door asks for the reference |
-| 8 | النقد معي | `getCash`, `declareHandover` | The total is the sum of the lines. After “تسليم النقد”, new cash starts a new list |
+| 8 | النقد معي | `getCash`, `declareHandover` | The total is the sum of the lines. He counts first and types what he counted, so a gap is seen before the office sees it. After “تسليم النقد”, new cash starts a new list, even before the office has counted |
+| 9 | أيامي السابقة | `getDriverHistory`, `listMyHandovers` | Month by month: missions and cash, without the customers. Past handovers show what the office counted |
 
 ### When a stop goes wrong
 
@@ -152,14 +153,15 @@ It is used standing up, in the sun, with one hand. The main button names the pla
 
 ## Laundry app
 
-Two tabs and three actions. The person using it is washing, not reading. Until phase 5 brings مستحقاتي, the second tab is the laundry itself: its load, pausing new orders, the language and sign out.
+Three tabs and three actions. The person using it is washing, not reading. The jobs, then مستحقاتي, then the laundry itself: its load, pausing new orders, the language and sign out.
 
 | # | Screen | Uses | How it behaves |
 | --- | --- | --- | --- |
 | 1 | تسجيل الدخول | `pinLogin`, `changePin` | One sign-in per person, so the history says who counted |
 | 2 | أعمال من ثيابي | `listJobs`, `receiveJob`, `readyJob` | Earliest deadline first. The button follows the state: استلمت الأكياس, then عدّ القطع, then الغسيل جاهز. A ready card shows the collection code in large digits |
 | 3 | عدّ القطع | `countJob`, `laundryIssue` | A tap on the number opens a keypad for big loads. The total is the laundry’s amount, 600 for TY-2481, never the customer’s 638 |
-| 4 | مستحقاتي | `getEarnings`, `listPayouts` | Adds up the days since the last payout. A tap on a payout lists its orders |
+| 4 | مستحقاتي | `getEarnings`, `listPayouts` | The money that waits, day by day, and the date of the next payout. Then the payouts, paid or being prepared. A tap on a payout lists its orders (`listPayoutOrders`) |
+| 5 | الأعمال المنتهية | `listLaundryHistory`, `getJob` | Every finished job, month by month with its total, or by order number. Each one says whether it was paid |
 
 - **مشكلة؟ اتصل بالإدارة** opens two choices: report with a photo, or call. A stain reported before washing protects the laundry and you.
 - The washing choices appear as large chips above the count, as in your design. They come from step 1 of the booking.
