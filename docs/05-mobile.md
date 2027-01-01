@@ -84,14 +84,14 @@ Each feature has three layers, and calls go one way only.
 | Navigation | `go_router` | Links from push messages open the right screen |
 | Network | `dio` | Adds the token, renews it once, adds the idempotency key |
 | API client | `dart-dio`, from openapi-generator | `scripts/generate-dart-client.sh` writes the 126 operations from the contract. Version 7.29.0 was run on it. A state added later does not crash an old app |
-| Local database | `drift` | Driver’s round and queue, customer’s last orders |
-| Secrets | `flutter_secure_storage` | Tokens only |
+| Kept on the phone | `flutter_secure_storage` | Driver’s round and queue, encrypted: they hold addresses and phone numbers. `drift` the day it is too big for that |
+| Secrets | `flutter_secure_storage` | Tokens |
 | Map | `google_maps_flutter` | Free on phones, see Maps below |
 | Position | `geolocator` | Driver while on duty, customer when placing the pin |
 | Push | `firebase_messaging` | Android and iPhone |
 | Languages | `flutter_localizations`, `intl` | Texts in ARB files |
 | Code by itself | `smart_auth` | Reads the sign-in SMS on Android without asking for a permission |
-| Photos | `image_picker`, `flutter_image_compress` | Reduced to 1600 px before sending |
+| Photos | `image_picker` | Takes the photo and reduces it to 1600 px |
 | Crashes | `sentry_flutter` | Same tool as the API and the web |
 
 Add each one with `flutter pub add` when its phase starts, so you get the version of that day. The lock file then keeps it still.
@@ -175,7 +175,7 @@ Only the driver app writes offline. The customer and laundry apps show the last 
 - **A wrong code** typed offline is accepted later and flagged, as [03-api.md](03-api.md) explains. The bags already left with the driver.
 - **Refused** means the world changed, for example you cancelled the order meanwhile. The driver sees one sentence and one button: “Call dispatch”.
 - **The counter** “3 actions not sent” stays at the top until it is empty. Signing out is refused while it is not.
-- **Closing the app** loses nothing: the queue is in the phone’s database.
+- **Closing the app** loses nothing: each action is written on the phone before it counts.
 
 ## Maps and location
 
