@@ -20,6 +20,7 @@ import { useRefusal } from '@/lib/refusal';
 import { Button, Field, RefusalText, Select } from '@/ui/controls';
 import { PageHeader } from '@/ui/page-header';
 import { Loaded, Sheet } from '@/ui/states';
+import { SignIns } from './sign-ins';
 
 const form = z.object({
   nameFr: z.string().trim().min(1).max(60),
@@ -39,7 +40,18 @@ export default function LaundryPage() {
   const { laundryId } = useParams();
   const laundry = useGetAdminLaundry(laundryId ?? '', { query: { enabled: !!laundryId } });
   if (!laundryId) return <LaundryForm />;
-  return <Loaded query={laundry}>{(data) => <LaundryForm key={data.id} laundry={data} />}</Loaded>;
+  return (
+    <Loaded query={laundry}>
+      {(data) => (
+        <>
+          <LaundryForm key={data.id} laundry={data} />
+          <div className="max-w-3xl">
+            <SignIns laundry={data} />
+          </div>
+        </>
+      )}
+    </Loaded>
+  );
 }
 
 function LaundryForm({ laundry }: { laundry?: AdminLaundry }) {

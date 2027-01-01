@@ -2,11 +2,12 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useListLaundries } from '@/api/generated/admin-laundries/admin-laundries';
 import type { AdminLaundry } from '@/api/generated/tayyAPI.schemas';
-import { formatMoney, formatNumber, formatPhone, type Locale } from '@/lib/format';
+import { formatMoney, formatPhone, type Locale } from '@/lib/format';
 import { Badge, type Tone } from '@/ui/badge';
 import { Button } from '@/ui/controls';
 import { PageHeader } from '@/ui/page-header';
 import { Loaded, Sheet, Table } from '@/ui/states';
+import { Load } from './load';
 
 /** Working, or why it gets no orders: paused by us, no longer a partner, or it switched itself off. */
 function stateOf(laundry: AdminLaundry): { key: string; tone: Tone } {
@@ -20,7 +21,7 @@ export default function LaundriesPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const locale = i18n.language as Locale;
-  const laundries = useListLaundries();
+  const laundries = useListLaundries({ query: { refetchInterval: 60_000 } });
   return (
     <section>
       <PageHeader title={t('sections.laundries')} subtitle={t('laundries.subtitle')}>
@@ -33,9 +34,7 @@ export default function LaundriesPage() {
               <p className="py-8 text-center text-muted">{t('laundries.empty')}</p>
             ) : (
               <Table
-                columns={['name', 'phone', 'capacity', 'owed', 'status'].map((c) =>
-                  t(`laundries.columns.${c}`),
-                )}
+                columns={['name', 'phone', 'load', 'owed', 'status'].map((c) => t(`laundries.columns.${c}`))}
               >
                 {rows.map((laundry) => {
                   const state = stateOf(laundry);
@@ -47,7 +46,9 @@ export default function LaundriesPage() {
                         </Link>
                       </td>
                       <td className="py-3 pe-3">{formatPhone(laundry.phone)}</td>
-                      <td className="py-3 pe-3">{formatNumber(laundry.dailyCapacity)}</td>
+                      <td className="py-3 pe-3">
+                        <Load load={laundry.load} capacity={laundry.dailyCapacity} />
+                      </td>
                       <td className="py-3 pe-3">{formatMoney(laundry.owed, locale)}</td>
                       <td className="py-3">
                         <Badge tone={state.tone}>{t(`laundries.states.${state.key}`)}</Badge>

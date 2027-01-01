@@ -7,6 +7,7 @@ import { ApiError } from '@/api/http';
 import { can, useSession } from '@/lib/session';
 import { Problem } from '@/ui/controls';
 import { PageHeader } from '@/ui/page-header';
+import { LateAlert } from './late-alert';
 import { type Section, sectionOf, sections } from './sections';
 
 /** Every page behind sign-in. Without a session, sign-in first, then back to the page asked for. */
@@ -83,6 +84,7 @@ function Layout() {
         </div>
       </nav>
       <main className="min-w-0 flex-1 p-6">
+        {can(session, 'orders.read') ? <LateAlert /> : null}
         <Suspense fallback={<div aria-busy="true" />}>
           <Outlet />
         </Suspense>

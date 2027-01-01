@@ -19,12 +19,15 @@ const laundry = {
   addressLine: 'Avenue principale',
   location: { lat: 18.128, lng: -15.952 },
   dailyCapacity: 150,
+  load: 130,
   acceptingJobs: true,
   contractSignedOn: '2026-12-15',
   payoutPhone: '+22245000401',
   status: 'active',
   owed: 22560,
 };
+const khadija = { id: 'p1', fullName: 'Khadija', phone: '+22246000001', mustChangePin: false };
+let late: { id: string }[] = [];
 const garment = (code: string, fr: string, ar: string, customerPrice: number, laundryPrice: number) => ({
   id: `c-${code}`,
   code,
@@ -99,6 +102,8 @@ const api = setupServer(
     HttpResponse.json([laundry, { ...laundry, id: 'l2', status: 'paused' }]),
   ),
   mock.get('*/v1/admin/laundries/l1', () => HttpResponse.json(laundry)),
+  mock.get('*/v1/admin/laundries/l1/users', () => HttpResponse.json([khadija])),
+  mock.get('*/v1/admin/orders', () => HttpResponse.json({ items: late, nextCursor: null })),
   mock.get('*/v1/admin/zones', () =>
     HttpResponse.json([{ id: 'z1', code: 'ksar', name: { ar: 'لكصر', fr: 'Ksar' }, isOpen: false }]),
   ),
@@ -148,6 +153,51 @@ test('laundries show their capacity, what is owed, and why one gets nothing', as
   expect(table.getAllByText('22 560 MRU')).toHaveLength(2);
   expect(table.getByText('Reçoit des commandes')).toBeTruthy();
   expect(table.getByText('En pause')).toBeTruthy();
+});
+
+test('a person of the laundry gets a PIN, and a forgotten one is replaced', async () => {
+  saves('post', '/laundries/l1/users', () =>
+    HttpResponse.json({ userId: 'p2', temporaryPin: '482913' }, { status: 201 }),
+  );
+  api.use(
+    mock.post('*/v1/admin/users/p1/reset-pin', () =>
+      HttpResponse.json({ userId: 'p1', temporaryPin: '730518' }),
+    ),
+  );
+  open('/laundries/l1');
+  expect(await screen.findByText('Khadija')).toBeTruthy();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Nouvelle connexion' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  fireEvent.change(dialog.getByLabelText('Nom'), { target: { value: 'Oumar' } });
+  fireEvent.change(dialog.getByLabelText('Téléphone'), { target: { value: '46 00 00 02' } });
+  fireEvent.click(dialog.getByRole('button', { name: 'Créer et voir le code PIN' }));
+  expect(await screen.findByText('482913')).toBeTruthy();
+  expect(writes[0]?.body).toEqual({ fullName: 'Oumar', phone: '+22246000002' });
+  fireEvent.click(screen.getByRole('button', { name: 'Je l’ai donné' }));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Nouveau code PIN' }));
+  expect(screen.getByText(/L’ancien code ne marchera plus/)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Donner un nouveau code PIN' }));
+  expect(await screen.findByText('730518')).toBeTruthy();
+});
+
+test('without a contract there is no sign-in yet', async () => {
+  api.use(
+    mock.get('*/v1/admin/laundries/l1', () => HttpResponse.json({ ...laundry, contractSignedOn: null })),
+    mock.get('*/v1/admin/laundries/l1/users', () => HttpResponse.json([])),
+  );
+  open('/laundries/l1');
+  expect(await screen.findByText(/Écrivez d’abord la date du contrat/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Nouvelle connexion' })).toBeNull();
+});
+
+test('late orders are told on every page', async () => {
+  late = [{ id: 'o1' }, { id: 'o2' }];
+  open('/laundries');
+  const alert = await screen.findByText('2 commandes en retard : voir');
+  expect(alert.getAttribute('href')).toBe('/orders?status=late');
+  late = [];
 });
 
 test('a laundry is changed as a whole, and the list opens again', async () => {
