@@ -23,6 +23,9 @@ public static class Auth
     /// <summary>The policy of changePin: a driver or a laundry, even with a PIN that must be changed.</summary>
     public const string Staff = "staff";
 
+    /// <summary>Any of the three phone apps.</summary>
+    public const string Phones = "phones";
+
     private const string MustChangePin = "must_change_pin";
 
     public sealed class JwtOptions
@@ -90,7 +93,8 @@ public static class Auth
             .AddPolicy(Apps.Customer, policy => policy.RequireClaim("app", Apps.Customer))
             .AddPolicy(Apps.Driver, policy => policy.RequireClaim("app", Apps.Driver).RequireAssertion(HasOwnPin))
             .AddPolicy(Apps.Laundry, policy => policy.RequireClaim("app", Apps.Laundry).RequireAssertion(HasOwnPin))
-            .AddPolicy(Staff, policy => policy.RequireClaim("app", Apps.Driver, Apps.Laundry));
+            .AddPolicy(Staff, policy => policy.RequireClaim("app", Apps.Driver, Apps.Laundry))
+            .AddPolicy(Phones, policy => policy.RequireClaim("app", Apps.Customer, Apps.Driver, Apps.Laundry).RequireAssertion(HasOwnPin));
         return services;
     }
 
