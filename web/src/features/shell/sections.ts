@@ -15,6 +15,12 @@ export const sections = [
 ] as const;
 
 /** Pages that belong to a section under another address. */
-export const sectionOf: Record<string, string> = { zones: 'drivers', rounds: 'drivers' };
+export const sectionOf: Record<string, string> = {
+  zones: 'drivers',
+  rounds: 'drivers',
+  handovers: 'finance',
+  payouts: 'finance',
+  payments: 'finance',
+};
 
 export type Section = (typeof sections)[number];

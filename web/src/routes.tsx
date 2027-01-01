@@ -16,6 +16,10 @@ const WindowsPage = lazy(() => import('@/features/app-control/windows-page'));
 const HolidaysPage = lazy(() => import('@/features/app-control/holidays-page'));
 const DriversPage = lazy(() => import('@/features/drivers/drivers-page'));
 const RoundPage = lazy(() => import('@/features/drivers/round-page'));
+const FinancePage = lazy(() => import('@/features/finance/finance-page'));
+const HandoversPage = lazy(() => import('@/features/finance/handovers-page'));
+const PayoutsPage = lazy(() => import('@/features/finance/payouts-page'));
+const PaymentsPage = lazy(() => import('@/features/finance/payments-page'));
 const ZonesPage = lazy(() => import('@/features/zones/zones-page'));
 
 /** A page behind the permission of its section. */
@@ -41,6 +45,10 @@ const built: RouteObject[] = [
   page('/drivers', 'partners.manage', DriversPage),
   page('/rounds/:driverId/:day', 'orders.dispatch', RoundPage),
   page('/zones', 'partners.manage', ZonesPage),
+  page('/finance', 'finance.confirm', FinancePage),
+  page('/handovers', 'finance.confirm', HandoversPage),
+  page('/payouts', 'finance.confirm', PayoutsPage),
+  page('/payments', 'finance.confirm', PaymentsPage),
 ];
 
 export const routes: RouteObject[] = [

@@ -192,7 +192,12 @@ function SettingsForm({
           error={wrong('claimWindowHours')}
           {...register('claimWindowHours')}
         />
-        <Checkbox label={t('control.bankilyEnabled')} {...register('bankilyEnabled')} />
+        <div>
+          <Checkbox label={t('control.bankilyEnabled')} {...register('bankilyEnabled')} />
+          {formState.errors.bankilyEnabled ? (
+            <p className="mt-1 text-red-700 text-sm">{textOf(formState.errors.bankilyEnabled)}</p>
+          ) : null}
+        </div>
       </Group>
       <Group title={t('control.maintenanceTitle')}>
         <div className="sm:col-span-2">

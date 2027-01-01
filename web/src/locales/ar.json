@@ -71,7 +71,11 @@
     "capacity_below_reserved": "عدد الأماكن المحجوزة في موعد قادم أكبر من هذا.",
     "settings_conflict": "غيّر شخص الإعدادات للتو. أعد قراءتها قبل المحاولة.",
     "round_changed": "تغيّرت الجولة للتو. راجع الترتيب الجديد ثم أعد المحاولة.",
-    "wrong_sequence": "يُستلم الطلب قبل إيداعه، ويؤخذ من المغسلة قبل توصيله."
+    "wrong_sequence": "يُستلم الطلب قبل إيداعه، ويؤخذ من المغسلة قبل توصيله.",
+    "nothing_to_pay": "لا طلبات للدفع حتى هذا التاريخ.",
+    "refund_too_high": "هذا أكثر مما بقي للاسترداد.",
+    "already_paid": "هذا الطلب مدفوع. سجّل استردادًا.",
+    "not_final_price": "لم يُعدّ هذا الطلب بعد."
   },
   "orders": {
     "subtitle": "متابعة كل طلب وإرساله وتصحيحه",
@@ -206,7 +210,10 @@
         "laundry_changed": "اختيرت مغسلة أخرى",
         "handed_to_laundry": "سُلّمت الأكياس للمغسلة",
         "issue_opened": "بُلّغ عن مشكلة",
-        "count_corrected": "تم تصحيح العد"
+        "count_corrected": "تم تصحيح العد",
+        "price_adjusted": "تغيّر السعر",
+        "refunded": "سُجّل استرداد",
+        "payment_checked": "تم التحقق من الدفع"
       }
     },
     "new": {
@@ -272,6 +279,17 @@
         "behaviour": "السلوك",
         "other": "أخرى"
       }
+    },
+    "adjust": {
+      "button": "تغيير السعر",
+      "title": "تغيير سعر {{code}}",
+      "way": "يدفع الزبون",
+      "less": "أقل",
+      "more": "أكثر",
+      "amount": "الفرق (أوقية)",
+      "reason": "السبب",
+      "newTotal": "المجموع الجديد",
+      "submit": "تغيير السعر"
     }
   },
   "fields": {
@@ -290,7 +308,9 @@
     "after_from": "يجب أن يكون بعد البداية",
     "after_pickup": "يجب أن يكون بعد الاستلام",
     "before_return": "يجب أن يكون قبل الإرجاع",
-    "within_days": "{{value}} يوماً على الأكثر"
+    "within_days": "{{value}} يوماً على الأكثر",
+    "not_configured": "لم يُضبط بنكيلي على الخادم بعد",
+    "pending": "دفعة تنتظر الرد"
   },
   "laundries": {
     "subtitle": "من يغسل، وكم قطعة يومياً، وكم تدين لهم",
@@ -518,5 +538,122 @@
     "bags_few": "{{count}} أكياس",
     "bags_many": "{{count}} كيساً",
     "bags_other": "{{count}} كيس"
+  },
+  "finance": {
+    "tabs": {
+      "finance": "الملخص",
+      "handovers": "تسليم النقد",
+      "payouts": "دفعات المغاسل",
+      "payments": "مدفوعات للتحقق"
+    },
+    "summary": {
+      "subtitle": "ما دخل، وما كلّف، وما بقي",
+      "from": "من",
+      "to": "إلى",
+      "export": "تصدير (Excel)",
+      "orders_zero": "لا طلبات مسلّمة",
+      "orders_one": "طلب واحد مسلّم",
+      "orders_two": "طلبان مسلّمان",
+      "orders_few": "{{shown}} طلبات مسلّمة",
+      "orders_many": "{{shown}} طلبًا مسلّمًا",
+      "orders_other": "{{shown}} طلب مسلّم",
+      "revenue": "المبيعات",
+      "laundryCost": "المغاسل",
+      "refunds": "المبالغ المستردة",
+      "cashShortage": "نقص في الصندوق",
+      "margin": "هامشك",
+      "now": "أين المال الآن",
+      "cashWithDrivers": "لدى السائقين",
+      "cashAtOffice": "في المكتب",
+      "bankilyBalance": "في بنكيلي",
+      "owedToLaundries": "مستحق للمغاسل"
+    },
+    "handovers": {
+      "subtitle": "عُدّ نقد كل سائق ثم أكّد",
+      "empty": "لا سائق ينتظر.",
+      "counted": "تم عدّها",
+      "declared": "ما أعلنه السائق",
+      "youCounted": "عددتَ",
+      "confirm": "تأكيد",
+      "exact": "مطابق",
+      "missing": "ينقص {{amount}}",
+      "extra": "زيادة {{amount}}",
+      "gapHint": "سيُسجَّل الفرق باسم السائق.",
+      "columns": {
+        "driver": "السائق",
+        "day": "اليوم",
+        "expected": "المتوقع",
+        "counted": "المعدود",
+        "gap": "الفرق"
+      }
+    },
+    "payouts": {
+      "subtitle": "كل خميس: جهّز، أرسل عبر بنكيلي، ثم ألصق المرجع",
+      "prepare": "تجهيز الدفعات",
+      "hint": "تُحسب الطلبات التي خرجت من المغاسل حتى منتصف ليل {{day}}.",
+      "empty": "لا دفعات حتى الآن.",
+      "pay": "تسجيل الدفع",
+      "payTitle": "الدفع إلى {{name}}",
+      "send": "المبلغ",
+      "to": "إلى رقم بنكيلي",
+      "noPhone": "لا رقم بنكيلي لهذه المغسلة. أضفه في صفحتها.",
+      "paid": "تم الإرسال",
+      "states": {
+        "prepared": "للدفع",
+        "paid": "مدفوع"
+      },
+      "columns": {
+        "laundry": "المغسلة",
+        "until": "حتى",
+        "orders": "الطلبات",
+        "amount": "المبلغ",
+        "status": "الحالة",
+        "reference": "مرجع بنكيلي"
+      }
+    },
+    "payments": {
+      "subtitle": "قارن كل مرجع بكشف حساب بنكيلي",
+      "nothingToCheck": "لا شيء للتحقق.",
+      "empty": "لا مدفوعات هنا.",
+      "found": "موجود",
+      "notFound": "غير موجود",
+      "note": "ملاحظة (اختياري)",
+      "foundTitle": "هل وصل المال؟",
+      "foundHint": "{{amount}} للطلب {{code}}، المرجع {{reference}}. أكّد فقط إذا رأيته في كشف حساب بنكيلي.",
+      "foundConfirm": "نعم، أراه",
+      "notFoundTitle": "الدفع غير موجود؟",
+      "notFoundHint": "سيعود الطلب {{code}} غير مدفوع: {{amount}}. اتصل بالزبون.",
+      "notFoundConfirm": "نعم، غير موجود",
+      "states": {
+        "pending": "للتحقق",
+        "confirmed": "مؤكد",
+        "failed": "فشل",
+        "refunded": "مسترد"
+      },
+      "methods": {
+        "cash_door": "نقدًا",
+        "cash_in_app": "نقدًا",
+        "bankily_door": "بنكيلي عند الباب",
+        "bankily_in_app": "بنكيلي في التطبيق"
+      },
+      "columns": {
+        "order": "الطلب",
+        "customer": "الزبون",
+        "method": "الطريقة",
+        "amount": "المبلغ",
+        "reference": "المرجع",
+        "status": "الحالة",
+        "action": "إجراء"
+      }
+    },
+    "refund": {
+      "button": "استرداد",
+      "title": "استرداد مبلغ {{code}}",
+      "hint": "المدفوع: {{amount}}. أرسل المال أولًا عبر بنكيلي ثم سجّله هنا.",
+      "amount": "المبلغ المسترد (أوقية)",
+      "reference": "مرجع التحويل",
+      "reason": "السبب",
+      "submit": "تسجيل الاسترداد"
+    }
   }
 }

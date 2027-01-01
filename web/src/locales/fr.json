@@ -71,7 +71,11 @@
     "capacity_below_reserved": "Plus de places sont déjà réservées dans un créneau à venir.",
     "settings_conflict": "Quelqu’un vient de changer les réglages. Relisez-les avant de recommencer.",
     "round_changed": "La tournée vient de changer. Regardez le nouvel ordre, puis recommencez.",
-    "wrong_sequence": "Une commande se collecte avant d’être déposée, et se retire avant d’être livrée."
+    "wrong_sequence": "Une commande se collecte avant d’être déposée, et se retire avant d’être livrée.",
+    "nothing_to_pay": "Aucune commande à payer jusqu’à cette date.",
+    "refund_too_high": "C’est plus que ce qu’il reste à rembourser.",
+    "already_paid": "Cette commande est déjà payée. Enregistrez un remboursement.",
+    "not_final_price": "Cette commande n’est pas encore comptée."
   },
   "orders": {
     "subtitle": "Suivre, attribuer et corriger chaque commande",
@@ -198,7 +202,10 @@
         "laundry_changed": "Autre laverie choisie",
         "handed_to_laundry": "Sacs déposés à la laverie",
         "issue_opened": "Problème signalé",
-        "count_corrected": "Comptage corrigé"
+        "count_corrected": "Comptage corrigé",
+        "price_adjusted": "Prix changé",
+        "refunded": "Remboursement enregistré",
+        "payment_checked": "Paiement vérifié"
       }
     },
     "new": {
@@ -264,6 +271,17 @@
         "behaviour": "Comportement",
         "other": "Autre"
       }
+    },
+    "adjust": {
+      "button": "Changer le prix",
+      "title": "Changer le prix de {{code}}",
+      "way": "Le client paie",
+      "less": "Moins",
+      "more": "Plus",
+      "amount": "Différence (MRU)",
+      "reason": "Raison",
+      "newTotal": "Nouveau total",
+      "submit": "Changer le prix"
     }
   },
   "fields": {
@@ -282,7 +300,9 @@
     "after_from": "Doit venir après le début",
     "after_pickup": "Doit venir après la collecte",
     "before_return": "Doit venir avant le retour",
-    "within_days": "{{value}} jours au plus"
+    "within_days": "{{value}} jours au plus",
+    "not_configured": "Bankily n’est pas encore configuré sur le serveur",
+    "pending": "Un paiement attend sa réponse"
   },
   "laundries": {
     "subtitle": "Qui lave, combien par jour, et ce que vous leur devez",
@@ -498,5 +518,122 @@
     },
     "bags_one": "{{count}} sac",
     "bags_other": "{{count}} sacs"
+  },
+  "finance": {
+    "tabs": {
+      "finance": "Résumé",
+      "handovers": "Remises de caisse",
+      "payouts": "Versements aux laveries",
+      "payments": "Paiements à vérifier"
+    },
+    "summary": {
+      "subtitle": "Ce qui est entré, ce que cela a coûté, ce qu’il reste",
+      "from": "Du",
+      "to": "Au",
+      "export": "Exporter (Excel)",
+      "orders_zero": "Aucune commande livrée",
+      "orders_one": "{{shown}} commande livrée",
+      "orders_two": "{{shown}} commandes livrées",
+      "orders_few": "{{shown}} commandes livrées",
+      "orders_many": "{{shown}} commandes livrées",
+      "orders_other": "{{shown}} commandes livrées",
+      "revenue": "Ventes",
+      "laundryCost": "Laveries",
+      "refunds": "Remboursements",
+      "cashShortage": "Argent manquant en caisse",
+      "margin": "Votre marge",
+      "now": "Où est l’argent maintenant",
+      "cashWithDrivers": "Chez les livreurs",
+      "cashAtOffice": "Au bureau",
+      "bankilyBalance": "Sur Bankily",
+      "owedToLaundries": "Dû aux laveries"
+    },
+    "handovers": {
+      "subtitle": "Comptez l’argent de chaque livreur, puis confirmez",
+      "empty": "Aucun livreur n’attend.",
+      "counted": "Déjà comptées",
+      "declared": "Déclaré par le livreur",
+      "youCounted": "Vous avez compté",
+      "confirm": "Confirmer",
+      "exact": "Compte juste",
+      "missing": "Il manque {{amount}}",
+      "extra": "{{amount}} en trop",
+      "gapHint": "L’écart sera écrit avec le nom du livreur.",
+      "columns": {
+        "driver": "Livreur",
+        "day": "Jour",
+        "expected": "Attendu",
+        "counted": "Compté",
+        "gap": "Écart"
+      }
+    },
+    "payouts": {
+      "subtitle": "Chaque jeudi : préparez, envoyez avec Bankily, collez la référence",
+      "prepare": "Préparer les versements",
+      "hint": "Compte les commandes sorties des laveries jusqu’au {{day}} à minuit.",
+      "empty": "Aucun versement pour l’instant.",
+      "pay": "Marquer comme payé",
+      "payTitle": "Payer {{name}}",
+      "send": "À envoyer",
+      "to": "Au numéro Bankily",
+      "noPhone": "Cette laverie n’a pas de numéro Bankily. Ajoutez-le dans sa fiche.",
+      "paid": "C’est envoyé",
+      "states": {
+        "prepared": "À payer",
+        "paid": "Payé"
+      },
+      "columns": {
+        "laundry": "Laverie",
+        "until": "Jusqu’au",
+        "orders": "Commandes",
+        "amount": "Montant",
+        "status": "État",
+        "reference": "Référence Bankily"
+      }
+    },
+    "payments": {
+      "subtitle": "Comparez chaque référence avec votre relevé Bankily",
+      "nothingToCheck": "Rien à vérifier.",
+      "empty": "Aucun paiement ici.",
+      "found": "Trouvé",
+      "notFound": "Introuvable",
+      "note": "Note (facultatif)",
+      "foundTitle": "L’argent est arrivé ?",
+      "foundHint": "{{amount}} pour {{code}}, référence {{reference}}. Confirmez seulement si vous le voyez sur votre relevé Bankily.",
+      "foundConfirm": "Oui, je le vois",
+      "notFoundTitle": "Paiement introuvable ?",
+      "notFoundHint": "La commande {{code}} sera de nouveau à payer : {{amount}}. Appelez le client.",
+      "notFoundConfirm": "Oui, il est introuvable",
+      "states": {
+        "pending": "À vérifier",
+        "confirmed": "Confirmé",
+        "failed": "Échoué",
+        "refunded": "Remboursé"
+      },
+      "methods": {
+        "cash_door": "Espèces",
+        "cash_in_app": "Espèces",
+        "bankily_door": "Bankily à la porte",
+        "bankily_in_app": "Bankily dans l’application"
+      },
+      "columns": {
+        "order": "Commande",
+        "customer": "Client",
+        "method": "Moyen",
+        "amount": "Montant",
+        "reference": "Référence",
+        "status": "État",
+        "action": "Action"
+      }
+    },
+    "refund": {
+      "button": "Rembourser",
+      "title": "Rembourser {{code}}",
+      "hint": "Payé : {{amount}}. Envoyez d’abord l’argent avec Bankily, puis écrivez-le ici.",
+      "amount": "Montant remboursé (MRU)",
+      "reference": "Référence du transfert",
+      "reason": "Raison",
+      "submit": "Enregistrer le remboursement"
+    }
   }
 }

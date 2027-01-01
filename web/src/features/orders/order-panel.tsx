@@ -8,9 +8,11 @@ import {
   useGetAdminOrder,
 } from '@/api/generated/admin-orders/admin-orders';
 import type { AdminOrder } from '@/api/generated/thiyabiAPI.schemas';
+import { RefundDialog } from '@/features/finance/refund-dialog';
 import { formatDay, formatMoney, formatPhone, formatWindow, type Locale } from '@/lib/format';
 import { Badge } from '@/ui/badge';
 import { Button, Problem } from '@/ui/controls';
+import { AdjustDialog } from './adjust-dialog';
 import { CorrectDialog } from './correct-dialog';
 import { DispatchForm } from './dispatch-form';
 import { EditDialog } from './edit-dialog';
@@ -33,7 +35,7 @@ export function OrderPanel({
   const { t } = useTranslation();
   const queries = useQueryClient();
   const order = useGetAdminOrder(orderId ?? '', { query: { enabled: !!orderId, staleTime: 10_000 } });
-  const [dialog, setDialog] = useState<'edit' | 'correct'>();
+  const [dialog, setDialog] = useState<'edit' | 'correct' | 'adjust' | 'refund'>();
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -53,6 +55,7 @@ export function OrderPanel({
 
   const reload = () => void order.refetch();
   const badge = order.data && badgeOf(order.data);
+  const paid = order.data?.payments.find((payment) => payment.status === 'confirmed');
 
   return (
     <aside
@@ -94,6 +97,16 @@ export function OrderPanel({
                 {t('orders.panel.editOrCancel')}
               </Button>
             ) : null}
+            {order.data.actions.includes('adjust_price') ? (
+              <Button tone="quiet" className="w-full" onClick={() => setDialog('adjust')}>
+                {t('orders.adjust.button')}
+              </Button>
+            ) : null}
+            {order.data.actions.includes('refund') && paid ? (
+              <Button tone="quiet" className="w-full" onClick={() => setDialog('refund')}>
+                {t('finance.refund.button')}
+              </Button>
+            ) : null}
             {order.data.actions.includes('correct') ? (
               <Button tone="quiet" className="w-full" onClick={() => setDialog('correct')}>
                 {t('orders.panel.correct')}
@@ -106,6 +119,17 @@ export function OrderPanel({
               order={order.data}
               onChanged={changed}
               onStale={reload}
+              onClose={() => setDialog(undefined)}
+            />
+          ) : null}
+          {dialog === 'adjust' ? (
+            <AdjustDialog order={order.data} onChanged={changed} onClose={() => setDialog(undefined)} />
+          ) : null}
+          {dialog === 'refund' && paid ? (
+            <RefundDialog
+              paymentId={paid.id}
+              orderCode={order.data.code}
+              paid={paid.amount}
               onClose={() => setDialog(undefined)}
             />
           ) : null}
