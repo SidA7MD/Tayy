@@ -106,7 +106,6 @@ class _DropoffViewState extends ConsumerState<DropoffView> with Acting {
       bottom: [
         TayyButton.outline(
           label: t.laundryProblem,
-          large: true,
           onPressed: busy
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
@@ -114,7 +113,6 @@ class _DropoffViewState extends ConsumerState<DropoffView> with Acting {
         if (half || full.isEmpty) MissingText(t.missingDropoff),
         TayyButton(
           label: t.confirmDropoff,
-          large: true,
           onPressed: busy || half || full.isEmpty ? null : () => _confirm(full),
         ),
       ],
@@ -195,7 +193,6 @@ class _CollectViewState extends ConsumerState<CollectView> with Acting {
       bottom: [
         TayyButton.outline(
           label: t.wrongBag,
-          large: true,
           onPressed: busy
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
@@ -203,7 +200,6 @@ class _CollectViewState extends ConsumerState<CollectView> with Acting {
         if (half || ready.isEmpty) MissingText(t.missingCollect),
         TayyButton(
           label: t.confirmCollect,
-          large: true,
           onPressed: busy || half || ready.isEmpty
               ? null
               : () => _confirm(ready),

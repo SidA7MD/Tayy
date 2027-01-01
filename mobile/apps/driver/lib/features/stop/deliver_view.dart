@@ -54,7 +54,6 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
       bottom: [
         TayyButton.outline(
           label: t.customerProblem,
-          large: true,
           onPressed: busy
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
@@ -67,7 +66,6 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
           ),
         TayyButton(
           label: t.confirmDelivery,
-          large: true,
           onPressed: due == null || busy || !ready ? null : () => _confirm(due),
         ),
       ],
@@ -87,7 +85,7 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       due == null ? '—' : formatMoney(due, localeOf(t)),
-                      style: tayyText(40, FontWeight.w700),
+                      style: tayyText(32, FontWeight.w700),
                     ),
                   ),
                 const SizedBox(height: 4),
@@ -103,22 +101,10 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
           ),
           const SizedBox(height: 14),
           if (due != 0) ...[
-            Row(
-              children: [
-                for (final (i, (method, label)) in [
-                  ('cash', t.cash),
-                  ('bankily', t.bankily),
-                ].indexed) ...[
-                  if (i > 0) const SizedBox(width: 10),
-                  Expanded(
-                    child: TayyToggle(
-                      label: label,
-                      on: _method == method,
-                      onChanged: (_) => setState(() => _method = method),
-                    ),
-                  ),
-                ],
-              ],
+            TayySegments(
+              value: _method,
+              options: [('cash', t.cash), ('bankily', t.bankily)],
+              onChanged: (method) => setState(() => _method = method),
             ),
             const SizedBox(height: 14),
           ],

@@ -26,8 +26,8 @@
   "errorTitle": "حدث خطأ",
   "errorBody": "أعد المحاولة بعد قليل.",
   "round": "الجولة",
-  "remaining": "مهام متبقية",
-  "done": "مهام منجزة",
+  "remaining": "متبقية",
+  "done": "منجزة",
   "cashHeld": "النقد معك",
   "onDuty": "في الخدمة",
   "offDuty": "خارج الخدمة",
@@ -307,9 +307,24 @@
       }
     }
   },
-  "startMission": "ابدأ المهمة",
   "continueMission": "تابع المهمة",
   "goOnDuty": "ابدأ الخدمة",
-  "lightOff": "الضوء مطفأ",
-  "lightOffBody": "اضغط «ابدأ الخدمة»: يضيء الضوء الأخضر وتبدأ مهامك."
+  "lightOff": "أنت خارج الخدمة",
+  "lightOffBody": "اضغط «ابدأ الخدمة»: يضيء الضوء الأخضر وتبدأ مهامك.",
+  "goToCustomer": "اذهب إلى {name}",
+  "@goToCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goToLaundry": "اذهب إلى {name}",
+  "@goToLaundry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

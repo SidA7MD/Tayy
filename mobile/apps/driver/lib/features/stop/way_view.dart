@@ -35,7 +35,6 @@ class _WayViewState extends ConsumerState<WayView> with Acting {
       bottom: [
         TayyButton(
           label: started ? t.arrived : t.setOff,
-          large: true,
           onPressed: busy || blocked || (!started && !widget.day.onDuty)
               ? null
               : () => act(stop, started ? 'arrive' : 'start'),
@@ -48,14 +47,11 @@ class _WayViewState extends ConsumerState<WayView> with Acting {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  stop.atLaundry ? laundryOf(t, stop.title) : stop.title,
-                  style: TayyText.second,
-                ),
-                Text(stop.line ?? '', style: tayyText(18, FontWeight.w600)),
+                Text(placeOf(t, stop), style: TayyText.second),
+                Text(stop.line ?? '', style: tayyText(16, FontWeight.w600)),
                 if (stop.note case final note?) ...[
                   const SizedBox(height: 8),
-                  Text(note, style: tayyText(16, FontWeight.w400)),
+                  Text(note, style: TayyText.body),
                 ],
               ],
             ),
@@ -64,17 +60,14 @@ class _WayViewState extends ConsumerState<WayView> with Acting {
             const SizedBox(height: 10),
             TayyPromise(
               title: t.thenTitle,
-              line: [
-                then.atLaundry ? laundryOf(t, then.title) : then.title,
-                ?then.line,
-              ].join(' · '),
+              line: [placeOf(t, then), ?then.line].join(' · '),
             ),
           ],
           const SizedBox(height: 16),
           if ((stop.lat, stop.lng) case (final lat?, final lng?))
             TayyButton.outline(
               label: t.openInMaps,
-              large: true,
+              icon: TayyIcons.mapPin,
               onPressed: () => ref.read(directionsProvider)(lat, lng),
             ),
           const SizedBox(height: 10),
@@ -113,7 +106,7 @@ class CallButton extends ConsumerWidget {
     if (phone == null) return const SizedBox.shrink();
     return TayyButton.outline(
       label: stop.atLaundry ? t.callLaundry : t.callCustomer,
-      large: true,
+      icon: TayyIcons.phone,
       onPressed: () {
         ref.read(dayProvider.notifier).called(stop).ignore();
         ref.read(callProvider)(phone);

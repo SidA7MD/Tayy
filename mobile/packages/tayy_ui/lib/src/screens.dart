@@ -1,8 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'brand.dart';
 import 'colors.dart';
+import 'icons.dart';
 import 'theme.dart';
+import 'widgets.dart';
 
 /// The frame of the designs: a navy header, and a cream sheet with 28 px corners over it.
 class TayyScreen extends StatelessWidget {
@@ -25,7 +28,7 @@ class TayyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget content = SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 24),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 20, 20, 20),
       child: SizedBox(width: double.infinity, child: child),
     );
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -38,7 +41,7 @@ class TayyScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 24),
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 18, 24, 20),
                 child: header,
               ),
               Expanded(
@@ -114,16 +117,16 @@ class TayyHeader extends StatelessWidget {
             ),
             // Points the other way in Arabic by itself.
             icon: const Icon(
-              Icons.arrow_back,
+              TayyIcons.arrowLeft,
               size: 18,
-              color: TayyColors.line,
+              color: TayyColors.onNavy,
             ),
             label: Text(
               back.label,
-              style: tayyText(13, FontWeight.w400, color: TayyColors.line),
+              style: tayyText(13, FontWeight.w400, color: TayyColors.onNavy),
             ),
           ),
-        Text(title, style: tayyText(24, FontWeight.w700, color: Colors.white)),
+        Text(title, style: tayyText(23, FontWeight.w700, color: Colors.white)),
         if (subtitle != null) ...[
           const SizedBox(height: 4),
           Text(
@@ -131,7 +134,7 @@ class TayyHeader extends StatelessWidget {
             style: tayyText(
               13,
               FontWeight.w400,
-              color: highlight ? TayyColors.amber : TayyColors.line,
+              color: highlight ? TayyColors.amber : TayyColors.onNavy,
             ),
           ),
         ],
@@ -185,7 +188,7 @@ class TayyRow extends StatelessWidget {
         borderRadius: TayyRadius.card,
         side: BorderSide(
           color: selected ? TayyColors.navy : TayyColors.line,
-          width: selected ? 1.5 : 1,
+          width: selected ? 1.3 : 1,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -194,7 +197,7 @@ class TayyRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsetsDirectional.symmetric(
             horizontal: 14,
-            vertical: 12,
+            vertical: 11,
           ),
           child: Row(
             children: [
@@ -225,7 +228,7 @@ class TayyRow extends StatelessWidget {
   }
 }
 
-/// The tabs at the bottom. The current one is amber.
+/// The tabs at the bottom. The current one has its icon on an amber pill.
 class TayyTabs extends StatelessWidget {
   const TayyTabs({
     super.key,
@@ -239,74 +242,87 @@ class TayyTabs extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   @override
-  Widget build(BuildContext context) {
-    Widget pill({required bool on, required Widget child}) => Container(
-      padding: const EdgeInsetsDirectional.symmetric(
-        horizontal: 16,
-        vertical: 3,
-      ),
-      decoration: BoxDecoration(
-        color: on ? TayyColors.amber : null,
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
-      ),
-      child: child,
-    );
-    return Material(
-      color: TayyColors.page,
-      child: SafeArea(
-        top: false,
+  Widget build(BuildContext context) => Material(
+    color: TayyColors.card,
+    shape: const BorderDirectional(top: BorderSide(color: TayyColors.line)),
+    child: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
         child: Row(
           children: [
             for (final (i, tab) in tabs.indexed)
               Expanded(
-                child: Semantics(
-                  selected: i == current,
-                  button: true,
-                  child: InkWell(
-                    onTap: () => onTap(i),
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.symmetric(
-                        vertical: 8,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          pill(
-                            on: i == current,
-                            child: Icon(
-                              tab.icon,
-                              size: 20,
-                              color: i == current
-                                  ? TayyColors.navy
-                                  : TayyColors.muted,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          pill(
-                            on: i == current,
-                            child: Text(
-                              tab.label,
-                              maxLines: 1,
-                              style: i == current
-                                  ? tayyText(12, FontWeight.w600)
-                                  : tayyText(
-                                      12,
-                                      FontWeight.w400,
-                                      color: TayyColors.muted,
-                                    ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                child: _Tab(
+                  icon: tab.icon,
+                  label: tab.label,
+                  on: i == current,
+                  onTap: () => onTap(i),
                 ),
               ),
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.icon,
+    required this.label,
+    required this.on,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: on,
+    button: true,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: TayyRadius.control,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(top: 8, bottom: 9),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 56,
+              height: 30,
+              decoration: BoxDecoration(
+                color: on ? TayyColors.amber : TayyColors.card,
+                borderRadius: const BorderRadius.all(Radius.circular(999)),
+              ),
+              child: Icon(
+                icon,
+                size: 20,
+                color: on ? TayyColors.navy : TayyColors.muted,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tayyText(
+                12,
+                on ? FontWeight.w600 : FontWeight.w400,
+                color: on ? TayyColors.navy : TayyColors.muted,
+                height: 1.3,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 enum StageState { done, current, next }
@@ -328,11 +344,7 @@ class TayyStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (fill, border, icon) = switch (state) {
-      StageState.done => (TayyColors.navy, TayyColors.navy, Icons.check),
-      StageState.current => (TayyColors.amber, TayyColors.amber, Icons.circle),
-      StageState.next => (TayyColors.page, TayyColors.line, null),
-    };
+    final reached = state != StageState.next;
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -340,27 +352,40 @@ class TayyStage extends StatelessWidget {
           Column(
             children: [
               Container(
-                width: 28,
-                height: 28,
+                width: 24,
+                height: 24,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: fill,
+                  color: switch (state) {
+                    StageState.done => TayyColors.navy,
+                    StageState.current => TayyColors.amber,
+                    StageState.next => TayyColors.page,
+                  },
                   shape: BoxShape.circle,
-                  border: Border.all(color: border, width: 2),
+                  border: reached
+                      ? null
+                      : Border.all(color: TayyColors.edge, width: 1.3),
                 ),
-                child: icon == null
-                    ? null
-                    : Icon(
-                        icon,
-                        size: state == StageState.current ? 8 : 16,
-                        color: state == StageState.current
-                            ? TayyColors.navy
-                            : Colors.white,
-                      ),
+                child: switch (state) {
+                  StageState.done => const Icon(
+                    TayyIcons.check,
+                    size: 14,
+                    color: Colors.white,
+                  ),
+                  StageState.current => const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: TayyColors.navy,
+                      shape: BoxShape.circle,
+                    ),
+                    child: SizedBox.square(dimension: 8),
+                  ),
+                  StageState.next => null,
+                },
               ),
               if (!last)
                 Expanded(
                   child: Container(
-                    width: 2,
+                    width: 1.5,
                     color: state == StageState.done
                         ? TayyColors.navy
                         : TayyColors.line,
@@ -368,17 +393,24 @@ class TayyStage extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           Expanded(
             child: Padding(
               padding: EdgeInsetsDirectional.only(
-                top: 2,
-                bottom: last ? 0 : 24,
+                top: 1,
+                bottom: last ? 0 : 18,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: TayyText.name),
+                  Text(
+                    label,
+                    style: tayyText(
+                      15,
+                      reached ? FontWeight.w600 : FontWeight.w400,
+                      color: reached ? TayyColors.navy : TayyColors.muted,
+                    ),
+                  ),
                   if (second != null) Text(second!, style: TayyText.second),
                 ],
               ),
@@ -390,20 +422,20 @@ class TayyStage extends StatelessWidget {
   }
 }
 
-/// The header of one step of a flow: a round way back, which step this is, and what is asked.
+/// The header of a screen that is opened over another: a round way back, which step this is, and what is asked.
 class TayyStepHeader extends StatelessWidget {
   const TayyStepHeader({
     super.key,
     required this.title,
-    required this.step,
     required this.back,
+    this.step,
     this.subtitle,
   });
 
   final String title;
 
   /// "Step 2 of 4".
-  final String step;
+  final String? step;
   final ({String label, VoidCallback onPressed}) back;
   final String? subtitle;
 
@@ -414,29 +446,209 @@ class TayyStepHeader extends StatelessWidget {
       children: [
         Row(
           children: [
-            IconButton.outlined(
+            TayyRoundButton(
+              icon: TayyIcons.arrowLeft,
+              label: back.label,
               onPressed: back.onPressed,
-              tooltip: back.label,
-              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              style: IconButton.styleFrom(
-                side: const BorderSide(color: TayyColors.muted),
-              ),
-              // Points the other way in Arabic by itself.
-              icon: const Icon(Icons.arrow_back, size: 18, color: Colors.white),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                step,
-                textAlign: TextAlign.end,
-                style: tayyText(12, FontWeight.w400, color: TayyColors.line),
+            if (step case final step?) ...[
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  step,
+                  textAlign: TextAlign.end,
+                  style: tayyText(
+                    12,
+                    FontWeight.w400,
+                    color: TayyColors.onNavy,
+                  ),
+                ),
               ),
-            ),
+            ],
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         TayyHeader(title: title, subtitle: subtitle),
       ],
     );
   }
+}
+
+/// A round button on the navy header: the way back, the language.
+class TayyRoundButton extends StatelessWidget {
+  const TayyRoundButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+
+  /// Read aloud, and shown after a long press.
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton.outlined(
+    onPressed: onPressed,
+    tooltip: label,
+    // 40 to the eye, 48 to the finger.
+    constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+    padding: EdgeInsets.zero,
+    style: IconButton.styleFrom(
+      side: const BorderSide(color: TayyColors.navyLine),
+      foregroundColor: Colors.white,
+      tapTargetSize: MaterialTapTargetSize.padded,
+    ),
+    icon: Icon(icon, size: 18, color: Colors.white),
+  );
+}
+
+/// The other language, in its own letters.
+class TayyLanguagePill extends StatelessWidget {
+  const TayyLanguagePill({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.onNavy = true,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+  final bool onNavy;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = onNavy ? Colors.white : TayyColors.navy;
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: ink,
+        minimumSize: const Size(0, 38),
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+        tapTargetSize: MaterialTapTargetSize.padded,
+        shape: const StadiumBorder(),
+        side: BorderSide(color: onNavy ? TayyColors.navyLine : TayyColors.edge),
+      ),
+      child: Text(label, style: tayyText(13, FontWeight.w600, color: ink)),
+    );
+  }
+}
+
+/// A dark screen without a sheet: the welcome, the driver's sign-in. [foot] stays at the bottom when there is room.
+class TayyNight extends StatelessWidget {
+  const TayyNight({super.key, required this.child, this.foot});
+
+  final Widget child;
+  final Widget? foot;
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.light,
+    child: Scaffold(
+      backgroundColor: TayyColors.navy,
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 24, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    child,
+                    if (foot case final foot?)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(top: 32),
+                        child: foot,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// One message and one thing to do: no network, maintenance, an old version, an error.
+class TayyMessage extends StatelessWidget {
+  const TayyMessage({
+    super.key,
+    required this.title,
+    required this.body,
+    this.note,
+    this.language,
+    this.action,
+  });
+
+  final String title;
+  final String body;
+  final String? note;
+  final Widget? language;
+  final ({String label, VoidCallback onPressed})? action;
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: SystemUiOverlayStyle.dark, // the clock is readable on cream
+    child: Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 24, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (language case final language?)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: language,
+                ),
+              const Spacer(),
+              Center(
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    color: TayyColors.navy,
+                    borderRadius: BorderRadius.all(Radius.circular(22)),
+                  ),
+                  child: const TayyMark(size: 32),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Text(
+                title,
+                style: tayyText(20, FontWeight.w700),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                body,
+                style: tayyText(
+                  15,
+                  FontWeight.w400,
+                  color: TayyColors.muted,
+                  height: 1.6,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              if (note case final note?) ...[
+                const SizedBox(height: 8),
+                Text(note, style: TayyText.second, textAlign: TextAlign.center),
+              ],
+              const Spacer(),
+              if (action case final action?)
+                TayyButton(label: action.label, onPressed: action.onPressed),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

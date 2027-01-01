@@ -106,7 +106,7 @@ class _OrderViewState extends ConsumerState<OrderView> {
             const SizedBox(height: 10),
             if (order.actions.contains('change_slot')) ...[
               TayyRow(
-                icon: Icons.schedule,
+                icon: TayyIcons.clock,
                 tone: BadgeTone.amber,
                 title: windowOf(t, order.pickup, now),
                 second: t.pickupWord,
@@ -122,7 +122,7 @@ class _OrderViewState extends ConsumerState<OrderView> {
               onTap: order.actions.contains('change_address')
                   ? () => context.push('/orders/${order.id}/address')
                   : null,
-              icon: Icons.location_on_outlined,
+              icon: TayyIcons.mapPin,
               tone: BadgeTone.orange,
               title: order.address.label,
               second: [

@@ -71,22 +71,9 @@ class MessageScreen extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Spacer(),
-            Text(title, style: TayyText.title, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            Text(body, style: TayyText.body, textAlign: TextAlign.center),
-            const Spacer(),
-            TayyButton(label: label, large: true, onPressed: onPressed),
-          ],
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => TayyMessage(
+    title: title,
+    body: body,
+    action: (label: label, onPressed: onPressed),
   );
 }

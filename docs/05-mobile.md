@@ -127,9 +127,9 @@ The four booking steps share one draft, saved on the phone. Closing the app in s
 
 ## Driver app
 
-It opens in Arabic on every phone, and the language button is on every main screen. The driver sees **missions**, not stops: take the bags on one side, bring them to the other. One card holds both, and the counters count missions. The light at the top is green while he is on duty; off duty, nothing starts and the main button turns it on. Two tabs: the round and the profile.
+It opens in Arabic on every phone, and the language button is on every main screen. The driver sees **missions**, not stops: take the bags on one side, bring them to the other. One card holds both, joined by a line, with the address of the one to do now, and the counters count missions. The small light at the top is green while he is on duty; off duty, nothing starts and the main button turns it on. Two tabs: the round and the profile.
 
-It is used standing up, in the sun, with one hand. Buttons are 56 px high, amounts and codes are very large, and no action needs typing except the code.
+It is used standing up, in the sun, with one hand. The main button names the place to go, amounts and codes are large, and no action needs typing except the code.
 
 | # | Screen | Uses | How it behaves |
 | --- | --- | --- | --- |

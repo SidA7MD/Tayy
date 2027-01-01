@@ -35,63 +35,59 @@ class _Night extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
-    Text second(String text) => Text(
-      text,
-      style: tayyText(13, FontWeight.w400, color: TayyColors.line),
-    );
-    return Scaffold(
-      backgroundColor: TayyColors.navy,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsetsDirectional.all(24),
-          children: [
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: ref.read(localeProvider.notifier).toggle,
-                child: Text(
-                  t.otherLanguage,
-                  style: tayyText(15, FontWeight.w600, color: Colors.white),
-                ),
-              ),
+    return TayyNight(
+      foot: foot == null
+          ? null
+          : Text(
+              foot!,
+              textAlign: TextAlign.center,
+              style: tayyText(12, FontWeight.w400, color: TayyColors.onNavy),
             ),
-            const SizedBox(height: 32),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: TayyColors.card,
-                  borderRadius: TayyRadius.control,
-                ),
-                child: Text('طيّ', style: tayyText(22, FontWeight.w700)),
-              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TayyLanguagePill(
+              label: t.otherLanguage,
+              onPressed: ref.read(localeProvider.notifier).toggle,
             ),
-            const SizedBox(height: 24),
-            Text(
-              title,
-              style: tayyText(24, FontWeight.w700, color: Colors.white),
+          ),
+          const SizedBox(height: 28),
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TayyMark(size: 54),
+          ),
+          const SizedBox(height: 22),
+          Text(
+            title,
+            style: tayyText(26, FontWeight.w700, color: Colors.white),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: tayyText(
+              14,
+              FontWeight.w400,
+              color: TayyColors.onNavy,
+              height: 1.5,
             ),
-            const SizedBox(height: 4),
-            second(subtitle),
-            const SizedBox(height: 32),
-            for (final field in fields) ...[field, const SizedBox(height: 16)],
-            if (error case final code?) ...[
-              Text(
+          ),
+          const SizedBox(height: 28),
+          for (final field in fields) ...[field, const SizedBox(height: 16)],
+          if (error case final code?) ...[
+            Semantics(
+              liveRegion: true,
+              child: Text(
                 refusal(t, code),
                 style: tayyText(14, FontWeight.w400, color: TayyColors.amber),
               ),
-              const SizedBox(height: 16),
-            ],
-            button,
-            if (foot case final text?) ...[
-              const SizedBox(height: 48),
-              Center(child: second(text)),
-            ],
+            ),
+            const SizedBox(height: 14),
           ],
-        ),
+          const SizedBox(height: 4),
+          button,
+        ],
       ),
     );
   }
@@ -139,7 +135,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
           controller: _phone,
           keyboardType: TextInputType.phone,
           ltr: true,
-          prefix: '+222 ',
+          prefix: '+222',
           onNavy: true,
           error: _checked && mauritanianPhone(_phone.text) == null
               ? t.phoneWrong
@@ -158,7 +154,6 @@ class _SignInViewState extends ConsumerState<SignInView> {
       ],
       button: TayyButton(
         label: t.signIn,
-        large: true,
         onPressed: flow.busy ? null : _submit,
       ),
     );
@@ -230,7 +225,6 @@ class _NewPinViewState extends ConsumerState<NewPinView> {
       ],
       button: TayyButton(
         label: t.save,
-        large: true,
         onPressed: flow.busy ? null : () => _submit(flow.pin),
       ),
     );

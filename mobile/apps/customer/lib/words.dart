@@ -48,9 +48,9 @@ String hoursOf(L10n t, Slot slot) => sentence(
 
 /// The picture and color of a garment. One added later in the admin gets the shirt.
 (IconData, BadgeTone) garmentIcon(String icon) => switch (icon) {
-  'boubou' => (Icons.checkroom_outlined, BadgeTone.amber),
-  'melhfa' => (Icons.dry_cleaning_outlined, BadgeTone.blue),
-  _ => (Icons.local_laundry_service_outlined, BadgeTone.green),
+  'boubou' => (TayyIcons.boubou, BadgeTone.amber),
+  'melhfa' => (TayyIcons.melhfa, BadgeTone.blue),
+  _ => (TayyIcons.shirt, BadgeTone.green),
 };
 
 /// Today, tomorrow, or the weekday and the date. Nouakchott is UTC+0 all year.

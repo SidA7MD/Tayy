@@ -59,7 +59,6 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
       bottom: [
         TayyButton.outline(
           label: t.customerProblem,
-          large: true,
           onPressed: busy
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
@@ -67,7 +66,6 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
         if (!_ready) MissingText(t.missingPickup),
         TayyButton(
           label: t.confirmPickup,
-          large: true,
           onPressed: busy || !_ready ? null : _confirm,
         ),
       ],
@@ -87,7 +85,6 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
             ),
           TayyButton.outline(
             label: t.addBag,
-            large: true,
             onPressed: _sealed.length < _most
                 ? () => setState(() => _sealed.add(false))
                 : null,
@@ -121,6 +118,7 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
               TayyToggle(
                 label: label,
                 on: _noCode == reason,
+                single: true,
                 onChanged: (_) => setState(() => _noCode = reason),
               ),
               const SizedBox(height: 8),

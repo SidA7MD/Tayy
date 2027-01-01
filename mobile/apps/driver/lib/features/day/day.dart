@@ -209,9 +209,6 @@ class Mission {
   bool get isOpen => legs.any((leg) => leg.isOpen);
   bool get isDone => !isOpen && legs.every((leg) => leg.isDone);
 
-  /// The bags are on the way: the first half is behind.
-  bool get isBegun => legs.any((leg) => leg.status != 'pending');
-
   bool has(DayStop? stop) => legs.any((leg) => leg.id == stop?.id);
 }
 

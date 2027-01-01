@@ -307,9 +307,24 @@
       }
     }
   },
-  "startMission": "Commencer la mission",
   "continueMission": "Continuer la mission",
   "goOnDuty": "Passer en service",
-  "lightOff": "Le voyant est éteint",
-  "lightOffBody": "Touchez « Passer en service » : le voyant devient vert et vos missions commencent."
+  "lightOff": "Vous êtes hors service",
+  "lightOffBody": "Touchez « Passer en service » : le voyant devient vert et vos missions commencent.",
+  "goToCustomer": "Aller chez {name}",
+  "@goToCustomer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "goToLaundry": "Aller à la {name}",
+  "@goToLaundry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

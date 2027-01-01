@@ -98,20 +98,31 @@ class _DayViewState extends ConsumerState<DayView> {
       bottom: !day.onDuty
           ? TayyButton(
               label: t.goOnDuty,
-              large: true,
+              icon: TayyIcons.power,
               onPressed: _busy ? null : () => _setDuty(true),
             )
           : next == null
           ? null
           : TayyButton(
-              label: current.first.isBegun ? t.continueMission : t.startMission,
-              large: true,
+              label: next.status == 'pending'
+                  ? goTo(t, next)
+                  : t.continueMission,
+              icon: TayyIcons.go,
               onPressed: _busy ? null : () => _next(day, next),
             ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!day.onDuty) ...[const _OffDuty(), const SizedBox(height: 16)],
+          // Nothing starts until the light is green, so this comes before everything else.
+          if (!day.onDuty) ...[
+            TayyRow(
+              icon: TayyIcons.power,
+              tone: BadgeTone.orange,
+              title: t.lightOff,
+              second: t.lightOffBody,
+            ),
+            const SizedBox(height: 16),
+          ],
           for (final action in state.refused) ...[
             _Stuck(day: day, action: action),
             const SizedBox(height: 12),
@@ -133,32 +144,39 @@ class _DayViewState extends ConsumerState<DayView> {
               ),
             ),
           for (final mission in current) ...[
-            Text(t.now, style: TayyText.name),
-            const SizedBox(height: 8),
-            _MissionCard(mission: mission, next: next, large: true),
-            const SizedBox(height: 20),
+            _Title(t.now),
+            _MissionCard(mission: mission, next: day.onDuty ? next : null),
+            const SizedBox(height: 18),
           ],
-          if (later.isNotEmpty) ...[
-            Text(t.later, style: TayyText.name),
-            const SizedBox(height: 8),
-          ],
+          if (later.isNotEmpty) _Title(t.later),
           for (final mission in later) ...[
             _MissionCard(mission: mission),
             const SizedBox(height: 10),
           ],
           if (over.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(t.finished, style: TayyText.name),
             const SizedBox(height: 8),
+            _Title(t.finished),
           ],
           for (final mission in over) ...[
-            Opacity(opacity: 0.55, child: _MissionCard(mission: mission)),
+            _MissionCard(mission: mission),
             const SizedBox(height: 10),
           ],
         ],
       ),
     );
   }
+}
+
+class _Title extends StatelessWidget {
+  const _Title(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: 2, bottom: 8),
+    child: Text(text, style: tayyText(14, FontWeight.w600)),
+  );
 }
 
 class _Header extends ConsumerWidget {
@@ -170,69 +188,90 @@ class _Header extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
-    Widget count(String value, String label, {bool first = false}) => Expanded(
-      child: Column(
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              value,
-              style: tayyText(
-                26,
-                FontWeight.w700,
-                color: first ? TayyColors.amber : Colors.white,
-              ),
-            ),
-          ),
-          Text(
-            label,
-            style: tayyText(12, FontWeight.w400, color: TayyColors.line),
-          ),
-        ],
-      ),
-    );
     return Column(
       children: [
         Row(
           children: [
-            Expanded(child: TayyHeader(title: day.name)),
-            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    day.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tayyText(18, FontWeight.w600, color: Colors.white),
+                  ),
+                  Text(
+                    formatDay(ref.read(clockProvider)(), localeOf(t)),
+                    style: tayyText(
+                      12,
+                      FontWeight.w400,
+                      color: TayyColors.onNavy,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            TayyRoundButton(
+              icon: TayyIcons.globe,
+              label: t.otherLanguage,
+              onPressed: ref.read(localeProvider.notifier).toggle,
+            ),
+            const SizedBox(width: 4),
             _DutyLight(on: day.onDuty, onChanged: onDuty),
           ],
         ),
+        const SizedBox(height: 14),
         Row(
           children: [
-            Expanded(
-              child: Text(
-                formatDay(ref.read(clockProvider)(), localeOf(t)),
-                style: tayyText(13, FontWeight.w400, color: TayyColors.line),
-              ),
-            ),
-            TextButton.icon(
-              onPressed: ref.read(localeProvider.notifier).toggle,
-              icon: const Icon(
-                Icons.language,
-                size: 18,
-                color: TayyColors.amber,
-              ),
-              label: Text(
-                t.otherLanguage,
-                style: tayyText(15, FontWeight.w600, color: TayyColors.amber),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            count('${day.remaining}', t.remaining, first: true),
-            count('${day.done}', t.done),
-            count(formatNumber(day.cash), t.cashHeld),
+            _Count('${day.remaining}', t.remaining, color: TayyColors.amber),
+            const _Divider(),
+            _Count('${day.done}', t.done),
+            const _Divider(),
+            _Count(formatNumber(day.cash), t.cashHeld),
           ],
         ),
       ],
     );
   }
+}
+
+class _Count extends StatelessWidget {
+  const _Count(this.value, this.label, {this.color = Colors.white});
+
+  final String value;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            style: tayyText(21, FontWeight.w700, color: color),
+          ),
+        ),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: tayyText(12, FontWeight.w400, color: TayyColors.onNavy),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Divider extends StatelessWidget {
+  const _Divider();
+
+  @override
+  Widget build(BuildContext context) =>
+      Container(width: 1, height: 32, color: TayyColors.navyLine);
 }
 
 class _Note extends StatelessWidget {
@@ -249,9 +288,9 @@ class _Note extends StatelessWidget {
     ),
     child: Row(
       children: [
-        const Icon(Icons.cloud_off_outlined, size: 18),
+        const Icon(TayyIcons.cloudOff, size: 18),
         const SizedBox(width: 8),
-        Expanded(child: Text(text, style: tayyText(14, FontWeight.w600))),
+        Expanded(child: Text(text, style: tayyText(13, FontWeight.w600))),
       ],
     ),
   );
@@ -275,7 +314,7 @@ class _Stuck extends ConsumerWidget {
         children: [
           Text(
             code == null ? t.stuckTitle : t.stuckOrder(isolate(code)),
-            style: tayyText(16, FontWeight.w600, color: TayyColors.error),
+            style: tayyText(15, FontWeight.w600, color: TayyColors.error),
           ),
           const SizedBox(height: 4),
           Text(refusal(t, action.refused!), style: TayyText.body),
@@ -283,13 +322,12 @@ class _Stuck extends ConsumerWidget {
           if (day.dispatchPhone case final phone?)
             TayyButton(
               label: t.callDispatch,
-              large: true,
+              icon: TayyIcons.phone,
               onPressed: () => ref.read(callProvider)(phone),
             ),
           const SizedBox(height: 8),
           TayyButton.outline(
             label: t.settled,
-            large: true,
             onPressed: () =>
                 ref.read(dayProvider.notifier).forget(action.group),
           ),
@@ -312,31 +350,38 @@ class _DutyLight extends StatelessWidget {
     return Semantics(
       toggled: on,
       button: true,
-      child: Material(
-        color: on ? BadgeTone.green.background : TayyColors.navyRaised,
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.all(Radius.circular(999)),
-          side: BorderSide(color: on ? TayyColors.live : TayyColors.muted),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onChanged == null ? null : () => onChanged!(!on),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.symmetric(
-              horizontal: 14,
-              vertical: 12,
+      child: InkWell(
+        onTap: onChanged == null ? null : () => onChanged!(!on),
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
+        // 36 to the eye, 48 to the finger.
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(vertical: 6),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: on ? BadgeTone.green.background : null,
+              borderRadius: const BorderRadius.all(Radius.circular(999)),
+              border: on ? null : Border.all(color: TayyColors.navyLine),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _Lamp(on: on, size: 16),
-                const SizedBox(width: 8),
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: on ? TayyColors.live : TayyColors.muted,
+                  ),
+                ),
+                const SizedBox(width: 7),
                 Text(
                   on ? t.onDuty : t.offDuty,
                   style: tayyText(
-                    14,
+                    13,
                     FontWeight.w600,
-                    color: on ? BadgeTone.green.text : TayyColors.line,
+                    color: on ? BadgeTone.green.text : TayyColors.onNavy,
                   ),
                 ),
               ],
@@ -348,97 +393,38 @@ class _DutyLight extends StatelessWidget {
   }
 }
 
-class _Lamp extends StatelessWidget {
-  const _Lamp({required this.on, required this.size});
-
-  final bool on;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: on ? TayyColors.live : TayyColors.muted,
-      boxShadow: on
-          ? const [
-              BoxShadow(color: TayyColors.live, blurRadius: 8, spreadRadius: 1),
-            ]
-          : null,
-    ),
-  );
-}
-
-/// Nothing starts until the light is green, so this comes before everything else.
-class _OffDuty extends StatelessWidget {
-  const _OffDuty();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = L10n.of(context);
-    return TayyCard(
-      selected: true,
-      child: Row(
-        children: [
-          const _Lamp(on: false, size: 28),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(t.lightOff, style: tayyText(18, FontWeight.w700)),
-                const SizedBox(height: 2),
-                Text(t.lightOffBody, style: TayyText.body),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A mission from one side to the other: where the bags are taken, and where they are brought. The leg to do now is the
-/// one with the amber number.
+/// A mission from one side to the other: where the bags are taken, and where they are brought, joined by a line. The leg
+/// to do now has the amber number, and its card the navy border.
 class _MissionCard extends StatelessWidget {
-  const _MissionCard({required this.mission, this.next, this.large = false});
+  const _MissionCard({required this.mission, this.next});
 
   final Mission mission;
   final DayStop? next;
-  final bool large;
 
   @override
   Widget build(BuildContext context) {
     final legs = mission.legs;
-    return TayyCard(
-      selected: large,
+    return Material(
+      color: TayyColors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: TayyRadius.card,
+        side: BorderSide(
+          color: next == null ? TayyColors.line : TayyColors.navy,
+          width: next == null ? 1 : 1.3,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, leg) in legs.indexed) ...[
-            if (i > 0)
-              const Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Padding(
-                  padding: EdgeInsetsDirectional.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  child: Icon(
-                    Icons.arrow_downward,
-                    size: 20,
-                    color: TayyColors.muted,
-                  ),
-                ),
-              ),
+          for (final (i, leg) in legs.indexed)
             _Leg(
               number: i + 1,
               stop: leg,
               now: leg.id == next?.id,
-              large: large,
+              first: i == 0,
+              last: i == legs.length - 1,
             ),
-          ],
         ],
       ),
     );
@@ -450,82 +436,154 @@ class _Leg extends StatelessWidget {
     required this.number,
     required this.stop,
     required this.now,
-    required this.large,
+    required this.first,
+    required this.last,
   });
 
   final int number;
   final DayStop stop;
   final bool now;
-  final bool large;
+  final bool first;
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
-    final closed = !stop.isOpen;
-    final ink = now ? TayyColors.navy : Colors.white;
+    final (kind, tone) = kindOf(t, stop.kind);
     return InkWell(
       onTap: stop.isOpen && stop.hasDetails
           ? () => context.push('/stop/${stop.id}')
           : null,
       child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(vertical: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: stop.isDone
-                  ? BadgeTone.green.text
-                  : stop.status == 'failed'
-                  ? TayyColors.error
-                  : now
-                  ? TayyColors.amber
-                  : TayyColors.navy,
-              child: closed
-                  ? Icon(
-                      stop.isDone ? Icons.check : Icons.close,
-                      size: 18,
-                      color: Colors.white,
-                    )
-                  : Text(
-                      '$number',
-                      style: tayyText(14, FontWeight.w700, color: ink),
-                    ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    taskOf(t, stop),
-                    style: tayyText(
-                      large ? 18 : 16,
-                      now ? FontWeight.w700 : FontWeight.w600,
-                    ),
-                  ),
-                  if (large && stop.isOpen)
-                    if (stop.line case final address?)
-                      Text(address, style: TayyText.body),
-                  if (stop.status == 'failed')
-                    Text(
-                      t.stop_failed,
-                      style: tayyText(
-                        13,
-                        FontWeight.w600,
-                        color: TayyColors.error,
-                      ),
-                    )
-                  else if (!stop.isDone)
-                    Text(secondOf(t, stop), style: TayyText.second),
-                ],
+        padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Number(
+                number: number,
+                stop: stop,
+                now: now,
+                first: first,
+                last: last,
               ),
-            ),
-            const SizedBox(width: 8),
-            Icon(iconOf(stop.kind), size: 24, color: TayyColors.muted),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.symmetric(vertical: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        placeOf(t, stop),
+                        style: tayyText(
+                          15,
+                          FontWeight.w600,
+                          color: stop.isOpen
+                              ? TayyColors.navy
+                              : TayyColors.muted,
+                          height: 1.5,
+                        ),
+                      ),
+                      if (now)
+                        if (stop.line case final address?)
+                          Text(address, style: tayyText(13, FontWeight.w400)),
+                      if (stop.status == 'failed')
+                        Text(
+                          t.stop_failed,
+                          style: tayyText(
+                            12,
+                            FontWeight.w600,
+                            color: TayyColors.error,
+                          ),
+                        )
+                      else if (!stop.isDone)
+                        Text(
+                          secondOf(t, stop),
+                          style: tayyText(
+                            12,
+                            FontWeight.w400,
+                            color: TayyColors.muted,
+                            height: 1.5,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Align(
+                alignment: AlignmentDirectional.topCenter,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(top: 12),
+                  child: TayyBadge(label: kind, tone: tone),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// The number of a leg, on the line that joins it to the other one.
+class _Number extends StatelessWidget {
+  const _Number({
+    required this.number,
+    required this.stop,
+    required this.now,
+    required this.first,
+    required this.last,
+  });
+
+  final int number;
+  final DayStop stop;
+  final bool now;
+  final bool first;
+  final bool last;
+
+  @override
+  Widget build(BuildContext context) {
+    final closed = !stop.isOpen;
+    final fill = stop.isDone
+        ? BadgeTone.green.text
+        : stop.status == 'failed'
+        ? TayyColors.error
+        : now
+        ? TayyColors.amber
+        : TayyColors.card;
+    return Column(
+      children: [
+        Container(
+          width: 1.5,
+          height: 10,
+          color: first ? Colors.transparent : TayyColors.edge,
+        ),
+        Container(
+          width: 26,
+          height: 26,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: fill,
+            border: closed || now ? null : Border.all(color: TayyColors.edge),
+          ),
+          child: closed
+              ? Icon(
+                  stop.isDone ? TayyIcons.check : TayyIcons.close,
+                  size: 14,
+                  color: Colors.white,
+                )
+              : Text('$number', style: tayyText(12, FontWeight.w600)),
+        ),
+        Expanded(
+          child: Container(
+            width: 1.5,
+            color: last ? Colors.transparent : TayyColors.edge,
+          ),
+        ),
+      ],
     );
   }
 }

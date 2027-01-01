@@ -88,10 +88,10 @@ class L10nAr extends L10n {
   String get round => 'الجولة';
 
   @override
-  String get remaining => 'مهام متبقية';
+  String get remaining => 'متبقية';
 
   @override
-  String get done => 'مهام منجزة';
+  String get done => 'منجزة';
 
   @override
   String get cashHeld => 'النقد معك';
@@ -574,18 +574,25 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get startMission => 'ابدأ المهمة';
-
-  @override
   String get continueMission => 'تابع المهمة';
 
   @override
   String get goOnDuty => 'ابدأ الخدمة';
 
   @override
-  String get lightOff => 'الضوء مطفأ';
+  String get lightOff => 'أنت خارج الخدمة';
 
   @override
   String get lightOffBody =>
       'اضغط «ابدأ الخدمة»: يضيء الضوء الأخضر وتبدأ مهامك.';
+
+  @override
+  String goToCustomer(String name) {
+    return 'اذهب إلى $name';
+  }
+
+  @override
+  String goToLaundry(String name) {
+    return 'اذهب إلى $name';
+  }
 }

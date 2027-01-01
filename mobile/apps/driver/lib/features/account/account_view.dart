@@ -32,14 +32,14 @@ class AccountView extends ConsumerWidget {
       header: Row(
         children: [
           CircleAvatar(
-            radius: 28,
+            radius: 25,
             backgroundColor: TayyColors.amber,
             child: Text(
               (day?.name ?? ' ').characters.first,
-              style: tayyText(22, FontWeight.w700),
+              style: tayyText(20, FontWeight.w700),
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 14),
           Expanded(
             child: TayyHeader(
               title: day?.name ?? '',
@@ -51,40 +51,25 @@ class AccountView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(t.language, style: TayyText.name),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              for (final (i, (code, name)) in const [
-                ('ar', 'العربية'),
-                ('fr', 'Français'),
-              ].indexed) ...[
-                if (i > 0) const SizedBox(width: 10),
-                Expanded(
-                  child: TayyToggle(
-                    label: name,
-                    on: language == code,
-                    onChanged: (_) {
-                      if (language != code) {
-                        ref.read(localeProvider.notifier).toggle();
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ],
+          TayyLabel(t.language),
+          TayySegments(
+            value: language,
+            options: const [('ar', 'العربية'), ('fr', 'Français')],
+            onChanged: (code) {
+              if (language != code) ref.read(localeProvider.notifier).toggle();
+            },
           ),
           const SizedBox(height: 20),
           if (day != null) ...[
             TayyRow(
-              icon: Icons.toggle_on_outlined,
+              icon: TayyIcons.power,
               tone: day.onDuty ? BadgeTone.green : BadgeTone.orange,
               title: t.duty,
               second: day.onDuty ? t.onDuty : t.offDuty,
             ),
             const SizedBox(height: 10),
             TayyRow(
-              icon: Icons.payments_outlined,
+              icon: TayyIcons.cash,
               tone: BadgeTone.amber,
               title: t.cashHeld,
               second: day.cashLimit == null
@@ -97,7 +82,7 @@ class AccountView extends ConsumerWidget {
             if (day.vehicle case final vehicle?) ...[
               const SizedBox(height: 10),
               TayyRow(
-                icon: Icons.two_wheeler,
+                icon: TayyIcons.motorbike,
                 tone: BadgeTone.blue,
                 title: t.vehicle,
                 second: vehicle,
@@ -107,7 +92,7 @@ class AccountView extends ConsumerWidget {
           if (day?.dispatchPhone case final phone?) ...[
             const SizedBox(height: 10),
             TayyRow(
-              icon: Icons.support_agent,
+              icon: TayyIcons.support,
               tone: BadgeTone.green,
               title: t.callDispatch,
               second: formatPhone(phone),
@@ -121,7 +106,7 @@ class AccountView extends ConsumerWidget {
           ],
           TayyButton.outline(
             label: t.signOut,
-            large: true,
+            icon: TayyIcons.signOut,
             onPressed: state.unsent > 0 ? null : () => _signOut(ref),
           ),
           const SizedBox(height: 24),

@@ -27,7 +27,7 @@ void main() {
   });
 
   Future<void> type(WidgetTester tester, String label, String text) =>
-      tester.enterText(find.widgetWithText(TextField, label), text);
+      tester.enterText(find.byKey(ValueKey(label)), text);
 
   testWidgets('a wrong PIN says so, the right one opens the round', (
     tester,
@@ -47,7 +47,7 @@ void main() {
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
     expect(find.text('Sidi Brahim'), findsOneWidget);
-    expect(find.text('Prendre les sacs chez Mariem Ahmed'), findsOneWidget);
+    expect(find.text('Aller chez Mariem Ahmed'), findsOneWidget);
     expect(RoundServer.body(server.seen[2])['phone'], '+22236000011');
   });
 
@@ -96,7 +96,7 @@ void main() {
   testWidgets('signing out waits until everything is sent', (tester) async {
     await openApp(tester, server, tokens: signedIn());
     server.offline = true;
-    await tester.tap(find.text('Commencer la mission'));
+    await tester.tap(find.text('Aller chez Mariem Ahmed'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tournée'));
     await tester.pumpAndSettle();

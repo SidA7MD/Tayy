@@ -78,8 +78,8 @@ class _Tabs extends StatelessWidget {
         current: shell.currentIndex,
         onTap: shell.goBranch,
         tabs: [
-          (icon: Icons.route_outlined, label: t.tabRound),
-          (icon: Icons.person_outline, label: t.tabProfile),
+          (icon: TayyIcons.round, label: t.tabRound),
+          (icon: TayyIcons.person, label: t.tabProfile),
         ],
       ),
     );

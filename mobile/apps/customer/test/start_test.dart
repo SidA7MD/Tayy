@@ -12,7 +12,7 @@ void main() {
 
     await openApp(tester, server);
 
-    expect(find.text('Se connecter'), findsOneWidget);
+    expect(find.text('J’ai un compte'), findsOneWidget);
   });
 
   testWidgets(
@@ -79,7 +79,7 @@ void main() {
 
     await openApp(tester, server);
 
-    expect(find.text('Se connecter'), findsOneWidget);
+    expect(find.text('J’ai un compte'), findsOneWidget);
   });
 
   testWidgets(
@@ -94,7 +94,7 @@ void main() {
       server.offline = false;
       await tester.tap(find.text('إعادة المحاولة'));
       await tester.pumpAndSettle();
-      expect(find.text('تسجيل الدخول'), findsOneWidget);
+      expect(find.text('لدي حساب'), findsOneWidget);
     },
   );
 

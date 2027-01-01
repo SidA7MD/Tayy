@@ -253,13 +253,13 @@ abstract class L10n {
   /// No description provided for @remaining.
   ///
   /// In ar, this message translates to:
-  /// **'مهام متبقية'**
+  /// **'متبقية'**
   String get remaining;
 
   /// No description provided for @done.
   ///
   /// In ar, this message translates to:
-  /// **'مهام منجزة'**
+  /// **'منجزة'**
   String get done;
 
   /// No description provided for @cashHeld.
@@ -1042,12 +1042,6 @@ abstract class L10n {
   /// **'{held} من أصل {limit}'**
   String cashOf(String held, String limit);
 
-  /// No description provided for @startMission.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابدأ المهمة'**
-  String get startMission;
-
   /// No description provided for @continueMission.
   ///
   /// In ar, this message translates to:
@@ -1063,7 +1057,7 @@ abstract class L10n {
   /// No description provided for @lightOff.
   ///
   /// In ar, this message translates to:
-  /// **'الضوء مطفأ'**
+  /// **'أنت خارج الخدمة'**
   String get lightOff;
 
   /// No description provided for @lightOffBody.
@@ -1071,6 +1065,18 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'اضغط «ابدأ الخدمة»: يضيء الضوء الأخضر وتبدأ مهامك.'**
   String get lightOffBody;
+
+  /// No description provided for @goToCustomer.
+  ///
+  /// In ar, this message translates to:
+  /// **'اذهب إلى {name}'**
+  String goToCustomer(String name);
+
+  /// No description provided for @goToLaundry.
+  ///
+  /// In ar, this message translates to:
+  /// **'اذهب إلى {name}'**
+  String goToLaundry(String name);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

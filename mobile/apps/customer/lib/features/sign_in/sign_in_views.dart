@@ -21,34 +21,37 @@ String? mauritanianPhone(String typed) {
   return RegExp(r'^[234]\d{7}$').hasMatch(digits) ? '+222$digits' : null;
 }
 
-class _Page extends ConsumerWidget {
-  const _Page({required this.children, this.back = true});
+/// The navy header with the way back, and the cream sheet with the fields.
+class _Page extends StatelessWidget {
+  const _Page({
+    required this.title,
+    required this.children,
+    this.subtitle,
+    this.bottom,
+  });
 
+  final String title;
+  final String? subtitle;
   final List<Widget> children;
-  final bool back;
+  final Widget? bottom;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: TayyColors.page,
-        elevation: 0,
-        automaticallyImplyLeading: back,
-        actions: [
-          TextButton(
-            onPressed: ref.read(localeProvider.notifier).toggle,
-            child: Text(L10n.of(context).otherLanguage, style: TayyText.name),
-          ),
-        ],
+  Widget build(BuildContext context) => TayyScreen(
+    header: TayyStepHeader(
+      title: title,
+      subtitle: subtitle,
+      back: (
+        label: L10n.of(context).goBack,
+        onPressed: () =>
+            context.canPop() ? context.pop() : context.go('/welcome'),
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 24),
-          children: children,
-        ),
-      ),
-    );
-  }
+    ),
+    bottom: bottom,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
 }
 
 class _Error extends StatelessWidget {
@@ -61,9 +64,12 @@ class _Error extends StatelessWidget {
       ? const SizedBox.shrink()
       : Padding(
           padding: const EdgeInsetsDirectional.only(top: 12),
-          child: Text(
-            refusal(L10n.of(context), code!),
-            style: tayyText(14, FontWeight.w400, color: TayyColors.error),
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              refusal(L10n.of(context), code!),
+              style: tayyText(14, FontWeight.w400, color: TayyColors.error),
+            ),
           ),
         );
 }
@@ -75,25 +81,51 @@ class WelcomeView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
-    return _Page(
-      back: false,
-      children: [
-        const SizedBox(height: 80),
-        Text(
-          'طيّ',
-          style: tayyText(56, FontWeight.w700),
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 12),
-        Text(t.tagline, style: TayyText.body, textAlign: TextAlign.center),
-        const SizedBox(height: 120),
-        TayyButton(label: t.signIn, onPressed: () => context.push('/sign-in')),
-        const SizedBox(height: 12),
-        TayyButton.outline(
-          label: t.createAccount,
-          onPressed: () => context.push('/sign-up'),
-        ),
-      ],
+    Text big(String text, Color color) =>
+        Text(text, style: tayyText(29, FontWeight.w700, color: color));
+    return TayyNight(
+      foot: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TayyButton(label: t.start, onPressed: () => context.push('/sign-up')),
+          const SizedBox(height: 10),
+          TayyButton.outline(
+            label: t.haveAccount,
+            onNavy: true,
+            onPressed: () => context.push('/sign-in'),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const TayyLogo(),
+              const Spacer(),
+              TayyLanguagePill(
+                label: t.otherLanguage,
+                onPressed: ref.read(localeProvider.notifier).toggle,
+              ),
+            ],
+          ),
+          const SizedBox(height: 56),
+          const Center(child: TayyFolded()),
+          const SizedBox(height: 48),
+          big(t.welcomeTitle, Colors.white),
+          big(t.welcomePromise, TayyColors.amber),
+          const SizedBox(height: 10),
+          Text(
+            t.welcomeBody,
+            style: tayyText(
+              15,
+              FontWeight.w400,
+              color: TayyColors.onNavy,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -112,7 +144,7 @@ class _PhoneField extends StatelessWidget {
     keyboardType: TextInputType.phone,
     ltr: true,
     autofillHints: const [AutofillHints.telephoneNumberNational],
-    prefix: '+222 ',
+    prefix: '+222',
   );
 }
 
@@ -133,17 +165,31 @@ class _PhoneViewState extends ConsumerState<PhoneView> {
     final t = L10n.of(context);
     final flow = ref.watch(signInProvider);
     return _Page(
+      title: t.welcomeBack,
+      subtitle: t.signInBody,
+      bottom: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            t.newToTayy,
+            style: tayyText(14, FontWeight.w400, color: TayyColors.muted),
+          ),
+          TextButton(
+            onPressed: () => context.pushReplacement('/sign-up'),
+            child: Text(t.createAccount, style: tayyText(14, FontWeight.w600)),
+          ),
+        ],
+      ),
       children: [
-        Text(t.signIn, style: TayyText.title),
-        const SizedBox(height: 24),
         _PhoneField(
           controller: _phone,
           error: _phoneWrong ? t.phoneWrong : null,
         ),
         _Error(flow.error),
-        const SizedBox(height: 24),
+        const SizedBox(height: 16),
         TayyButton(
-          label: t.continueButton,
+          label: t.sendCode,
           onPressed: flow.busy
               ? null
               : () async {
@@ -183,7 +229,6 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final flow = ref.watch(signInProvider);
-    final language = ref.watch(localeProvider).languageCode;
     // Arriving from sign-in with a new phone: the phone is proven, only the form is left.
     final proven = flow.signupToken != null;
     final config = switch (ref.watch(startCheckProvider).value) {
@@ -192,120 +237,121 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
     };
     final name = _name.text.trim();
     final phone = proven ? flow.phone : mauritanianPhone(_phone.text);
+    final zones = ref.watch(zonesProvider);
 
     return _Page(
+      title: t.createAccount,
+      subtitle: proven ? t.newPhoneSignUp : t.signUpBody,
+      bottom: TayyButton(
+        label: t.createMyAccount,
+        onPressed: flow.busy
+            ? null
+            : () async {
+                setState(() => _checked = true);
+                if (name.isEmpty ||
+                    phone == null ||
+                    _zoneId == null ||
+                    !_accepted) {
+                  return;
+                }
+                final form = SignupForm(fullName: name, zoneId: _zoneId!);
+                final controller = ref.read(signInProvider.notifier);
+                if (proven) {
+                  await controller.signUp(form);
+                  return;
+                }
+                final sent = await controller.requestCode(
+                  phone: phone,
+                  purpose: OtpRequestPurposeEnum.signup,
+                  form: form,
+                );
+                if (sent && context.mounted) unawaited(context.push('/code'));
+              },
+      ),
       children: [
-        Text(t.createAccount, style: TayyText.title),
-        if (proven) ...[
-          const SizedBox(height: 8),
-          Text(t.newPhoneSignUp, style: TayyText.second),
-        ],
-        const SizedBox(height: 24),
         TayyField(
           label: t.fullName,
           controller: _name,
           error: _checked && name.isEmpty ? t.nameRequired : null,
           autofillHints: const [AutofillHints.name],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         if (!proven) ...[
           _PhoneField(
             controller: _phone,
             error: _checked && phone == null ? t.phoneWrong : null,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
         ],
-        Text(t.district, style: TayyText.name),
-        const SizedBox(height: 8),
-        switch (ref.watch(zonesProvider)) {
-          AsyncData(:final value) => Column(
-            children: [
-              for (final zone in value)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(bottom: 8),
-                  child: TayyCard(
-                    selected: _zoneId == zone.id,
-                    onTap: () => setState(() => _zoneId = zone.id),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            language == 'ar' ? zone.name.ar : zone.name.fr,
-                            style: TayyText.body,
-                          ),
-                        ),
-                        if (!zone.isOpen)
-                          TayyBadge(
-                            label: t.districtSoon,
-                            tone: BadgeTone.amber,
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
+        TayyPicker<String>(
+          label: t.district,
+          hint: t.chooseDistrict,
+          value: _zoneId,
+          options: [
+            for (final zone in zones.value ?? const <Zone>[])
+              (
+                value: zone.id,
+                label: nameOf(t, zone.name),
+                note: zone.isOpen ? null : t.districtSoon,
+              ),
+          ],
+          onChanged: (id) => setState(() => _zoneId = id),
+          error: _checked && _zoneId == null ? t.districtRequired : null,
+        ),
+        if (zones case AsyncError(:final error)) ...[
+          _Error(ApiProblem.from(error).code),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              onPressed: () => ref.invalidate(zonesProvider),
+              child: Text(t.retry, style: TayyText.name),
+            ),
           ),
-          AsyncError(:final error) => _Error(ApiProblem.from(error).code),
-          _ => const LinearProgressIndicator(),
-        },
-        if (_checked && _zoneId == null)
+        ],
+        const SizedBox(height: 10),
+        Semantics(
+          checked: _accepted,
+          child: InkWell(
+            borderRadius: TayyRadius.control,
+            onTap: () => setState(() => _accepted = !_accepted),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(vertical: 13),
+              child: Row(
+                children: [
+                  TayyTick(on: _accepted),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(t.acceptTerms, style: TayyText.second)),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_checked && !_accepted)
           Text(
-            t.districtRequired,
+            t.termsRequired,
             style: tayyText(13, FontWeight.w400, color: TayyColors.error),
           ),
-        const SizedBox(height: 8),
-        CheckboxListTile(
-          value: _accepted,
-          onChanged: (value) => setState(() => _accepted = value ?? false),
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: EdgeInsetsDirectional.zero,
-          title: Text(t.acceptTerms, style: TayyText.body),
-          subtitle: _checked && !_accepted
-              ? Text(
-                  t.termsRequired,
-                  style: tayyText(13, FontWeight.w400, color: TayyColors.error),
-                )
-              : null,
-        ),
         if (config != null)
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
+              style: TextButton.styleFrom(
+                padding: const EdgeInsetsDirectional.only(start: 32, end: 8),
+              ),
               onPressed: () => launchUrl(
                 Uri.parse(config.termsUrl),
                 mode: LaunchMode.externalApplication,
               ),
-              child: Text(t.readTerms),
+              child: Text(
+                t.readTerms,
+                style: tayyText(
+                  13,
+                  FontWeight.w600,
+                ).copyWith(decoration: TextDecoration.underline),
+              ),
             ),
           ),
         _Error(flow.error),
-        const SizedBox(height: 16),
-        TayyButton(
-          label: t.continueButton,
-          onPressed: flow.busy
-              ? null
-              : () async {
-                  setState(() => _checked = true);
-                  if (name.isEmpty ||
-                      phone == null ||
-                      _zoneId == null ||
-                      !_accepted) {
-                    return;
-                  }
-                  final form = SignupForm(fullName: name, zoneId: _zoneId!);
-                  final controller = ref.read(signInProvider.notifier);
-                  if (proven) {
-                    await controller.signUp(form);
-                    return;
-                  }
-                  final sent = await controller.requestCode(
-                    phone: phone,
-                    purpose: OtpRequestPurposeEnum.signup,
-                    form: form,
-                  );
-                  if (sent && context.mounted) unawaited(context.push('/code'));
-                },
-        ),
       ],
     );
   }
@@ -371,16 +417,12 @@ class _CodeViewState extends ConsumerState<CodeView> {
     final phone = formatPhone(flow.phone ?? '');
 
     return _Page(
+      title: t.codeTitle,
+      subtitle: challenge.channel == OtpChallengeChannelEnum.sms
+          ? t.codeSentSms(phone)
+          : t.codeSentWhatsApp(phone),
       children: [
-        Text(t.codeTitle, style: TayyText.title),
-        const SizedBox(height: 8),
-        Text(
-          challenge.channel == OtpChallengeChannelEnum.sms
-              ? t.codeSentSms(phone)
-              : t.codeSentWhatsApp(phone),
-          style: TayyText.second,
-        ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 4),
         // Digits read left to right even in Arabic; one hidden field takes typing, paste and the keyboard's suggestion.
         Directionality(
           textDirection: TextDirection.ltr,
@@ -406,29 +448,29 @@ class _CodeViewState extends ConsumerState<CodeView> {
               GestureDetector(
                 onTap: _focus.requestFocus,
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     for (var i = 0; i < length; i++)
-                      Container(
-                        width: 52,
-                        height: 60,
-                        margin: const EdgeInsetsDirectional.symmetric(
-                          horizontal: 5,
-                        ),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: TayyColors.card,
-                          borderRadius: TayyRadius.control,
-                          border: Border.all(
-                            color: i == _code.text.length
-                                ? TayyColors.navy
-                                : TayyColors.line,
-                            width: i == _code.text.length ? 1.5 : 1,
+                      Expanded(
+                        child: Container(
+                          height: 58,
+                          margin: EdgeInsetsDirectional.only(
+                            end: i == length - 1 ? 0 : 10,
                           ),
-                        ),
-                        child: Text(
-                          i < _code.text.length ? _code.text[i] : '',
-                          style: TayyText.amount,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: TayyColors.card,
+                            borderRadius: TayyRadius.control,
+                            border: Border.all(
+                              color: i == _code.text.length
+                                  ? TayyColors.navy
+                                  : TayyColors.line,
+                              width: i == _code.text.length ? 1.3 : 1,
+                            ),
+                          ),
+                          child: Text(
+                            i < _code.text.length ? _code.text[i] : '',
+                            style: tayyText(24, FontWeight.w700),
+                          ),
                         ),
                       ),
                   ],
@@ -438,7 +480,7 @@ class _CodeViewState extends ConsumerState<CodeView> {
           ),
         ),
         _Error(flow.error),
-        const SizedBox(height: 24),
+        const SizedBox(height: 12),
         if (flow.busy) const Center(child: CircularProgressIndicator()),
         TextButton(
           onPressed: _wait > 0 || flow.busy
@@ -449,7 +491,10 @@ class _CodeViewState extends ConsumerState<CodeView> {
                     _startWait();
                   }
                 },
-          child: Text(_wait > 0 ? t.resendIn(_wait) : t.resend),
+          child: Text(
+            _wait > 0 ? t.resendIn(_wait) : t.resend,
+            style: _wait > 0 ? TayyText.second : TayyText.name,
+          ),
         ),
       ],
     );

@@ -50,12 +50,6 @@ class L10nFr extends L10n {
   }
 
   @override
-  String get tagline => 'Votre linge collecté à votre porte, rendu demain';
-
-  @override
-  String get signIn => 'Se connecter';
-
-  @override
   String get createAccount => 'Créer un compte';
 
   @override
@@ -673,4 +667,42 @@ class L10nFr extends L10n {
 
   @override
   String get useSlot => 'Choisir ce créneau';
+
+  @override
+  String get welcomeTitle => 'Votre linge,';
+
+  @override
+  String get welcomePromise => 'sans effort.';
+
+  @override
+  String get welcomeBody =>
+      'Nous prenons votre sac de linge à votre porte et le rendons propre le lendemain.';
+
+  @override
+  String get start => 'Commencer';
+
+  @override
+  String get haveAccount => 'J’ai un compte';
+
+  @override
+  String get welcomeBack => 'Bon retour';
+
+  @override
+  String get signInBody => 'Connectez-vous avec votre numéro de téléphone.';
+
+  @override
+  String get sendCode => 'Recevoir le code';
+
+  @override
+  String get newToTayy => 'Nouveau chez Tayy ?';
+
+  @override
+  String get signUpBody =>
+      'Trois informations, et votre première commande est prête.';
+
+  @override
+  String get createMyAccount => 'Créer mon compte';
+
+  @override
+  String get chooseDistrict => 'Choisir un quartier';
 }

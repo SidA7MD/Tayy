@@ -72,7 +72,7 @@ void main() {
 
   Future<void> typePhoneAndContinue(WidgetTester tester, String digits) async {
     await tester.enterText(find.byType(EditableText).first, digits);
-    await tester.tap(find.text('Continuer'));
+    await tester.tap(find.text('Recevoir le code'));
     await tester.pumpAndSettle();
   }
 
@@ -95,7 +95,7 @@ void main() {
       final store = MemoryTokens();
 
       await openApp(tester, server, tokens: store);
-      await tester.tap(find.text('Se connecter'));
+      await tester.tap(find.text('J’ai un compte'));
       await tester.pumpAndSettle();
       await typePhoneAndContinue(tester, '22000031');
 
@@ -122,7 +122,7 @@ void main() {
     tester,
   ) async {
     await openApp(tester, server);
-    await tester.tap(find.text('Se connecter'));
+    await tester.tap(find.text('J’ai un compte'));
     await tester.pumpAndSettle();
 
     await typePhoneAndContinue(tester, '12345');
@@ -134,7 +134,7 @@ void main() {
   testWidgets('a wrong code says so and empties the boxes', (tester) async {
     server.on('POST', '/auth/otp/verify', (_) => (422, problem('otp_invalid')));
     await openApp(tester, server);
-    await tester.tap(find.text('Se connecter'));
+    await tester.tap(find.text('J’ai un compte'));
     await tester.pumpAndSettle();
     await typePhoneAndContinue(tester, '22000031');
 
@@ -162,7 +162,7 @@ void main() {
         )
         ..on('POST', '/auth/signup', (_) => (201, tokens));
       await openApp(tester, server);
-      await tester.tap(find.text('Se connecter'));
+      await tester.tap(find.text('J’ai un compte'));
       await tester.pumpAndSettle();
       await typePhoneAndContinue(tester, '44000099');
       await typeCode(tester, '0000');
@@ -172,10 +172,13 @@ void main() {
         find.byType(EditableText).first,
         'Khadijetou Mint Ali',
       );
+      await tester.tap(find.text('Choisir un quartier'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Teyarett'));
+      await tester.pumpAndSettle();
       await tester.tap(find.textContaining('J’accepte'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Continuer'));
+      await tester.tap(find.text('Créer mon compte'));
       await tester.pumpAndSettle();
 
       final signup = body(
@@ -212,23 +215,25 @@ void main() {
         )
         ..on('POST', '/auth/signup', (_) => (201, tokens));
       await openApp(tester, server);
-      await tester.tap(find.text('Créer un compte'));
+      await tester.tap(find.text('Commencer'));
       await tester.pumpAndSettle();
 
       final fields = find.byType(EditableText);
       await tester.enterText(fields.at(0), 'Khadijetou Mint Ali');
       await tester.enterText(fields.at(1), '44000098');
+      await tester.tap(find.text('Choisir un quartier'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Ksar'));
       await tester.pumpAndSettle();
       expect(find.text('Bientôt'), findsOneWidget);
-      await tester.tap(find.text('Continuer'));
+      await tester.tap(find.text('Créer mon compte'));
       await tester.pumpAndSettle();
       expect(find.text('Vous devez accepter les conditions'), findsOneWidget);
       expect(server.seen.where((r) => r.path.endsWith('/auth/otp')), isEmpty);
 
       await tester.tap(find.textContaining('J’accepte'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Continuer'));
+      await tester.tap(find.text('Créer mon compte'));
       await tester.pumpAndSettle();
       expect(
         body(
@@ -261,7 +266,7 @@ void main() {
       await tester.tap(find.text('Se déconnecter'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Créer un compte'), findsOneWidget);
+      expect(find.text('Commencer'), findsOneWidget);
       expect(store.tokens, isNull);
       expect(
         server.seen.where((r) => r.path.endsWith('/auth/logout')),
@@ -275,14 +280,14 @@ void main() {
     (tester) async {
       await openApp(tester, server, language: 'ar');
       expect(
-        Directionality.of(tester.element(find.text('تسجيل الدخول'))),
+        Directionality.of(tester.element(find.text('لدي حساب'))),
         TextDirection.rtl,
       );
 
-      await tester.tap(find.text('تسجيل الدخول'));
+      await tester.tap(find.text('لدي حساب'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText).first, '22000031');
-      await tester.tap(find.text('متابعة'));
+      await tester.tap(find.text('أرسل لي الرمز'));
       await tester.pumpAndSettle();
 
       expect(find.textContaining('واتساب'), findsOneWidget);

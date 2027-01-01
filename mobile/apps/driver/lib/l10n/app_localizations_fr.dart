@@ -574,18 +574,25 @@ class L10nFr extends L10n {
   }
 
   @override
-  String get startMission => 'Commencer la mission';
-
-  @override
   String get continueMission => 'Continuer la mission';
 
   @override
   String get goOnDuty => 'Passer en service';
 
   @override
-  String get lightOff => 'Le voyant est éteint';
+  String get lightOff => 'Vous êtes hors service';
 
   @override
   String get lightOffBody =>
       'Touchez « Passer en service » : le voyant devient vert et vos missions commencent.';
+
+  @override
+  String goToCustomer(String name) {
+    return 'Aller chez $name';
+  }
+
+  @override
+  String goToLaundry(String name) {
+    return 'Aller à la $name';
+  }
 }

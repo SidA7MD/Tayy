@@ -32,13 +32,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// The main button: it starts a mission, or goes on with it.
-  Future<void> go(WidgetTester tester) => tap(
-    tester,
-    find.text('Commencer la mission').evaluate().isEmpty
-        ? 'Continuer la mission'
-        : 'Commencer la mission',
-  );
+  /// The main button: it says where to go, or goes on with a stop that was started.
+  Future<void> go(WidgetTester tester) async {
+    await tester.tap(
+      find.textContaining(RegExp('^(Aller |Continuer la mission)')),
+    );
+    await tester.pumpAndSettle();
+  }
 
   Future<void> typeCode(WidgetTester tester, String code) async {
     await tester.enterText(find.byType(TextField).first, code);
@@ -66,7 +66,8 @@ void main() {
     expect(find.text('Sidi Brahim'), findsOneWidget);
     expect(find.text('2'), findsWidgets); // four stops, two missions
     expect(find.text('2\u00a0340'), findsOneWidget);
-    expect(find.text('Prendre les sacs chez Mariem Ahmed'), findsOneWidget);
+    expect(find.text('Mariem Ahmed'), findsOneWidget);
+    expect(find.text('Aller chez Mariem Ahmed'), findsOneWidget);
     expect(find.text('Teyarett · 16h – 18h · 2 sacs'), findsOneWidget);
     expect(find.text('Teyarett · avant 19h · 1 sac'), findsOneWidget);
   });
@@ -76,11 +77,9 @@ void main() {
   ) async {
     await open(tester);
     expect(find.text('Mission en cours'), findsOneWidget);
-    expect(find.text('Déposer les sacs à la laverie En-Nour'), findsOneWidget);
-    expect(
-      find.text('Prendre les sacs propres à la laverie En-Nour'),
-      findsOneWidget,
-    );
+    expect(find.text('laverie En-Nour'), findsNWidgets(2));
+    expect(find.text('Dépôt'), findsOneWidget);
+    expect(find.text('Retrait'), findsOneWidget);
 
     await go(tester);
     expect(find.text('Puis, dans la même mission'), findsOneWidget);
@@ -89,8 +88,9 @@ void main() {
 
   testWidgets('the language and the profile are one tap away', (tester) async {
     await open(tester);
-    await tap(tester, 'العربية');
-    expect(find.text('خذ الأكياس من Mariem Ahmed'), findsOneWidget);
+    await tester.tap(find.byTooltip('العربية'));
+    await tester.pumpAndSettle();
+    expect(find.text('اذهب إلى Mariem Ahmed'), findsOneWidget);
     expect(preferences.saved, 'ar');
     await tap(tester, 'حسابي');
     expect(find.text('Moto'), findsOneWidget);
@@ -98,30 +98,30 @@ void main() {
     await tap(tester, 'Français');
     expect(find.text('Se déconnecter'), findsOneWidget);
     await tap(tester, 'Tournée');
-    expect(find.text('Prendre les sacs chez Mariem Ahmed'), findsOneWidget);
+    expect(find.text('Aller chez Mariem Ahmed'), findsOneWidget);
   });
 
   testWidgets('in Arabic, as in the design', (tester) async {
     await open(tester, language: 'ar');
 
-    expect(find.text('ابدأ المهمة'), findsOneWidget);
+    expect(find.text('اذهب إلى Mariem Ahmed'), findsOneWidget);
     expect(find.text('في الخدمة'), findsOneWidget);
     expect(find.text('تيارت · 4 – 6 مساءً · كيسان'), findsOneWidget);
-    expect(find.text('اترك الأكياس في مغسلة En-Nour'), findsOneWidget);
+    expect(find.text('مغسلة En-Nour'), findsNWidgets(2));
   });
 
   testWidgets('off duty, nothing starts', (tester) async {
     await open(tester);
     await tap(tester, 'En service');
     expect(find.text('Hors service'), findsOneWidget);
-    expect(find.text('Le voyant est éteint'), findsOneWidget);
-    expect(find.text('Commencer la mission'), findsNothing);
+    expect(find.text('Vous êtes hors service'), findsOneWidget);
+    expect(find.text('Aller chez Mariem Ahmed'), findsNothing);
 
     expect(server.writes, isEmpty);
 
     await tap(tester, 'Passer en service');
     expect(find.text('En service'), findsOneWidget);
-    expect(find.text('Commencer la mission'), findsOneWidget);
+    expect(find.text('Aller chez Mariem Ahmed'), findsOneWidget);
   });
 
   testWidgets('a whole pickup: the way, the seals, one more bag, the code', (
@@ -147,7 +147,7 @@ void main() {
     await tap(tester, '\u2066TY-2481-C\u2069');
     await tap(tester, 'Confirmer la collecte');
 
-    expect(find.text('Continuer la mission'), findsOneWidget);
+    expect(find.text('Aller à la laverie En-Nour'), findsOneWidget);
     expect(last('pickup')['bagLetters'], ['A', 'B', 'C']);
     expect(last('pickup')['code'], '4196');
     expect(server.writes, [
@@ -175,7 +175,7 @@ void main() {
 
     await typeCode(tester, '4196');
     await tap(tester, 'Confirmer la collecte');
-    expect(find.text('Continuer la mission'), findsOneWidget);
+    expect(find.text('Aller à la laverie En-Nour'), findsOneWidget);
     final keys = {
       for (final r in server.seen)
         if (r.path.endsWith('/pickup')) r.headers['Idempotency-Key'],
@@ -243,7 +243,7 @@ void main() {
       expect(last('pickup')['occurredAt'], startsWith('2027-01-04T16:05'));
       expect(last('dropoff')['bagLetters'], ['A', 'B']);
       expect(find.textContaining('pas encore envoyée'), findsNothing);
-      expect(find.text('Livrer les sacs à Aïcha Mohamed'), findsOneWidget);
+      expect(find.text('Aller chez Aïcha Mohamed'), findsOneWidget);
     },
   );
 

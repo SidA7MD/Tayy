@@ -60,14 +60,14 @@ String taskOf(L10n t, DayStop stop) => switch (stop.kind) {
   _ => stop.title,
 };
 
-/// The picture of a kind of stop: a door to take from, a laundry, clean clothes, a door to bring to.
-IconData iconOf(String kind) => switch (kind) {
-  StopKind.pickup => Icons.shopping_bag_outlined,
-  StopKind.dropoff => Icons.local_laundry_service_outlined,
-  StopKind.collect => Icons.dry_cleaning_outlined,
-  StopKind.delivery => Icons.home_outlined,
-  _ => Icons.place_outlined,
-};
+/// Where a stop is: "Mariem Ahmed", or "laverie En-Nour".
+String placeOf(L10n t, DayStop stop) =>
+    stop.atLaundry ? laundryOf(t, stop.title) : stop.title;
+
+/// The main button says where to go: "Aller chez Mariem Ahmed".
+String goTo(L10n t, DayStop stop) => stop.atLaundry
+    ? t.goToLaundry(laundryOf(t, stop.title))
+    : t.goToCustomer(stop.title);
 
 /// "Teyarett · 4 – 6 in the evening · 2 bags".
 String secondOf(L10n t, DayStop stop) {

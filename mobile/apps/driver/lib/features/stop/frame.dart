@@ -92,12 +92,12 @@ class TodoTitle extends StatelessWidget {
     child: Row(
       children: [
         CircleAvatar(
-          radius: 14,
+          radius: 12,
           backgroundColor: TayyColors.amber,
-          child: Text('$number', style: tayyText(14, FontWeight.w700)),
+          child: Text('$number', style: tayyText(12, FontWeight.w700)),
         ),
         const SizedBox(width: 10),
-        Expanded(child: Text(text, style: tayyText(17, FontWeight.w600))),
+        Expanded(child: Text(text, style: tayyText(15, FontWeight.w600))),
       ],
     ),
   );
@@ -161,7 +161,7 @@ class RefusalText extends StatelessWidget {
           padding: const EdgeInsetsDirectional.only(top: 12),
           child: Text(
             refusal(L10n.of(context), code!),
-            style: tayyText(15, FontWeight.w600, color: TayyColors.error),
+            style: tayyText(14, FontWeight.w600, color: TayyColors.error),
           ),
         );
 }
@@ -194,7 +194,11 @@ class BagTile extends StatelessWidget {
             onPressed: onRemove,
             tooltip: L10n.of(context).removeBag,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            icon: const Icon(Icons.close, color: TayyColors.muted),
+            icon: const Icon(
+              TayyIcons.close,
+              size: 18,
+              color: TayyColors.muted,
+            ),
           ),
       ],
     ),

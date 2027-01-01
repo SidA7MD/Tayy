@@ -111,7 +111,6 @@ class _TroubleViewState extends ConsumerState<TroubleView> with Acting {
       bottom: [
         TayyButton(
           label: t.closeStop,
-          large: true,
           onPressed: busy || _reason == null || concerned.isEmpty
               ? null
               : () => _confirm(concerned),
@@ -126,6 +125,7 @@ class _TroubleViewState extends ConsumerState<TroubleView> with Acting {
               child: TayyToggle(
                 label: label,
                 on: _reason == reason,
+                single: true,
                 onChanged: (_) {
                   if (allowed) setState(() => _reason = reason);
                 },
@@ -147,6 +147,7 @@ class _TroubleViewState extends ConsumerState<TroubleView> with Acting {
               TayyToggle(
                 label: isolate(one.orderCode),
                 on: one.id == _order,
+                single: true,
                 onChanged: (_) => setState(() => _order = one.id),
               ),
               const SizedBox(height: 8),
@@ -157,10 +158,10 @@ class _TroubleViewState extends ConsumerState<TroubleView> with Acting {
             TayyField(label: t.note, controller: _note, maxLength: 300),
             const SizedBox(height: 10),
             TayyButton.outline(
+              icon: TayyIcons.camera,
               label: _photo == null
                   ? (reason == 'bag_mismatch' ? t.photoAsked : t.photo)
                   : t.photoTaken,
-              large: true,
               onPressed: busy ? null : _takePhoto,
             ),
             const SizedBox(height: 16),

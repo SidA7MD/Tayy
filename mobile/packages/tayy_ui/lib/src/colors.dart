@@ -5,6 +5,15 @@ import 'dart:ui';
 abstract final class TayyColors {
   static const navy = Color(0xFF101624);
   static const navyRaised = Color(0xFF1C2436);
+
+  /// Around a small round or square mark on cream, where [line] is too light to be seen.
+  static const edge = Color(0xFFCFC7B6);
+
+  /// Borders and separators on navy.
+  static const navyLine = Color(0xFF2F394F);
+
+  /// Second lines on navy, 9 to 1.
+  static const onNavy = Color(0xFFBDBAB2);
   static const amber = Color(0xFFE5B563);
   static const amberSoft = Color(0xFFF8EAD0);
   static const page = Color(0xFFF4EEE2);
