@@ -3,8 +3,8 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:thiyabi_api/src/model/address_input.dart';
 import 'package:thiyabi_api/src/model/item_input.dart';
+import 'package:thiyabi_api/src/model/address_input.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 

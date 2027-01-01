@@ -3,9 +3,9 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:thiyabi_api/src/model/timeline_step.dart';
-import 'package:thiyabi_api/src/model/price.dart';
 import 'package:thiyabi_api/src/model/address.dart';
+import 'package:thiyabi_api/src/model/price.dart';
+import 'package:thiyabi_api/src/model/timeline_step.dart';
 import 'package:thiyabi_api/src/model/slot.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
