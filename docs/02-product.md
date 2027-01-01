@@ -162,6 +162,7 @@ Amber on cream has a contrast of 2.4 to 1. Never write amber text on a light bac
 - Weights: 400 for text, 600 for names and buttons, 700 for big amounts.
 - Cards have 18 px corners, buttons and fields 16 px, the sheet that covers the navy header 28 px.
 - Buttons are 52 px high, with one filled amber button per screen. The name of a field is above it. Nothing that can be touched is smaller than 48 px, even when it looks smaller.
+- The tabs at the bottom stay together in the middle, each icon over its word, with an amber pill behind the current one. Two or three choices share one frame, with a navy thumb under the chosen one. Every icon is drawn in the exact middle of its box: a test reads the icon font.
 - Icons are thin lines from [Lucide](https://lucide.dev), with a boubou and a melhfa of our own. The mark of Thiyabi is folded clothes inside two arrows, the pickup and the return; its files are in `docs/brand/`. The launcher icon is navy for customers, cream for drivers and amber for laundries.
 - One filled amber button per screen. The second action is an outline.
 - The selected card has a 1.5 px navy border.

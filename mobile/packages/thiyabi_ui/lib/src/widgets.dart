@@ -638,6 +638,7 @@ class ThiyabiCounter extends StatelessWidget {
         icon: Container(
           width: emphasis ? 44 : 34,
           height: emphasis ? 44 : 34,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: filled && allowed ? ThiyabiColors.amber : null,
@@ -735,6 +736,7 @@ class ThiyabiTick extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 22,
     height: 22,
+    alignment: Alignment.center,
     decoration: BoxDecoration(
       color: on ? ThiyabiColors.navy : ThiyabiColors.card,
       borderRadius: const BorderRadius.all(Radius.circular(7)),
@@ -813,7 +815,7 @@ class ThiyabiToggle extends StatelessWidget {
   }
 }
 
-/// Two or three choices side by side, such as cash or Bankily. The chosen one is navy.
+/// Two or three choices in one frame, such as cash or Bankily. A navy thumb slides under the chosen one.
 class ThiyabiSegments<T> extends StatelessWidget {
   const ThiyabiSegments({
     super.key,
@@ -823,60 +825,89 @@ class ThiyabiSegments<T> extends StatelessWidget {
   });
 
   final List<(T, String)> options;
+
+  /// Null, or none of the options: nothing is chosen yet.
   final T value;
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (final (i, (option, label)) in options.indexed) ...[
-        if (i > 0) const SizedBox(width: 10),
-        Expanded(
-          child: Semantics(
-            selected: option == value,
-            button: true,
-            child: Material(
-              color: option == value ? ThiyabiColors.navy : ThiyabiColors.card,
-              shape: RoundedRectangleBorder(
-                borderRadius: ThiyabiRadius.control,
-                side: BorderSide(
-                  color: option == value
-                      ? ThiyabiColors.navy
-                      : ThiyabiColors.line,
-                ),
+  Widget build(BuildContext context) {
+    final chosen = options.indexWhere((option) => option.$1 == value);
+    return Container(
+      height: 56,
+      padding: const EdgeInsetsDirectional.all(3),
+      decoration: BoxDecoration(
+        color: ThiyabiColors.card,
+        borderRadius: ThiyabiRadius.control,
+        border: Border.all(color: ThiyabiColors.line),
+      ),
+      child: Stack(
+        children: [
+          if (chosen >= 0)
+            AnimatedAlign(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              alignment: AlignmentDirectional(
+                options.length < 2 ? 0 : 2 * chosen / (options.length - 1) - 1,
+                0,
               ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () => onChanged(option),
-                child: SizedBox(
-                  height: 48,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: 8,
-                    ),
-                    // Three words on a small phone get smaller, never cut.
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        label,
-                        style: thiyabiText(
-                          15,
-                          FontWeight.w600,
-                          color: option == value
-                              ? Colors.white
-                              : ThiyabiColors.navy,
-                        ),
-                      ),
-                    ),
+              child: FractionallySizedBox(
+                widthFactor: 1 / options.length,
+                heightFactor: 1,
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: ThiyabiColors.navy,
+                    borderRadius: _round,
                   ),
                 ),
               ),
             ),
+          Material(
+            type: MaterialType.transparency,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, (option, label)) in options.indexed)
+                  Expanded(
+                    child: Semantics(
+                      selected: i == chosen,
+                      button: true,
+                      child: InkWell(
+                        onTap: () => onChanged(option),
+                        borderRadius: _round,
+                        child: Padding(
+                          padding: const EdgeInsetsDirectional.symmetric(
+                            horizontal: 8,
+                          ),
+                          child: Center(
+                            // Three words on a small phone get smaller, never cut.
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                label,
+                                style: thiyabiText(
+                                  15,
+                                  FontWeight.w600,
+                                  color: i == chosen
+                                      ? Colors.white
+                                      : ThiyabiColors.muted,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-      ],
-    ],
-  );
+        ],
+      ),
+    );
+  }
+
+  static const _round = BorderRadius.all(Radius.circular(12));
 }
 
 /// A day to choose: its name over its number. The chosen one is navy.

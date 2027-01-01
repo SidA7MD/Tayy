@@ -466,6 +466,7 @@
     "resetWarning": "L’ancien code ne marchera plus et son téléphone sera déconnecté.",
     "pin": {
       "title": "Code PIN à donner",
+      "signInWith": "Numéro pour se connecter :",
       "hint": "Il ne s’affiche qu’une fois. À la première connexion, l’application demande d’en choisir un autre.",
       "given": "Je l’ai donné"
     }

@@ -85,7 +85,7 @@ class _Tabs extends StatelessWidget {
         onTap: shell.goBranch,
         tabs: [
           (icon: ThiyabiIcons.laundry, label: t.tabJobs),
-          (icon: ThiyabiIcons.person, label: t.tabLaundry),
+          (icon: ThiyabiIcons.shop, label: t.tabLaundry),
         ],
       ),
     );

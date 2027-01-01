@@ -113,6 +113,11 @@ abstract final class ThiyabiIcons {
     fontFamily: _family,
     fontPackage: _package,
   );
+  static const shop = IconData(
+    0xe3e4,
+    fontFamily: _family,
+    fontPackage: _package,
+  );
   static const round = IconData(
     0xe53e,
     fontFamily: _family,

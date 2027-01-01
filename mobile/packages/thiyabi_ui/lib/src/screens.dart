@@ -161,6 +161,7 @@ class ThiyabiIconDisc extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: 40,
     height: 40,
+    alignment: Alignment.center,
     decoration: BoxDecoration(color: tone.background, shape: BoxShape.circle),
     child: Icon(icon, size: 20, color: tone.text),
   );
@@ -236,7 +237,8 @@ class ThiyabiRow extends StatelessWidget {
   }
 }
 
-/// The tabs at the bottom. The current one has its icon on an amber pill.
+/// The tabs at the bottom, on a sheet with round corners. They stay together in the middle, so two tabs are not lost at the
+/// two ends of a wide phone. The current one has its icon on an amber pill.
 class ThiyabiTabs extends StatelessWidget {
   const ThiyabiTabs({
     super.key,
@@ -250,25 +252,41 @@ class ThiyabiTabs extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: ThiyabiColors.card,
-    shape: const BorderDirectional(top: BorderSide(color: ThiyabiColors.line)),
-    child: SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
-        child: Row(
-          children: [
-            for (final (i, tab) in tabs.indexed)
-              Expanded(
-                child: _Tab(
-                  icon: tab.icon,
-                  label: tab.label,
-                  on: i == current,
-                  onTap: () => onTap(i),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: ThiyabiColors.card,
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      boxShadow: [
+        BoxShadow(
+          color: Color(0x140D131F),
+          blurRadius: 16,
+          offset: Offset(0, -4),
+        ),
+      ],
+    ),
+    child: Material(
+      type: MaterialType.transparency,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (final (i, tab) in tabs.indexed)
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 136),
+                    child: _Tab(
+                      icon: tab.icon,
+                      label: tab.label,
+                      on: i == current,
+                      onTap: () => onTap(i),
+                    ),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
@@ -292,41 +310,62 @@ class _Tab extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     selected: on,
     button: true,
+    // The whole cell answers the finger; only the pill shows it.
     child: InkWell(
       onTap: onTap,
-      borderRadius: ThiyabiRadius.control,
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
       child: Padding(
-        padding: const EdgeInsetsDirectional.only(top: 8, bottom: 9),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 56,
-              height: 30,
-              decoration: BoxDecoration(
-                color: on ? ThiyabiColors.amber : ThiyabiColors.card,
-                borderRadius: const BorderRadius.all(Radius.circular(999)),
+        padding: const EdgeInsetsDirectional.symmetric(vertical: 10),
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 64,
+                height: 32,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Opens from the middle, behind an icon that does not move.
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOut,
+                      width: on ? 64 : 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: on
+                            ? ThiyabiColors.amber
+                            : ThiyabiColors.amber.withValues(alpha: 0),
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(16),
+                        ),
+                      ),
+                    ),
+                    Icon(
+                      icon,
+                      size: 22,
+                      color: on ? ThiyabiColors.navy : ThiyabiColors.muted,
+                    ),
+                  ],
+                ),
               ),
-              child: Icon(
-                icon,
-                size: 20,
-                color: on ? ThiyabiColors.navy : ThiyabiColors.muted,
+              const SizedBox(height: 4),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: thiyabiText(
+                  12,
+                  on ? FontWeight.w600 : FontWeight.w400,
+                  color: on ? ThiyabiColors.navy : ThiyabiColors.muted,
+                  height: 1.35,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: thiyabiText(
-                12,
-                on ? FontWeight.w600 : FontWeight.w400,
-                color: on ? ThiyabiColors.navy : ThiyabiColors.muted,
-                height: 1.3,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
@@ -405,7 +444,7 @@ class ThiyabiStage extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: EdgeInsetsDirectional.only(
-                top: 1,
+                top: 2.5, // the first line beside the middle of the circle
                 bottom: last ? 0 : 18,
               ),
               child: Column(

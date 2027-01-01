@@ -31,12 +31,12 @@ export function SignIns({ laundry }: { laundry: AdminLaundry }) {
   const people = useListLaundryUsers(laundry.id);
   const [adding, setAdding] = useState(false);
   const [asking, setAsking] = useState<LaundryUser>();
-  const [pin, setPin] = useState<NewPin & { name: string }>();
+  const [pin, setPin] = useState<NewPin & { name: string; phone: string }>();
 
-  const give = (next: NewPin, name: string) => {
+  const give = (next: NewPin, name: string, phone: string) => {
     setAdding(false);
     setAsking(undefined);
-    setPin({ ...next, name });
+    setPin({ ...next, name, phone });
     void queries.invalidateQueries({ queryKey: getListLaundryUsersQueryKey(laundry.id) });
   };
 
@@ -88,7 +88,14 @@ export function SignIns({ laundry }: { laundry: AdminLaundry }) {
       </Loaded>
       {adding ? <NewPerson laundryId={laundry.id} onClose={() => setAdding(false)} onPin={give} /> : null}
       {asking ? <ResetPin person={asking} onClose={() => setAsking(undefined)} onPin={give} /> : null}
-      {pin ? <PinDialog name={pin.name} pin={pin.temporaryPin} onClose={() => setPin(undefined)} /> : null}
+      {pin ? (
+        <PinDialog
+          name={pin.name}
+          phone={pin.phone}
+          pin={pin.temporaryPin}
+          onClose={() => setPin(undefined)}
+        />
+      ) : null}
     </Sheet>
   );
 }
@@ -100,7 +107,7 @@ function NewPerson({
 }: {
   laundryId: string;
   onClose: () => void;
-  onPin: (pin: NewPin, name: string) => void;
+  onPin: (pin: NewPin, name: string, phone: string) => void;
 }) {
   const { t } = useTranslation();
   const textOf = useFieldText();
@@ -114,7 +121,7 @@ function NewPerson({
     clear();
     try {
       const body = { fullName: data.fullName, phone: toE164(data.phone) };
-      onPin(await createLaundryUser(laundryId, body), data.fullName);
+      onPin(await createLaundryUser(laundryId, body), data.fullName, body.phone);
     } catch (error) {
       fail(error);
       showFieldErrors<Values>(error, setError, {});
@@ -155,14 +162,14 @@ function ResetPin({
 }: {
   person: LaundryUser;
   onClose: () => void;
-  onPin: (pin: NewPin, name: string) => void;
+  onPin: (pin: NewPin, name: string, phone: string) => void;
 }) {
   const { t } = useTranslation();
   const { refusal, fail, clear } = useRefusal();
   const reset = useMutation({
     mutationFn: () => resetPin(person.id),
     onMutate: clear,
-    onSuccess: (pin) => onPin(pin, person.fullName),
+    onSuccess: (pin) => onPin(pin, person.fullName, person.phone),
     onError: fail,
   });
   return (

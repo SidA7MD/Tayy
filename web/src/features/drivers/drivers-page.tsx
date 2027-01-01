@@ -23,7 +23,7 @@ export default function DriversPage() {
   const { data: session } = useSession();
   const drivers = useListDrivers();
   const [open, setOpen] = useState<AdminDriver | 'new'>();
-  const [pin, setPin] = useState<NewPin & { name: string }>();
+  const [pin, setPin] = useState<NewPin & { name: string; phone: string }>();
   return (
     <section>
       <DriversHeader subtitle={t('drivers.subtitle')}>
@@ -93,13 +93,20 @@ export default function DriversPage() {
         <DriverDialog
           driver={open === 'new' ? undefined : open}
           onClose={() => setOpen(undefined)}
-          onPin={(next, name) => {
+          onPin={(next, name, phone) => {
             setOpen(undefined);
-            setPin({ ...next, name });
+            setPin({ ...next, name, phone });
           }}
         />
       ) : null}
-      {pin ? <PinDialog name={pin.name} pin={pin.temporaryPin} onClose={() => setPin(undefined)} /> : null}
+      {pin ? (
+        <PinDialog
+          name={pin.name}
+          phone={pin.phone}
+          pin={pin.temporaryPin}
+          onClose={() => setPin(undefined)}
+        />
+      ) : null}
     </section>
   );
 }

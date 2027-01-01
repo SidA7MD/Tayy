@@ -13,6 +13,7 @@ import {
 } from '@/api/generated/admin-drivers-and-zones/admin-drivers-and-zones';
 import type { AdminDriver, AdminDriverInput, NewPin } from '@/api/generated/thiyabiAPI.schemas';
 import { showFieldErrors, useFieldText } from '@/lib/form';
+import { formatPhone } from '@/lib/format';
 import { phoneDigits, phoneField, toE164 } from '@/lib/phone';
 import { useRefusal } from '@/lib/refusal';
 import { Button, Checkbox, Field, RefusalText } from '@/ui/controls';
@@ -38,7 +39,7 @@ export function DriverDialog({
 }: {
   driver?: AdminDriver;
   onClose: () => void;
-  onPin: (pin: NewPin, name: string) => void;
+  onPin: (pin: NewPin, name: string, phone: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const queries = useQueryClient();
@@ -78,7 +79,7 @@ export function DriverDialog({
         await updateDriver(driver.id, body);
         onClose();
       } else {
-        onPin(await createDriver(body), data.fullName);
+        onPin(await createDriver(body), data.fullName, body.phone);
       }
       void read();
     } catch (error) {
@@ -90,7 +91,7 @@ export function DriverDialog({
   const reset = useMutation({
     mutationFn: (id: string) => resetPin(id),
     onMutate: clear,
-    onSuccess: (pin) => onPin(pin, driver?.fullName ?? ''),
+    onSuccess: (pin) => onPin(pin, driver?.fullName ?? '', driver?.phone ?? ''),
     onError: fail,
   });
 
@@ -164,12 +165,25 @@ export function DriverDialog({
 }
 
 /** Shown once: nobody can read it again, not even you. */
-export function PinDialog({ name, pin, onClose }: { name: string; pin: string; onClose: () => void }) {
+export function PinDialog({
+  name,
+  phone,
+  pin,
+  onClose,
+}: {
+  name: string;
+  phone: string;
+  pin: string;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <Dialog title={t('drivers.pin.title')} onClose={onClose}>
       <p className="mt-2 text-sm">
         <bdi>{name}</bdi>
+      </p>
+      <p className="mt-1 text-sm">
+        {t('drivers.pin.signInWith')} <strong dir="ltr">{formatPhone(phone)}</strong>
       </p>
       <p
         dir="ltr"
