@@ -3,7 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import ar from './locales/ar.json';
 import fr from './locales/fr.json';
 
-const KEY = 'tayy.language';
+const KEY = 'thiyabi.language';
 
 i18n.on('languageChanged', (language) => {
   document.documentElement.lang = language;

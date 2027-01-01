@@ -6,7 +6,7 @@ import {
   getListAdminCategoriesQueryKey,
   getListPriceVersionsQueryKey,
 } from '@/api/generated/admin-services-and-prices/admin-services-and-prices';
-import type { AdminCategory, PriceRow } from '@/api/generated/tayyAPI.schemas';
+import type { AdminCategory, PriceRow } from '@/api/generated/thiyabiAPI.schemas';
 import { ApiError } from '@/api/http';
 import { useFieldText } from '@/lib/form';
 import { formatDay, formatMoney, type Locale } from '@/lib/format';

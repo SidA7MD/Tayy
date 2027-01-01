@@ -10,7 +10,7 @@ import {
   updateZone,
   useListAdminZones,
 } from '@/api/generated/admin-drivers-and-zones/admin-drivers-and-zones';
-import type { Zone, ZoneInput } from '@/api/generated/tayyAPI.schemas';
+import type { Zone, ZoneInput } from '@/api/generated/thiyabiAPI.schemas';
 import { DriversHeader } from '@/features/drivers/tabs';
 import { showFieldErrors, useFieldText } from '@/lib/form';
 import { useRefusal } from '@/lib/refusal';

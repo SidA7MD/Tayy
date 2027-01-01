@@ -10,9 +10,9 @@ import 'package:laundry/calls.dart';
 import 'package:laundry/features/jobs/jobs_repository.dart';
 import 'package:laundry/features/sign_in/sign_in_controller.dart';
 import 'package:laundry/providers.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 /// The answers of the API, path by path, as the contract writes them.
 class FakeServer implements HttpClientAdapter {
@@ -112,14 +112,14 @@ const config = {
   'supportWhatsApp': '+22245000000',
   'supportHours': '08:00-22:00',
   'termsVersion': '2026-12',
-  'termsUrl': 'https://tayy.mr/terms',
-  'privacyUrl': 'https://tayy.mr/privacy',
+  'termsUrl': 'https://thiyabi.mr/terms',
+  'privacyUrl': 'https://thiyabi.mr/privacy',
   'bankilyEnabled': false,
   'bookingDays': 4,
 };
 
 Map<String, Object?> problem(String code, int status) => {
-  'type': 'https://api.tayy.mr/errors/$code',
+  'type': 'https://api.thiyabi.mr/errors/$code',
   'title': code,
   'status': status,
   'code': code,
@@ -245,7 +245,7 @@ Future<void> openApp(
       key: UniqueKey(),
       overrides: [
         sessionProvider.overrideWithValue(
-          TayySession(
+          ThiyabiSession(
             baseUrl: 'https://api.test/v1',
             store: store,
             adapter: server,

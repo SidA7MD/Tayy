@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config.dart';
@@ -71,7 +71,7 @@ class MessageScreen extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => TayyMessage(
+  Widget build(BuildContext context) => ThiyabiMessage(
     title: title,
     body: body,
     action: (label: label, onPressed: onPressed),

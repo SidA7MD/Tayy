@@ -112,11 +112,11 @@ abstract class L10n {
   /// **'جولتك، عنواناً بعد عنوان.'**
   String get tagline;
 
-  /// No description provided for @accountsFromTayy.
+  /// No description provided for @accountsFromThiyabi.
   ///
   /// In ar, this message translates to:
   /// **'تنشئ إدارة ثيابي حسابات السائقين.'**
-  String get accountsFromTayy;
+  String get accountsFromThiyabi;
 
   /// No description provided for @phone.
   ///

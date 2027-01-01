@@ -2,9 +2,9 @@ import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import 'app.dart';
 import 'features/sign_in/sign_in_controller.dart';
@@ -21,7 +21,10 @@ Future<void> main() async {
       saved ??
       (PlatformDispatcher.instance.locale.languageCode == 'fr' ? 'fr' : 'ar');
 
-  final session = TayySession(baseUrl: apiBaseUrl, store: SecureTokenStore());
+  final session = ThiyabiSession(
+    baseUrl: apiBaseUrl,
+    store: SecureTokenStore(),
+  );
   final signedIn = await session.isSignedIn;
 
   runApp(

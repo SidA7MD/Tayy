@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useListDrivers } from '@/api/generated/admin-drivers-and-zones/admin-drivers-and-zones';
-import type { AdminDriver, NewPin } from '@/api/generated/tayyAPI.schemas';
+import type { AdminDriver, NewPin } from '@/api/generated/thiyabiAPI.schemas';
 import { formatMoney, formatPhone, type Locale, today } from '@/lib/format';
 import { can, useSession } from '@/lib/session';
 import { Badge, type Tone } from '@/ui/badge';

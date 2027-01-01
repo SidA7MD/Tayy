@@ -1,13 +1,13 @@
-# Tayy API contract. Change this file first, then the code.
+# Thiyabi API contract. Change this file first, then the code.
 # x-phase on each operation is the phase that builds it (see 07-phases.md).
 openapi: 3.1.0
 info:
-  title: Tayy API
+  title: Thiyabi API
   version: 1.0.0
-  description: 'The contract between the Tayy API and its four apps: customer, driver, laundry and admin.
+  description: 'The contract between the Thiyabi API and its four apps: customer, driver, laundry and admin.
 
 
-    **Base address.** `https://api.tayy.mr/v1`. The domain is an assumption until you buy one.
+    **Base address.** `https://api.thiyabi.mr/v1`. The domain is an assumption until you buy one.
 
 
     **Money** is a whole number of ouguiya (MRU). `638` means 638 MRU. There are no decimals.
@@ -33,9 +33,9 @@ info:
 
     **Pages.** Lists use `cursor` and `limit`. There is no page number and no total.'
 servers:
-- url: https://api.tayy.mr/v1
+- url: https://api.thiyabi.mr/v1
   description: Production
-- url: https://api.staging.tayy.mr/v1
+- url: https://api.staging.thiyabi.mr/v1
   description: Staging
 - url: http://localhost:5080/v1
   description: Your computer
@@ -116,9 +116,9 @@ paths:
       description: Answers as long as the process runs. It checks nothing else, so a slow database never restarts
         the API.
       servers:
-      - url: https://api.tayy.mr
+      - url: https://api.thiyabi.mr
         description: Production
-      - url: https://api.staging.tayy.mr
+      - url: https://api.staging.thiyabi.mr
         description: Staging
       - url: http://localhost:5080
         description: Your computer
@@ -140,9 +140,9 @@ paths:
       description: Answers 200 when the database answers. The deploy waits for it before sending traffic to a new
         copy.
       servers:
-      - url: https://api.tayy.mr
+      - url: https://api.thiyabi.mr
         description: Production
-      - url: https://api.staging.tayy.mr
+      - url: https://api.staging.thiyabi.mr
         description: Staging
       - url: http://localhost:5080
         description: Your computer
@@ -2679,7 +2679,7 @@ paths:
       operationId: listJobs
       tags:
       - Laundry
-      summary: List jobs from Tayy
+      summary: List jobs from Thiyabi
       parameters:
       - name: state
         in: query
@@ -2911,7 +2911,7 @@ paths:
       tags:
       - Laundry
       summary: The laundry is ready
-      description: Adds the amount to what Tayy owes the laundry.
+      description: Adds the amount to what Thiyabi owes the laundry.
       parameters:
       - name: orderId
         in: path
@@ -6213,7 +6213,7 @@ components:
     adminCookie:
       type: apiKey
       in: cookie
-      name: __Host-tayy
+      name: __Host-thiyabi
       description: Admin only. HttpOnly, Secure, SameSite=Strict. Changes also need the `X-CSRF-Token` header.
   parameters:
     IdempotencyKey:
@@ -6248,7 +6248,7 @@ components:
         type:
           type: string
           examples:
-          - https://api.tayy.mr/errors/slot_full
+          - https://api.thiyabi.mr/errors/slot_full
         title:
           type: string
           description: English, for logs only.
@@ -6318,7 +6318,7 @@ components:
       - lng
     Zone:
       type: object
-      description: A district Tayy serves or plans to serve.
+      description: A district Thiyabi serves or plans to serve.
       properties:
         id:
           type: string
@@ -6400,12 +6400,12 @@ components:
           type: string
           format: uri
           examples:
-          - https://tayy.mr
+          - https://thiyabi.mr
         privacyUrl:
           type: string
           format: uri
           examples:
-          - https://tayy.mr
+          - https://thiyabi.mr
         bankilyEnabled:
           type: boolean
         bookingDays:
@@ -6658,7 +6658,7 @@ components:
           type: string
           format: email
           examples:
-          - owner@tayy.mr
+          - owner@thiyabi.mr
         password:
           type: string
       required:
@@ -7469,7 +7469,7 @@ components:
           - 'null'
           format: uri
           examples:
-          - https://tayy.mr
+          - https://thiyabi.mr
       required:
       - firstName
       - vehicle
@@ -8442,7 +8442,7 @@ components:
           - collected
         onHold:
           type: boolean
-          description: Tayy is looking at a problem. Nothing can be done until it is solved.
+          description: Thiyabi is looking at a problem. Nothing can be done until it is solved.
         bagLetters:
           type: array
           items:
@@ -8470,7 +8470,7 @@ components:
           - integer
           - 'null'
           minimum: 0
-          description: What Tayy owes the laundry for this job.
+          description: What Thiyabi owes the laundry for this job.
           examples:
           - 600
         collectionCode:
@@ -9888,7 +9888,7 @@ components:
             type: string
             format: uri
             examples:
-            - https://tayy.mr
+            - https://thiyabi.mr
         blocksOrder:
           type: boolean
         status:
@@ -10073,7 +10073,7 @@ components:
           type: string
           format: email
           examples:
-          - owner@tayy.mr
+          - owner@thiyabi.mr
         role:
           type: string
           enum:
@@ -10110,7 +10110,7 @@ components:
           type: string
           format: email
           examples:
-          - owner@tayy.mr
+          - owner@thiyabi.mr
         role:
           type: string
           enum:
@@ -10210,7 +10210,7 @@ components:
           type: string
           format: uri
           examples:
-          - https://tayy.mr
+          - https://thiyabi.mr
         headers:
           type: object
           additionalProperties: true

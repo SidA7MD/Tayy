@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../words.dart';
@@ -29,17 +29,17 @@ class _OrderBags extends StatelessWidget {
     final t = L10n.of(context);
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: 14),
-      child: TayyCard(
+      child: ThiyabiCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(isolate(stop.orderCode), style: TayyText.name),
+            Text(isolate(stop.orderCode), style: ThiyabiText.name),
             Text(
               [
                 t.bagCount(stop.letters.length),
                 if (stop.pieces case final pieces?) t.pieceCount(pieces),
               ].join(' · '),
-              style: TayyText.second,
+              style: ThiyabiText.second,
             ),
             const SizedBox(height: 10),
             for (final letter in stop.letters)
@@ -104,14 +104,14 @@ class _DropoffViewState extends ConsumerState<DropoffView> with Acting {
         orders.fold(0, (sum, order) => sum + order.letters.length),
       ),
       bottom: [
-        TayyButton.outline(
+        ThiyabiButton.outline(
           label: t.laundryProblem,
           onPressed: busy
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
         ),
         if (half || full.isEmpty) MissingText(t.missingDropoff),
-        TayyButton(
+        ThiyabiButton(
           label: t.confirmDropoff,
           onPressed: busy || half || full.isEmpty ? null : () => _confirm(full),
         ),
@@ -133,10 +133,10 @@ class _DropoffViewState extends ConsumerState<DropoffView> with Acting {
                         formatDay(order.laundryDueAt!, localeOf(t)),
                         hourOf(t, order.laundryDueAt!),
                       ),
-                      style: TayyText.second,
+                      style: ThiyabiText.second,
                     ),
             ),
-          Text(t.laundryConfirms, style: TayyText.second),
+          Text(t.laundryConfirms, style: ThiyabiText.second),
           RefusalText(refused),
           const SizedBox(height: 16),
           CallButton(stop: stop),
@@ -191,14 +191,14 @@ class _CollectViewState extends ConsumerState<CollectView> with Acting {
       title: t.collectTitle,
       subtitle: laundryOf(t, stop.title),
       bottom: [
-        TayyButton.outline(
+        ThiyabiButton.outline(
           label: t.wrongBag,
           onPressed: busy
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
         ),
         if (half || ready.isEmpty) MissingText(t.missingCollect),
-        TayyButton(
+        ThiyabiButton(
           label: t.confirmCollect,
           onPressed: busy || half || ready.isEmpty
               ? null
@@ -219,7 +219,7 @@ class _CollectViewState extends ConsumerState<CollectView> with Acting {
                   setState(() => on ? _ticked.add(key) : _ticked.remove(key)),
               below: Padding(
                 padding: const EdgeInsetsDirectional.only(top: 8),
-                child: TayyCode(
+                child: ThiyabiCode(
                   label: t.laundryCode,
                   onChanged: (code) => setState(() {
                     _codes[order.id] = code;

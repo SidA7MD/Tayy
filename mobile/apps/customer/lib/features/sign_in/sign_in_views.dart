@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -36,8 +36,8 @@ class _Page extends StatelessWidget {
   final Widget? bottom;
 
   @override
-  Widget build(BuildContext context) => TayyScreen(
-    header: TayyStepHeader(
+  Widget build(BuildContext context) => ThiyabiScreen(
+    header: ThiyabiStepHeader(
       title: title,
       subtitle: subtitle,
       back: (
@@ -68,7 +68,11 @@ class _Error extends StatelessWidget {
             liveRegion: true,
             child: Text(
               refusal(L10n.of(context), code!),
-              style: tayyText(14, FontWeight.w400, color: TayyColors.error),
+              style: thiyabiText(
+                14,
+                FontWeight.w400,
+                color: ThiyabiColors.error,
+              ),
             ),
           ),
         );
@@ -82,14 +86,17 @@ class WelcomeView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
     Text big(String text, Color color) =>
-        Text(text, style: tayyText(29, FontWeight.w700, color: color));
-    return TayyNight(
+        Text(text, style: thiyabiText(29, FontWeight.w700, color: color));
+    return ThiyabiNight(
       foot: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TayyButton(label: t.start, onPressed: () => context.push('/sign-up')),
+          ThiyabiButton(
+            label: t.start,
+            onPressed: () => context.push('/sign-up'),
+          ),
           const SizedBox(height: 10),
-          TayyButton.outline(
+          ThiyabiButton.outline(
             label: t.haveAccount,
             onNavy: true,
             onPressed: () => context.push('/sign-in'),
@@ -101,26 +108,26 @@ class WelcomeView extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const TayyLogo(),
+              const ThiyabiLogo(),
               const Spacer(),
-              TayyLanguagePill(
+              ThiyabiLanguagePill(
                 label: t.otherLanguage,
                 onPressed: ref.read(localeProvider.notifier).toggle,
               ),
             ],
           ),
           const SizedBox(height: 56),
-          const Center(child: TayyFolded()),
+          const Center(child: ThiyabiFolded()),
           const SizedBox(height: 48),
           big(t.welcomeTitle, Colors.white),
-          big(t.welcomePromise, TayyColors.amber),
+          big(t.welcomePromise, ThiyabiColors.amber),
           const SizedBox(height: 10),
           Text(
             t.welcomeBody,
-            style: tayyText(
+            style: thiyabiText(
               15,
               FontWeight.w400,
-              color: TayyColors.onNavy,
+              color: ThiyabiColors.onNavy,
               height: 1.6,
             ),
           ),
@@ -137,7 +144,7 @@ class _PhoneField extends StatelessWidget {
   final String? error;
 
   @override
-  Widget build(BuildContext context) => TayyField(
+  Widget build(BuildContext context) => ThiyabiField(
     label: L10n.of(context).phone,
     controller: controller,
     error: error,
@@ -172,12 +179,15 @@ class _PhoneViewState extends ConsumerState<PhoneView> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
-            t.newToTayy,
-            style: tayyText(14, FontWeight.w400, color: TayyColors.muted),
+            t.newToThiyabi,
+            style: thiyabiText(14, FontWeight.w400, color: ThiyabiColors.muted),
           ),
           TextButton(
             onPressed: () => context.pushReplacement('/sign-up'),
-            child: Text(t.createAccount, style: tayyText(14, FontWeight.w600)),
+            child: Text(
+              t.createAccount,
+              style: thiyabiText(14, FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -188,7 +198,7 @@ class _PhoneViewState extends ConsumerState<PhoneView> {
         ),
         _Error(flow.error),
         const SizedBox(height: 16),
-        TayyButton(
+        ThiyabiButton(
           label: t.sendCode,
           onPressed: flow.busy
               ? null
@@ -242,7 +252,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
     return _Page(
       title: t.createAccount,
       subtitle: proven ? t.newPhoneSignUp : t.signUpBody,
-      bottom: TayyButton(
+      bottom: ThiyabiButton(
         label: t.createMyAccount,
         onPressed: flow.busy
             ? null
@@ -269,7 +279,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
               },
       ),
       children: [
-        TayyField(
+        ThiyabiField(
           label: t.fullName,
           controller: _name,
           error: _checked && name.isEmpty ? t.nameRequired : null,
@@ -283,7 +293,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
           ),
           const SizedBox(height: 14),
         ],
-        TayyPicker<String>(
+        ThiyabiPicker<String>(
           label: t.district,
           hint: t.chooseDistrict,
           value: _zoneId,
@@ -304,7 +314,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
               onPressed: () => ref.invalidate(zonesProvider),
-              child: Text(t.retry, style: TayyText.name),
+              child: Text(t.retry, style: ThiyabiText.name),
             ),
           ),
         ],
@@ -312,15 +322,17 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
         Semantics(
           checked: _accepted,
           child: InkWell(
-            borderRadius: TayyRadius.control,
+            borderRadius: ThiyabiRadius.control,
             onTap: () => setState(() => _accepted = !_accepted),
             child: Padding(
               padding: const EdgeInsetsDirectional.symmetric(vertical: 13),
               child: Row(
                 children: [
-                  TayyTick(on: _accepted),
+                  ThiyabiTick(on: _accepted),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(t.acceptTerms, style: TayyText.second)),
+                  Expanded(
+                    child: Text(t.acceptTerms, style: ThiyabiText.second),
+                  ),
                 ],
               ),
             ),
@@ -329,7 +341,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
         if (_checked && !_accepted)
           Text(
             t.termsRequired,
-            style: tayyText(13, FontWeight.w400, color: TayyColors.error),
+            style: thiyabiText(13, FontWeight.w400, color: ThiyabiColors.error),
           ),
         if (config != null)
           Align(
@@ -344,7 +356,7 @@ class _SignUpViewState extends ConsumerState<SignUpView> {
               ),
               child: Text(
                 t.readTerms,
-                style: tayyText(
+                style: thiyabiText(
                   13,
                   FontWeight.w600,
                 ).copyWith(decoration: TextDecoration.underline),
@@ -458,18 +470,18 @@ class _CodeViewState extends ConsumerState<CodeView> {
                           ),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: TayyColors.card,
-                            borderRadius: TayyRadius.control,
+                            color: ThiyabiColors.card,
+                            borderRadius: ThiyabiRadius.control,
                             border: Border.all(
                               color: i == _code.text.length
-                                  ? TayyColors.navy
-                                  : TayyColors.line,
+                                  ? ThiyabiColors.navy
+                                  : ThiyabiColors.line,
                               width: i == _code.text.length ? 1.3 : 1,
                             ),
                           ),
                           child: Text(
                             i < _code.text.length ? _code.text[i] : '',
-                            style: tayyText(24, FontWeight.w700),
+                            style: thiyabiText(24, FontWeight.w700),
                           ),
                         ),
                       ),
@@ -493,7 +505,7 @@ class _CodeViewState extends ConsumerState<CodeView> {
                 },
           child: Text(
             _wait > 0 ? t.resendIn(_wait) : t.resend,
-            style: _wait > 0 ? TayyText.second : TayyText.name,
+            style: _wait > 0 ? ThiyabiText.second : ThiyabiText.name,
           ),
         ),
       ],

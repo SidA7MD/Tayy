@@ -8,7 +8,7 @@ import {
   getListAdminCategoriesQueryKey,
   updateCategory,
 } from '@/api/generated/admin-services-and-prices/admin-services-and-prices';
-import type { AdminCategory } from '@/api/generated/tayyAPI.schemas';
+import type { AdminCategory } from '@/api/generated/thiyabiAPI.schemas';
 import { showFieldErrors, useFieldText } from '@/lib/form';
 import { useRefusal } from '@/lib/refusal';
 import { Button, Checkbox, Field, RefusalText, Select } from '@/ui/controls';

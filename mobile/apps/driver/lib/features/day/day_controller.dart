@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_core/tayy_core.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
 
 import '../../providers.dart';
 import '../sign_in/sign_in_controller.dart';

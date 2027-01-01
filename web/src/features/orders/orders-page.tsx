@@ -8,7 +8,7 @@ import {
   listAdminOrders,
   useListAdminOrders,
 } from '@/api/generated/admin-orders/admin-orders';
-import type { AdminOrderRow, ListAdminOrdersParams } from '@/api/generated/tayyAPI.schemas';
+import type { AdminOrderRow, ListAdminOrdersParams } from '@/api/generated/thiyabiAPI.schemas';
 import type { ApiError } from '@/api/http';
 import { can, useSession } from '@/lib/session';
 import { Button, Select } from '@/ui/controls';

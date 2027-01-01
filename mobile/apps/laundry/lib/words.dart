@@ -1,6 +1,6 @@
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import 'l10n/app_localizations.dart';
 
@@ -51,10 +51,10 @@ String dueOf(L10n t, DateTime due, DateTime now) {
 
 /// Amber in the two hours before the promise, red after it.
 Color dueColor(DateTime due, DateTime now) => now.isAfter(due)
-    ? TayyColors.error
+    ? ThiyabiColors.error
     : due.difference(now) < const Duration(hours: 2)
     ? BadgeTone.orange.text
-    : TayyColors.muted;
+    : ThiyabiColors.muted;
 
 /// The word and the color of a job. A problem hides the state: nothing can be done before it is solved.
 (String, BadgeTone) badgeOf(L10n t, LaundryJob job) => job.onHold

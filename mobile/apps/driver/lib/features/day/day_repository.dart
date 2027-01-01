@@ -2,9 +2,9 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
 
 import '../../providers.dart';
 import 'day.dart';
@@ -13,7 +13,7 @@ import 'day.dart';
 class DayRepository {
   const DayRepository(this._session, this._language, this._upload);
 
-  final TayySession _session;
+  final ThiyabiSession _session;
   final String _language;
 
   /// Sends a photo to the storage link, straight from the phone.

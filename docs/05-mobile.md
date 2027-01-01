@@ -14,16 +14,16 @@ mobile/
         features/<feature>/    view, controller, repository
       env/dev.json  staging.json  prod.json
   packages/
-    tayy_ui/                   colors, type, buttons, cards, steppers, badges
-    tayy_api/                  client generated from openapi.yaml, sign-in, errors
-    tayy_core/                 numbers and dates, network state, push, offline queue
+    thiyabi_ui/                   colors, type, buttons, cards, steppers, badges
+    thiyabi_api/                  client generated from openapi.yaml, sign-in, errors
+    thiyabi_core/                 numbers and dates, network state, push, offline queue
 ```
 
 | App | Store name | Id | Platforms at launch |
 | --- | --- | --- | --- |
-| Customer | ثيابي · Thiyabi | `mr.tayy.customer` | Android and iPhone |
-| Driver | ثيابي للسائقين | `mr.tayy.driver` | Android |
-| Laundry | ثيابي للمغاسل | `mr.tayy.laundry` | Android |
+| Customer | ثيابي · Thiyabi | `mr.thiyabi.customer` | Android and iPhone |
+| Driver | ثيابي للسائقين | `mr.thiyabi.driver` | Android |
+| Laundry | ثيابي للمغاسل | `mr.thiyabi.laundry` | Android |
 
 **Drivers and laundries start on Android only.** They are your partners, so you can tell them which phone to use. It saves two iPhone releases, two Apple reviews and most of the paid Mac minutes. Flutter keeps the iPhone door open.
 
@@ -35,18 +35,18 @@ Run these once, in phase 1. They have not been tried yet.
 
 ```sh
 cd mobile
-flutter create --empty --org mr.tayy --platforms android,ios apps/customer
-flutter create --empty --org mr.tayy --platforms android     apps/driver
-flutter create --empty --org mr.tayy --platforms android     apps/laundry
-flutter create --template package packages/tayy_ui
-flutter create --template package packages/tayy_core
-flutter create --template package packages/tayy_api
+flutter create --empty --org mr.thiyabi --platforms android,ios apps/customer
+flutter create --empty --org mr.thiyabi --platforms android     apps/driver
+flutter create --empty --org mr.thiyabi --platforms android     apps/laundry
+flutter create --template package packages/thiyabi_ui
+flutter create --template package packages/thiyabi_core
+flutter create --template package packages/thiyabi_api
 ```
 
 Write `mobile/pubspec.yaml`, and add the line `resolution: workspace` to the pubspec of each app and package:
 
 ```yaml
-name: tayy_workspace
+name: thiyabi_workspace
 publish_to: none
 environment:
   sdk: ^3.14.0
@@ -54,15 +54,15 @@ workspace:
   - apps/customer
   - apps/driver
   - apps/laundry
-  - packages/tayy_ui
-  - packages/tayy_core
-  - packages/tayy_api
+  - packages/thiyabi_ui
+  - packages/thiyabi_core
+  - packages/thiyabi_api
 ```
 
 Then give the client what its generated code needs, and generate it:
 
 ```sh
-cd packages/tayy_api
+cd packages/thiyabi_api
 flutter pub add dio json_annotation copy_with_extension
 flutter pub add --dev build_runner json_serializable copy_with_extension_gen
 cd ../../.. && scripts/generate-dart-client.sh
@@ -98,7 +98,7 @@ Add each one with `flutter pub add` when its phase starts, so you get the versio
 
 Two changes to know before you begin:
 
-- **Material is leaving Flutter’s core.** Since version 3.44 the design widgets are [moving to separate packages](https://www.cmarix.com/blog/latest-flutter-version/). Only `tayy_ui` touches them, so one package changes, not three apps.
+- **Material is leaving Flutter’s core.** Since version 3.44 the design widgets are [moving to separate packages](https://www.cmarix.com/blog/latest-flutter-version/). Only `thiyabi_ui` touches them, so one package changes, not three apps.
 - **CocoaPods is closing.** It [stops accepting updates in December 2026](https://verygood.ventures/blog/flutter-3-50-dart-3-14/). Turn on Swift Package Manager for the iPhone build from the first day.
 
 ## Customer app
@@ -230,7 +230,7 @@ Arabic has a form for one, two, 3 to 10, and 11 to 99. These messages were teste
 }
 ```
 
-- Copy the rules of `format.ts` from [04-web.md](04-web.md) into `tayy_core`, with the same tests: 638, 22 560, −50, `+222 45 00 00 00`, 30 ديسمبر.
+- Copy the rules of `format.ts` from [04-web.md](04-web.md) into `thiyabi_core`, with the same tests: 638, 22 560, −50, `+222 45 00 00 00`, 30 ديسمبر.
 - Phone numbers, codes such as TY-2481-A and “86 / 150” stay left to right inside Arabic text.
 - Back arrows and chevrons mirror. The map, the clock, the logo and check marks do not.
 - In your design the + sits on the left in Arabic. It moves to the right in French by itself if the row uses `start` and `end`.
@@ -260,7 +260,7 @@ Buy the cheapest phone your customers use and test on it every week. A fast phon
 | --- | --- |
 | Unit | Controllers, formatting, plurals, the offline queue with a clock you can move |
 | Widget | Each screen loading, empty, in error, offline, and full |
-| Picture | Every `tayy_ui` component and the main screens, in Arabic and French, at normal and 1.3 text size |
+| Picture | Every `thiyabi_ui` component and the main screens, in Arabic and French, at normal and 1.3 text size |
 | On a phone | Book an order, run a nine-stop round, count a job |
 | By hand | Airplane mode in the middle of a delivery, app closed during a payment, a call during a count, battery at 5% |
 
@@ -270,7 +270,7 @@ The offline queue has the hardest test: 50 random actions, the network cut at ra
 
 ### Three environments
 
-`dev`, `staging` and `prod` differ by one settings file, passed with `--dart-define-from-file`. Staging has another icon color and the id `mr.tayy.customer.staging`, so both live on the same phone.
+`dev`, `staging` and `prod` differ by one settings file, passed with `--dart-define-from-file`. Staging has another icon color and the id `mr.thiyabi.customer.staging`, so both live on the same phone.
 
 ### Android
 

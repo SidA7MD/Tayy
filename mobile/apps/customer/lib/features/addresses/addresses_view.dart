@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../words.dart';
@@ -10,9 +10,9 @@ import '../start/start_views.dart';
 import 'addresses_controller.dart';
 
 (IconData, BadgeTone) addressIcon(AddressKindEnum kind) => switch (kind) {
-  AddressKindEnum.home => (TayyIcons.home, BadgeTone.amber),
-  AddressKindEnum.work => (TayyIcons.briefcase, BadgeTone.blue),
-  _ => (TayyIcons.mapPin, BadgeTone.orange),
+  AddressKindEnum.home => (ThiyabiIcons.home, BadgeTone.amber),
+  AddressKindEnum.work => (ThiyabiIcons.briefcase, BadgeTone.blue),
+  _ => (ThiyabiIcons.mapPin, BadgeTone.orange),
 };
 
 /// "عناويني", from the account: every saved address, each opening its form.
@@ -23,8 +23,8 @@ class AddressesView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
     return switch (ref.watch(addressesProvider)) {
-      AsyncValue(value: final addresses?) => TayyScreen(
-        header: TayyHeader(
+      AsyncValue(value: final addresses?) => ThiyabiScreen(
+        header: ThiyabiHeader(
           back: (
             label: t.goBack,
             onPressed: () =>
@@ -33,22 +33,25 @@ class AddressesView extends ConsumerWidget {
           title: t.myAddresses,
         ),
         onRefresh: () => ref.refresh(addressesProvider.future),
-        bottom: TayyButton(
+        bottom: ThiyabiButton(
           label: t.addAddress,
           onPressed: () => context.push('/addresses/new'),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (addresses.isEmpty) Text(t.noAddress, style: TayyText.body),
+            if (addresses.isEmpty) Text(t.noAddress, style: ThiyabiText.body),
             for (final address in addresses) ...[
-              TayyRow(
+              ThiyabiRow(
                 icon: addressIcon(address.kind).$1,
                 tone: addressIcon(address.kind).$2,
                 title: address.label,
                 second: '${nameOf(t, address.zone.name)} · ${address.line}',
                 trailing: address.isDefault
-                    ? TayyBadge(label: t.defaultAddress, tone: BadgeTone.green)
+                    ? ThiyabiBadge(
+                        label: t.defaultAddress,
+                        tone: BadgeTone.green,
+                      )
                     : null,
                 onTap: () => context.push('/addresses/${address.id}'),
               ),

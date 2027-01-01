@@ -1,14 +1,14 @@
 # The API, and the migrations as a bundle beside it. Built from the repository root:
-#   docker build -f api/Dockerfile -t tayy-api .
+#   docker build -f api/Dockerfile -t thiyabi-api .
 # The 10.0 tags follow .NET's monthly security fixes; the CI build picks them up.
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY api/ ./
-RUN dotnet restore src/Tayy.Api --locked-mode \
- && dotnet publish src/Tayy.Api -c Release -o /out --no-restore \
+RUN dotnet restore src/Thiyabi.Api --locked-mode \
+ && dotnet publish src/Thiyabi.Api -c Release -o /out --no-restore \
  && dotnet tool restore \
- && dotnet ef migrations bundle --project src/Tayy.Api --configuration Release --output /out/efbundle
+ && dotnet ef migrations bundle --project src/Thiyabi.Api --configuration Release --output /out/efbundle
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
@@ -19,4 +19,4 @@ USER $APP_UID
 ENV ASPNETCORE_HTTP_PORTS=8080 \
     DataProtection__KeysPath=/keys
 EXPOSE 8080
-ENTRYPOINT ["dotnet", "Tayy.Api.dll"]
+ENTRYPOINT ["dotnet", "Thiyabi.Api.dll"]

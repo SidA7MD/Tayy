@@ -9,7 +9,7 @@ import {
   updateSettings,
   useGetSettings,
 } from '@/api/generated/admin-app-control/admin-app-control';
-import type { AppSettings } from '@/api/generated/tayyAPI.schemas';
+import type { AppSettings } from '@/api/generated/thiyabiAPI.schemas';
 import { ApiError, versionOf } from '@/api/http';
 import { showFieldErrors, useFieldText } from '@/lib/form';
 import { phoneDigits, phoneField, toE164 } from '@/lib/phone';

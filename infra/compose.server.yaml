@@ -1,18 +1,18 @@
 # Staging, and later production: one server runs everything (docs/03-api.md, "Environments").
-# Lives at /srv/tayy/compose.yaml beside a .env that holds the secrets; infra/deploy.sh starts it.
-name: tayy
+# Lives at /srv/thiyabi/compose.yaml beside a .env that holds the secrets; infra/deploy.sh starts it.
+name: thiyabi
 services:
   db:
     image: postgis/postgis:17-3.5
     restart: unless-stopped
     environment:
-      POSTGRES_DB: tayy
-      POSTGRES_USER: tayy
+      POSTGRES_DB: thiyabi
+      POSTGRES_USER: thiyabi
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tayy -d tayy"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U thiyabi -d thiyabi"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -22,7 +22,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      ConnectionStrings__Main: Host=db;Database=tayy;Username=tayy;Password=${DB_PASSWORD}
+      ConnectionStrings__Main: Host=db;Database=thiyabi;Username=thiyabi;Password=${DB_PASSWORD}
       # Only Caddy reaches the API, so its X-Forwarded-For gives the caller's real address (rate limits).
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
     volumes:
@@ -37,7 +37,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      ConnectionStrings__Main: Host=db;Database=tayy;Username=tayy;Password=${DB_PASSWORD}
+      ConnectionStrings__Main: Host=db;Database=thiyabi;Username=thiyabi;Password=${DB_PASSWORD}
       Run__Mode: worker
     volumes:
       - keys:/keys
@@ -67,8 +67,8 @@ services:
     entrypoint: ["sh", "/backup.sh"]
     environment:
       PGHOST: db
-      PGUSER: tayy
-      PGDATABASE: tayy
+      PGUSER: thiyabi
+      PGDATABASE: thiyabi
       PGPASSWORD: ${DB_PASSWORD}
       BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?set BACKUP_PASSPHRASE in .env}
     volumes:

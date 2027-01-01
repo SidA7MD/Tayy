@@ -1,7 +1,7 @@
 import { defineConfig } from 'orval';
 
 export default defineConfig({
-  tayy: {
+  thiyabi: {
     input: { target: '../docs/openapi.yaml' },
     output: {
       mode: 'tags-split',

@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
@@ -36,7 +36,7 @@ class AccountView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
     return switch (ref.watch(customerProvider)) {
-      AsyncValue(value: final me?) => TayyScreen(
+      AsyncValue(value: final me?) => ThiyabiScreen(
         header: Row(
           children: [
             Container(
@@ -45,16 +45,20 @@ class AccountView extends ConsumerWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: TayyColors.amber, width: 1.5),
+                border: Border.all(color: ThiyabiColors.amber, width: 1.5),
               ),
               child: Text(
                 me.fullName.characters.first,
-                style: tayyText(20, FontWeight.w600, color: TayyColors.amber),
+                style: thiyabiText(
+                  20,
+                  FontWeight.w600,
+                  color: ThiyabiColors.amber,
+                ),
               ),
             ),
             const SizedBox(width: 14),
             Expanded(
-              child: TayyHeader(
+              child: ThiyabiHeader(
                 title: me.fullName,
                 subtitle: formatPhone(me.phone),
               ),
@@ -64,36 +68,36 @@ class AccountView extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TayyRow(
-              icon: TayyIcons.mapPin,
+            ThiyabiRow(
+              icon: ThiyabiIcons.mapPin,
               tone: BadgeTone.orange,
               title: t.district,
               second: nameOf(t, me.zone.name),
             ),
             const SizedBox(height: 10),
-            TayyRow(
-              icon: TayyIcons.home,
+            ThiyabiRow(
+              icon: ThiyabiIcons.home,
               tone: BadgeTone.amber,
               title: t.myAddresses,
               trailing: const Icon(
-                TayyIcons.chevronRight,
+                ThiyabiIcons.chevronRight,
                 size: 18,
-                color: TayyColors.muted,
+                color: ThiyabiColors.muted,
               ),
               onTap: () => context.push('/addresses'),
             ),
             const SizedBox(height: 10),
-            TayyRow(
-              icon: TayyIcons.globe,
+            ThiyabiRow(
+              icon: ThiyabiIcons.globe,
               tone: BadgeTone.blue,
               title: t.language,
-              trailing: Text(t.otherLanguage, style: TayyText.name),
+              trailing: Text(t.otherLanguage, style: ThiyabiText.name),
               onTap: ref.read(localeProvider.notifier).toggle,
             ),
             const SizedBox(height: 32),
-            TayyButton.outline(
+            ThiyabiButton.outline(
               label: t.signOut,
-              icon: TayyIcons.signOut,
+              icon: ThiyabiIcons.signOut,
               onPressed: () => _signOut(ref),
             ),
           ],

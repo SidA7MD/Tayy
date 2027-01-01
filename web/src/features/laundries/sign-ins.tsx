@@ -10,7 +10,7 @@ import {
   getListLaundryUsersQueryKey,
   useListLaundryUsers,
 } from '@/api/generated/admin-laundries/admin-laundries';
-import type { AdminLaundry, LaundryUser, NewPin } from '@/api/generated/tayyAPI.schemas';
+import type { AdminLaundry, LaundryUser, NewPin } from '@/api/generated/thiyabiAPI.schemas';
 import { PinDialog } from '@/features/drivers/driver-dialog';
 import { showFieldErrors, useFieldText } from '@/lib/form';
 import { formatPhone } from '@/lib/format';

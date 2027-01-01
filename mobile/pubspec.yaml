@@ -1,4 +1,4 @@
-name: tayy_workspace
+name: thiyabi_workspace
 publish_to: none
 environment:
   sdk: ^3.14.0
@@ -6,6 +6,6 @@ workspace:
   - apps/customer
   - apps/driver
   - apps/laundry
-  - packages/tayy_ui
-  - packages/tayy_core
-  - packages/tayy_api
+  - packages/thiyabi_ui
+  - packages/thiyabi_core
+  - packages/thiyabi_api

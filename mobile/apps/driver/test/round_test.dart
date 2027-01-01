@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import 'fakes.dart';
 

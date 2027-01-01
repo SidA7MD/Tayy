@@ -682,7 +682,7 @@ class L10nAr extends L10n {
   String get sendCode => 'أرسل لي الرمز';
 
   @override
-  String get newToTayy => 'جديد على ثيابي؟';
+  String get newToThiyabi => 'جديد على ثيابي؟';
 
   @override
   String get signUpBody => 'ثلاث معلومات ويصبح طلبك الأول جاهزاً.';

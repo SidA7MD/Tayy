@@ -1,4 +1,4 @@
--- Tayy reference schema.
+-- Thiyabi reference schema.
 -- PostgreSQL 16 or newer, with PostGIS.
 --
 -- Use it as the target for the first Entity Framework migration, then let the

@@ -230,7 +230,7 @@ export const formatTime = (iso: string, l: Locale) =>
 ## Sessions and browser security
 
 - **Cookie, not storage.** The session is an HttpOnly, Secure, SameSite=Strict cookie. JavaScript cannot read it, so a bad script cannot steal it. Never put a token in `localStorage`.
-- **One address.** The admin and its API share `admin.tayy.mr`: Caddy sends `/v1` to the API. There is no cross-site setup to get wrong.
+- **One address.** The admin and its API share `admin.thiyabi.mr`: Caddy sends `/v1` to the API. There is no cross-site setup to get wrong.
 - **CSRF.** Writes carry the `X-CSRF-Token` received with the session.
 - **Rules for the browser.** Content-Security-Policy allows scripts from your own address only, plus Google Maps on the map page. Nobody can put the admin inside another page.
 - **Leaving.** Two hours without activity, or twelve hours in total, ask for a new sign-in. What was typed in an open form is kept.
@@ -269,7 +269,7 @@ export const formatTime = (iso: string, l: Locale) =>
 
 ## Public pages and deployment
 
-Both app stores ask for a privacy policy, and Google also wants a web page where a customer can delete their account. So `tayy.mr` needs four small pages before the first release, in Arabic and French, without sign-in.
+Both app stores ask for a privacy policy, and Google also wants a web page where a customer can delete their account. So `thiyabi.mr` needs four small pages before the first release, in Arabic and French, without sign-in.
 
 | Page | Content |
 | --- | --- |

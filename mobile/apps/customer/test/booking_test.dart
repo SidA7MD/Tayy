@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:customer/features/booking/booking_draft.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import 'fakes.dart';
 

@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../calls.dart';
 import '../../l10n/app_localizations.dart';
@@ -72,7 +72,7 @@ class _JobsViewState extends ConsumerState<JobsView> {
           !coming.contains(j) &&
           j.state != LaundryJobStateEnum.collected,
     );
-    return TayyScreen(
+    return ThiyabiScreen(
       onRefresh: ref.read(jobsProvider.notifier).refresh,
       header: Row(
         children: [
@@ -86,21 +86,21 @@ class _JobsViewState extends ConsumerState<JobsView> {
                       : t.laundryNamed(nameOf(t, state.me!.name)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: tayyText(21, FontWeight.w700, color: Colors.white),
+                  style: thiyabiText(21, FontWeight.w700, color: Colors.white),
                 ),
                 Text(
                   formatDay(now, localeOf(t)),
-                  style: tayyText(
+                  style: thiyabiText(
                     12,
                     FontWeight.w400,
-                    color: TayyColors.onNavy,
+                    color: ThiyabiColors.onNavy,
                   ),
                 ),
               ],
             ),
           ),
-          TayyRoundButton(
-            icon: TayyIcons.globe,
+          ThiyabiRoundButton(
+            icon: ThiyabiIcons.globe,
             label: t.otherLanguage,
             onPressed: ref.read(localeProvider.notifier).toggle,
           ),
@@ -110,11 +110,11 @@ class _JobsViewState extends ConsumerState<JobsView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (state.problem != null) ...[
-            _Note(text: t.offlineJobs, icon: TayyIcons.cloudOff),
+            _Note(text: t.offlineJobs, icon: ThiyabiIcons.cloudOff),
             const SizedBox(height: 12),
           ],
           if (state.me?.acceptingJobs == false) ...[
-            _Note(text: t.paused, icon: TayyIcons.power),
+            _Note(text: t.paused, icon: ThiyabiIcons.power),
             const SizedBox(height: 12),
           ],
           if (todo.isEmpty && ready.isEmpty && coming.isEmpty)
@@ -122,14 +122,14 @@ class _JobsViewState extends ConsumerState<JobsView> {
               padding: const EdgeInsetsDirectional.symmetric(vertical: 56),
               child: Column(
                 children: [
-                  const TayyIconDisc(
-                    icon: TayyIcons.clean,
+                  const ThiyabiIconDisc(
+                    icon: ThiyabiIcons.clean,
                     tone: BadgeTone.green,
                   ),
                   const SizedBox(height: 12),
                   Text(
                     t.noJobs,
-                    style: TayyText.body,
+                    style: ThiyabiText.body,
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -143,7 +143,7 @@ class _JobsViewState extends ConsumerState<JobsView> {
             if (list.isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 2, bottom: 8),
-                child: Text(title, style: tayyText(14, FontWeight.w600)),
+                child: Text(title, style: thiyabiText(14, FontWeight.w600)),
               ),
               for (final (i, job) in list.indexed) ...[
                 JobCard(
@@ -171,14 +171,14 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsetsDirectional.all(12),
     decoration: const BoxDecoration(
-      color: TayyColors.amberSoft,
-      borderRadius: TayyRadius.control,
+      color: ThiyabiColors.amberSoft,
+      borderRadius: ThiyabiRadius.control,
     ),
     child: Row(
       children: [
         Icon(icon, size: 18),
         const SizedBox(width: 8),
-        Expanded(child: Text(text, style: tayyText(13, FontWeight.w600))),
+        Expanded(child: Text(text, style: thiyabiText(13, FontWeight.w600))),
       ],
     ),
   );
@@ -219,20 +219,20 @@ class _JobCardState extends ConsumerState<JobCard> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(t.readyTitle, style: tayyText(20, FontWeight.w700)),
+              Text(t.readyTitle, style: thiyabiText(20, FontWeight.w700)),
               const SizedBox(height: 4),
               Text(
                 '${isolate(job.code)} · ${t.readyBody(t.pieceCount(job.pieces ?? 0))}',
-                style: TayyText.body,
+                style: ThiyabiText.body,
               ),
               const SizedBox(height: 18),
-              TayyButton(
+              ThiyabiButton(
                 label: t.readyYes,
-                icon: TayyIcons.check,
+                icon: ThiyabiIcons.check,
                 onPressed: () => Navigator.pop(context, true),
               ),
               const SizedBox(height: 10),
-              TayyButton.outline(
+              ThiyabiButton.outline(
                 label: t.notYet,
                 onPressed: () => Navigator.pop(context, false),
               ),
@@ -262,7 +262,7 @@ class _JobCardState extends ConsumerState<JobCard> {
     final editable = job.countEditableUntil;
     final ready = state == LaundryJobStateEnum.ready;
     void open(String page) => context.push('/jobs/${job.orderId}/$page');
-    return TayyCard(
+    return ThiyabiCard(
       selected: widget.first,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -272,10 +272,10 @@ class _JobCardState extends ConsumerState<JobCard> {
               Expanded(
                 child: Text(
                   isolate(job.code),
-                  style: tayyText(16, FontWeight.w600),
+                  style: thiyabiText(16, FontWeight.w600),
                 ),
               ),
-              TayyBadge(label: label, tone: tone),
+              ThiyabiBadge(label: label, tone: tone),
             ],
           ),
           const SizedBox(height: 2),
@@ -288,12 +288,12 @@ class _JobCardState extends ConsumerState<JobCard> {
                   job.bagLetters.isEmpty)
                 t.notCollectedYet,
             ].join(' · '),
-            style: TayyText.second,
+            style: ThiyabiText.second,
           ),
           if (!ready)
             Text(
               dueOf(t, job.dueAt, widget.now),
-              style: tayyText(
+              style: thiyabiText(
                 13,
                 FontWeight.w600,
                 color: dueColor(job.dueAt, widget.now),
@@ -304,10 +304,10 @@ class _JobCardState extends ConsumerState<JobCard> {
             const SizedBox(height: 10),
             Text(
               t.holdBody,
-              style: tayyText(14, FontWeight.w400, height: 1.45),
+              style: thiyabiText(14, FontWeight.w400, height: 1.45),
             ),
             const SizedBox(height: 10),
-            const CallTayy(),
+            const CallThiyabi(),
           ] else ...[
             if (ready && job.collectionCode != null) ...[
               const SizedBox(height: 10),
@@ -316,15 +316,18 @@ class _JobCardState extends ConsumerState<JobCard> {
             if (state == LaundryJobStateEnum.incoming &&
                 job.bagLetters.isNotEmpty) ...[
               const SizedBox(height: 12),
-              TayyButton(label: t.receive, onPressed: () => open('receive')),
+              ThiyabiButton(label: t.receive, onPressed: () => open('receive')),
             ],
             if (state == LaundryJobStateEnum.toCount) ...[
               const SizedBox(height: 12),
-              TayyButton(label: t.countTitle, onPressed: () => open('count')),
+              ThiyabiButton(
+                label: t.countTitle,
+                onPressed: () => open('count'),
+              ),
             ],
             if (state == LaundryJobStateEnum.washing) ...[
               const SizedBox(height: 12),
-              TayyButton(
+              ThiyabiButton(
                 label: t.washingDone,
                 onPressed: _busy ? null : _ready,
               ),
@@ -337,14 +340,14 @@ class _JobCardState extends ConsumerState<JobCard> {
                       onPressed: () => open('count'),
                       child: Text(
                         t.fixCountUntil(hourAndMinutes(t, editable)),
-                        style: tayyText(13, FontWeight.w600),
+                        style: thiyabiText(13, FontWeight.w600),
                       ),
                     ),
                   TextButton(
                     onPressed: () => open('issue'),
                     child: Text(
                       t.problem,
-                      style: tayyText(13, FontWeight.w600),
+                      style: thiyabiText(13, FontWeight.w600),
                     ),
                   ),
                 ],
@@ -372,15 +375,19 @@ class _Code extends StatelessWidget {
         vertical: 12,
       ),
       decoration: const BoxDecoration(
-        color: TayyColors.navy,
-        borderRadius: TayyRadius.control,
+        color: ThiyabiColors.navy,
+        borderRadius: ThiyabiRadius.control,
       ),
       child: Column(
         children: [
           Text(
             t.sayCode,
             textAlign: TextAlign.center,
-            style: tayyText(12, FontWeight.w400, color: TayyColors.onNavy),
+            style: thiyabiText(
+              12,
+              FontWeight.w400,
+              color: ThiyabiColors.onNavy,
+            ),
           ),
           Directionality(
             textDirection: TextDirection.ltr,
@@ -389,7 +396,11 @@ class _Code extends StatelessWidget {
               child: Text(
                 code.split('').join(' '),
                 semanticsLabel: code.split('').join(' '),
-                style: tayyText(38, FontWeight.w700, color: TayyColors.amber),
+                style: thiyabiText(
+                  38,
+                  FontWeight.w700,
+                  color: ThiyabiColors.amber,
+                ),
               ),
             ),
           ),
@@ -400,17 +411,17 @@ class _Code extends StatelessWidget {
 }
 
 /// Calls the team, when it gave its number.
-class CallTayy extends ConsumerWidget {
-  const CallTayy({super.key});
+class CallThiyabi extends ConsumerWidget {
+  const CallThiyabi({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final phone = ref.watch(jobsProvider.select((s) => s.supportPhone));
     return phone == null
         ? const SizedBox.shrink()
-        : TayyButton.outline(
-            label: L10n.of(context).callTayy,
-            icon: TayyIcons.phone,
+        : ThiyabiButton.outline(
+            label: L10n.of(context).callThiyabi,
+            icon: ThiyabiIcons.phone,
             onPressed: () => ref.read(callProvider)(phone),
           );
   }

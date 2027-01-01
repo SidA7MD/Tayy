@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { forceTransition } from '@/api/generated/admin-orders/admin-orders';
 import { useListCategories } from '@/api/generated/public/public';
-import type { AdminOrder, TransitionInput } from '@/api/generated/tayyAPI.schemas';
+import type { AdminOrder, TransitionInput } from '@/api/generated/thiyabiAPI.schemas';
 import { useIdempotency } from '@/lib/idempotency';
 import { useRefusal } from '@/lib/refusal';
 import { Button, Field, RefusalText, Select } from '@/ui/controls';

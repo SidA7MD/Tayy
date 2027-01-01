@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prepares the GitHub repository for one person: settings, develop, labels, milestones, issues, rules.
 # Needs: gh (signed in as you) and jq. Safe to run again: it skips what already exists.
-# Usage: scripts/setup-github.sh owner/tayy
+# Usage: scripts/setup-github.sh owner/thiyabi
 set -euo pipefail
 repo=${1:?usage: scripts/setup-github.sh owner/repo}
 here=$(cd "$(dirname "$0")/.." && pwd)

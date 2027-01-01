@@ -19,7 +19,7 @@ class L10nAr extends L10n {
   String get tagline => 'جولتك، عنواناً بعد عنوان.';
 
   @override
-  String get accountsFromTayy => 'تنشئ إدارة ثيابي حسابات السائقين.';
+  String get accountsFromThiyabi => 'تنشئ إدارة ثيابي حسابات السائقين.';
 
   @override
   String get phone => 'رقم الهاتف';

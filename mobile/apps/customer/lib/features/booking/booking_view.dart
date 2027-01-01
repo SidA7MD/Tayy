@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
@@ -84,10 +84,10 @@ class _Step extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
     final step = booking.draft.step;
-    return TayyScreen(
+    return ThiyabiScreen(
       // A new step starts at its top, not where the last one was scrolled to.
       key: ValueKey(step),
-      header: TayyStepHeader(
+      header: ThiyabiStepHeader(
         title: title,
         subtitle: subtitle,
         step: t.stepOf(step.index + 1, BookingStep.values.length),
@@ -107,7 +107,11 @@ class _Step extends ConsumerWidget {
               liveRegion: true,
               child: Text(
                 refusal(t, code),
-                style: tayyText(14, FontWeight.w600, color: TayyColors.error),
+                style: thiyabiText(
+                  14,
+                  FontWeight.w600,
+                  color: ThiyabiColors.error,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -149,7 +153,7 @@ class _Bags extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(t.estimatedAmount, style: TayyText.second),
+                  child: Text(t.estimatedAmount, style: ThiyabiText.second),
                 ),
                 Text(
                   price != null
@@ -157,20 +161,20 @@ class _Bags extends ConsumerWidget {
                       : quote.isLoading
                       ? '…'
                       : '–',
-                  style: tayyText(20, FontWeight.w700),
+                  style: thiyabiText(20, FontWeight.w700),
                 ),
               ],
             ),
             const SizedBox(height: 8),
           ],
-          TayyButton(label: t.continueButton, onPressed: controller.next),
+          ThiyabiButton(label: t.continueButton, onPressed: controller.next),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TayyCard(
-            child: TayyCounter(
+          ThiyabiCard(
+            child: ThiyabiCounter(
               emphasis: true,
               value: draft.bags,
               min: 1,
@@ -182,12 +186,12 @@ class _Bags extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          Text(t.washing, style: TayyText.name),
+          Text(t.washing, style: ThiyabiText.name),
           const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
-                child: TayyToggle(
+                child: ThiyabiToggle(
                   label: t.separateWhites,
                   on: draft.separateWhites,
                   onChanged: (on) =>
@@ -196,7 +200,7 @@ class _Bags extends ConsumerWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: TayyToggle(
+                child: ThiyabiToggle(
                   label: t.lightStarch,
                   on: draft.lightStarch,
                   onChanged: (on) =>
@@ -207,17 +211,17 @@ class _Bags extends ConsumerWidget {
           ),
           if (categories.isNotEmpty) ...[
             const SizedBox(height: 20),
-            Text(t.estimateTitle, style: TayyText.name),
-            Text(t.estimateHint, style: TayyText.second),
+            Text(t.estimateTitle, style: ThiyabiText.name),
+            Text(t.estimateHint, style: ThiyabiText.second),
             const SizedBox(height: 10),
           ],
           for (final category in categories) ...[
-            TayyRow(
+            ThiyabiRow(
               icon: garmentIcon(category.icon).$1,
               tone: garmentIcon(category.icon).$2,
               title: nameOf(t, category.name),
               second: formatMoney(category.price, locale),
-              trailing: TayyCounter(
+              trailing: ThiyabiCounter(
                 value: draft.pieces[category.id] ?? 0,
                 lessLabel: t.oneLess(nameOf(t, category.name)),
                 moreLabel: t.oneMore(nameOf(t, category.name)),
@@ -251,7 +255,7 @@ class _Window extends ConsumerWidget {
       onClose: onClose,
       title: t.slotTitle,
       subtitle: monthsOf(t, ref.watch(slotsProvider).value ?? const []),
-      bottom: TayyButton(
+      bottom: ThiyabiButton(
         label: t.continueButton,
         onPressed: slot == null ? null : controller.next,
       ),
@@ -283,7 +287,7 @@ class _Address extends ConsumerWidget {
       booking: booking,
       onClose: onClose,
       title: t.addressTitle,
-      bottom: TayyButton(
+      bottom: ThiyabiButton(
         label: t.useAddress,
         onPressed: address == null || !address.zone.isOpen
             ? null
@@ -300,7 +304,7 @@ class _Address extends ConsumerWidget {
               }
             },
           ),
-          TayyButton.outline(
+          ThiyabiButton.outline(
             label: '+ ${t.addAddress}',
             onPressed: () async {
               final added = await context.push<String>('/addresses/new');
@@ -349,7 +353,7 @@ class _DriverNoteState extends State<_DriverNote> {
   }
 
   @override
-  Widget build(BuildContext context) => TayyField(
+  Widget build(BuildContext context) => ThiyabiField(
     label: L10n.of(context).driverNote,
     controller: _text,
     maxLength: 200,
@@ -369,8 +373,8 @@ class _Review extends ConsumerWidget {
     final method = await showDialog<OrderInputPaymentMethodEnum>(
       context: context,
       builder: (context) => SimpleDialog(
-        backgroundColor: TayyColors.card,
-        title: Text(t.payTitle, style: TayyText.name),
+        backgroundColor: ThiyabiColors.card,
+        title: Text(t.payTitle, style: ThiyabiText.name),
         children: [
           for (final method in const [
             OrderInputPaymentMethodEnum.cash,
@@ -379,7 +383,7 @@ class _Review extends ConsumerWidget {
             SimpleDialogOption(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
               onPressed: () => Navigator.of(context).pop(method),
-              child: Text(_paymentOf(t, method), style: TayyText.body),
+              child: Text(_paymentOf(t, method), style: ThiyabiText.body),
             ),
         ],
       ),
@@ -401,7 +405,7 @@ class _Review extends ConsumerWidget {
     final address = addressOf(addresses.value, draft.addressId);
     final slot = draft.slot;
     final price = priceOf(ref.watch(quoteProvider));
-    final change = Text(t.change, style: TayyText.second);
+    final change = Text(t.change, style: ThiyabiText.second);
     final washing = [
       if (draft.separateWhites) t.separateWhites,
       if (draft.lightStarch) t.lightStarch,
@@ -410,7 +414,7 @@ class _Review extends ConsumerWidget {
       booking: booking,
       onClose: onClose,
       title: t.reviewTitle,
-      bottom: TayyButton(
+      bottom: ThiyabiButton(
         label: t.confirmOrder,
         onPressed: booking.busy || address == null || slot == null
             ? null
@@ -420,8 +424,8 @@ class _Review extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (slot != null)
-            TayyRow(
-              icon: TayyIcons.clock,
+            ThiyabiRow(
+              icon: ThiyabiIcons.clock,
               tone: BadgeTone.amber,
               title: windowOf(t, slot, now),
               second: t.comingBack(beforeOf(t, slot.returnBy, now)),
@@ -430,8 +434,8 @@ class _Review extends ConsumerWidget {
             ),
           const SizedBox(height: 10),
           if (address != null)
-            TayyRow(
-              icon: TayyIcons.mapPin,
+            ThiyabiRow(
+              icon: ThiyabiIcons.mapPin,
               tone: BadgeTone.orange,
               title: address.label,
               second: address.line,
@@ -439,13 +443,13 @@ class _Review extends ConsumerWidget {
               onTap: () => controller.edit(BookingStep.address),
             )
           else if (addresses.hasError)
-            TayyButton.outline(
+            ThiyabiButton.outline(
               label: t.retry,
               onPressed: () => ref.invalidate(addressesProvider),
             ),
           const SizedBox(height: 10),
-          TayyRow(
-            icon: TayyIcons.cash,
+          ThiyabiRow(
+            icon: ThiyabiIcons.cash,
             tone: BadgeTone.blue,
             title: t.payOnReturn,
             second: _paymentOf(t, draft.payment),
@@ -453,7 +457,7 @@ class _Review extends ConsumerWidget {
             onTap: () => _choosePayment(context, ref),
           ),
           const SizedBox(height: 10),
-          TayyCard(
+          ThiyabiCard(
             onTap: () => controller.edit(BookingStep.bags),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -463,14 +467,14 @@ class _Review extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         loadOf(t, draft.bags, price?.pieces),
-                        style: TayyText.name,
+                        style: ThiyabiText.name,
                       ),
                     ),
                     change,
                   ],
                 ),
                 if (washing.isNotEmpty)
-                  Text(washing.join(' · '), style: TayyText.second),
+                  Text(washing.join(' · '), style: ThiyabiText.second),
                 if (price != null) ...[
                   const SizedBox(height: 8),
                   PriceLines(price: price, totalLabel: t.estimatedAmount),
@@ -481,7 +485,7 @@ class _Review extends ConsumerWidget {
           const SizedBox(height: 12),
           Text(
             draft.items.isEmpty ? t.priceAfterCount : t.finalAfterCount,
-            style: TayyText.second,
+            style: ThiyabiText.second,
           ),
         ],
       ),
@@ -499,7 +503,7 @@ class _Booked extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
     final now = ref.watch(clockProvider)();
-    return TayyScreen(
+    return ThiyabiScreen(
       header: SizedBox(
         width: double.infinity,
         child: Column(
@@ -510,25 +514,29 @@ class _Booked extends ConsumerWidget {
               height: 64,
               alignment: Alignment.center,
               decoration: const BoxDecoration(
-                color: TayyColors.amber,
+                color: ThiyabiColors.amber,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
-                TayyIcons.check,
+                ThiyabiIcons.check,
                 size: 32,
-                color: TayyColors.navy,
+                color: ThiyabiColors.navy,
               ),
             ),
             const SizedBox(height: 20),
             Text(
               t.bookedTitle,
               textAlign: TextAlign.center,
-              style: tayyText(24, FontWeight.w700, color: Colors.white),
+              style: thiyabiText(24, FontWeight.w700, color: Colors.white),
             ),
             const SizedBox(height: 4),
             Text(
               t.orderNumber(isolate(order.code)),
-              style: tayyText(13, FontWeight.w400, color: TayyColors.onNavy),
+              style: thiyabiText(
+                13,
+                FontWeight.w400,
+                color: ThiyabiColors.onNavy,
+              ),
             ),
             const SizedBox(height: 16),
           ],
@@ -537,12 +545,12 @@ class _Booked extends ConsumerWidget {
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TayyButton(
+          ThiyabiButton(
             label: t.followOrder,
             onPressed: () => context.pushReplacement('/orders/${order.id}'),
           ),
           const SizedBox(height: 10),
-          TayyButton.outline(
+          ThiyabiButton.outline(
             label: t.backHome,
             onPressed: () => context.go('/'),
           ),
@@ -551,21 +559,21 @@ class _Booked extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TayyRow(
-            icon: TayyIcons.bag,
+          ThiyabiRow(
+            icon: ThiyabiIcons.bag,
             tone: BadgeTone.amber,
             title: windowOf(t, order.pickup, now),
             second: t.pickupWord,
           ),
           const SizedBox(height: 10),
-          TayyRow(
-            icon: TayyIcons.home,
+          ThiyabiRow(
+            icon: ThiyabiIcons.home,
             tone: BadgeTone.green,
             title: sentence(beforeOf(t, order.returnBy, now)),
             second: t.returnWord,
           ),
           const SizedBox(height: 16),
-          Text(t.bookedHint, style: TayyText.second),
+          Text(t.bookedHint, style: ThiyabiText.second),
         ],
       ),
     );

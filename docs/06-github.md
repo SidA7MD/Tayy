@@ -2,10 +2,10 @@
 
 ## One repository, one person
 
-Everything lives in one private repository, `tayy`. When the contract changes, the API and the apps change in the same pull request, with one review and one line of history. Three repositories would need three versions of everything.
+Everything lives in one private repository, `thiyabi`. When the contract changes, the API and the apps change in the same pull request, with one review and one line of history. Three repositories would need three versions of everything.
 
 ```text
-tayy/
+thiyabi/
   CLAUDE.md               the rules Claude Code reads at every start
   .claude/settings.json   no AI credit, allowed and forbidden commands
   .githooks/              commit-msg, pre-push
@@ -18,9 +18,9 @@ tayy/
 
 ### The first day
 
-1. On GitHub, turn on two-factor sign-in, then create a private repository named `tayy`, completely empty.
+1. On GitHub, turn on two-factor sign-in, then create a private repository named `thiyabi`, completely empty.
 2. Install Git, the GitHub command line (`gh`) and `jq`, then run `gh auth login`.
-3. Unzip the starter files, open a terminal in the `tayy` folder, and run:
+3. Unzip the starter files, open a terminal in the `thiyabi` folder, and run:
 
 ```sh
 git init -b main
@@ -30,9 +30,9 @@ git config core.hooksPath .githooks
 chmod +x .githooks/* scripts/*.sh
 git add -A
 git commit -m "chore: start the project"
-git remote add origin https://github.com/YOUR-NAME/tayy.git
+git remote add origin https://github.com/YOUR-NAME/thiyabi.git
 ALLOW_MAIN=1 git push -u origin main
-scripts/setup-github.sh YOUR-NAME/tayy         # develop, labels, phases, 85 issues, rules
+scripts/setup-github.sh YOUR-NAME/thiyabi         # develop, labels, phases, 85 issues, rules
 ```
 
 On Windows, run them in Git Bash.
@@ -107,7 +107,7 @@ A team protects itself from misunderstandings. Alone, you protect yourself from 
 
 ## Claude never appears as an author
 
-You are the only author of Tayy. Claude Code normally adds `Co-Authored-By: Claude` to its commits, and GitHub then shows Claude among your contributors. Four locks stop that.
+You are the only author of Thiyabi. Claude Code normally adds `Co-Authored-By: Claude` to its commits, and GitHub then shows Claude among your contributors. Four locks stop that.
 
 | Lock | File | What it does |
 | --- | --- | --- |

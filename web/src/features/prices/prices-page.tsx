@@ -4,7 +4,7 @@ import {
   useListAdminCategories,
   useListPriceVersions,
 } from '@/api/generated/admin-services-and-prices/admin-services-and-prices';
-import type { AdminCategory, PriceVersion } from '@/api/generated/tayyAPI.schemas';
+import type { AdminCategory, PriceVersion } from '@/api/generated/thiyabiAPI.schemas';
 import { formatDay, formatMoney, formatTime, type Locale } from '@/lib/format';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/controls';

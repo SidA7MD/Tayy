@@ -694,7 +694,7 @@ class L10nFr extends L10n {
   String get sendCode => 'Recevoir le code';
 
   @override
-  String get newToTayy => 'Nouveau chez Thiyabi ?';
+  String get newToThiyabi => 'Nouveau chez Thiyabi ?';
 
   @override
   String get signUpBody =>

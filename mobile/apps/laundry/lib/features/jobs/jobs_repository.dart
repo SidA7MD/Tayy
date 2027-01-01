@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
 
 import '../../providers.dart';
 
@@ -11,7 +11,7 @@ import '../../providers.dart';
 class JobsRepository {
   const JobsRepository(this._session, this._upload);
 
-  final TayySession _session;
+  final ThiyabiSession _session;
 
   /// Sends a photo to the storage link, straight from the phone.
   final Dio _upload;

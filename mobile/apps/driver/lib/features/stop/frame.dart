@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../words.dart';
@@ -32,12 +32,12 @@ class StopFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final (label, tone) = kindOf(t, stop.kind);
-    return TayyScreen(
+    return ThiyabiScreen(
       header: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: TayyHeader(
+            child: ThiyabiHeader(
               title: title,
               subtitle: subtitle,
               back: (label: t.round, onPressed: () => context.go('/')),
@@ -45,7 +45,7 @@ class StopFrame extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsetsDirectional.only(top: 12),
-            child: TayyBadge(label: label, tone: tone),
+            child: ThiyabiBadge(label: label, tone: tone),
           ),
         ],
       ),
@@ -62,7 +62,7 @@ class StopFrame extends StatelessWidget {
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TayyStepper(
+                ThiyabiStepper(
                   steps: [t.stepLeave, t.stepArrive, t.stepBags],
                   current: switch (stop.status) {
                     'pending' => 0,
@@ -93,11 +93,11 @@ class TodoTitle extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 12,
-          backgroundColor: TayyColors.amber,
-          child: Text('$number', style: tayyText(12, FontWeight.w700)),
+          backgroundColor: ThiyabiColors.amber,
+          child: Text('$number', style: thiyabiText(12, FontWeight.w700)),
         ),
         const SizedBox(width: 10),
-        Expanded(child: Text(text, style: tayyText(15, FontWeight.w600))),
+        Expanded(child: Text(text, style: thiyabiText(15, FontWeight.w600))),
       ],
     ),
   );
@@ -111,7 +111,7 @@ class MissingText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: TayyText.second, textAlign: TextAlign.center);
+      Text(text, style: ThiyabiText.second, textAlign: TextAlign.center);
 }
 
 /// Sends an action once, shows a refusal, and goes back to the round when the driver is free to leave.
@@ -161,7 +161,7 @@ class RefusalText extends StatelessWidget {
           padding: const EdgeInsetsDirectional.only(top: 12),
           child: Text(
             refusal(L10n.of(context), code!),
-            style: tayyText(14, FontWeight.w600, color: TayyColors.error),
+            style: thiyabiText(14, FontWeight.w600, color: ThiyabiColors.error),
           ),
         );
 }
@@ -187,7 +187,7 @@ class BagTile extends StatelessWidget {
     child: Row(
       children: [
         Expanded(
-          child: TayyToggle(label: label, on: on, onChanged: onChanged),
+          child: ThiyabiToggle(label: label, on: on, onChanged: onChanged),
         ),
         if (onRemove != null)
           IconButton(
@@ -195,9 +195,9 @@ class BagTile extends StatelessWidget {
             tooltip: L10n.of(context).removeBag,
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             icon: const Icon(
-              TayyIcons.close,
+              ThiyabiIcons.close,
               size: 18,
-              color: TayyColors.muted,
+              color: ThiyabiColors.muted,
             ),
           ),
       ],

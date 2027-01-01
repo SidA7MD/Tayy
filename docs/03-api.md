@@ -40,10 +40,10 @@ The worker is the same program started with another setting. It sends the messag
 
 ```text
 api/
-  Tayy.slnx  global.json  Directory.Packages.props
+  Thiyabi.slnx  global.json  Directory.Packages.props
   src/
-    Tayy.Domain/            no packages, no database: order flow, prices, ledger entries
-    Tayy.Api/
+    Thiyabi.Domain/            no packages, no database: order flow, prices, ledger entries
+    Thiyabi.Api/
       Modules/
         Auth/  Catalog/  Places/  Slots/  Orders/  Dispatch/  Rounds/
         Laundry/  Payments/  Finance/  Tracking/  Issues/  Messages/  Settings/  Team/
@@ -51,8 +51,8 @@ api/
         Database/  Bankily/  Verify/  Push/  Storage/  Jobs/
       Program.cs
   tests/
-    Tayy.UnitTests/         the domain, in milliseconds
-    Tayy.IntegrationTests/  the API against a real PostgreSQL in a container
+    Thiyabi.UnitTests/         the domain, in milliseconds
+    Thiyabi.IntegrationTests/  the API against a real PostgreSQL in a container
 ```
 
 A module is one folder with everything it needs. Modules call each other through small public functions, never through each other’s tables.
@@ -63,24 +63,24 @@ A module is one folder with everything it needs. Modules call each other through
 
 ```sh
 cd api
-dotnet new sln      --name Tayy
-dotnet new classlib -o src/Tayy.Domain
-dotnet new web      -o src/Tayy.Api
-dotnet new xunit    -o tests/Tayy.UnitTests
-dotnet new xunit    -o tests/Tayy.IntegrationTests
+dotnet new sln      --name Thiyabi
+dotnet new classlib -o src/Thiyabi.Domain
+dotnet new web      -o src/Thiyabi.Api
+dotnet new xunit    -o tests/Thiyabi.UnitTests
+dotnet new xunit    -o tests/Thiyabi.IntegrationTests
 dotnet sln add src/* tests/*
-dotnet add src/Tayy.Api reference src/Tayy.Domain
-dotnet add tests/Tayy.UnitTests reference src/Tayy.Domain
-dotnet add tests/Tayy.IntegrationTests reference src/Tayy.Api
+dotnet add src/Thiyabi.Api reference src/Thiyabi.Domain
+dotnet add tests/Thiyabi.UnitTests reference src/Thiyabi.Domain
+dotnet add tests/Thiyabi.IntegrationTests reference src/Thiyabi.Api
 ```
 
-Then set the port to 5080 in `src/Tayy.Api/Properties/launchSettings.json`, where the admin looks for it, and commit the `packages.lock.json` files with the rest.
+Then set the port to 5080 in `src/Thiyabi.Api/Properties/launchSettings.json`, where the admin looks for it, and commit the `packages.lock.json` files with the rest.
 
 ### Conventions
 
 | Subject | Rule |
 | --- | --- |
-| Address | `https://api.tayy.mr/v1`. A breaking change becomes `/v2`; adding a field is not breaking |
+| Address | `https://api.thiyabi.mr/v1`. A breaking change becomes `/v2`; adding a field is not breaking |
 | One prefix per app | `/customer`, `/driver`, `/laundry`, `/admin`. A token from one app is refused on the others |
 | JSON | camelCase names, whole numbers for money, UTC times such as `2026-12-30T16:20:00Z` |
 | Ids | UUID version 7. People see the code: TY-2481 |
@@ -238,7 +238,7 @@ Every error has the same shape. The apps read `code`, translate it, and offer th
 
 ```json
 {
-  "type": "https://api.tayy.mr/errors/slot_full",
+  "type": "https://api.thiyabi.mr/errors/slot_full",
   "title": "Slot is full",
   "status": 409,
   "code": "slot_full",
@@ -376,7 +376,7 @@ Never test with an in-memory database: it accepts what PostgreSQL refuses.
 
 |  | Your computer | Staging | Production |
 | --- | --- | --- | --- |
-| Address | `localhost:5080` | `api.staging.tayy.mr` | `api.tayy.mr` |
+| Address | `localhost:5080` | `api.staging.thiyabi.mr` | `api.thiyabi.mr` |
 | Database | Container, seeded from the designs | Its own, invented data only | Its own |
 | Codes | Always `0000` | ChinqIT, real phones | ChinqIT |
 | Bankily | Stand-in | BPM test environment | Live |

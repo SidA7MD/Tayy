@@ -1,0 +1,7 @@
+# The generator writes lib/thiyabi_api.dart and lib/src/. Everything below is yours.
+pubspec.yaml
+README.md
+analysis_options.yaml
+.gitignore
+doc/**
+test/**

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../config.dart';
 import '../../l10n/app_localizations.dart';
@@ -36,7 +36,7 @@ class _AccountViewState extends ConsumerState<AccountView> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(stuck ? t.pausedByTayy : refusal(t, code!))),
+        SnackBar(content: Text(stuck ? t.pausedByThiyabi : refusal(t, code!))),
       );
   }
 
@@ -53,16 +53,16 @@ class _AccountViewState extends ConsumerState<AccountView> {
     final t = L10n.of(context);
     final me = ref.watch(jobsProvider.select((s) => s.me));
     final language = ref.watch(localeProvider).languageCode;
-    return TayyScreen(
-      header: TayyHeader(
+    return ThiyabiScreen(
+      header: ThiyabiHeader(
         title: me == null ? t.tabLaundry : t.laundryNamed(nameOf(t, me.name)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (me != null) ...[
-            TayyRow(
-              icon: TayyIcons.laundry,
+            ThiyabiRow(
+              icon: ThiyabiIcons.laundry,
               tone: me.loadToday > me.dailyCapacity
                   ? BadgeTone.red
                   : BadgeTone.blue,
@@ -74,8 +74,8 @@ class _AccountViewState extends ConsumerState<AccountView> {
               ),
             ),
             const SizedBox(height: 18),
-            TayyLabel(t.newOrders),
-            TayySegments(
+            ThiyabiLabel(t.newOrders),
+            ThiyabiSegments(
               value: me.acceptingJobs,
               options: [(true, t.accept), (false, t.pause)],
               onChanged: (accepting) {
@@ -83,11 +83,11 @@ class _AccountViewState extends ConsumerState<AccountView> {
               },
             ),
             const SizedBox(height: 6),
-            Text(t.pauseHint, style: TayyText.second),
+            Text(t.pauseHint, style: ThiyabiText.second),
             const SizedBox(height: 18),
           ],
-          TayyLabel(t.language),
-          TayySegments(
+          ThiyabiLabel(t.language),
+          ThiyabiSegments(
             value: language,
             options: const [('ar', 'العربية'), ('fr', 'Français')],
             onChanged: (code) {
@@ -95,16 +95,19 @@ class _AccountViewState extends ConsumerState<AccountView> {
             },
           ),
           const SizedBox(height: 28),
-          const CallTayy(),
+          const CallThiyabi(),
           const SizedBox(height: 10),
-          TayyButton.outline(
+          ThiyabiButton.outline(
             label: t.signOut,
-            icon: TayyIcons.signOut,
+            icon: ThiyabiIcons.signOut,
             onPressed: _signOut,
           ),
           const SizedBox(height: 20),
           Center(
-            child: Text(t.version(isolate(appVersion)), style: TayyText.second),
+            child: Text(
+              t.version(isolate(appVersion)),
+              style: ThiyabiText.second,
+            ),
           ),
         ],
       ),

@@ -7,7 +7,7 @@ import {
   getListOrderEventsQueryKey,
   useGetAdminOrder,
 } from '@/api/generated/admin-orders/admin-orders';
-import type { AdminOrder } from '@/api/generated/tayyAPI.schemas';
+import type { AdminOrder } from '@/api/generated/thiyabiAPI.schemas';
 import { formatDay, formatMoney, formatPhone, formatWindow, type Locale } from '@/lib/format';
 import { Badge } from '@/ui/badge';
 import { Button, Problem } from '@/ui/controls';

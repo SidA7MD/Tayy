@@ -156,7 +156,8 @@ class L10nAr extends L10n {
   String get tagline => 'اغسل ما نرسله إليك، وأبلغنا عندما يجهز.';
 
   @override
-  String get accountsFromTayy => 'تنشئ إدارة ثيابي الحسابات بعد توقيع العقد.';
+  String get accountsFromThiyabi =>
+      'تنشئ إدارة ثيابي الحسابات بعد توقيع العقد.';
 
   @override
   String get updateBody => 'هذه النسخة قديمة. حدّثها لتتابع العمل.';
@@ -308,7 +309,7 @@ class L10nAr extends L10n {
   String get problemCall => 'مشكلة؟ أبلغنا';
 
   @override
-  String get callTayy => 'اتصل بالإدارة';
+  String get callThiyabi => 'اتصل بالإدارة';
 
   @override
   String get issueTitle => 'ما المشكلة؟';
@@ -376,7 +377,8 @@ class L10nAr extends L10n {
   String get pauseHint => 'عند التوقف تبقى الطلبات التي وصلتك.';
 
   @override
-  String get pausedByTayy => 'أوقفت الإدارة الطلبات الجديدة لمغسلتك. اتصل بنا.';
+  String get pausedByThiyabi =>
+      'أوقفت الإدارة الطلبات الجديدة لمغسلتك. اتصل بنا.';
 
   @override
   String get error_account_locked =>

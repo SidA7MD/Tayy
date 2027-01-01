@@ -4,7 +4,7 @@ Written on 30 December 2026.
 
 ## What Thiyabi is
 
-The product was first called Tayy. The code keeps that name where users never see it: the repository, the .NET namespaces, the Flutter packages, and the order numbers (`TY-`). The domain and the app ids (`mr.tayy.*`) still have it too, and must be decided before the first store release, because an app id can never change after it.
+Orders are numbered `TY-2481`, for **T**hi**Y**abi. The app ids are `mr.thiyabi.*`: an app id can never change after the first store release.
 
 Thiyabi (ثيابي, “my clothes”) collects laundry at the customer’s door in Nouakchott, has a partner laundry wash it, and brings it back the next day before 7 pm. Your designs show four apps that share one order.
 
@@ -42,7 +42,7 @@ The screens contradict each other in eight places. The first two are business de
   **10 times the price the customer paid for that piece, reported within 48 hours of delivery.** Write it on `/terms` and in the laundry contract.
 - [x] Which districts open first? The designs mention Tevragh Zeina, Ksar and Teyarett.
   **Teyarett only.** It is also the pilot district of phase 9.
-- [ ] Which domain name? This documentation writes `tayy.mr`; check that it is free.
+- [ ] Which domain name? This documentation writes `thiyabi.mr`; check that it is free.
 
 ## The stack, and why
 

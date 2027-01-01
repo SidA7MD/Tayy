@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 /// The API client of this phone. Made once in main.dart, replaced by a fake in tests.
-final sessionProvider = Provider<TayySession>(
+final sessionProvider = Provider<ThiyabiSession>(
   (ref) => throw UnimplementedError('override in main'),
 );
 

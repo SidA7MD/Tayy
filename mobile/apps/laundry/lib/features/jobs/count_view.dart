@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../words.dart';
@@ -90,7 +90,7 @@ class _CountViewState extends ConsumerState<CountView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TayyField(
+                ThiyabiField(
                   label: t.howMany(nameOf(t, category.name)),
                   controller: text,
                   keyboardType: TextInputType.number,
@@ -100,7 +100,7 @@ class _CountViewState extends ConsumerState<CountView> {
                   onSubmitted: (_) => done(),
                 ),
                 const SizedBox(height: 14),
-                TayyButton(label: t.save, onPressed: done),
+                ThiyabiButton(label: t.save, onPressed: done),
               ],
             ),
           ),
@@ -148,7 +148,7 @@ class _CountViewState extends ConsumerState<CountView> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TayyCard(
+            ThiyabiCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -157,12 +157,12 @@ class _CountViewState extends ConsumerState<CountView> {
                       Expanded(
                         child: Text(
                           t.bagCount(job.bagLetters.length),
-                          style: tayyText(15, FontWeight.w600),
+                          style: thiyabiText(15, FontWeight.w600),
                         ),
                       ),
                       Text(
                         isolate(job.bagLetters.join(' · ')),
-                        style: tayyText(15, FontWeight.w600),
+                        style: thiyabiText(15, FontWeight.w600),
                       ),
                     ],
                   ),
@@ -173,12 +173,15 @@ class _CountViewState extends ConsumerState<CountView> {
                       runSpacing: 6,
                       children: [
                         if (job.separateWhites)
-                          TayyBadge(
+                          ThiyabiBadge(
                             label: t.separateWhites,
                             tone: BadgeTone.blue,
                           ),
                         if (job.lightStarch)
-                          TayyBadge(label: t.lightStarch, tone: BadgeTone.blue),
+                          ThiyabiBadge(
+                            label: t.lightStarch,
+                            tone: BadgeTone.blue,
+                          ),
                       ],
                     ),
                   ],
@@ -200,20 +203,20 @@ class _CountViewState extends ConsumerState<CountView> {
             const SizedBox(height: 10),
             Text(
               correcting ? t.correctHint : t.countHint,
-              style: TayyText.second,
+              style: ThiyabiText.second,
             ),
             RefusalText(_refused),
           ],
         );
       },
       bottom: (job) => [
-        TayyButton.outline(
+        ThiyabiButton.outline(
           label: t.problemCall,
           onPressed: _busy
               ? null
               : () => context.push('/jobs/${job.orderId}/issue'),
         ),
-        TayyButton(
+        ThiyabiButton(
           label: job.state == LaundryJobStateEnum.washing
               ? t.saveCount
               : t.startWashing,
@@ -246,9 +249,9 @@ class _Line extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 6, 8),
       decoration: BoxDecoration(
-        color: TayyColors.card,
-        borderRadius: TayyRadius.card,
-        border: Border.all(color: TayyColors.line),
+        color: ThiyabiColors.card,
+        borderRadius: ThiyabiRadius.card,
+        border: Border.all(color: ThiyabiColors.line),
       ),
       child: Row(
         children: [
@@ -256,15 +259,15 @@ class _Line extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, style: tayyText(15, FontWeight.w600)),
+                Text(name, style: thiyabiText(15, FontWeight.w600)),
                 Text(
                   formatMoney(category.price, localeOf(t)),
-                  style: TayyText.second,
+                  style: ThiyabiText.second,
                 ),
               ],
             ),
           ),
-          TayyCounter(
+          ThiyabiCounter(
             value: quantity,
             max: most,
             onChanged: onChanged,
@@ -293,20 +296,20 @@ class _Total extends StatelessWidget {
         vertical: 13,
       ),
       decoration: const BoxDecoration(
-        color: TayyColors.navy,
-        borderRadius: TayyRadius.card,
+        color: ThiyabiColors.navy,
+        borderRadius: ThiyabiRadius.card,
       ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               t.pieceCount(pieces),
-              style: tayyText(14, FontWeight.w600, color: Colors.white),
+              style: thiyabiText(14, FontWeight.w600, color: Colors.white),
             ),
           ),
           Text(
             formatMoney(amount, localeOf(t)),
-            style: tayyText(20, FontWeight.w700, color: TayyColors.amber),
+            style: thiyabiText(20, FontWeight.w700, color: ThiyabiColors.amber),
           ),
         ],
       ),

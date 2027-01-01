@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tayy_api/session/session.dart';
+import 'package:thiyabi_api/session/session.dart';
 
 import 'fakes.dart';
 

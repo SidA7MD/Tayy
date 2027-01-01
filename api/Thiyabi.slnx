@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Thiyabi.Api/Thiyabi.Api.csproj" />
+    <Project Path="src/Thiyabi.Domain/Thiyabi.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Thiyabi.IntegrationTests/Thiyabi.IntegrationTests.csproj" />
+    <Project Path="tests/Thiyabi.UnitTests/Thiyabi.UnitTests.csproj" />
+  </Folder>
+</Solution>

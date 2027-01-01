@@ -1270,11 +1270,11 @@ abstract class L10n {
   /// **'أرسل لي الرمز'**
   String get sendCode;
 
-  /// No description provided for @newToTayy.
+  /// No description provided for @newToThiyabi.
   ///
   /// In ar, this message translates to:
   /// **'جديد على ثيابي؟'**
-  String get newToTayy;
+  String get newToThiyabi;
 
   /// No description provided for @signUpBody.
   ///

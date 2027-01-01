@@ -8,4 +8,4 @@ const apiBaseUrl = String.fromEnvironment(
 const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.1.0');
 
 const storeUrl =
-    'https://play.google.com/store/apps/details?id=mr.tayy.customer';
+    'https://play.google.com/store/apps/details?id=mr.thiyabi.customer';

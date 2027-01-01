@@ -11,7 +11,7 @@ import {
   updateDriver,
   useListAdminZones,
 } from '@/api/generated/admin-drivers-and-zones/admin-drivers-and-zones';
-import type { AdminDriver, AdminDriverInput, NewPin } from '@/api/generated/tayyAPI.schemas';
+import type { AdminDriver, AdminDriverInput, NewPin } from '@/api/generated/thiyabiAPI.schemas';
 import { showFieldErrors, useFieldText } from '@/lib/form';
 import { phoneDigits, phoneField, toE164 } from '@/lib/phone';
 import { useRefusal } from '@/lib/refusal';

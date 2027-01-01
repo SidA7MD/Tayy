@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { useListLaundries } from '@/api/generated/admin-laundries/admin-laundries';
-import type { AdminLaundry } from '@/api/generated/tayyAPI.schemas';
+import type { AdminLaundry } from '@/api/generated/thiyabiAPI.schemas';
 import { formatMoney, formatPhone, type Locale } from '@/lib/format';
 import { Badge, type Tone } from '@/ui/badge';
 import { Button } from '@/ui/controls';

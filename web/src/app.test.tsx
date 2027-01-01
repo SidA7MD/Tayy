@@ -81,7 +81,7 @@ test('signing in takes the password, then the code, then opens the page that was
   const router = open('/prices');
 
   expect(await screen.findByRole('heading', { name: 'Connexion' })).toBeTruthy();
-  type('Adresse e-mail', 'owner@tayy.mr');
+  type('Adresse e-mail', 'owner@thiyabi.mr');
   type('Mot de passe', 'correct horse battery');
   fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
 
@@ -96,7 +96,7 @@ test('signing in takes the password, then the code, then opens the page that was
 
 test('a wrong password and a wrong code are explained in French', async () => {
   open('/sign-in');
-  type('Adresse e-mail', 'owner@tayy.mr');
+  type('Adresse e-mail', 'owner@thiyabi.mr');
   type('Mot de passe', 'wrong');
   fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
   expect(await screen.findByText('Adresse e-mail ou mot de passe incorrect.')).toBeTruthy();

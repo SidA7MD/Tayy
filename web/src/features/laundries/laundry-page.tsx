@@ -11,7 +11,7 @@ import {
   updateLaundry,
   useGetAdminLaundry,
 } from '@/api/generated/admin-laundries/admin-laundries';
-import type { AdminLaundry, AdminLaundryInput } from '@/api/generated/tayyAPI.schemas';
+import type { AdminLaundry, AdminLaundryInput } from '@/api/generated/thiyabiAPI.schemas';
 import { showFieldErrors, useFieldText } from '@/lib/form';
 import { formatMoney, type Locale } from '@/lib/format';
 import { isPhone, optionalPhoneField, phoneDigits, phoneField, toE164 } from '@/lib/phone';

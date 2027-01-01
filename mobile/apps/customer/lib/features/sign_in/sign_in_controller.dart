@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
 
 import '../../config.dart';
 import '../../providers.dart';
@@ -83,7 +83,7 @@ class SignInController extends Notifier<SignInFlow> {
   @override
   SignInFlow build() => const SignInFlow();
 
-  TayySession get _session => ref.read(sessionProvider);
+  ThiyabiSession get _session => ref.read(sessionProvider);
 
   /// Asks for a code. The answer looks the same whether the phone has an account or not.
   Future<bool> requestCode({

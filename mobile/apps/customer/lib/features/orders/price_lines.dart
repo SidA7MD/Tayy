@@ -1,6 +1,6 @@
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../words.dart';
@@ -21,11 +21,14 @@ class PriceLines extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(label, style: strong ? TayyText.name : TayyText.body),
+            child: Text(
+              label,
+              style: strong ? ThiyabiText.name : ThiyabiText.body,
+            ),
           ),
           Text(
             formatMoney(amount, locale),
-            style: strong ? tayyText(18, FontWeight.w700) : TayyText.body,
+            style: strong ? thiyabiText(18, FontWeight.w700) : ThiyabiText.body,
           ),
         ],
       ),

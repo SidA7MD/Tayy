@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
@@ -40,8 +40,8 @@ class JobFrame extends ConsumerWidget {
         onPressed: () => context.go('/'),
       );
     }
-    return TayyScreen(
-      header: TayyStepHeader(
+    return ThiyabiScreen(
+      header: ThiyabiStepHeader(
         title: title,
         subtitle: dueOf(t, job.dueAt, ref.read(clockProvider)()),
         step: '\u2066${job.code}\u2069',
@@ -79,7 +79,11 @@ class RefusalText extends StatelessWidget {
             liveRegion: true,
             child: Text(
               refusal(L10n.of(context), code!),
-              style: tayyText(14, FontWeight.w600, color: TayyColors.error),
+              style: thiyabiText(
+                14,
+                FontWeight.w600,
+                color: ThiyabiColors.error,
+              ),
             ),
           ),
         );

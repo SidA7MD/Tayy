@@ -1,18 +1,18 @@
 # Your computer only. The API runs outside the container so the debugger works.
-name: tayy
+name: thiyabi
 services:
   db:
     image: postgis/postgis:17-3.5
     environment:
-      POSTGRES_DB: tayy
-      POSTGRES_USER: tayy
-      POSTGRES_PASSWORD: tayy
+      POSTGRES_DB: thiyabi
+      POSTGRES_USER: thiyabi
+      POSTGRES_PASSWORD: thiyabi
     ports:
-      - "127.0.0.1:${TAYY_DB_PORT:-5432}:5432"   # set TAYY_DB_PORT if 5432 is taken
+      - "127.0.0.1:${THIYABI_DB_PORT:-5432}:5432"   # set THIYABI_DB_PORT if 5432 is taken
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tayy -d tayy"]   # TCP: the first-start setup server only listens on a socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U thiyabi -d thiyabi"]   # TCP: the first-start setup server only listens on a socket
       interval: 5s
       timeout: 3s
       retries: 10

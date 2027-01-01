@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { getGetAdminSessionQueryKey, useGetAdminSession } from '@/api/generated/sign-in/sign-in';
-import type { AdminSession } from '@/api/generated/tayyAPI.schemas';
+import type { AdminSession } from '@/api/generated/thiyabiAPI.schemas';
 import { setCsrf } from '@/api/http';
 
 export const sessionKey = getGetAdminSessionQueryKey();

@@ -19,7 +19,7 @@ class L10nFr extends L10n {
   String get tagline => 'Votre tournée, adresse après adresse.';
 
   @override
-  String get accountsFromTayy =>
+  String get accountsFromThiyabi =>
       'Les comptes des livreurs sont créés par Thiyabi.';
 
   @override

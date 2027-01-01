@@ -155,7 +155,7 @@ class L10nFr extends L10n {
       'Lavez ce que Thiyabi vous envoie, et dites-nous quand c’est prêt.';
 
   @override
-  String get accountsFromTayy =>
+  String get accountsFromThiyabi =>
       'Thiyabi crée les comptes après la signature du contrat.';
 
   @override
@@ -311,7 +311,7 @@ class L10nFr extends L10n {
   String get problemCall => 'Un problème ? Prévenez Thiyabi';
 
   @override
-  String get callTayy => 'Appeler Thiyabi';
+  String get callThiyabi => 'Appeler Thiyabi';
 
   @override
   String get issueTitle => 'Quel est le problème ?';
@@ -381,7 +381,7 @@ class L10nFr extends L10n {
   String get pauseHint => 'En pause, vous gardez les commandes déjà envoyées.';
 
   @override
-  String get pausedByTayy =>
+  String get pausedByThiyabi =>
       'Thiyabi a mis votre laverie en pause. Appelez-nous.';
 
   @override

@@ -14,7 +14,7 @@ import {
   useListAdminOrders,
 } from '@/api/generated/admin-orders/admin-orders';
 import { useListCategories, useListZones } from '@/api/generated/public/public';
-import type { AdminOrderInput } from '@/api/generated/tayyAPI.schemas';
+import type { AdminOrderInput } from '@/api/generated/thiyabiAPI.schemas';
 import { ApiError } from '@/api/http';
 import { useIdempotency } from '@/lib/idempotency';
 import { isPhone, phoneDigits, phoneField, toE164 } from '@/lib/phone';

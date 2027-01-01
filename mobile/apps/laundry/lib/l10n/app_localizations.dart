@@ -322,11 +322,11 @@ abstract class L10n {
   /// **'اغسل ما نرسله إليك، وأبلغنا عندما يجهز.'**
   String get tagline;
 
-  /// No description provided for @accountsFromTayy.
+  /// No description provided for @accountsFromThiyabi.
   ///
   /// In ar, this message translates to:
   /// **'تنشئ إدارة ثيابي الحسابات بعد توقيع العقد.'**
-  String get accountsFromTayy;
+  String get accountsFromThiyabi;
 
   /// No description provided for @updateBody.
   ///
@@ -598,11 +598,11 @@ abstract class L10n {
   /// **'مشكلة؟ أبلغنا'**
   String get problemCall;
 
-  /// No description provided for @callTayy.
+  /// No description provided for @callThiyabi.
   ///
   /// In ar, this message translates to:
   /// **'اتصل بالإدارة'**
-  String get callTayy;
+  String get callThiyabi;
 
   /// No description provided for @issueTitle.
   ///
@@ -730,11 +730,11 @@ abstract class L10n {
   /// **'عند التوقف تبقى الطلبات التي وصلتك.'**
   String get pauseHint;
 
-  /// No description provided for @pausedByTayy.
+  /// No description provided for @pausedByThiyabi.
   ///
   /// In ar, this message translates to:
   /// **'أوقفت الإدارة الطلبات الجديدة لمغسلتك. اتصل بنا.'**
-  String get pausedByTayy;
+  String get pausedByThiyabi;
 
   /// No description provided for @error_account_locked.
   ///

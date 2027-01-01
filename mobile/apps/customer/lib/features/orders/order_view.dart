@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
@@ -50,7 +50,7 @@ class _OrderViewState extends ConsumerState<OrderView> {
     final delivered = order.deliveredAt;
     final cancelled = order.status == CustomerOrderStatusEnum.cancelled;
     final waiting = order.pickupCode != null;
-    return TayyHeader(
+    return ThiyabiHeader(
       back: (
         label: isolate(order.code),
         onPressed: () => context.canPop() ? context.pop() : context.go('/'),
@@ -73,11 +73,11 @@ class _OrderViewState extends ConsumerState<OrderView> {
     final now = ref.watch(clockProvider)();
     final provider = orderProvider(widget.orderId);
     return switch (ref.watch(provider)) {
-      AsyncValue(value: final order?) => TayyScreen(
+      AsyncValue(value: final order?) => ThiyabiScreen(
         header: _header(t, order, now),
         onRefresh: () => ref.refresh(provider.future),
         bottom: order.actions.contains('cancel')
-            ? TayyButton.outline(
+            ? ThiyabiButton.outline(
                 label: t.cancelOrder,
                 onPressed: _busy ? null : () => _cancel(order),
               )
@@ -88,7 +88,11 @@ class _OrderViewState extends ConsumerState<OrderView> {
             if (_error case final code?) ...[
               Text(
                 refusal(t, code),
-                style: tayyText(14, FontWeight.w400, color: TayyColors.error),
+                style: thiyabiText(
+                  14,
+                  FontWeight.w400,
+                  color: ThiyabiColors.error,
+                ),
               ),
               const SizedBox(height: 16),
             ],
@@ -105,24 +109,24 @@ class _OrderViewState extends ConsumerState<OrderView> {
             _PriceCard(order: order),
             const SizedBox(height: 10),
             if (order.actions.contains('change_slot')) ...[
-              TayyRow(
-                icon: TayyIcons.clock,
+              ThiyabiRow(
+                icon: ThiyabiIcons.clock,
                 tone: BadgeTone.amber,
                 title: windowOf(t, order.pickup, now),
                 second: t.pickupWord,
-                trailing: Text(t.change, style: TayyText.second),
+                trailing: Text(t.change, style: ThiyabiText.second),
                 onTap: () => context.push('/orders/${order.id}/slot'),
               ),
               const SizedBox(height: 10),
             ],
-            TayyRow(
+            ThiyabiRow(
               trailing: order.actions.contains('change_address')
-                  ? Text(t.change, style: TayyText.second)
+                  ? Text(t.change, style: ThiyabiText.second)
                   : null,
               onTap: order.actions.contains('change_address')
                   ? () => context.push('/orders/${order.id}/address')
                   : null,
-              icon: TayyIcons.mapPin,
+              icon: ThiyabiIcons.mapPin,
               tone: BadgeTone.orange,
               title: order.address.label,
               second: [
@@ -161,31 +165,31 @@ class _PickupCode extends StatelessWidget {
             vertical: 16,
           ),
           decoration: const BoxDecoration(
-            color: TayyColors.navy,
-            borderRadius: TayyRadius.card,
+            color: ThiyabiColors.navy,
+            borderRadius: ThiyabiRadius.card,
           ),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   t.pickupCode,
-                  style: tayyText(14, FontWeight.w400, color: Colors.white),
+                  style: thiyabiText(14, FontWeight.w400, color: Colors.white),
                 ),
               ),
               Text(
                 code,
                 textDirection: TextDirection.ltr,
-                style: tayyText(
+                style: thiyabiText(
                   30,
                   FontWeight.w700,
-                  color: TayyColors.amber,
+                  color: ThiyabiColors.amber,
                 ).copyWith(letterSpacing: 6),
               ),
             ],
           ),
         ),
         const SizedBox(height: 8),
-        Text(t.pickupCodeHint, style: TayyText.second),
+        Text(t.pickupCodeHint, style: ThiyabiText.second),
       ],
     );
   }
@@ -220,7 +224,7 @@ class _Stages extends StatelessWidget {
     return Column(
       children: [
         for (final (i, step) in steps.indexed)
-          TayyStage(
+          ThiyabiStage(
             label: word(step.step),
             second: when(step),
             state: switch (step.state) {
@@ -245,14 +249,14 @@ class _PriceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final price = order.price;
-    return TayyCard(
+    return ThiyabiCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(loadOf(t, order.bags, price?.pieces), style: TayyText.name),
+          Text(loadOf(t, order.bags, price?.pieces), style: ThiyabiText.name),
           const SizedBox(height: 8),
           if (price == null)
-            Text(t.priceAfterCount, style: TayyText.second)
+            Text(t.priceAfterCount, style: ThiyabiText.second)
           else
             PriceLines(
               price: price,
@@ -282,18 +286,18 @@ class _CancelDialog extends StatelessWidget {
       'other': t.cancel_other,
     };
     return SimpleDialog(
-      backgroundColor: TayyColors.card,
-      title: Text(t.cancelTitle(isolate(code)), style: TayyText.name),
+      backgroundColor: ThiyabiColors.card,
+      title: Text(t.cancelTitle(isolate(code)), style: ThiyabiText.name),
       children: [
         for (final MapEntry(:key, :value) in reasons.entries)
           SimpleDialogOption(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             onPressed: () => Navigator.of(context).pop(key),
-            child: Text(value, style: TayyText.body),
+            child: Text(value, style: ThiyabiText.body),
           ),
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 24, 8),
-          child: TayyButton(
+          child: ThiyabiButton(
             label: t.keepOrder,
             onPressed: () => Navigator.of(context).pop(),
           ),

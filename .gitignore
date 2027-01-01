@@ -23,7 +23,7 @@ test-results/
 .dart_tool/
 build/
 .flutter-plugins-dependencies
-mobile/packages/tayy_api/.openapi-generator/
+mobile/packages/thiyabi_api/.openapi-generator/
 ios/Pods/
 # personal
 .claude/settings.local.json

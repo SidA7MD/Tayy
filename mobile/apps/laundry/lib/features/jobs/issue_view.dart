@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../calls.dart';
 import '../../l10n/app_localizations.dart';
@@ -75,7 +75,7 @@ class _IssueViewState extends ConsumerState<IssueView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (type, label) in _choices(t, job)) ...[
-            TayyToggle(
+            ThiyabiToggle(
               label: label,
               on: _type == type,
               single: true,
@@ -84,23 +84,23 @@ class _IssueViewState extends ConsumerState<IssueView> {
             const SizedBox(height: 8),
           ],
           if (_type == IssueInputTypeEnum.wrongBag) ...[
-            Text(t.wrongBagHint, style: TayyText.second),
+            Text(t.wrongBagHint, style: ThiyabiText.second),
             const SizedBox(height: 8),
           ],
           const SizedBox(height: 8),
-          TayyField(label: t.note, controller: _note, maxLength: 500),
+          ThiyabiField(label: t.note, controller: _note, maxLength: 500),
           const SizedBox(height: 12),
-          TayyButton.outline(
+          ThiyabiButton.outline(
             label: _photo == null ? t.photo : t.photoTaken,
-            icon: _photo == null ? TayyIcons.camera : TayyIcons.check,
+            icon: _photo == null ? ThiyabiIcons.camera : ThiyabiIcons.check,
             onPressed: _busy ? null : _takePhoto,
           ),
           RefusalText(_refused),
         ],
       ),
       bottom: (job) => [
-        const CallTayy(),
-        TayyButton(
+        const CallThiyabi(),
+        ThiyabiButton(
           label: t.sendIssue,
           onPressed: _busy || _type == null
               ? null

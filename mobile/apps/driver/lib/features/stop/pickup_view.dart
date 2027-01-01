@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../words.dart';
@@ -57,14 +57,14 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
       title: t.sealTitle,
       subtitle: [isolate(stop.orderCode), stop.title].join(' · '),
       bottom: [
-        TayyButton.outline(
+        ThiyabiButton.outline(
           label: t.customerProblem,
           onPressed: busy
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
         ),
         if (!_ready) MissingText(t.missingPickup),
-        TayyButton(
+        ThiyabiButton(
           label: t.confirmPickup,
           onPressed: busy || !_ready ? null : _confirm,
         ),
@@ -83,7 +83,7 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
                   ? () => setState(_sealed.removeLast)
                   : null,
             ),
-          TayyButton.outline(
+          ThiyabiButton.outline(
             label: t.addBag,
             onPressed: _sealed.length < _most
                 ? () => setState(() => _sealed.add(false))
@@ -92,7 +92,7 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
           const SizedBox(height: 24),
           TodoTitle(2, t.askCode),
           if (_noCode == null) ...[
-            TayyCode(
+            ThiyabiCode(
               label: t.customerCode,
               onChanged: (code) => setState(() {
                 _code = code;
@@ -101,21 +101,21 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
               error: refused == 'code_wrong' ? refusal(t, refused!) : null,
             ),
             const SizedBox(height: 6),
-            Text(t.customerCodeWhy, style: TayyText.second),
+            Text(t.customerCodeWhy, style: ThiyabiText.second),
             const SizedBox(height: 4),
             TextButton(
               onPressed: () => setState(() => _noCode = 'no_phone'),
-              child: Text(t.noCode, style: TayyText.name),
+              child: Text(t.noCode, style: ThiyabiText.name),
             ),
           ] else ...[
-            Text(t.noCodeWhy, style: TayyText.name),
+            Text(t.noCodeWhy, style: ThiyabiText.name),
             const SizedBox(height: 8),
             for (final (reason, label) in [
               ('no_phone', t.noCode_no_phone),
               ('refused', t.noCode_refused),
               ('other', t.noCode_other),
             ]) ...[
-              TayyToggle(
+              ThiyabiToggle(
                 label: label,
                 on: _noCode == reason,
                 single: true,
@@ -128,7 +128,7 @@ class _PickupViewState extends ConsumerState<PickupView> with Acting {
                 _noCode = null;
                 _code = '';
               }),
-              child: Text(t.haveCode, style: TayyText.name),
+              child: Text(t.haveCode, style: ThiyabiText.name),
             ),
           ],
           if (refused != 'code_wrong') RefusalText(refused),
