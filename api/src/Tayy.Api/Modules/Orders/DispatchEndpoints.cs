@@ -125,6 +125,7 @@ public static class DispatchEndpoints
         }
 
         order.LaundryId = laundry.Id;
+        order.OnHold = false; // dispatch has looked at it
         var actor = new Actor(ActorKind.Admin, Sessions.UserId(user));
         var choice = new { laundry = laundry.Name, driver = driver.FullName };
         if (order.Status == OrderStatus.PickedUp)

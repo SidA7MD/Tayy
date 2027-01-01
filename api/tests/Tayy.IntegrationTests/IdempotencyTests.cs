@@ -113,6 +113,23 @@ public sealed class IdempotencyTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_key_whose_request_died_with_the_server_can_be_used_again()
+    {
+        var key = Guid.NewGuid();
+        await Send(Mariem, key, "boubou");
+        await using (var db = Context(_server.GetConnectionString()))
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"update idempotency_keys set response_code = null, response_body = null where key = {key}");
+        }
+
+        await AssertProblem(await Send(Mariem, key, "boubou"), HttpStatusCode.Conflict, ErrorCodes.WorkInProgress);
+        _clock.Now += Idempotency.GivenUpAfter + TimeSpan.FromSeconds(1);
+        Assert.Equal(HttpStatusCode.Created, (await Send(Mariem, key, "boubou")).StatusCode);
+        Assert.Equal(2, _runs);
+    }
+
+    [Fact]
     public async Task A_crash_releases_the_key_so_the_retry_runs_again()
     {
         var key = Guid.NewGuid();

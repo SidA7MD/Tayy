@@ -67,7 +67,7 @@ v1.MapGroup("/public").MapZones().MapPublicConfig().MapCategories();
 v1.MapGroup("/auth").MapSignInCodes().MapSessions().MapPins().MapAdminSignIn();
 v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAccount().MapAddresses().MapSlots().MapQuotes().MapCustomerOrders().MapHome();
 v1.MapFiles();
-v1.MapGroup("/driver").RequireAuthorization(Auth.Apps.Driver).MapDriverAccount().MapRound();
+v1.MapGroup("/driver").RequireAuthorization(Auth.Apps.Driver).MapDriverAccount().MapRound().MapStops();
 v1.MapGroup("/admin").RequireAuthorization(AdminAuth.Policy).MapAdminZones().MapAdminSlots().MapAdminCatalog().MapAdminOrders().MapDispatch().MapCorrections().MapAdminLaundries().MapAdminSettings().MapAdminDrivers().MapAdminRounds();
 
 await app.RunAsync();

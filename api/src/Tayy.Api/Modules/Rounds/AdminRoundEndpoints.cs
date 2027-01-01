@@ -116,6 +116,7 @@ public static class AdminRoundEndpoints
             return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.InvalidTransition, "Not ready, or a driver is on the way");
         }
 
+        order.OnHold = false; // dispatch has looked at it
         OrderMoves.AddNote(db, order, "delivery_planned", new Actor(ActorKind.Admin, Sessions.UserId(user)), now,
             new { driver = driver.FullName, day = body.Day });
         await db.SaveChangesAsync(cancellationToken);

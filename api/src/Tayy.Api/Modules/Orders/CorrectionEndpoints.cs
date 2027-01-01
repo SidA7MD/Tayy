@@ -80,6 +80,7 @@ public static class CorrectionEndpoints
         else
         {
             OrderMoves.Force(db, order, to, actor, now, new { reason, corrected = true });
+            order.OnHold = false; // someone of the team has looked at it and said where it is
             await Ledger.PostLaundryEarnedAsync(db, order, actor.UserId, now, cancellationToken);
         }
 
