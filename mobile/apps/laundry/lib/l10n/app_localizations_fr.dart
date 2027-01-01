@@ -54,7 +54,7 @@ class L10nFr extends L10n {
   String get retry => 'Réessayer';
 
   @override
-  String get maintenanceTitle => 'Tayy est en maintenance';
+  String get maintenanceTitle => 'Thiyabi est en maintenance';
 
   @override
   String get maintenanceBody =>
@@ -148,15 +148,15 @@ class L10nFr extends L10n {
   }
 
   @override
-  String get appTitle => 'Tayy pour les laveries';
+  String get appTitle => 'Thiyabi pour les laveries';
 
   @override
   String get tagline =>
-      'Lavez ce que Tayy vous envoie, et dites-nous quand c’est prêt.';
+      'Lavez ce que Thiyabi vous envoie, et dites-nous quand c’est prêt.';
 
   @override
   String get accountsFromTayy =>
-      'Tayy crée les comptes après la signature du contrat.';
+      'Thiyabi crée les comptes après la signature du contrat.';
 
   @override
   String get updateBody =>
@@ -228,7 +228,7 @@ class L10nFr extends L10n {
 
   @override
   String get holdBody =>
-      'Tayy règle un problème sur cette commande. Ne la lavez pas avant notre appel.';
+      'Thiyabi règle un problème sur cette commande. Ne la lavez pas avant notre appel.';
 
   @override
   String get receive => 'J’ai reçu les sacs';
@@ -308,10 +308,10 @@ class L10nFr extends L10n {
   String get problem => 'Un problème ?';
 
   @override
-  String get problemCall => 'Un problème ? Prévenez Tayy';
+  String get problemCall => 'Un problème ? Prévenez Thiyabi';
 
   @override
-  String get callTayy => 'Appeler Tayy';
+  String get callTayy => 'Appeler Thiyabi';
 
   @override
   String get issueTitle => 'Quel est le problème ?';
@@ -333,7 +333,7 @@ class L10nFr extends L10n {
 
   @override
   String get wrongBagHint =>
-      'Cette commande s’arrête jusqu’à la réponse de Tayy.';
+      'Cette commande s’arrête jusqu’à la réponse de Thiyabi.';
 
   @override
   String get note => 'Note (facultatif)';
@@ -345,17 +345,17 @@ class L10nFr extends L10n {
   String get photoTaken => 'Photo prête, en prendre une autre';
 
   @override
-  String get sendIssue => 'Envoyer à Tayy';
+  String get sendIssue => 'Envoyer à Thiyabi';
 
   @override
-  String get issueSent => 'Tayy a reçu le problème.';
+  String get issueSent => 'Thiyabi a reçu le problème.';
 
   @override
   String get jobClosedTitle => 'Cette commande a changé';
 
   @override
   String get jobClosedBody =>
-      'Quelqu’un d’autre l’a fait, ou Tayy l’a changée.';
+      'Quelqu’un d’autre l’a fait, ou Thiyabi l’a changée.';
 
   @override
   String get backToJobs => 'Retour aux travaux';
@@ -381,11 +381,12 @@ class L10nFr extends L10n {
   String get pauseHint => 'En pause, vous gardez les commandes déjà envoyées.';
 
   @override
-  String get pausedByTayy => 'Tayy a mis votre laverie en pause. Appelez-nous.';
+  String get pausedByTayy =>
+      'Thiyabi a mis votre laverie en pause. Appelez-nous.';
 
   @override
   String get error_account_locked =>
-      'Compte bloqué. Réessayez dans 15 minutes ou appelez Tayy.';
+      'Compte bloqué. Réessayez dans 15 minutes ou appelez Thiyabi.';
 
   @override
   String get error_bags_mismatch =>
@@ -396,9 +397,9 @@ class L10nFr extends L10n {
 
   @override
   String get error_count_locked =>
-      'Les 15 minutes sont passées. Appelez Tayy pour corriger.';
+      'Les 15 minutes sont passées. Appelez Thiyabi pour corriger.';
 
   @override
   String get error_changed =>
-      'Cette commande a changé, ou le téléphone du livreur n’a pas encore envoyé. Réessayez bientôt ou appelez Tayy.';
+      'Cette commande a changé, ou le téléphone du livreur n’a pas encore envoyé. Réessayez bientôt ou appelez Thiyabi.';
 }

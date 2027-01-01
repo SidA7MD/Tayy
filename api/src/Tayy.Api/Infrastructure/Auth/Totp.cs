@@ -45,7 +45,7 @@ public static class Totp
 
     /// <summary>The link an authenticator app reads, as a QR code or typed by hand.</summary>
     public static string Uri(byte[] secret, string email) =>
-        $"otpauth://totp/Tayy:{System.Uri.EscapeDataString(email)}?secret={Base32(secret)}&issuer=Tayy&digits=6&period={Step}";
+        $"otpauth://totp/Thiyabi:{System.Uri.EscapeDataString(email)}?secret={Base32(secret)}&issuer=Thiyabi&digits=6&period={Step}";
 
     public static string Base32(byte[] data)
     {

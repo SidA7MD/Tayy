@@ -2,7 +2,7 @@
 
 ## Stack
 
-The web part is the admin plus a few public pages. These versions were installed together on 30 December 2026, the client was generated from the Tayy contract, and a sample page was type-checked, tested and built. Everything passed.
+The web part is the admin plus a few public pages. These versions were installed together on 30 December 2026, the client was generated from the Thiyabi contract, and a sample page was type-checked, tested and built. Everything passed.
 
 | Part | Choice | Version | Why |
 | --- | --- | --- | --- |
@@ -273,7 +273,7 @@ Both app stores ask for a privacy policy, and Google also wants a web page where
 
 | Page | Content |
 | --- | --- |
-| `/` | What Tayy does, prices, districts, links to the stores, WhatsApp |
+| `/` | What Thiyabi does, prices, districts, links to the stores, WhatsApp |
 | `/terms` | Service, prices, deadlines, care of clothes, compensation limit |
 | `/privacy` | What you collect, why, for how long, who receives it, how to ask |
 | `/delete-account` | Phone, code, confirmation. Works without the app |

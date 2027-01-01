@@ -618,7 +618,7 @@ class TayyMessage extends StatelessWidget {
                     color: TayyColors.navy,
                     borderRadius: BorderRadius.all(Radius.circular(22)),
                   ),
-                  child: const TayyMark(size: 32),
+                  child: const TayyMark(size: 48),
                 ),
               ),
               const SizedBox(height: 22),

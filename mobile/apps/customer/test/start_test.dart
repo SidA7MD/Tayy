@@ -31,12 +31,12 @@ void main() {
       );
 
       await openApp(tester, server);
-      expect(find.text('Tayy est en maintenance'), findsOneWidget);
+      expect(find.text('Thiyabi est en maintenance'), findsOneWidget);
       expect(find.text('Retour à 10 h'), findsOneWidget);
 
       await tester.tap(find.text('العربية'));
       await tester.pumpAndSettle();
-      expect(find.text('طيّ في صيانة'), findsOneWidget);
+      expect(find.text('تطبيق ثيابي في صيانة'), findsOneWidget);
       expect(find.text('نعود الساعة 10'), findsOneWidget);
     },
   );

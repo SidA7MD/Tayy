@@ -6,6 +6,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { adminLogin, adminMfa } from '@/api/generated/sign-in/sign-in';
 import { ApiError, setCsrf } from '@/api/http';
+import logo from '@/brand/horizontal-light.svg';
 import { useRefusal } from '@/lib/refusal';
 import { sessionKey } from '@/lib/session';
 import { Button, Field, RefusalText } from '@/ui/controls';
@@ -21,7 +22,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
     <main className="grid min-h-screen place-items-center bg-page p-6 text-navy">
       <section className="w-full max-w-sm rounded-card border border-line bg-card p-6">
         <div className="flex items-center justify-between">
-          <p className="font-semibold text-xl">طيّ · Tayy</p>
+          <img src={logo} alt="ثيابي · Thiyabi" className="h-14" />
           <Button tone="quiet" onClick={() => void i18n.changeLanguage(i18n.language === 'ar' ? 'fr' : 'ar')}>
             {t('common.otherLanguage')}
           </Button>

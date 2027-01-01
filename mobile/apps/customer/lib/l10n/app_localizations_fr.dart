@@ -16,7 +16,7 @@ class L10nFr extends L10n {
   String get retry => 'Réessayer';
 
   @override
-  String get maintenanceTitle => 'Tayy est en maintenance';
+  String get maintenanceTitle => 'Thiyabi est en maintenance';
 
   @override
   String get maintenanceBody =>
@@ -694,7 +694,7 @@ class L10nFr extends L10n {
   String get sendCode => 'Recevoir le code';
 
   @override
-  String get newToTayy => 'Nouveau chez Tayy ?';
+  String get newToTayy => 'Nouveau chez Thiyabi ?';
 
   @override
   String get signUpBody =>

@@ -2,7 +2,7 @@
   "@@locale": "fr",
   "otherLanguage": "العربية",
   "retry": "Réessayer",
-  "maintenanceTitle": "Tayy est en maintenance",
+  "maintenanceTitle": "Thiyabi est en maintenance",
   "maintenanceBody": "Nous améliorons le service. Revenez dans un moment.",
   "updateTitle": "Mettez l’application à jour",
   "updateBody": "Cette version est trop ancienne. Mettez-la à jour pour suivre vos commandes.",
@@ -196,7 +196,7 @@
   "welcomeBack": "Bon retour",
   "signInBody": "Connectez-vous avec votre numéro de téléphone.",
   "sendCode": "Recevoir le code",
-  "newToTayy": "Nouveau chez Tayy ?",
+  "newToTayy": "Nouveau chez Thiyabi ?",
   "signUpBody": "Trois informations, et votre première commande est prête.",
   "createMyAccount": "Créer mon compte",
   "chooseDistrict": "Choisir un quartier"

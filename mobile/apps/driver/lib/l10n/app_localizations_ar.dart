@@ -13,13 +13,13 @@ class L10nAr extends L10n {
   String get otherLanguage => 'Français';
 
   @override
-  String get appTitle => 'طيّ للسائقين';
+  String get appTitle => 'ثيابي للسائقين';
 
   @override
   String get tagline => 'جولتك، عنواناً بعد عنوان.';
 
   @override
-  String get accountsFromTayy => 'تنشئ إدارة طيّ حسابات السائقين.';
+  String get accountsFromTayy => 'تنشئ إدارة ثيابي حسابات السائقين.';
 
   @override
   String get phone => 'رقم الهاتف';
@@ -61,7 +61,7 @@ class L10nAr extends L10n {
   String get retry => 'إعادة المحاولة';
 
   @override
-  String get maintenanceTitle => 'طيّ في صيانة';
+  String get maintenanceTitle => 'تطبيق ثيابي في صيانة';
 
   @override
   String get maintenanceBody => 'نحسّن الخدمة. عد بعد قليل.';

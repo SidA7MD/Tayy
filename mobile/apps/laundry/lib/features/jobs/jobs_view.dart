@@ -13,7 +13,7 @@ import '../../words.dart';
 import '../start/start_gate.dart';
 import 'jobs_controller.dart';
 
-/// Screen 2, أعمال من طيّ: what to do now first, then what waits for the driver, then what is on its way.
+/// Screen 2, أعمال من ثيابي: what to do now first, then what waits for the driver, then what is on its way.
 class JobsView extends ConsumerStatefulWidget {
   const JobsView({super.key});
 

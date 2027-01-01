@@ -56,7 +56,7 @@ class _Night extends ConsumerWidget {
           const SizedBox(height: 28),
           const Align(
             alignment: AlignmentDirectional.centerStart,
-            child: TayyMark(size: 54),
+            child: TayyMark(size: 76),
           ),
           const SizedBox(height: 22),
           Text(

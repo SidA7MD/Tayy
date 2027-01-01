@@ -117,7 +117,7 @@ void main() {
     expect(find.textContaining('Corriger le nombre'), findsNothing);
   });
 
-  testWidgets('a stain is reported, and Tayy can be called', (tester) async {
+  testWidgets('a stain is reported, and Thiyabi can be called', (tester) async {
     final calls = <String>[];
     server.jobs['o1'] = LaundryServer.job('o1', 'TY-2481', state: 'to_count');
     server.on(
@@ -139,15 +139,15 @@ void main() {
     );
     await open(tester, calls: calls);
     await tap(tester, 'Compter les pièces');
-    await tap(tester, 'Un problème ? Prévenez Tayy');
-    await tap(tester, 'Appeler Tayy');
+    await tap(tester, 'Un problème ? Prévenez Thiyabi');
+    await tap(tester, 'Appeler Thiyabi');
     expect(calls, ['+22245000000']);
     await tap(tester, 'Une tache avant le lavage');
-    await tap(tester, 'Envoyer à Tayy');
+    await tap(tester, 'Envoyer à Thiyabi');
 
     expect(server.last('issues')['type'], 'stain');
     expect(server.last('issues')['description'], 'Une tache avant le lavage');
-    expect(find.text('Tayy a reçu le problème.'), findsOneWidget);
+    expect(find.text('Thiyabi a reçu le problème.'), findsOneWidget);
     expect(
       find.text('Commencer le lavage'),
       findsOneWidget,
@@ -164,7 +164,7 @@ void main() {
     await open(tester);
     expect(find.text('Suspendu'), findsOneWidget);
     expect(find.text('Compter les pièces'), findsNothing);
-    expect(find.text('Appeler Tayy'), findsOneWidget);
+    expect(find.text('Appeler Thiyabi'), findsOneWidget);
   });
 
   testWidgets('without network the last jobs stay, and nothing is lost', (

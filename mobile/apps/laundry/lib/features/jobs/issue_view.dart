@@ -8,7 +8,7 @@ import 'job_frame.dart';
 import 'jobs_controller.dart';
 import 'jobs_view.dart';
 
-/// مشكلة؟ اتصل بطيّ: a report with a photo, or a call. A stain seen before washing protects the laundry.
+/// مشكلة؟ اتصل بثيابي: a report with a photo, or a call. A stain seen before washing protects the laundry.
 class IssueView extends ConsumerStatefulWidget {
   const IssueView({super.key, required this.orderId});
 

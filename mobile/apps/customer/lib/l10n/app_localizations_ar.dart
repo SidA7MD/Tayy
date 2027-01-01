@@ -16,7 +16,7 @@ class L10nAr extends L10n {
   String get retry => 'إعادة المحاولة';
 
   @override
-  String get maintenanceTitle => 'طيّ في صيانة';
+  String get maintenanceTitle => 'تطبيق ثيابي في صيانة';
 
   @override
   String get maintenanceBody => 'نحسّن الخدمة. عد بعد قليل.';
@@ -682,7 +682,7 @@ class L10nAr extends L10n {
   String get sendCode => 'أرسل لي الرمز';
 
   @override
-  String get newToTayy => 'جديد على طيّ؟';
+  String get newToTayy => 'جديد على ثيابي؟';
 
   @override
   String get signUpBody => 'ثلاث معلومات ويصبح طلبك الأول جاهزاً.';

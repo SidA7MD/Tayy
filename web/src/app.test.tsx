@@ -8,7 +8,7 @@ import { routes } from './routes';
 
 const owner = {
   userId: '01970000-0000-7000-8000-000000000001',
-  fullName: 'Propriétaire Tayy',
+  fullName: 'Propriétaire Thiyabi',
   role: 'owner',
   permissions: [
     'orders.read',

@@ -1,4 +1,4 @@
-# Tayy
+# Thiyabi
 
 Laundry pickup and next-day delivery in Nouakchott: customer, driver and laundry apps in Flutter, an admin in React, one API in .NET 10 with PostgreSQL.
 
@@ -23,7 +23,7 @@ export ConnectionStrings__Main="Host=localhost;Port=55432;Database=tayy;Username
 
 | File | What it holds |
 | --- | --- |
-| `docs/01-start-here.md` | What Tayy is, and what to decide before coding |
+| `docs/01-start-here.md` | What Thiyabi is, and what to decide before coding |
 | `docs/02-product.md` | Order states, rules, roles, colors, words |
 | `docs/03-api.md`, `docs/openapi.yaml`, `docs/schema.sql` | The API, its contract, its database |
 | `docs/04-web.md` | The admin |

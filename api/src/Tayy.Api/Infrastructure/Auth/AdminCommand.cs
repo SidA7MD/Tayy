@@ -73,7 +73,7 @@ public static class AdminCommand
 
         Console.WriteLine();
         Console.WriteLine($"{name} ({role}) can sign in as {email}.");
-        Console.WriteLine("Add Tayy to an authenticator app with this link (or type the key by hand), then sign in once:");
+        Console.WriteLine("Add Thiyabi to an authenticator app with this link (or type the key by hand), then sign in once:");
         Console.WriteLine($"  {Totp.Uri(secret, email)}");
         Console.WriteLine($"  key: {Totp.Base32(secret)}");
         return 0;

@@ -62,7 +62,7 @@ class _Splash extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Scaffold(
     backgroundColor: TayyColors.navy,
-    body: Center(child: TayyMark(size: 72)),
+    body: Center(child: TayyMark(size: 112)),
   );
 }
 

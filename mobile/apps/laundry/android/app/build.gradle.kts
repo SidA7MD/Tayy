@@ -22,7 +22,7 @@ android {
         applicationId = "mr.tayy.laundry"
         // Staging has its own id and name, so both live on the same phone.
         if (staging) applicationIdSuffix = ".staging"
-        manifestPlaceholders["appLabel"] = if (staging) "طيّ للمغاسل تجربة" else "طيّ للمغاسل"
+        manifestPlaceholders["appLabel"] = if (staging) "ثيابي للمغاسل تجربة" else "ثيابي للمغاسل"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

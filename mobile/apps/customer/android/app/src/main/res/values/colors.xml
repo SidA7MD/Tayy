@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="navy">#101624</color>
+    <color name="navy">#0D131F</color>
+    <!-- Behind the launcher icon: each app has its own, so they are not mixed up on one phone. -->
+    <color name="launcher">#0D131F</color>
 </resources>

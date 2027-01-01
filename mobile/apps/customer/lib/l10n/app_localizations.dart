@@ -109,7 +109,7 @@ abstract class L10n {
   /// No description provided for @maintenanceTitle.
   ///
   /// In ar, this message translates to:
-  /// **'طيّ في صيانة'**
+  /// **'تطبيق ثيابي في صيانة'**
   String get maintenanceTitle;
 
   /// No description provided for @maintenanceBody.
@@ -1273,7 +1273,7 @@ abstract class L10n {
   /// No description provided for @newToTayy.
   ///
   /// In ar, this message translates to:
-  /// **'جديد على طيّ؟'**
+  /// **'جديد على ثيابي؟'**
   String get newToTayy;
 
   /// No description provided for @signUpBody.

@@ -1,6 +1,6 @@
 # API
 
-Every operation, field, example and error code is in the [Tayy API reference](https://claude.ai/artifact/LcsE829ZcYNgDpJLoKipY7). This page explains the decisions behind it. The contract itself is `openapi.yaml`.
+Every operation, field, example and error code is in the [Thiyabi API reference](https://claude.ai/artifact/LcsE829ZcYNgDpJLoKipY7). This page explains the decisions behind it. The contract itself is `openapi.yaml`.
 
 ## Backend: ASP.NET Core on .NET 10, with PostgreSQL
 
@@ -19,7 +19,7 @@ The speeds are the TechEmpower “Fortunes” test, round 23, as [ranked by Tuan
 **Speed is not the reason.** 500 orders a day is a few requests a second, and all five can do that. It is room you will not have to think about again. Three things decided it:
 
 - **Support.** .NET 10 is a long-term release, supported [until 14 November 2028](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core). A new long-term release comes every two years, so you upgrade once every two years.
-- **Fewer parts.** Most of what Tayy needs ships in one download. Validation, rate limits, live events and time-ordered ids were checked on SDK 10.0.116: they work, and an empty API uses about 72 MB of memory.
+- **Fewer parts.** Most of what Thiyabi needs ships in one download. Validation, rate limits, live events and time-ordered ids were checked on SDK 10.0.116: they work, and an empty API uses about 72 MB of memory.
 - **A strict compiler.** Claude writes much of the code and nobody else reviews it. The compiler refuses a missing field or a wrong type before you run anything.
 
 **When to choose something else:** if Mauri-service already runs on Spring Boot, NestJS or Laravel and you know it well, keep that. The contract, the database, the screens and the phases stay the same. Only “Project layout” below changes.
@@ -212,7 +212,7 @@ The contract comes first. To change an operation, edit `docs/openapi.yaml`, then
 
 This follows what a public Mauritanian project learned [while connecting to B-PAY](https://github.com/abdelalaoui/omraty-backend/pull/83). Check each point against the specification BPM gives you.
 
-1. The customer creates a passcode in the Bankily app, then types it in Tayy with their Bankily number.
+1. The customer creates a passcode in the Bankily app, then types it in Thiyabi with their Bankily number.
 2. The API saves the attempt with its own operation id **before** calling Bankily. The passcode is never saved or logged.
 3. It calls `/payment` and waits up to 45 seconds. That project saw [answers take about 20](https://github.com/abdelalaoui/omraty-backend/pull/84).
 4. Bankily answers success (`TS`), failure (`TF`) or unclear (`TA`). Success confirms the order and posts to the ledger. Failure lets the customer try again.

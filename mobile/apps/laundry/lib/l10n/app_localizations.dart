@@ -181,7 +181,7 @@ abstract class L10n {
   /// No description provided for @maintenanceTitle.
   ///
   /// In ar, this message translates to:
-  /// **'طيّ في صيانة'**
+  /// **'تطبيق ثيابي في صيانة'**
   String get maintenanceTitle;
 
   /// No description provided for @maintenanceBody.
@@ -313,19 +313,19 @@ abstract class L10n {
   /// No description provided for @appTitle.
   ///
   /// In ar, this message translates to:
-  /// **'طيّ للمغاسل'**
+  /// **'ثيابي للمغاسل'**
   String get appTitle;
 
   /// No description provided for @tagline.
   ///
   /// In ar, this message translates to:
-  /// **'اغسل ما ترسله طيّ، وأبلغنا عندما يجهز.'**
+  /// **'اغسل ما نرسله إليك، وأبلغنا عندما يجهز.'**
   String get tagline;
 
   /// No description provided for @accountsFromTayy.
   ///
   /// In ar, this message translates to:
-  /// **'تنشئ إدارة طيّ الحسابات بعد توقيع العقد.'**
+  /// **'تنشئ إدارة ثيابي الحسابات بعد توقيع العقد.'**
   String get accountsFromTayy;
 
   /// No description provided for @updateBody.
@@ -457,7 +457,7 @@ abstract class L10n {
   /// No description provided for @holdBody.
   ///
   /// In ar, this message translates to:
-  /// **'طيّ تراجع مشكلة في هذا الطلب. لا تغسله قبل أن نتصل بك.'**
+  /// **'نراجع مشكلة في هذا الطلب. لا تغسله قبل أن نتصل بك.'**
   String get holdBody;
 
   /// No description provided for @receive.
@@ -595,13 +595,13 @@ abstract class L10n {
   /// No description provided for @problemCall.
   ///
   /// In ar, this message translates to:
-  /// **'مشكلة؟ أبلغ طيّ'**
+  /// **'مشكلة؟ أبلغنا'**
   String get problemCall;
 
   /// No description provided for @callTayy.
   ///
   /// In ar, this message translates to:
-  /// **'اتصل بطيّ'**
+  /// **'اتصل بالإدارة'**
   String get callTayy;
 
   /// No description provided for @issueTitle.
@@ -643,7 +643,7 @@ abstract class L10n {
   /// No description provided for @wrongBagHint.
   ///
   /// In ar, this message translates to:
-  /// **'سيتوقف هذا الطلب حتى ترد طيّ.'**
+  /// **'سيتوقف هذا الطلب حتى ترد الإدارة.'**
   String get wrongBagHint;
 
   /// No description provided for @note.
@@ -667,13 +667,13 @@ abstract class L10n {
   /// No description provided for @sendIssue.
   ///
   /// In ar, this message translates to:
-  /// **'أرسل إلى طيّ'**
+  /// **'أرسل إلى الإدارة'**
   String get sendIssue;
 
   /// No description provided for @issueSent.
   ///
   /// In ar, this message translates to:
-  /// **'وصلت المشكلة إلى طيّ.'**
+  /// **'وصلت المشكلة إلى الإدارة.'**
   String get issueSent;
 
   /// No description provided for @jobClosedTitle.
@@ -685,7 +685,7 @@ abstract class L10n {
   /// No description provided for @jobClosedBody.
   ///
   /// In ar, this message translates to:
-  /// **'أنجزه شخص آخر، أو غيّرته طيّ.'**
+  /// **'أنجزه شخص آخر، أو غيّرته الإدارة.'**
   String get jobClosedBody;
 
   /// No description provided for @backToJobs.
@@ -733,13 +733,13 @@ abstract class L10n {
   /// No description provided for @pausedByTayy.
   ///
   /// In ar, this message translates to:
-  /// **'أوقفت طيّ الطلبات الجديدة لمغسلتك. اتصل بنا.'**
+  /// **'أوقفت الإدارة الطلبات الجديدة لمغسلتك. اتصل بنا.'**
   String get pausedByTayy;
 
   /// No description provided for @error_account_locked.
   ///
   /// In ar, this message translates to:
-  /// **'الحساب مقفل. حاول بعد 15 دقيقة أو اتصل بطيّ.'**
+  /// **'الحساب مقفل. حاول بعد 15 دقيقة أو اتصل بالإدارة.'**
   String get error_account_locked;
 
   /// No description provided for @error_bags_mismatch.
@@ -757,13 +757,13 @@ abstract class L10n {
   /// No description provided for @error_count_locked.
   ///
   /// In ar, this message translates to:
-  /// **'انتهت 15 دقيقة. اتصل بطيّ لتصحيح العد.'**
+  /// **'انتهت 15 دقيقة. اتصل بالإدارة لتصحيح العد.'**
   String get error_count_locked;
 
   /// No description provided for @error_changed.
   ///
   /// In ar, this message translates to:
-  /// **'تغيّر هذا الطلب، أو لم تصلنا بعد تحديثات السائق. حاول بعد قليل أو اتصل بطيّ.'**
+  /// **'تغيّر هذا الطلب، أو لم تصلنا بعد تحديثات السائق. حاول بعد قليل أو اتصل بالإدارة.'**
   String get error_changed;
 }
 

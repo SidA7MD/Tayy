@@ -1,4 +1,4 @@
-/// Tayy colors, type, buttons, cards, steppers and badges.
+/// Thiyabi colors, type, buttons, cards, steppers and badges.
 ///
 /// The only package that imports Material: apps import this one, so when Material moves, only this package changes.
 library;

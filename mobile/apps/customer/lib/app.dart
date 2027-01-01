@@ -128,7 +128,7 @@ class CustomerApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'Tayy',
+      title: 'Thiyabi',
       debugShowCheckedModeBanner: false,
       theme: tayyTheme(),
       locale: ref.watch(localeProvider),

@@ -505,9 +505,19 @@ class _Booked extends ConsumerWidget {
         child: Column(
           children: [
             const SizedBox(height: 24),
-            const TayyMark(
-              size: 64,
-              child: Icon(TayyIcons.check, size: 30, color: TayyColors.navy),
+            Container(
+              width: 64,
+              height: 64,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: TayyColors.amber,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                TayyIcons.check,
+                size: 32,
+                color: TayyColors.navy,
+              ),
             ),
             const SizedBox(height: 20),
             Text(

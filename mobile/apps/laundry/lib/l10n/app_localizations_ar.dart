@@ -52,7 +52,7 @@ class L10nAr extends L10n {
   String get retry => 'إعادة المحاولة';
 
   @override
-  String get maintenanceTitle => 'طيّ في صيانة';
+  String get maintenanceTitle => 'تطبيق ثيابي في صيانة';
 
   @override
   String get maintenanceBody => 'نحسّن الخدمة. عد بعد قليل.';
@@ -150,13 +150,13 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get appTitle => 'طيّ للمغاسل';
+  String get appTitle => 'ثيابي للمغاسل';
 
   @override
-  String get tagline => 'اغسل ما ترسله طيّ، وأبلغنا عندما يجهز.';
+  String get tagline => 'اغسل ما نرسله إليك، وأبلغنا عندما يجهز.';
 
   @override
-  String get accountsFromTayy => 'تنشئ إدارة طيّ الحسابات بعد توقيع العقد.';
+  String get accountsFromTayy => 'تنشئ إدارة ثيابي الحسابات بعد توقيع العقد.';
 
   @override
   String get updateBody => 'هذه النسخة قديمة. حدّثها لتتابع العمل.';
@@ -225,8 +225,7 @@ class L10nAr extends L10n {
   String get notCollectedYet => 'السائق لم يأخذ الأكياس من الزبون بعد';
 
   @override
-  String get holdBody =>
-      'طيّ تراجع مشكلة في هذا الطلب. لا تغسله قبل أن نتصل بك.';
+  String get holdBody => 'نراجع مشكلة في هذا الطلب. لا تغسله قبل أن نتصل بك.';
 
   @override
   String get receive => 'استلمت الأكياس';
@@ -306,10 +305,10 @@ class L10nAr extends L10n {
   String get problem => 'مشكلة؟';
 
   @override
-  String get problemCall => 'مشكلة؟ أبلغ طيّ';
+  String get problemCall => 'مشكلة؟ أبلغنا';
 
   @override
-  String get callTayy => 'اتصل بطيّ';
+  String get callTayy => 'اتصل بالإدارة';
 
   @override
   String get issueTitle => 'ما المشكلة؟';
@@ -330,7 +329,7 @@ class L10nAr extends L10n {
   String get issue_other => 'مشكلة أخرى';
 
   @override
-  String get wrongBagHint => 'سيتوقف هذا الطلب حتى ترد طيّ.';
+  String get wrongBagHint => 'سيتوقف هذا الطلب حتى ترد الإدارة.';
 
   @override
   String get note => 'ملاحظة (اختياري)';
@@ -342,16 +341,16 @@ class L10nAr extends L10n {
   String get photoTaken => 'الصورة جاهزة، التقط غيرها';
 
   @override
-  String get sendIssue => 'أرسل إلى طيّ';
+  String get sendIssue => 'أرسل إلى الإدارة';
 
   @override
-  String get issueSent => 'وصلت المشكلة إلى طيّ.';
+  String get issueSent => 'وصلت المشكلة إلى الإدارة.';
 
   @override
   String get jobClosedTitle => 'تغيّر هذا الطلب';
 
   @override
-  String get jobClosedBody => 'أنجزه شخص آخر، أو غيّرته طيّ.';
+  String get jobClosedBody => 'أنجزه شخص آخر، أو غيّرته الإدارة.';
 
   @override
   String get backToJobs => 'العودة إلى الأعمال';
@@ -377,11 +376,11 @@ class L10nAr extends L10n {
   String get pauseHint => 'عند التوقف تبقى الطلبات التي وصلتك.';
 
   @override
-  String get pausedByTayy => 'أوقفت طيّ الطلبات الجديدة لمغسلتك. اتصل بنا.';
+  String get pausedByTayy => 'أوقفت الإدارة الطلبات الجديدة لمغسلتك. اتصل بنا.';
 
   @override
   String get error_account_locked =>
-      'الحساب مقفل. حاول بعد 15 دقيقة أو اتصل بطيّ.';
+      'الحساب مقفل. حاول بعد 15 دقيقة أو اتصل بالإدارة.';
 
   @override
   String get error_bags_mismatch => 'هذه ليست أكياس هذا الطلب.';
@@ -390,9 +389,9 @@ class L10nAr extends L10n {
   String get error_count_empty => 'عدّ قطعة واحدة على الأقل.';
 
   @override
-  String get error_count_locked => 'انتهت 15 دقيقة. اتصل بطيّ لتصحيح العد.';
+  String get error_count_locked => 'انتهت 15 دقيقة. اتصل بالإدارة لتصحيح العد.';
 
   @override
   String get error_changed =>
-      'تغيّر هذا الطلب، أو لم تصلنا بعد تحديثات السائق. حاول بعد قليل أو اتصل بطيّ.';
+      'تغيّر هذا الطلب، أو لم تصلنا بعد تحديثات السائق. حاول بعد قليل أو اتصل بالإدارة.';
 }

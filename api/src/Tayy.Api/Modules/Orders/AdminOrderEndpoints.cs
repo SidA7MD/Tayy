@@ -97,7 +97,7 @@ public static class AdminOrderEndpoints
         var rows = await db.OrderEvents.AsNoTracking().Include(e => e.Actor).Where(e => e.OrderId == orderId)
             .OrderBy(e => e.CreatedAt).ThenBy(e => e.Id).ToListAsync(cancellationToken);
         return TypedResults.Ok(rows.Select(e => new OrderEvent(
-            e.Id, e.Type, e.FromStatus, e.ToStatus, e.Actor?.FullName ?? "Tayy", e.ActorKind,
+            e.Id, e.Type, e.FromStatus, e.ToStatus, e.Actor?.FullName ?? "Thiyabi", e.ActorKind,
             JsonSerializer.Deserialize<JsonElement>(e.Data), e.CreatedAt)).ToList());
     }
 

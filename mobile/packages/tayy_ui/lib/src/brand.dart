@@ -1,27 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'brand_paths.dart';
 import 'colors.dart';
 
-/// The mark of Tayy, a folded cloth: the corner turns over and shows its amber side.
+/// The mark of Thiyabi, for navy backgrounds: clean clothes, folded, inside the two arrows of the pickup and the return.
 class TayyMark extends StatelessWidget {
-  const TayyMark({super.key, this.size = 28, this.child});
+  const TayyMark({super.key, this.size = 44});
 
   final double size;
 
-  /// On the cloth, such as the check of a booking.
-  final Widget? child;
-
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(size),
-    painter: const _MarkPainter(),
-    child: child == null
-        ? null
-        : SizedBox.square(
-            dimension: size,
-            child: Center(child: child),
-          ),
-  );
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: const _MarkPainter());
 }
 
 class _MarkPainter extends CustomPainter {
@@ -29,59 +19,51 @@ class _MarkPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 100);
-    final cloth = Path()
-      ..moveTo(14, 0)
-      ..lineTo(62, 0)
-      ..lineTo(100, 38)
-      ..lineTo(100, 86)
-      ..arcToPoint(const Offset(86, 100), radius: const Radius.circular(14))
-      ..lineTo(14, 100)
-      ..arcToPoint(const Offset(0, 86), radius: const Radius.circular(14))
-      ..lineTo(0, 14)
-      ..arcToPoint(const Offset(14, 0), radius: const Radius.circular(14))
-      ..close();
-    final corner = Path()
-      ..moveTo(62, 0)
-      ..lineTo(100, 38)
-      ..lineTo(74, 38)
-      ..arcToPoint(const Offset(62, 26), radius: const Radius.circular(12))
-      ..close();
     canvas
-      ..drawPath(cloth, Paint()..color = TayyColors.card)
-      ..drawPath(corner, Paint()..color = TayyColors.amber);
+      ..scale(size.width / 976)
+      ..drawPath(markArrows, _cream)
+      ..drawPath(markClothes, _cream)
+      ..drawPath(markGold, _amber);
   }
 
   @override
   bool shouldRepaint(_MarkPainter oldDelegate) => false;
 }
 
-/// The mark and the name, at the top of the first screen.
+/// The mark and the name, at the top of the first screen. The name is a drawing, so a screen reader needs the label.
 class TayyLogo extends StatelessWidget {
   const TayyLogo({super.key});
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      const TayyMark(),
-      const SizedBox(width: 10),
-      Text(
-        'طيّ',
-        style: const TextStyle(
-          fontFamily: 'ReadexPro',
-          package: 'tayy_ui',
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-          fontVariations: [FontVariation.weight(700)],
-          color: Colors.white,
-        ),
-      ),
-    ],
+  Widget build(BuildContext context) => Semantics(
+    label: 'ثيابي',
+    child: const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TayyMark(size: 46),
+        SizedBox(width: 10),
+        CustomPaint(size: Size(68, 38), painter: _WordPainter()),
+      ],
+    ),
   );
 }
 
-/// Three pieces of clean linen, folded: the picture of the welcome screen.
+class _WordPainter extends CustomPainter {
+  const _WordPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas
+      ..scale(size.width / 1046.5)
+      ..drawPath(wordArabic, _cream)
+      ..drawPath(wordLatin, _cream);
+  }
+
+  @override
+  bool shouldRepaint(_WordPainter oldDelegate) => false;
+}
+
+/// The clothes of the mark without the arrows: the picture of the welcome screen.
 class TayyFolded extends StatelessWidget {
   const TayyFolded({super.key, this.width = 218});
 
@@ -89,52 +71,29 @@ class TayyFolded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    size: Size(width, width * 144 / 218),
+    size: Size(width, width * _clothes.height / _clothes.width),
     painter: const _FoldedPainter(),
   );
 }
+
+/// Where the clothes are inside the mark.
+const _clothes = Rect.fromLTRB(61, 197.8, 915, 799);
 
 class _FoldedPainter extends CustomPainter {
   const _FoldedPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 218);
-    final cloth = Paint()..color = TayyColors.card;
-    final seam = Paint()
-      ..color = const Color(0xFFE3D9C4)
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    RRect piece(double left, double top, double width) =>
-        RRect.fromLTRBR(left, top, left + width, top + 39, _round);
     canvas
-      ..drawRRect(
-        RRect.fromLTRBAndCorners(
-          37,
-          0,
-          181,
-          58,
-          topLeft: _round,
-          topRight: _round,
-        ),
-        cloth,
-      )
-      ..drawPath(
-        Path()
-          ..moveTo(81, 0)
-          ..lineTo(137, 0)
-          ..lineTo(109, 27)
-          ..close(),
-        Paint()..color = TayyColors.amber,
-      )
-      ..drawRRect(piece(12, 62, 194), cloth)
-      ..drawRRect(piece(0, 105, 218), cloth)
-      ..drawLine(const Offset(20, 81), const Offset(159, 81), seam)
-      ..drawLine(const Offset(9, 124), const Offset(176, 124), seam);
+      ..scale(size.width / _clothes.width)
+      ..translate(-_clothes.left, -_clothes.top)
+      ..drawPath(markClothes, _cream)
+      ..drawPath(markGold, _amber);
   }
-
-  static const _round = Radius.circular(10);
 
   @override
   bool shouldRepaint(_FoldedPainter oldDelegate) => false;
 }
+
+final _cream = Paint()..color = TayyColors.card;
+final _amber = Paint()..color = TayyColors.amber;

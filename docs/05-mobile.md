@@ -21,9 +21,9 @@ mobile/
 
 | App | Store name | Id | Platforms at launch |
 | --- | --- | --- | --- |
-| Customer | طيّ · Tayy | `mr.tayy.customer` | Android and iPhone |
-| Driver | طيّ للسائقين | `mr.tayy.driver` | Android |
-| Laundry | طيّ للمغاسل | `mr.tayy.laundry` | Android |
+| Customer | ثيابي · Thiyabi | `mr.tayy.customer` | Android and iPhone |
+| Driver | ثيابي للسائقين | `mr.tayy.driver` | Android |
+| Laundry | ثيابي للمغاسل | `mr.tayy.laundry` | Android |
 
 **Drivers and laundries start on Android only.** They are your partners, so you can tell them which phone to use. It saves two iPhone releases, two Apple reviews and most of the paid Mac minutes. Flutter keeps the iPhone door open.
 
@@ -117,7 +117,7 @@ The numbers are those on your designs. Operation names are the ones in the API r
 | 8 | ملخص الطلب | `createOrder` | Each “تغيير” comes straight back here. Without a count, the price line says it is set after counting |
 | 9 | تأكيد الطلب | None | Asks to send notifications here, when the customer understands why |
 | 10 | تتبع الاستلام | `trackOrder` every 10 seconds | Before the driver leaves, it shows the window and the code, without a map |
-| 11 | مراحل الغسيل | `getOrder` | Draws the `timeline` the API sends. The button opens WhatsApp with Tayy |
+| 11 | مراحل الغسيل | `getOrder` | Draws the `timeline` the API sends. The button opens WhatsApp with Thiyabi |
 | 12 | تتبع التوصيل | `trackOrder`, `confirmReceipt` | “تأكيد استلام ملابسي” wakes up once the driver has delivered |
 | 13 | سجل الطلبات | `listOrders` | Grouped by month. The last 20 can be read without network |
 | 14 | تفاصيل الطلب | `getOrder` | “اطلب مرة أخرى” copies bags, address and payment, then asks for a window |
@@ -157,11 +157,11 @@ Two tabs and three actions. The person using it is washing, not reading. Until p
 | # | Screen | Uses | How it behaves |
 | --- | --- | --- | --- |
 | 1 | تسجيل الدخول | `pinLogin`, `changePin` | One sign-in per person, so the history says who counted |
-| 2 | أعمال من طيّ | `listJobs`, `receiveJob`, `readyJob` | Earliest deadline first. The button follows the state: استلمت الأكياس, then عدّ القطع, then الغسيل جاهز. A ready card shows the collection code in large digits |
+| 2 | أعمال من ثيابي | `listJobs`, `receiveJob`, `readyJob` | Earliest deadline first. The button follows the state: استلمت الأكياس, then عدّ القطع, then الغسيل جاهز. A ready card shows the collection code in large digits |
 | 3 | عدّ القطع | `countJob`, `laundryIssue` | A tap on the number opens a keypad for big loads. The total is the laundry’s amount, 600 for TY-2481, never the customer’s 638 |
 | 4 | مستحقاتي | `getEarnings`, `listPayouts` | Adds up the days since the last payout. A tap on a payout lists its orders |
 
-- **مشكلة؟ اتصل بطيّ** opens two choices: report with a photo, or call. A stain reported before washing protects the laundry and you.
+- **مشكلة؟ اتصل بالإدارة** opens two choices: report with a photo, or call. A stain reported before washing protects the laundry and you.
 - The washing choices appear as large chips above the count, as in your design. They come from step 1 of the booking.
 - The list refreshes when a push message arrives, when the app opens, and every 30 seconds while it is open.
 - Late jobs turn amber two hours before the deadline and red after it.
@@ -214,7 +214,7 @@ The texts are in [03-api.md](03-api.md). The API writes the push text in the lan
 - A tap opens the exact screen, even when the app was closed.
 - Ask for permission after the first booking, not at the first start.
 - Send the push token at every start, and remove it at sign-out.
-- Many low-cost phones stop apps in the background. In the driver and laundry apps, a help page shows how to allow Tayy to stay awake, with pictures for the brands your partners use.
+- Many low-cost phones stop apps in the background. In the driver and laundry apps, a help page shows how to allow Thiyabi to stay awake, with pictures for the brands your partners use.
 - Push is a bonus, never the only way. Every list also refreshes when it opens.
 
 ## Arabic, French, numbers and plurals

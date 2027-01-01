@@ -268,7 +268,7 @@ void main() {
       find.text('La commande \u2066TY-2481\u2069 est bloquée'),
       findsOneWidget,
     );
-    await tap(tester, 'Appeler Tayy');
+    await tap(tester, 'Appeler Thiyabi');
     expect(phone.calls, ['+22245000000']);
     await tap(tester, 'C’est réglé, retirer ce message');
     expect(find.textContaining('est bloquée'), findsNothing);
@@ -334,7 +334,7 @@ void main() {
     await tester.pump(const Duration(seconds: 15));
     await tester.pumpAndSettle();
     await tap(tester, 'Le client ne répond pas');
-    expect(find.textContaining('Tayy décide de la suite'), findsOneWidget);
+    expect(find.textContaining('Thiyabi décide de la suite'), findsOneWidget);
     await tap(tester, 'Fermer cette mission');
 
     expect(last('fail')['reason'], 'no_answer');

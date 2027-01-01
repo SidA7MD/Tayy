@@ -133,16 +133,16 @@ Hiding something on screen is not enough, because anyone can read the network tr
 
 ### Colors
 
-These were measured on your images. The badge text colors are slightly darker than in the pictures so they stay readable at small sizes; every pair below passes the 4.5 to 1 contrast rule.
+Navy, amber and cream come from the brand sheet; the others were measured on your images. The badge text colors are slightly darker than in the pictures so they stay readable at small sizes; every pair below passes the 4.5 to 1 contrast rule.
 
 | Name | Value | Use |
 | --- | --- | --- |
-| `navy` | `#101624` | Headers, sidebar, main text, dark cards |
-| `navyRaised` | `#1C2436` | Fields on dark screens |
-| `amber` | `#E5B563` | Main button, active tab, amounts on navy |
+| `navy` | `#0D131F` | Headers, sidebar, main text, dark cards |
+| `navyRaised` | `#1A2231` | Fields on dark screens |
+| `amber` | `#D9963D` | Main button, active tab, amounts on navy |
 | `amberSoft` | `#F8EAD0` | Selected row |
 | `page` | `#F4EEE2` | Page background |
-| `card` | `#FFFBF2` | Cards and fields |
+| `card` | `#FFF9F0` | Cards and fields |
 | `line` | `#E9E2D4` | Thin separators |
 | `muted` | `#5D5C5A` | Second line of text |
 
@@ -154,7 +154,7 @@ These were measured on your images. The badge text colors are slightly darker th
 | Green | `#E0E6DA` | `#2F5B3C` | Prête, Livrée, توصيل |
 | Red | `#F0E2DC` | `#8A2331` | Problème |
 
-Amber on cream has a contrast of 1.6 to 1. Never write amber text on a light background.
+Amber on cream has a contrast of 2.4 to 1. Never write amber text on a light background.
 
 ### Type and shape
 
@@ -162,7 +162,7 @@ Amber on cream has a contrast of 1.6 to 1. Never write amber text on a light bac
 - Weights: 400 for text, 600 for names and buttons, 700 for big amounts.
 - Cards have 18 px corners, buttons and fields 16 px, the sheet that covers the navy header 28 px.
 - Buttons are 52 px high, with one filled amber button per screen. The name of a field is above it. Nothing that can be touched is smaller than 48 px, even when it looks smaller.
-- Icons are thin lines from [Lucide](https://lucide.dev), with a boubou and a melhfa of our own. The mark of Tayy is a folded cloth with an amber corner; the launcher icon adds a motorbike for drivers and a washing machine for laundries.
+- Icons are thin lines from [Lucide](https://lucide.dev), with a boubou and a melhfa of our own. The mark of Thiyabi is folded clothes inside two arrows, the pickup and the return; its files are in `docs/brand/`. The launcher icon is navy for customers, cream for drivers and amber for laundries.
 - One filled amber button per screen. The second action is an outline.
 - The selected card has a 1.5 px navy border.
 

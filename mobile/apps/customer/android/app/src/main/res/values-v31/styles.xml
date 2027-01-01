@@ -3,7 +3,7 @@
     <!-- While the app starts. The same by day and by night: the first screen is navy. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowSplashScreenBackground">@color/navy</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
     </style>
     <!-- Behind Flutter, from then on. -->
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
