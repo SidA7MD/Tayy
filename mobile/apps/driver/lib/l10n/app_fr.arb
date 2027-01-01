@@ -26,14 +26,12 @@
   "errorTitle": "Une erreur est survenue",
   "errorBody": "Réessayez dans un moment.",
   "round": "Tournée",
-  "remaining": "Restants",
-  "done": "Terminés",
+  "remaining": "Restantes",
+  "done": "Terminées",
   "cashHeld": "Espèces",
   "onDuty": "En service",
   "offDuty": "Hors service",
-  "startNext": "Commencer l’arrêt suivant",
-  "continueStop": "Continuer l’arrêt en cours",
-  "noStops": "Aucun arrêt aujourd’hui. Ils apparaîtront ici.",
+  "noStops": "Aucune mission aujourd’hui. Elles apparaîtront ici.",
   "offlineRound": "Pas de connexion. Votre tournée est gardée sur le téléphone.",
   "stuckTitle": "Une commande demande une aide",
   "callDispatch": "Appeler Tayy",
@@ -43,10 +41,9 @@
   "kind_collect": "Retrait",
   "kind_delivery": "Livraison",
   "kind_other": "Arrêt",
-  "stop_done": "Fait",
   "stop_failed": "Échoué",
-  "stopClosedTitle": "Cet arrêt est fermé",
-  "stopClosedBody": "Il est terminé, ou Tayy l’a changé.",
+  "stopClosedTitle": "Cette étape est terminée",
+  "stopClosedBody": "Elle est faite, ou Tayy l’a changée.",
   "backToRound": "Retour à la tournée",
   "setOff": "Partir",
   "arrived": "Je suis arrivé",
@@ -96,8 +93,8 @@
   "photo": "Prendre une photo (facultatif)",
   "photoAsked": "Prendre le sac en photo",
   "photoTaken": "✓ Photo prête, en prendre une autre",
-  "closeStop": "Fermer cet arrêt",
-  "next_dispatch": "L’arrêt se ferme et Tayy décide de la suite. Continuez votre tournée.",
+  "closeStop": "Fermer cette mission",
+  "next_dispatch": "La mission se ferme et Tayy décide de la suite. Continuez votre tournée.",
   "next_delivery": "Ramenez les sacs au bureau. Tayy fixera un autre moment.",
   "next_laundry_closed": "Gardez les sacs avec vous. Tayy choisira une autre laverie.",
   "next_bag_mismatch": "La commande est suspendue jusqu’à la réponse de Tayy. Ne prenez pas le sac douteux.",
@@ -109,7 +106,7 @@
   "error_pin_too_simple": "Ce code est trop facile à deviner. Choisissez-en un autre.",
   "error_rate_limited": "Trop de tentatives. Attendez une minute.",
   "error_validation_failed": "Vérifiez ce que vous avez écrit.",
-  "error_off_duty": "Passez d’abord en service, en haut de la tournée.",
+  "error_off_duty": "Passez d’abord en service : le voyant doit être vert.",
   "error_code_wrong": "Code incorrect. Redemandez-le.",
   "error_bags_mismatch": "Ce ne sont pas les sacs de cette commande.",
   "error_amount_mismatch": "Le montant a changé. Vérifiez-le, puis confirmez.",
@@ -235,12 +232,11 @@
     }
   },
   "tabRound": "Tournée",
-  "tabHelp": "Mode d’emploi",
   "tabProfile": "Mon profil",
-  "now": "À faire maintenant",
-  "later": "Ensuite",
-  "finished": "Terminés",
-  "thenTitle": "Destination suivante",
+  "now": "Mission en cours",
+  "later": "Missions suivantes",
+  "finished": "Missions terminées",
+  "thenTitle": "Puis, dans la même mission",
   "stepLeave": "Départ",
   "stepArrive": "Arrivée",
   "stepBags": "Sacs",
@@ -258,18 +254,6 @@
   "tickTaken": "Cochez chaque sac que vous prenez",
   "askLaundryCode": "Demandez le code à la laverie",
   "missingCollect": "Cochez les sacs et écrivez le code de la laverie.",
-  "helpTitle": "Votre journée en 5 étapes",
-  "help1": "Passez en service",
-  "help1Body": "Touchez le bouton en haut de la tournée : il devient vert.",
-  "help2": "Prenez les sacs chez le client",
-  "help2Body": "Scellez chaque sac, puis demandez au client son code à 4 chiffres.",
-  "help3": "Déposez les sacs à la laverie",
-  "help3Body": "Son nom et son adresse sont dans l’arrêt suivant.",
-  "help4": "Prenez les sacs propres",
-  "help4Body": "La laverie vous donne un autre code à 4 chiffres.",
-  "help5": "Livrez et encaissez",
-  "help5Body": "Le montant s’affiche en grand. Si c’est déjà payé, ne demandez rien.",
-  "helpOffline": "Pas d’internet ? Continuez. Le téléphone envoie tout au retour du réseau.",
   "vehicle": "Véhicule",
   "duty": "Service",
   "laundryNamed": "laverie {name}",
@@ -312,14 +296,6 @@
       }
     }
   },
-  "thenTo": "Ensuite : {name}",
-  "@thenTo": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "cashOf": "{held} sur {limit} au maximum",
   "@cashOf": {
     "placeholders": {
@@ -330,5 +306,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "startMission": "Commencer la mission",
+  "continueMission": "Continuer la mission",
+  "goOnDuty": "Passer en service",
+  "lightOff": "Le voyant est éteint",
+  "lightOffBody": "Touchez « Passer en service » : le voyant devient vert et vos missions commencent."
 }

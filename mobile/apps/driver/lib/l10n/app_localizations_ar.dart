@@ -88,10 +88,10 @@ class L10nAr extends L10n {
   String get round => 'الجولة';
 
   @override
-  String get remaining => 'متبقية';
+  String get remaining => 'مهام متبقية';
 
   @override
-  String get done => 'منجزة';
+  String get done => 'مهام منجزة';
 
   @override
   String get cashHeld => 'النقد معك';
@@ -101,12 +101,6 @@ class L10nAr extends L10n {
 
   @override
   String get offDuty => 'خارج الخدمة';
-
-  @override
-  String get startNext => 'ابدأ المهمة التالية';
-
-  @override
-  String get continueStop => 'تابع المهمة الحالية';
 
   @override
   String get noStops => 'لا توجد مهام اليوم. ستظهر هنا حين تُسند إليك.';
@@ -139,13 +133,10 @@ class L10nAr extends L10n {
   String get kind_other => 'مهمة';
 
   @override
-  String get stop_done => 'تم';
-
-  @override
   String get stop_failed => 'لم يتم';
 
   @override
-  String get stopClosedTitle => 'هذه المهمة مغلقة';
+  String get stopClosedTitle => 'انتهت هذه الخطوة';
 
   @override
   String get stopClosedBody => 'أُنجزت أو غيّرتها الإدارة.';
@@ -342,7 +333,7 @@ class L10nAr extends L10n {
   String get error_validation_failed => 'راجع ما كتبته.';
 
   @override
-  String get error_off_duty => 'ابدأ الخدمة أولاً من أعلى الجولة.';
+  String get error_off_duty => 'ابدأ الخدمة أولاً: يجب أن يكون الضوء أخضر.';
 
   @override
   String get error_code_wrong => 'الرمز غير صحيح. اطلبه مرة أخرى.';
@@ -481,22 +472,19 @@ class L10nAr extends L10n {
   String get tabRound => 'الجولة';
 
   @override
-  String get tabHelp => 'كيف أعمل؟';
-
-  @override
   String get tabProfile => 'حسابي';
 
   @override
   String get now => 'المهمة الآن';
 
   @override
-  String get later => 'بعد ذلك';
+  String get later => 'المهام التالية';
 
   @override
-  String get finished => 'انتهت';
+  String get finished => 'مهام انتهت';
 
   @override
-  String get thenTitle => 'بعدها تذهب إلى';
+  String get thenTitle => 'ثم، في نفس المهمة';
 
   @override
   String get stepLeave => 'الانطلاق';
@@ -550,44 +538,6 @@ class L10nAr extends L10n {
   String get missingCollect => 'علّم الأكياس واكتب رمز المغسلة أولاً.';
 
   @override
-  String get helpTitle => 'يومك في 5 خطوات';
-
-  @override
-  String get help1 => 'ابدأ الخدمة';
-
-  @override
-  String get help1Body => 'اضغط الزر في أعلى الجولة حتى يصبح أخضر.';
-
-  @override
-  String get help2 => 'خذ الأكياس من الزبون';
-
-  @override
-  String get help2Body => 'اختم كل كيس، ثم اطلب من الزبون رمزاً من 4 أرقام.';
-
-  @override
-  String get help3 => 'اترك الأكياس في المغسلة';
-
-  @override
-  String get help3Body => 'يظهر اسم المغسلة وعنوانها في المهمة التالية.';
-
-  @override
-  String get help4 => 'خذ الأكياس النظيفة';
-
-  @override
-  String get help4Body => 'تعطيك المغسلة رمزاً آخر من 4 أرقام.';
-
-  @override
-  String get help5 => 'أوصلها وخذ المال';
-
-  @override
-  String get help5Body =>
-      'يظهر المبلغ بأرقام كبيرة. إن كان الطلب مدفوعاً فلا تأخذ شيئاً.';
-
-  @override
-  String get helpOffline =>
-      'بلا إنترنت؟ أكمل عملك. يرسل الهاتف كل شيء حين يعود الاتصال.';
-
-  @override
   String get vehicle => 'المركبة';
 
   @override
@@ -619,12 +569,23 @@ class L10nAr extends L10n {
   }
 
   @override
-  String thenTo(String name) {
-    return 'بعدها إلى: $name';
-  }
-
-  @override
   String cashOf(String held, String limit) {
     return '$held من أصل $limit';
   }
+
+  @override
+  String get startMission => 'ابدأ المهمة';
+
+  @override
+  String get continueMission => 'تابع المهمة';
+
+  @override
+  String get goOnDuty => 'ابدأ الخدمة';
+
+  @override
+  String get lightOff => 'الضوء مطفأ';
+
+  @override
+  String get lightOffBody =>
+      'اضغط «ابدأ الخدمة»: يضيء الضوء الأخضر وتبدأ مهامك.';
 }

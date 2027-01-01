@@ -11,6 +11,9 @@ abstract final class TayyColors {
   static const card = Color(0xFFFFFBF2);
   static const line = Color(0xFFE9E2D4);
   static const muted = Color(0xFF5D5C5A);
+
+  /// The light that says someone is working. Only beside words, never as text.
+  static const live = Color(0xFF2FA866);
   static const error = Color(0xFF8A2331);
 }
 

@@ -127,7 +127,7 @@ The four booking steps share one draft, saved on the phone. Closing the app in s
 
 ## Driver app
 
-It opens in Arabic on every phone, and the language button is on every main screen. Each stop is one sentence, such as “Take the bags from Mariem”, and says which laundry comes next. Three tabs: the round, how it works, the profile.
+It opens in Arabic on every phone, and the language button is on every main screen. The driver sees **missions**, not stops: take the bags on one side, bring them to the other. One card holds both, and the counters count missions. The light at the top is green while he is on duty; off duty, nothing starts and the main button turns it on. Two tabs: the round and the profile.
 
 It is used standing up, in the sun, with one hand. Buttons are 56 px high, amounts and codes are very large, and no action needs typing except the code.
 

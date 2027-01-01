@@ -93,10 +93,10 @@ class L10nFr extends L10n {
   String get round => 'Tournée';
 
   @override
-  String get remaining => 'Restants';
+  String get remaining => 'Restantes';
 
   @override
-  String get done => 'Terminés';
+  String get done => 'Terminées';
 
   @override
   String get cashHeld => 'Espèces';
@@ -108,13 +108,7 @@ class L10nFr extends L10n {
   String get offDuty => 'Hors service';
 
   @override
-  String get startNext => 'Commencer l’arrêt suivant';
-
-  @override
-  String get continueStop => 'Continuer l’arrêt en cours';
-
-  @override
-  String get noStops => 'Aucun arrêt aujourd’hui. Ils apparaîtront ici.';
+  String get noStops => 'Aucune mission aujourd’hui. Elles apparaîtront ici.';
 
   @override
   String get offlineRound =>
@@ -145,16 +139,13 @@ class L10nFr extends L10n {
   String get kind_other => 'Arrêt';
 
   @override
-  String get stop_done => 'Fait';
-
-  @override
   String get stop_failed => 'Échoué';
 
   @override
-  String get stopClosedTitle => 'Cet arrêt est fermé';
+  String get stopClosedTitle => 'Cette étape est terminée';
 
   @override
-  String get stopClosedBody => 'Il est terminé, ou Tayy l’a changé.';
+  String get stopClosedBody => 'Elle est faite, ou Tayy l’a changée.';
 
   @override
   String get backToRound => 'Retour à la tournée';
@@ -306,11 +297,11 @@ class L10nFr extends L10n {
   String get photoTaken => '✓ Photo prête, en prendre une autre';
 
   @override
-  String get closeStop => 'Fermer cet arrêt';
+  String get closeStop => 'Fermer cette mission';
 
   @override
   String get next_dispatch =>
-      'L’arrêt se ferme et Tayy décide de la suite. Continuez votre tournée.';
+      'La mission se ferme et Tayy décide de la suite. Continuez votre tournée.';
 
   @override
   String get next_delivery =>
@@ -352,7 +343,7 @@ class L10nFr extends L10n {
 
   @override
   String get error_off_duty =>
-      'Passez d’abord en service, en haut de la tournée.';
+      'Passez d’abord en service : le voyant doit être vert.';
 
   @override
   String get error_code_wrong => 'Code incorrect. Redemandez-le.';
@@ -480,22 +471,19 @@ class L10nFr extends L10n {
   String get tabRound => 'Tournée';
 
   @override
-  String get tabHelp => 'Mode d’emploi';
-
-  @override
   String get tabProfile => 'Mon profil';
 
   @override
-  String get now => 'À faire maintenant';
+  String get now => 'Mission en cours';
 
   @override
-  String get later => 'Ensuite';
+  String get later => 'Missions suivantes';
 
   @override
-  String get finished => 'Terminés';
+  String get finished => 'Missions terminées';
 
   @override
-  String get thenTitle => 'Destination suivante';
+  String get thenTitle => 'Puis, dans la même mission';
 
   @override
   String get stepLeave => 'Départ';
@@ -550,46 +538,6 @@ class L10nFr extends L10n {
       'Cochez les sacs et écrivez le code de la laverie.';
 
   @override
-  String get helpTitle => 'Votre journée en 5 étapes';
-
-  @override
-  String get help1 => 'Passez en service';
-
-  @override
-  String get help1Body =>
-      'Touchez le bouton en haut de la tournée : il devient vert.';
-
-  @override
-  String get help2 => 'Prenez les sacs chez le client';
-
-  @override
-  String get help2Body =>
-      'Scellez chaque sac, puis demandez au client son code à 4 chiffres.';
-
-  @override
-  String get help3 => 'Déposez les sacs à la laverie';
-
-  @override
-  String get help3Body => 'Son nom et son adresse sont dans l’arrêt suivant.';
-
-  @override
-  String get help4 => 'Prenez les sacs propres';
-
-  @override
-  String get help4Body => 'La laverie vous donne un autre code à 4 chiffres.';
-
-  @override
-  String get help5 => 'Livrez et encaissez';
-
-  @override
-  String get help5Body =>
-      'Le montant s’affiche en grand. Si c’est déjà payé, ne demandez rien.';
-
-  @override
-  String get helpOffline =>
-      'Pas d’internet ? Continuez. Le téléphone envoie tout au retour du réseau.';
-
-  @override
   String get vehicle => 'Véhicule';
 
   @override
@@ -621,12 +569,23 @@ class L10nFr extends L10n {
   }
 
   @override
-  String thenTo(String name) {
-    return 'Ensuite : $name';
-  }
-
-  @override
   String cashOf(String held, String limit) {
     return '$held sur $limit au maximum';
   }
+
+  @override
+  String get startMission => 'Commencer la mission';
+
+  @override
+  String get continueMission => 'Continuer la mission';
+
+  @override
+  String get goOnDuty => 'Passer en service';
+
+  @override
+  String get lightOff => 'Le voyant est éteint';
+
+  @override
+  String get lightOffBody =>
+      'Touchez « Passer en service » : le voyant devient vert et vos missions commencent.';
 }

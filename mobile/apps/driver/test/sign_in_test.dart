@@ -96,7 +96,7 @@ void main() {
   testWidgets('signing out waits until everything is sent', (tester) async {
     await openApp(tester, server, tokens: signedIn());
     server.offline = true;
-    await tester.tap(find.text('Commencer l’arrêt suivant'));
+    await tester.tap(find.text('Commencer la mission'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tournée'));
     await tester.pumpAndSettle();

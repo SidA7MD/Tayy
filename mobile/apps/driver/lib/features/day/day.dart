@@ -9,6 +9,13 @@ abstract final class StopKind {
   static const delivery = 'delivery';
 }
 
+const _otherSide = {
+  StopKind.pickup: StopKind.dropoff,
+  StopKind.dropoff: StopKind.pickup,
+  StopKind.collect: StopKind.delivery,
+  StopKind.delivery: StopKind.collect,
+};
+
 /// How far a stop is. An action never moves it back.
 const _steps = ['pending', 'en_route', 'arrived', 'handed_over', 'done'];
 
@@ -190,6 +197,24 @@ class DayStop {
 DateTime? _date(Object? text) =>
     text == null ? null : DateTime.parse(text as String);
 
+/// One mission: the bags are taken on one side and brought to the other. From the customer to the laundry, or from the
+/// laundry to the customer. A leg is missing when only the other is left to do, as after a delivery that failed.
+class Mission {
+  const Mission({this.take, this.bring});
+
+  final DayStop? take;
+  final DayStop? bring;
+
+  List<DayStop> get legs => [?take, ?bring];
+  bool get isOpen => legs.any((leg) => leg.isOpen);
+  bool get isDone => !isOpen && legs.every((leg) => leg.isDone);
+
+  /// The bags are on the way: the first half is behind.
+  bool get isBegun => legs.any((leg) => leg.status != 'pending');
+
+  bool has(DayStop? stop) => legs.any((leg) => leg.id == stop?.id);
+}
+
 /// The driver's day: who he is, the stops in order, and the cash he holds.
 class Day {
   const Day({
@@ -214,8 +239,37 @@ class Day {
   final String? vehicle;
   final int? cashLimit;
 
-  int get remaining => stops.where((stop) => stop.isOpen).length;
-  int get done => stops.where((stop) => stop.isDone).length;
+  int get remaining => missions.where((mission) => mission.isOpen).length;
+  int get done => missions.where((mission) => mission.isDone).length;
+
+  /// The stops two by two, each mission where its first stop is in the round.
+  List<Mission> get missions {
+    final seen = <String>{};
+    final missions = <Mission>[];
+    for (final stop in stops) {
+      if (!seen.add(stop.id)) continue;
+      // One that failed stays alone: what was planned again is another mission.
+      final other = stops
+          .where(
+            (s) =>
+                stop.status != 'failed' &&
+                s.status != 'failed' &&
+                s.orderCode == stop.orderCode &&
+                s.kind == _otherSide[stop.kind] &&
+                !seen.contains(s.id),
+          )
+          .firstOrNull;
+      if (other != null) seen.add(other.id);
+      final takes =
+          stop.kind == StopKind.pickup || stop.kind == StopKind.collect;
+      missions.add(
+        takes
+            ? Mission(take: stop, bring: other)
+            : Mission(take: other, bring: stop),
+      );
+    }
+    return missions;
+  }
 
   DayStop? find(String id) => stops.where((stop) => stop.id == id).firstOrNull;
 

@@ -4,7 +4,6 @@ import 'package:tayy_ui/tayy_ui.dart';
 
 import 'features/account/account_view.dart';
 import 'features/day/day_view.dart';
-import 'features/help/help_view.dart';
 import 'features/sign_in/sign_in_controller.dart';
 import 'features/sign_in/sign_in_views.dart';
 import 'features/start/start_gate.dart';
@@ -35,7 +34,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           for (final (path, view) in const [
             ('/', DayView()),
-            ('/help', HelpView()),
             ('/account', AccountView()),
           ])
             StatefulShellBranch(
@@ -65,7 +63,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-/// The round, how it works, and the profile: always one tap away.
+/// The round and the profile: always one tap away.
 class _Tabs extends StatelessWidget {
   const _Tabs({required this.shell});
 
@@ -81,7 +79,6 @@ class _Tabs extends StatelessWidget {
         onTap: shell.goBranch,
         tabs: [
           (icon: Icons.route_outlined, label: t.tabRound),
-          (icon: Icons.help_outline, label: t.tabHelp),
           (icon: Icons.person_outline, label: t.tabProfile),
         ],
       ),

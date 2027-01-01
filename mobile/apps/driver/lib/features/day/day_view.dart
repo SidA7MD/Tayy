@@ -88,24 +88,30 @@ class _DayViewState extends ConsumerState<DayView> {
     }
 
     final next = day.next;
-    final later = [
-      for (final stop in day.stops)
-        if (stop.isOpen && stop.id != next?.id) stop,
-    ];
-    final over = day.stops.where((stop) => !stop.isOpen).toList();
+    final missions = day.missions;
+    final current = missions.where((m) => next != null && m.has(next));
+    final later = missions.where((m) => m.isOpen && !current.contains(m));
+    final over = missions.where((m) => !m.isOpen);
     return TayyScreen(
       onRefresh: ref.read(dayProvider.notifier).refresh,
       header: _Header(day: day, onDuty: _busy ? null : _setDuty),
-      bottom: next == null
+      bottom: !day.onDuty
+          ? TayyButton(
+              label: t.goOnDuty,
+              large: true,
+              onPressed: _busy ? null : () => _setDuty(true),
+            )
+          : next == null
           ? null
           : TayyButton(
-              label: next.status == 'pending' ? t.startNext : t.continueStop,
+              label: current.first.isBegun ? t.continueMission : t.startMission,
               large: true,
               onPressed: _busy ? null : () => _next(day, next),
             ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (!day.onDuty) ...[const _OffDuty(), const SizedBox(height: 16)],
           for (final action in state.refused) ...[
             _Stuck(day: day, action: action),
             const SizedBox(height: 12),
@@ -126,28 +132,18 @@ class _DayViewState extends ConsumerState<DayView> {
                 textAlign: TextAlign.center,
               ),
             ),
-          if (next != null) ...[
+          for (final mission in current) ...[
             Text(t.now, style: TayyText.name),
             const SizedBox(height: 8),
-            _NowCard(
-              stop: next,
-              then: day.following(next),
-              onTap: () => context.push('/stop/${next.id}'),
-            ),
+            _MissionCard(mission: mission, next: next, large: true),
             const SizedBox(height: 20),
           ],
           if (later.isNotEmpty) ...[
             Text(t.later, style: TayyText.name),
             const SizedBox(height: 8),
           ],
-          for (final (i, stop) in later.indexed) ...[
-            _StopCard(
-              number: i + (next == null ? 1 : 2),
-              stop: stop,
-              onTap: stop.hasDetails
-                  ? () => context.push('/stop/${stop.id}')
-                  : null,
-            ),
+          for (final mission in later) ...[
+            _MissionCard(mission: mission),
             const SizedBox(height: 10),
           ],
           if (over.isNotEmpty) ...[
@@ -155,8 +151,8 @@ class _DayViewState extends ConsumerState<DayView> {
             Text(t.finished, style: TayyText.name),
             const SizedBox(height: 8),
           ],
-          for (final stop in over) ...[
-            _StopCard(stop: stop),
+          for (final mission in over) ...[
+            Opacity(opacity: 0.55, child: _MissionCard(mission: mission)),
             const SizedBox(height: 10),
           ],
         ],
@@ -201,36 +197,7 @@ class _Header extends ConsumerWidget {
           children: [
             Expanded(child: TayyHeader(title: day.name)),
             const SizedBox(width: 12),
-            Semantics(
-              toggled: day.onDuty,
-              button: true,
-              child: Material(
-                color: day.onDuty
-                    ? BadgeTone.green.background
-                    : TayyColors.navyRaised,
-                borderRadius: TayyRadius.control,
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: onDuty == null ? null : () => onDuty!(!day.onDuty),
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: 14,
-                      vertical: 14,
-                    ),
-                    child: Text(
-                      '● ${day.onDuty ? t.onDuty : t.offDuty}',
-                      style: tayyText(
-                        13,
-                        FontWeight.w600,
-                        color: day.onDuty
-                            ? BadgeTone.green.text
-                            : TayyColors.line,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            _DutyLight(on: day.onDuty, onChanged: onDuty),
           ],
         ),
         Row(
@@ -332,88 +299,189 @@ class _Stuck extends ConsumerWidget {
   }
 }
 
-/// What to do now, large: one picture, one sentence, where, and where the bags go next.
-class _NowCard extends StatelessWidget {
-  const _NowCard({required this.stop, required this.then, required this.onTap});
+/// The light at the top of the round: green while the driver works. A tap turns it on or off.
+class _DutyLight extends StatelessWidget {
+  const _DutyLight({required this.on, required this.onChanged});
 
-  final DayStop stop;
-  final DayStop? then;
-  final VoidCallback onTap;
+  final bool on;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
-    final (_, tone) = kindOf(t, stop.kind);
-    Widget line(IconData icon, String text) => Padding(
-      padding: const EdgeInsetsDirectional.only(top: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 20, color: TayyColors.muted),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, style: tayyText(15, FontWeight.w400))),
-        ],
+    return Semantics(
+      toggled: on,
+      button: true,
+      child: Material(
+        color: on ? BadgeTone.green.background : TayyColors.navyRaised,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(999)),
+          side: BorderSide(color: on ? TayyColors.live : TayyColors.muted),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onChanged == null ? null : () => onChanged!(!on),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Lamp(on: on, size: 16),
+                const SizedBox(width: 8),
+                Text(
+                  on ? t.onDuty : t.offDuty,
+                  style: tayyText(
+                    14,
+                    FontWeight.w600,
+                    color: on ? BadgeTone.green.text : TayyColors.line,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
+  }
+}
+
+class _Lamp extends StatelessWidget {
+  const _Lamp({required this.on, required this.size});
+
+  final bool on;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: on ? TayyColors.live : TayyColors.muted,
+      boxShadow: on
+          ? const [
+              BoxShadow(color: TayyColors.live, blurRadius: 8, spreadRadius: 1),
+            ]
+          : null,
+    ),
+  );
+}
+
+/// Nothing starts until the light is green, so this comes before everything else.
+class _OffDuty extends StatelessWidget {
+  const _OffDuty();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
     return TayyCard(
       selected: true,
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          Row(
-            children: [
-              TayyIconDisc(icon: iconOf(stop.kind), tone: tone),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  taskOf(t, stop),
-                  style: tayyText(20, FontWeight.w700),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          if (stop.line case final address?)
-            line(Icons.place_outlined, address),
-          line(Icons.schedule, secondOf(t, stop)),
-          if (then case final next?)
-            line(
-              Icons.arrow_forward, // points the other way in Arabic by itself
-              t.thenTo(next.atLaundry ? laundryOf(t, next.title) : next.title),
+          const _Lamp(on: false, size: 28),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(t.lightOff, style: tayyText(18, FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text(t.lightOffBody, style: TayyText.body),
+              ],
             ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// A stop that comes later, with its number, or one that is over.
-class _StopCard extends StatelessWidget {
-  const _StopCard({required this.stop, this.number, this.onTap});
+/// A mission from one side to the other: where the bags are taken, and where they are brought. The leg to do now is the
+/// one with the amber number.
+class _MissionCard extends StatelessWidget {
+  const _MissionCard({required this.mission, this.next, this.large = false});
 
-  final int? number;
+  final Mission mission;
+  final DayStop? next;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final legs = mission.legs;
+    return TayyCard(
+      selected: large,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, leg) in legs.indexed) ...[
+            if (i > 0)
+              const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: EdgeInsetsDirectional.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  child: Icon(
+                    Icons.arrow_downward,
+                    size: 20,
+                    color: TayyColors.muted,
+                  ),
+                ),
+              ),
+            _Leg(
+              number: i + 1,
+              stop: leg,
+              now: leg.id == next?.id,
+              large: large,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Leg extends StatelessWidget {
+  const _Leg({
+    required this.number,
+    required this.stop,
+    required this.now,
+    required this.large,
+  });
+
+  final int number;
   final DayStop stop;
-  final VoidCallback? onTap;
+  final bool now;
+  final bool large;
 
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
-    final (label, tone) = switch (stop.status) {
-      'done' || 'handed_over' => (t.stop_done, BadgeTone.green),
-      'failed' => (t.stop_failed, BadgeTone.red),
-      _ => kindOf(t, stop.kind),
-    };
-    return Opacity(
-      opacity: stop.isOpen ? 1 : 0.55,
-      child: TayyCard(
-        onTap: onTap,
+    final closed = !stop.isOpen;
+    final ink = now ? TayyColors.navy : Colors.white;
+    return InkWell(
+      onTap: stop.isOpen && stop.hasDetails
+          ? () => context.push('/stop/${stop.id}')
+          : null,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(vertical: 6),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
               radius: 16,
-              backgroundColor: TayyColors.navy,
-              child: number == null
+              backgroundColor: stop.isDone
+                  ? BadgeTone.green.text
+                  : stop.status == 'failed'
+                  ? TayyColors.error
+                  : now
+                  ? TayyColors.amber
+                  : TayyColors.navy,
+              child: closed
                   ? Icon(
                       stop.isDone ? Icons.check : Icons.close,
                       size: 18,
@@ -421,7 +489,7 @@ class _StopCard extends StatelessWidget {
                     )
                   : Text(
                       '$number',
-                      style: tayyText(14, FontWeight.w600, color: Colors.white),
+                      style: tayyText(14, FontWeight.w700, color: ink),
                     ),
             ),
             const SizedBox(width: 12),
@@ -429,13 +497,32 @@ class _StopCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(taskOf(t, stop), style: TayyText.name),
-                  Text(secondOf(t, stop), style: TayyText.second),
+                  Text(
+                    taskOf(t, stop),
+                    style: tayyText(
+                      large ? 18 : 16,
+                      now ? FontWeight.w700 : FontWeight.w600,
+                    ),
+                  ),
+                  if (large && stop.isOpen)
+                    if (stop.line case final address?)
+                      Text(address, style: TayyText.body),
+                  if (stop.status == 'failed')
+                    Text(
+                      t.stop_failed,
+                      style: tayyText(
+                        13,
+                        FontWeight.w600,
+                        color: TayyColors.error,
+                      ),
+                    )
+                  else if (!stop.isDone)
+                    Text(secondOf(t, stop), style: TayyText.second),
                 ],
               ),
             ),
             const SizedBox(width: 8),
-            TayyBadge(label: label, tone: tone),
+            Icon(iconOf(stop.kind), size: 24, color: TayyColors.muted),
           ],
         ),
       ),

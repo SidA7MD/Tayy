@@ -253,13 +253,13 @@ abstract class L10n {
   /// No description provided for @remaining.
   ///
   /// In ar, this message translates to:
-  /// **'متبقية'**
+  /// **'مهام متبقية'**
   String get remaining;
 
   /// No description provided for @done.
   ///
   /// In ar, this message translates to:
-  /// **'منجزة'**
+  /// **'مهام منجزة'**
   String get done;
 
   /// No description provided for @cashHeld.
@@ -279,18 +279,6 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'خارج الخدمة'**
   String get offDuty;
-
-  /// No description provided for @startNext.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابدأ المهمة التالية'**
-  String get startNext;
-
-  /// No description provided for @continueStop.
-  ///
-  /// In ar, this message translates to:
-  /// **'تابع المهمة الحالية'**
-  String get continueStop;
 
   /// No description provided for @noStops.
   ///
@@ -352,12 +340,6 @@ abstract class L10n {
   /// **'مهمة'**
   String get kind_other;
 
-  /// No description provided for @stop_done.
-  ///
-  /// In ar, this message translates to:
-  /// **'تم'**
-  String get stop_done;
-
   /// No description provided for @stop_failed.
   ///
   /// In ar, this message translates to:
@@ -367,7 +349,7 @@ abstract class L10n {
   /// No description provided for @stopClosedTitle.
   ///
   /// In ar, this message translates to:
-  /// **'هذه المهمة مغلقة'**
+  /// **'انتهت هذه الخطوة'**
   String get stopClosedTitle;
 
   /// No description provided for @stopClosedBody.
@@ -751,7 +733,7 @@ abstract class L10n {
   /// No description provided for @error_off_duty.
   ///
   /// In ar, this message translates to:
-  /// **'ابدأ الخدمة أولاً من أعلى الجولة.'**
+  /// **'ابدأ الخدمة أولاً: يجب أن يكون الضوء أخضر.'**
   String get error_off_duty;
 
   /// No description provided for @error_code_wrong.
@@ -880,12 +862,6 @@ abstract class L10n {
   /// **'الجولة'**
   String get tabRound;
 
-  /// No description provided for @tabHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'كيف أعمل؟'**
-  String get tabHelp;
-
   /// No description provided for @tabProfile.
   ///
   /// In ar, this message translates to:
@@ -901,19 +877,19 @@ abstract class L10n {
   /// No description provided for @later.
   ///
   /// In ar, this message translates to:
-  /// **'بعد ذلك'**
+  /// **'المهام التالية'**
   String get later;
 
   /// No description provided for @finished.
   ///
   /// In ar, this message translates to:
-  /// **'انتهت'**
+  /// **'مهام انتهت'**
   String get finished;
 
   /// No description provided for @thenTitle.
   ///
   /// In ar, this message translates to:
-  /// **'بعدها تذهب إلى'**
+  /// **'ثم، في نفس المهمة'**
   String get thenTitle;
 
   /// No description provided for @stepLeave.
@@ -1018,78 +994,6 @@ abstract class L10n {
   /// **'علّم الأكياس واكتب رمز المغسلة أولاً.'**
   String get missingCollect;
 
-  /// No description provided for @helpTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'يومك في 5 خطوات'**
-  String get helpTitle;
-
-  /// No description provided for @help1.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابدأ الخدمة'**
-  String get help1;
-
-  /// No description provided for @help1Body.
-  ///
-  /// In ar, this message translates to:
-  /// **'اضغط الزر في أعلى الجولة حتى يصبح أخضر.'**
-  String get help1Body;
-
-  /// No description provided for @help2.
-  ///
-  /// In ar, this message translates to:
-  /// **'خذ الأكياس من الزبون'**
-  String get help2;
-
-  /// No description provided for @help2Body.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختم كل كيس، ثم اطلب من الزبون رمزاً من 4 أرقام.'**
-  String get help2Body;
-
-  /// No description provided for @help3.
-  ///
-  /// In ar, this message translates to:
-  /// **'اترك الأكياس في المغسلة'**
-  String get help3;
-
-  /// No description provided for @help3Body.
-  ///
-  /// In ar, this message translates to:
-  /// **'يظهر اسم المغسلة وعنوانها في المهمة التالية.'**
-  String get help3Body;
-
-  /// No description provided for @help4.
-  ///
-  /// In ar, this message translates to:
-  /// **'خذ الأكياس النظيفة'**
-  String get help4;
-
-  /// No description provided for @help4Body.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعطيك المغسلة رمزاً آخر من 4 أرقام.'**
-  String get help4Body;
-
-  /// No description provided for @help5.
-  ///
-  /// In ar, this message translates to:
-  /// **'أوصلها وخذ المال'**
-  String get help5;
-
-  /// No description provided for @help5Body.
-  ///
-  /// In ar, this message translates to:
-  /// **'يظهر المبلغ بأرقام كبيرة. إن كان الطلب مدفوعاً فلا تأخذ شيئاً.'**
-  String get help5Body;
-
-  /// No description provided for @helpOffline.
-  ///
-  /// In ar, this message translates to:
-  /// **'بلا إنترنت؟ أكمل عملك. يرسل الهاتف كل شيء حين يعود الاتصال.'**
-  String get helpOffline;
-
   /// No description provided for @vehicle.
   ///
   /// In ar, this message translates to:
@@ -1132,17 +1036,41 @@ abstract class L10n {
   /// **'أوصل الأكياس إلى {name}'**
   String task_delivery(String name);
 
-  /// No description provided for @thenTo.
-  ///
-  /// In ar, this message translates to:
-  /// **'بعدها إلى: {name}'**
-  String thenTo(String name);
-
   /// No description provided for @cashOf.
   ///
   /// In ar, this message translates to:
   /// **'{held} من أصل {limit}'**
   String cashOf(String held, String limit);
+
+  /// No description provided for @startMission.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ المهمة'**
+  String get startMission;
+
+  /// No description provided for @continueMission.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع المهمة'**
+  String get continueMission;
+
+  /// No description provided for @goOnDuty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ الخدمة'**
+  String get goOnDuty;
+
+  /// No description provided for @lightOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضوء مطفأ'**
+  String get lightOff;
+
+  /// No description provided for @lightOffBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «ابدأ الخدمة»: يضيء الضوء الأخضر وتبدأ مهامك.'**
+  String get lightOffBody;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
