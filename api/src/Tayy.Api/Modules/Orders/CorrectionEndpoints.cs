@@ -8,6 +8,7 @@ using Tayy.Api.Infrastructure.Database.Entities;
 using Tayy.Api.Infrastructure.Errors;
 using Tayy.Api.Infrastructure.Idempotency;
 using Tayy.Api.Modules.Catalog;
+using Tayy.Api.Modules.Rounds;
 using Tayy.Domain;
 using PaymentRow = Tayy.Api.Infrastructure.Database.Entities.Payment;
 
@@ -112,6 +113,13 @@ public static class CorrectionEndpoints
         }
 
         await MoveBags(db, order, to, driverId, now, cancellationToken);
+        if (to is OrderStatus.Ready or OrderStatus.OutForDelivery)
+        {
+            await db.SaveChangesAsync(cancellationToken); // the planner reads where the bags are
+            await RoundPlanner.PlanWayBackAsync(db, order, now, cancellationToken);
+            await db.SaveChangesAsync(cancellationToken); // and the lines below read its stops
+        }
+
         await MoveStops(db, order, to, now, cancellationToken);
         if (to == OrderStatus.Placed)
         {
@@ -210,14 +218,15 @@ public static class CorrectionEndpoints
         {
             var doneFrom = stop.Type switch
             {
-                "pickup" => OrderStatus.PickedUp,
-                "laundry_dropoff" => OrderStatus.AtLaundry,
-                "laundry_collect" => OrderStatus.OutForDelivery,
+                StopType.Pickup => OrderStatus.PickedUp,
+                StopType.Dropoff => OrderStatus.AtLaundry,
+                StopType.Collect => OrderStatus.OutForDelivery,
                 _ => OrderStatus.Delivered,
             };
-            if (to == OrderStatus.Placed)
+            if (to == OrderStatus.Placed
+                || (stop.Type is StopType.Collect or StopType.Delivery && !OrderStatus.IsAtLeast(to, OrderStatus.Ready)))
             {
-                stop.Status = "cancelled";
+                stop.Status = "cancelled"; // the way back is planned when the laundry is ready
             }
             else if (!OrderStatus.IsAtLeast(to, doneFrom))
             {

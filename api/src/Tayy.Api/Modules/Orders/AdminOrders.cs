@@ -6,6 +6,7 @@ using Tayy.Api.Infrastructure.Database;
 using Tayy.Api.Modules.Catalog;
 using Tayy.Api.Modules.Customers;
 using Tayy.Api.Modules.Partners;
+using Tayy.Api.Modules.Rounds;
 using Tayy.Api.Modules.Slots;
 using Tayy.Domain;
 using Row = Tayy.Api.Infrastructure.Database.Entities.Order;
@@ -147,8 +148,11 @@ public static class AdminOrders
     /// <summary>The buttons of the panel: allowed by the state and by the person's role. Each arrives with its operation.</summary>
     private static List<string> ActionsOf(Row order, ClaimsPrincipal user) =>
         [
-            .. order.Status is OrderStatus.Placed or OrderStatus.Dispatched && user.HasClaim("permission", Permissions.OrdersDispatch)
+            .. DispatchEndpoints.MayDispatch(order.Status, order.Stops) && user.HasClaim("permission", Permissions.OrdersDispatch)
                 ? ["dispatch"] : Array.Empty<string>(),
+            .. order.Status == OrderStatus.Ready && user.HasClaim("permission", Permissions.OrdersDispatch)
+                && !order.Stops.Any(s => s.Type is StopType.Collect or StopType.Delivery && s.Status is "en_route" or "arrived")
+                ? ["plan_delivery"] : Array.Empty<string>(),
             .. OrderFlow.AllowsChange(order.Status, ActorKind.Admin, order.OnHold) && user.HasClaim("permission", Permissions.OrdersCreate)
                 ? ["edit"] : Array.Empty<string>(),
             .. OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Admin, order.OnHold) && MayCancel(user, order.Status)
