@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
 
 import '../../config.dart';
 import '../../providers.dart';

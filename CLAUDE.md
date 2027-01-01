@@ -1,4 +1,4 @@
-# Tayy
+# Thiyabi
 
 Laundry pickup and next-day delivery in Nouakchott. One order runs through four apps: customer, driver and laundry (Flutter) and admin (React). One API serves them (.NET 10, PostgreSQL). One person builds and owns it.
 

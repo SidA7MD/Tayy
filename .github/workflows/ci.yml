@@ -128,11 +128,11 @@ jobs:
           cache: true
       - run: flutter pub get --enforce-lockfile
       - name: The Dart client matches the contract
-        if: needs.changes.outputs.contract == 'true' && hashFiles('mobile/packages/tayy_api/pubspec.yaml') != ''
+        if: needs.changes.outputs.contract == 'true' && hashFiles('mobile/packages/thiyabi_api/pubspec.yaml') != ''
         working-directory: ${{ github.workspace }}
         run: |
           scripts/generate-dart-client.sh
-          git diff --exit-code -- mobile/packages/tayy_api
+          git diff --exit-code -- mobile/packages/thiyabi_api
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze --fatal-infos
       - run: |

@@ -8,7 +8,7 @@ import {
   useGetAdminRound,
   useListDrivers,
 } from '@/api/generated/admin-drivers-and-zones/admin-drivers-and-zones';
-import type { Round, StopSummary } from '@/api/generated/tayyAPI.schemas';
+import type { Round, StopSummary } from '@/api/generated/thiyabiAPI.schemas';
 import { ApiError } from '@/api/http';
 import { formatMoney, formatTime, formatWindow, type Locale } from '@/lib/format';
 import { useRefusal } from '@/lib/refusal';

@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../words.dart';
@@ -21,8 +21,8 @@ class OrderRow extends StatelessWidget {
         status != OrderSummaryStatusEnum.delivered &&
         status != OrderSummaryStatusEnum.cancelled;
     final (label, tone) = statusOf(t, status.value);
-    return TayyRow(
-      icon: TayyIcons.bag,
+    return ThiyabiRow(
+      icon: ThiyabiIcons.bag,
       tone: tone,
       title: loadOf(t, order.bags, order.pieces),
       second: [
@@ -33,7 +33,7 @@ class OrderRow extends StatelessWidget {
         else
           formatDate(order.placedAt, localeOf(t)),
       ].join(' · '),
-      trailing: TayyBadge(label: label, tone: tone),
+      trailing: ThiyabiBadge(label: label, tone: tone),
       selected: open,
       onTap: () => context.push('/orders/${order.id}'),
     );

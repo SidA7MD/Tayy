@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../words.dart';
@@ -88,15 +88,15 @@ class _ChangeOrderViewState extends ConsumerState<ChangeOrderView> {
         : address != null &&
               address.id != order.address.id &&
               address.zone.isOpen;
-    return TayyScreen(
-      header: TayyHeader(
+    return ThiyabiScreen(
+      header: ThiyabiHeader(
         back: (label: isolate(order.code), onPressed: _close),
         title: moving ? t.slotTitle : t.addressTitle,
         subtitle: moving
             ? monthsOf(t, ref.watch(slotsProvider).value ?? const [])
             : null,
       ),
-      bottom: TayyButton(
+      bottom: ThiyabiButton(
         label: moving ? t.useSlot : t.useAddress,
         onPressed: _busy || !changed
             ? null
@@ -114,7 +114,11 @@ class _ChangeOrderViewState extends ConsumerState<ChangeOrderView> {
               liveRegion: true,
               child: Text(
                 refusal(t, code),
-                style: tayyText(14, FontWeight.w600, color: TayyColors.error),
+                style: thiyabiText(
+                  14,
+                  FontWeight.w600,
+                  color: ThiyabiColors.error,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -129,7 +133,7 @@ class _ChangeOrderViewState extends ConsumerState<ChangeOrderView> {
               selected: address,
               onSelect: (address) => setState(() => _addressId = address.id),
             ),
-            TayyButton.outline(
+            ThiyabiButton.outline(
               label: '+ ${t.addAddress}',
               onPressed: () async {
                 final added = await context.push<String>('/addresses/new');

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
@@ -71,7 +71,7 @@ class _SlotPickerState extends ConsumerState<SlotPicker> {
         days,
         now,
       ),
-      AsyncValue(hasValue: true) => Text(t.noWindow, style: TayyText.body),
+      AsyncValue(hasValue: true) => Text(t.noWindow, style: ThiyabiText.body),
       AsyncError(:final error) => _TryAgain(
         error: error,
         onPressed: () => ref.invalidate(slotsProvider),
@@ -94,7 +94,7 @@ class _SlotPickerState extends ConsumerState<SlotPicker> {
             for (final (i, day) in days.indexed) ...[
               if (i > 0) const SizedBox(width: 8),
               Expanded(
-                child: TayyDayChip(
+                child: ThiyabiDayChip(
                   name: sentence(
                     isToday(_dayOf(day))
                         ? t.today
@@ -109,7 +109,8 @@ class _SlotPickerState extends ConsumerState<SlotPicker> {
           ],
         ),
         const SizedBox(height: 16),
-        if (shown.slots.isEmpty) Text(t.noSlotThatDay, style: TayyText.second),
+        if (shown.slots.isEmpty)
+          Text(t.noSlotThatDay, style: ThiyabiText.second),
         for (final slot in shown.slots) ...[
           _SlotRow(
             slot: slot,
@@ -119,7 +120,7 @@ class _SlotPickerState extends ConsumerState<SlotPicker> {
           const SizedBox(height: 10),
         ],
         if (widget.selected case final slot?)
-          TayyPromise(
+          ThiyabiPromise(
             title: t.returnTitle,
             line: sentence(beforeOf(t, slot.returnBy, now)),
           ),
@@ -147,11 +148,11 @@ class _SlotRow extends StatelessWidget {
       selected: selected,
       enabled: free,
       child: Material(
-        color: free ? TayyColors.card : TayyColors.page,
+        color: free ? ThiyabiColors.card : ThiyabiColors.page,
         shape: RoundedRectangleBorder(
-          borderRadius: TayyRadius.card,
+          borderRadius: ThiyabiRadius.card,
           side: BorderSide(
-            color: selected ? TayyColors.navy : TayyColors.line,
+            color: selected ? ThiyabiColors.navy : ThiyabiColors.line,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -168,21 +169,21 @@ class _SlotRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     hoursOf(t, slot),
-                    style: tayyText(
+                    style: thiyabiText(
                       15,
                       free ? FontWeight.w600 : FontWeight.w400,
-                      color: free ? TayyColors.navy : TayyColors.muted,
+                      color: free ? ThiyabiColors.navy : ThiyabiColors.muted,
                     ),
                   ),
                 ),
                 if (free)
-                  TayyRadio(selected: selected)
+                  ThiyabiRadio(selected: selected)
                 else
                   Text(switch (slot.state) {
                     SlotStateEnum.full => t.slot_full,
                     SlotStateEnum.past => t.slot_past,
                     _ => t.slot_closed,
-                  }, style: TayyText.second),
+                  }, style: ThiyabiText.second),
               ],
             ),
           ),
@@ -210,14 +211,14 @@ class AddressPicker extends ConsumerWidget {
       AsyncValue(value: final addresses?) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (addresses.isEmpty) Text(t.noAddress, style: TayyText.body),
+          if (addresses.isEmpty) Text(t.noAddress, style: ThiyabiText.body),
           for (final address in addresses) ...[
-            TayyRow(
+            ThiyabiRow(
               icon: addressIcon(address.kind).$1,
               tone: addressIcon(address.kind).$2,
               title: address.label,
               second: address.zone.isOpen ? address.line : t.error_zone_closed,
-              trailing: TayyRadio(selected: address.id == selected?.id),
+              trailing: ThiyabiRadio(selected: address.id == selected?.id),
               selected: address.id == selected?.id,
               onTap: () => onSelect(address),
             ),
@@ -248,10 +249,10 @@ class _TryAgain extends StatelessWidget {
       children: [
         Text(
           ApiProblem.from(error).offline ? t.offlineBody : t.errorBody,
-          style: TayyText.body,
+          style: ThiyabiText.body,
         ),
         const SizedBox(height: 12),
-        TayyButton.outline(label: t.retry, onPressed: onPressed),
+        ThiyabiButton.outline(label: t.retry, onPressed: onPressed),
       ],
     );
   }

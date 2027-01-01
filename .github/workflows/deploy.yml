@@ -28,8 +28,8 @@ jobs:
         name: Image names
         run: |
           owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          echo "api=ghcr.io/$owner/tayy-api:${{ github.sha }}" >> "$GITHUB_OUTPUT"
-          echo "web=ghcr.io/$owner/tayy-web:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          echo "api=ghcr.io/$owner/thiyabi-api:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          echo "web=ghcr.io/$owner/thiyabi-web:${{ github.sha }}" >> "$GITHUB_OUTPUT"
       - name: Sign in to the GitHub registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Build and push
@@ -63,12 +63,12 @@ jobs:
           TARGET: ${{ vars.STAGING_USER }}@${{ vars.STAGING_HOST }}
         run: |
           for file in compose.server.yaml:compose.yaml backup.sh:backup.sh restore.sh:restore.sh deploy.sh:deploy.sh; do
-            ssh -i ~/.ssh/id "$TARGET" "cat > /srv/tayy/${file#*:}" < "infra/${file%%:*}"
+            ssh -i ~/.ssh/id "$TARGET" "cat > /srv/thiyabi/${file#*:}" < "infra/${file%%:*}"
           done
       - name: Migrate, start, wait for /readyz
         env:
           TARGET: ${{ vars.STAGING_USER }}@${{ vars.STAGING_HOST }}
         run: >
           ssh -i ~/.ssh/id "$TARGET"
-          bash /srv/tayy/deploy.sh "${{ needs.images.outputs.api }}" "${{ needs.images.outputs.web }}"
+          bash /srv/thiyabi/deploy.sh "${{ needs.images.outputs.api }}" "${{ needs.images.outputs.web }}"
           "https://${{ vars.STAGING_API_HOST }}"

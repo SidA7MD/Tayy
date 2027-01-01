@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cancelAdminOrder, updateAdminOrder } from '@/api/generated/admin-orders/admin-orders';
-import type { AdminOrder } from '@/api/generated/tayyAPI.schemas';
+import type { AdminOrder } from '@/api/generated/thiyabiAPI.schemas';
 import { ApiError } from '@/api/http';
 import { useIdempotency } from '@/lib/idempotency';
 import { useRefusal } from '@/lib/refusal';

@@ -21,7 +21,7 @@ The same 85 tasks are in `docs/backlog.json`, and become GitHub issues with one 
 - [ ] **Ask BPM for a Bankily merchant account with B-PAY access** (ops). You hold the official specification, test credentials and the fee in writing.
 - [ ] **Open a ChinqIT Verify account and test real numbers** (ops). A code arrives by WhatsApp and by SMS on a Mauritel, a Mattel and a Chinguitel number. You know the price of each.
 - [ ] **Open the Google Play and Apple developer accounts** (ops). Both accounts are verified. As a company if you are registered: Google then skips the 12-tester rule.
-- [ ] **Ask the data protection authority what Tayy must file** (ops). You know which form applies and whether hosting in Europe needs approval.
+- [ ] **Ask the data protection authority what Thiyabi must file** (ops). You know which form applies and whether hosting in Europe needs approval.
 - [ ] **Sign the first laundry** (ops). Prices, daily capacity, deadline and who pays for damage are in a signed page.
 - [ ] **Drive five real trips with the map open** (ops). You know if Google Maps finds the streets of your first district, and the real minutes between stops.
 - [ ] **Draw the screens phase 2 needs** (design). Address form with pin, washing choices, cancelled order, empty and error states exist in both languages.
@@ -42,7 +42,7 @@ The same 85 tasks are in `docs/backlog.json`, and become GitHub issues with one 
 - [ ] **Rotating refresh tokens** (api). Using an old refresh token signs that device out.
 - [ ] **Staging server, deploy on merge, nightly backup** (infra). A merge to `develop` is live on staging in under 10 minutes. A backup from last night was restored.
 - [ ] **Admin shell** (web). Sidebar, header, French and Arabic switch, right to left, sign-in and permission guard.
-- [ ] **Flutter workspace and Tayy design package** (mobile). Buttons, cards, steppers, badges and fields match the designs, with picture tests in Arabic and French.
+- [ ] **Flutter workspace and Thiyabi design package** (mobile). Buttons, cards, steppers, badges and fields match the designs, with picture tests in Arabic and French.
 - [ ] **Customer: welcome, sign-in, sign-up, sign out** (mobile). Everything works on staging, with the code filled in by itself on Android.
 - [ ] **Update, maintenance and offline screens** (mobile). Changing the setting on the server shows each one at the next start.
 
@@ -88,7 +88,7 @@ The same 85 tasks are in `docs/backlog.json`, and become GitHub issues with one 
 
 ## Phase 4: Laundry app
 
-**Weeks 12 to 13.** A partner laundry works from the app alone. It builds 9 API operations (`x-phase: 4` in the contract).
+**Weeks 12 to 13.** A partner laundry works from the app alone. It builds 10 API operations (`x-phase: 4` in the contract).
 
 - [ ] **Laundry jobs** (api). The answers never contain the customer’s name, phone, address or price. A test proves it.
 - [ ] **Laundry: sign-in, jobs, receive bags** (mobile). New bags must be received before counting.

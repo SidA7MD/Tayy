@@ -103,7 +103,7 @@ abstract class L10n {
   /// No description provided for @appTitle.
   ///
   /// In ar, this message translates to:
-  /// **'طيّ للسائقين'**
+  /// **'ثيابي للسائقين'**
   String get appTitle;
 
   /// No description provided for @tagline.
@@ -112,11 +112,11 @@ abstract class L10n {
   /// **'جولتك، عنواناً بعد عنوان.'**
   String get tagline;
 
-  /// No description provided for @accountsFromTayy.
+  /// No description provided for @accountsFromThiyabi.
   ///
   /// In ar, this message translates to:
-  /// **'تنشئ إدارة طيّ حسابات السائقين.'**
-  String get accountsFromTayy;
+  /// **'تنشئ إدارة ثيابي حسابات السائقين.'**
+  String get accountsFromThiyabi;
 
   /// No description provided for @phone.
   ///
@@ -199,7 +199,7 @@ abstract class L10n {
   /// No description provided for @maintenanceTitle.
   ///
   /// In ar, this message translates to:
-  /// **'طيّ في صيانة'**
+  /// **'تطبيق ثيابي في صيانة'**
   String get maintenanceTitle;
 
   /// No description provided for @maintenanceBody.

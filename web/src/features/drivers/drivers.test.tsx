@@ -111,6 +111,7 @@ test('a new driver gives a PIN to hand over, shown once', async () => {
   click('Créer et voir le code PIN');
 
   expect(await screen.findByText('482913')).toBeTruthy();
+  expect(screen.getByText(/36\s00\s00\s12/)).toBeTruthy();
   expect(writes[1]).toEqual({
     fullName: 'Moussa Ba',
     phone: '+22236000012',

@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AdminOrderRow } from '@/api/generated/tayyAPI.schemas';
+import type { AdminOrderRow } from '@/api/generated/thiyabiAPI.schemas';
 import type { ApiError } from '@/api/http';
 import { formatNumber } from '@/lib/format';
 import { Badge } from '@/ui/badge';

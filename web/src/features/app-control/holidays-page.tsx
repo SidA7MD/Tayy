@@ -7,7 +7,7 @@ import { Link } from 'react-router';
 import { z } from 'zod';
 import { closeSlots } from '@/api/generated/admin-app-control/admin-app-control';
 import { getListAdminSlotsQueryKey } from '@/api/generated/admin-orders/admin-orders';
-import type { AdminOrderRow } from '@/api/generated/tayyAPI.schemas';
+import type { AdminOrderRow } from '@/api/generated/thiyabiAPI.schemas';
 import { showFieldErrors, useFieldText } from '@/lib/form';
 import { useRefusal } from '@/lib/refusal';
 import { Button, Field, RefusalText } from '@/ui/controls';

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../calls.dart';
 import '../../l10n/app_localizations.dart';
@@ -109,7 +109,7 @@ class _TroubleViewState extends ConsumerState<TroubleView> with Acting {
       steps: false,
       subtitle: stop.title,
       bottom: [
-        TayyButton(
+        ThiyabiButton(
           label: t.closeStop,
           onPressed: busy || _reason == null || concerned.isEmpty
               ? null
@@ -122,7 +122,7 @@ class _TroubleViewState extends ConsumerState<TroubleView> with Acting {
           for (final (reason, label, allowed) in reasons) ...[
             Opacity(
               opacity: allowed ? 1 : 0.5,
-              child: TayyToggle(
+              child: ThiyabiToggle(
                 label: label,
                 on: _reason == reason,
                 single: true,
@@ -134,17 +134,17 @@ class _TroubleViewState extends ConsumerState<TroubleView> with Acting {
             const SizedBox(height: 8),
           ],
           if (!stop.atLaundry && !waited) ...[
-            Text(t.noAnswerRule(stop.calls), style: TayyText.second),
+            Text(t.noAnswerRule(stop.calls), style: ThiyabiText.second),
             const SizedBox(height: 10),
             CallButton(stop: stop),
             const SizedBox(height: 16),
           ],
           if (asksOrder) ...[
             const SizedBox(height: 8),
-            Text(t.whichOrder, style: TayyText.name),
+            Text(t.whichOrder, style: ThiyabiText.name),
             const SizedBox(height: 8),
             for (final one in together) ...[
-              TayyToggle(
+              ThiyabiToggle(
                 label: isolate(one.orderCode),
                 on: one.id == _order,
                 single: true,
@@ -155,10 +155,10 @@ class _TroubleViewState extends ConsumerState<TroubleView> with Acting {
           ],
           if (_reason case final reason?) ...[
             const SizedBox(height: 8),
-            TayyField(label: t.note, controller: _note, maxLength: 300),
+            ThiyabiField(label: t.note, controller: _note, maxLength: 300),
             const SizedBox(height: 10),
-            TayyButton.outline(
-              icon: TayyIcons.camera,
+            ThiyabiButton.outline(
+              icon: ThiyabiIcons.camera,
               label: _photo == null
                   ? (reason == 'bag_mismatch' ? t.photoAsked : t.photo)
                   : t.photoTaken,
@@ -170,7 +170,7 @@ class _TroubleViewState extends ConsumerState<TroubleView> with Acting {
               'laundry_closed' => t.next_laundry_closed,
               _ when stop.kind == StopKind.delivery => t.next_delivery,
               _ => t.next_dispatch,
-            }, style: TayyText.body),
+            }, style: ThiyabiText.body),
           ],
           RefusalText(refused),
         ],

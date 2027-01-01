@@ -109,7 +109,7 @@ abstract class L10n {
   /// No description provided for @maintenanceTitle.
   ///
   /// In ar, this message translates to:
-  /// **'طيّ في صيانة'**
+  /// **'تطبيق ثيابي في صيانة'**
   String get maintenanceTitle;
 
   /// No description provided for @maintenanceBody.
@@ -1270,11 +1270,11 @@ abstract class L10n {
   /// **'أرسل لي الرمز'**
   String get sendCode;
 
-  /// No description provided for @newToTayy.
+  /// No description provided for @newToThiyabi.
   ///
   /// In ar, this message translates to:
-  /// **'جديد على طيّ؟'**
-  String get newToTayy;
+  /// **'جديد على ثيابي؟'**
+  String get newToThiyabi;
 
   /// No description provided for @signUpBody.
   ///

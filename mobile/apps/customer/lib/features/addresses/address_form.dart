@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -180,20 +180,27 @@ class _FormState extends ConsumerState<_Form> {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => SimpleDialog(
-        backgroundColor: TayyColors.card,
-        title: Text(t.removeAddressTitle(address.label), style: TayyText.name),
+        backgroundColor: ThiyabiColors.card,
+        title: Text(
+          t.removeAddressTitle(address.label),
+          style: ThiyabiText.name,
+        ),
         children: [
           SimpleDialogOption(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(
               t.removeAddress,
-              style: tayyText(15, FontWeight.w600, color: TayyColors.error),
+              style: thiyabiText(
+                15,
+                FontWeight.w600,
+                color: ThiyabiColors.error,
+              ),
             ),
           ),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(24, 12, 24, 8),
-            child: TayyButton(
+            child: ThiyabiButton(
               label: t.keepAddress,
               onPressed: () => Navigator.of(context).pop(false),
             ),
@@ -236,11 +243,11 @@ class _FormState extends ConsumerState<_Form> {
       padding: const EdgeInsetsDirectional.only(top: 6),
       child: Text(
         text,
-        style: tayyText(13, FontWeight.w400, color: TayyColors.error),
+        style: thiyabiText(13, FontWeight.w400, color: ThiyabiColors.error),
       ),
     );
-    return TayyScreen(
-      header: TayyHeader(
+    return ThiyabiScreen(
+      header: ThiyabiHeader(
         back: (label: t.goBack, onPressed: () => _close(null)),
         title: saved == null ? t.newAddress : t.editAddress,
         subtitle: t.addressSubtitle,
@@ -248,13 +255,13 @@ class _FormState extends ConsumerState<_Form> {
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TayyButton(
+          ThiyabiButton(
             label: t.saveAddress,
             onPressed: _busy || _locating ? null : () => _save(t),
           ),
           if (saved != null) ...[
             const SizedBox(height: 10),
-            TayyButton.outline(
+            ThiyabiButton.outline(
               label: t.removeAddress,
               onPressed: _busy ? null : () => _remove(t, saved),
             ),
@@ -269,12 +276,16 @@ class _FormState extends ConsumerState<_Form> {
               liveRegion: true,
               child: Text(
                 refusal(t, code),
-                style: tayyText(14, FontWeight.w600, color: TayyColors.error),
+                style: thiyabiText(
+                  14,
+                  FontWeight.w600,
+                  color: ThiyabiColors.error,
+                ),
               ),
             ),
             const SizedBox(height: 16),
           ],
-          TayySegments(
+          ThiyabiSegments(
             value: _kind,
             onChanged: (kind) => setState(() => _kind = kind),
             options: [
@@ -285,7 +296,7 @@ class _FormState extends ConsumerState<_Form> {
           ),
           const SizedBox(height: 16),
           if (_kind == AddressInputKindEnum.other) ...[
-            TayyField(
+            ThiyabiField(
               label: t.addressLabel,
               controller: _label,
               maxLength: 60,
@@ -296,8 +307,8 @@ class _FormState extends ConsumerState<_Form> {
             ),
             const SizedBox(height: 16),
           ],
-          Text(t.pinTitle, style: TayyText.name),
-          Text(t.pinHint, style: TayyText.second),
+          Text(t.pinTitle, style: ThiyabiText.name),
+          Text(t.pinHint, style: ThiyabiText.second),
           const SizedBox(height: 10),
           _Pin(
             pin: _pin,
@@ -324,7 +335,7 @@ class _FormState extends ConsumerState<_Form> {
           ] else if (_checked && _pin == null)
             wrong(t.pinRequired),
           const SizedBox(height: 20),
-          TayyField(
+          ThiyabiField(
             label: t.addressLine,
             controller: _line,
             maxLength: 200,
@@ -334,12 +345,12 @@ class _FormState extends ConsumerState<_Form> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 16),
-          TayyField(label: t.driverNote, controller: _note, maxLength: 200),
+          ThiyabiField(label: t.driverNote, controller: _note, maxLength: 200),
           const SizedBox(height: 20),
-          Text(t.district, style: TayyText.name),
+          Text(t.district, style: ThiyabiText.name),
           const SizedBox(height: 8),
           for (final zone in widget.zones) ...[
-            TayyCard(
+            ThiyabiCard(
               selected: _zoneId == zone.id,
               onTap: zone.isOpen
                   ? () => setState(() => _zoneId = zone.id)
@@ -349,13 +360,15 @@ class _FormState extends ConsumerState<_Form> {
                   Expanded(
                     child: Text(
                       nameOf(t, zone.name),
-                      style: zone.isOpen ? TayyText.name : TayyText.second,
+                      style: zone.isOpen
+                          ? ThiyabiText.name
+                          : ThiyabiText.second,
                     ),
                   ),
                   if (zone.isOpen)
-                    TayyRadio(selected: _zoneId == zone.id)
+                    ThiyabiRadio(selected: _zoneId == zone.id)
                   else
-                    TayyBadge(label: t.districtSoon, tone: BadgeTone.amber),
+                    ThiyabiBadge(label: t.districtSoon, tone: BadgeTone.amber),
                 ],
               ),
             ),
@@ -364,7 +377,7 @@ class _FormState extends ConsumerState<_Form> {
           if (_checked && _zoneId == null) wrong(t.districtRequired),
           if (!widget.first && !(saved?.isDefault ?? false)) ...[
             const SizedBox(height: 12),
-            TayyToggle(
+            ThiyabiToggle(
               label: t.makeDefault,
               on: _isDefault,
               onChanged: (on) => setState(() => _isDefault = on),
@@ -402,8 +415,8 @@ class _Pin extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (pin != null) ...[
-          TayyRow(
-            icon: TayyIcons.mapPin,
+          ThiyabiRow(
+            icon: ThiyabiIcons.mapPin,
             tone: BadgeTone.green,
             title: t.pinSaved,
             second: meters == null
@@ -421,8 +434,8 @@ class _Pin extends StatelessWidget {
           ),
           const SizedBox(height: 10),
         ],
-        TayyButton.outline(
-          icon: TayyIcons.mapPin,
+        ThiyabiButton.outline(
+          icon: ThiyabiIcons.mapPin,
           label: locating
               ? t.locating
               : pin == null

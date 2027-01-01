@@ -1,6 +1,6 @@
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import 'l10n/app_localizations.dart';
 
@@ -48,9 +48,9 @@ String hoursOf(L10n t, Slot slot) => sentence(
 
 /// The picture and color of a garment. One added later in the admin gets the shirt.
 (IconData, BadgeTone) garmentIcon(String icon) => switch (icon) {
-  'boubou' => (TayyIcons.boubou, BadgeTone.amber),
-  'melhfa' => (TayyIcons.melhfa, BadgeTone.blue),
-  _ => (TayyIcons.shirt, BadgeTone.green),
+  'boubou' => (ThiyabiIcons.boubou, BadgeTone.amber),
+  'melhfa' => (ThiyabiIcons.melhfa, BadgeTone.blue),
+  _ => (ThiyabiIcons.shirt, BadgeTone.green),
 };
 
 /// Today, tomorrow, or the weekday and the date. Nouakchott is UTC+0 all year.

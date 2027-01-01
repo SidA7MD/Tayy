@@ -112,7 +112,8 @@ const api = setupServer(
   mock.get('*/v1/admin/laundries', () => HttpResponse.json([])),
   mock.get('*/v1/admin/orders', ({ request }) => {
     const url = new URL(request.url);
-    lists.push(url);
+    // The alert over every page asks for the late ones too: it is not this page's list.
+    if (url.searchParams.get('limit') !== '100') lists.push(url);
     if (url.searchParams.get('cursor'))
       return HttpResponse.json({ items: [row('TY-2470')], nextCursor: null });
     return HttpResponse.json({

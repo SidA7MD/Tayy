@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../config.dart';
@@ -61,8 +61,8 @@ class _Splash extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Scaffold(
-    backgroundColor: TayyColors.navy,
-    body: Center(child: TayyMark(size: 72)),
+    backgroundColor: ThiyabiColors.navy,
+    body: Center(child: ThiyabiMark(size: 112)),
   );
 }
 
@@ -82,11 +82,11 @@ class MessageScreen extends ConsumerWidget {
   final ({String label, VoidCallback onPressed})? action;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => TayyMessage(
+  Widget build(BuildContext context, WidgetRef ref) => ThiyabiMessage(
     title: title,
     body: body,
     note: note,
-    language: TayyLanguagePill(
+    language: ThiyabiLanguagePill(
       label: L10n.of(context).otherLanguage,
       onNavy: false,
       onPressed: ref.read(localeProvider.notifier).toggle,

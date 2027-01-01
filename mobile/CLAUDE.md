@@ -15,9 +15,9 @@ dart run build_runner build                        # after changing a model or a
 
 ## Layout
 
-- `packages/tayy_ui`: colors, type, buttons, cards, steppers, badges. The only package that touches Material widgets directly.
-- `packages/tayy_api`: `lib/src` is generated from `../docs/openapi.yaml`, never edit it. Sign-in, token refresh and errors are written by hand in `lib/session`.
-- `packages/tayy_core`: formatting, plurals, connectivity, push, analytics, the offline queue.
+- `packages/thiyabi_ui`: colors, type, buttons, cards, steppers, badges. The only package that touches Material widgets directly.
+- `packages/thiyabi_api`: `lib/src` is generated from `../docs/openapi.yaml`, never edit it. Sign-in, token refresh and errors are written by hand in `lib/session`.
+- `packages/thiyabi_core`: formatting, plurals, connectivity, push, analytics, the offline queue.
 - `apps/*/lib/features/<feature>`: view, controller and repository of one feature.
 
 ## Conventions

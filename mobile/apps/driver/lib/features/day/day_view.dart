@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../calls.dart';
 import '../../l10n/app_localizations.dart';
@@ -92,22 +92,22 @@ class _DayViewState extends ConsumerState<DayView> {
     final current = missions.where((m) => next != null && m.has(next));
     final later = missions.where((m) => m.isOpen && !current.contains(m));
     final over = missions.where((m) => !m.isOpen);
-    return TayyScreen(
+    return ThiyabiScreen(
       onRefresh: ref.read(dayProvider.notifier).refresh,
       header: _Header(day: day, onDuty: _busy ? null : _setDuty),
       bottom: !day.onDuty
-          ? TayyButton(
+          ? ThiyabiButton(
               label: t.goOnDuty,
-              icon: TayyIcons.power,
+              icon: ThiyabiIcons.power,
               onPressed: _busy ? null : () => _setDuty(true),
             )
           : next == null
           ? null
-          : TayyButton(
+          : ThiyabiButton(
               label: next.status == 'pending'
                   ? goTo(t, next)
                   : t.continueMission,
-              icon: TayyIcons.go,
+              icon: ThiyabiIcons.go,
               onPressed: _busy ? null : () => _next(day, next),
             ),
       child: Column(
@@ -115,8 +115,8 @@ class _DayViewState extends ConsumerState<DayView> {
         children: [
           // Nothing starts until the light is green, so this comes before everything else.
           if (!day.onDuty) ...[
-            TayyRow(
-              icon: TayyIcons.power,
+            ThiyabiRow(
+              icon: ThiyabiIcons.power,
               tone: BadgeTone.orange,
               title: t.lightOff,
               second: t.lightOffBody,
@@ -139,7 +139,7 @@ class _DayViewState extends ConsumerState<DayView> {
               padding: const EdgeInsetsDirectional.symmetric(vertical: 48),
               child: Text(
                 t.noStops,
-                style: TayyText.body,
+                style: ThiyabiText.body,
                 textAlign: TextAlign.center,
               ),
             ),
@@ -175,7 +175,7 @@ class _Title extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.only(start: 2, bottom: 8),
-    child: Text(text, style: tayyText(14, FontWeight.w600)),
+    child: Text(text, style: thiyabiText(14, FontWeight.w600)),
   );
 }
 
@@ -200,21 +200,25 @@ class _Header extends ConsumerWidget {
                     day.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tayyText(18, FontWeight.w600, color: Colors.white),
+                    style: thiyabiText(
+                      18,
+                      FontWeight.w600,
+                      color: Colors.white,
+                    ),
                   ),
                   Text(
                     formatDay(ref.read(clockProvider)(), localeOf(t)),
-                    style: tayyText(
+                    style: thiyabiText(
                       12,
                       FontWeight.w400,
-                      color: TayyColors.onNavy,
+                      color: ThiyabiColors.onNavy,
                     ),
                   ),
                 ],
               ),
             ),
-            TayyRoundButton(
-              icon: TayyIcons.globe,
+            ThiyabiRoundButton(
+              icon: ThiyabiIcons.globe,
               label: t.otherLanguage,
               onPressed: ref.read(localeProvider.notifier).toggle,
             ),
@@ -225,7 +229,7 @@ class _Header extends ConsumerWidget {
         const SizedBox(height: 14),
         Row(
           children: [
-            _Count('${day.remaining}', t.remaining, color: TayyColors.amber),
+            _Count('${day.remaining}', t.remaining, color: ThiyabiColors.amber),
             const _Divider(),
             _Count('${day.done}', t.done),
             const _Divider(),
@@ -252,14 +256,14 @@ class _Count extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Text(
             value,
-            style: tayyText(21, FontWeight.w700, color: color),
+            style: thiyabiText(21, FontWeight.w700, color: color),
           ),
         ),
         Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: tayyText(12, FontWeight.w400, color: TayyColors.onNavy),
+          style: thiyabiText(12, FontWeight.w400, color: ThiyabiColors.onNavy),
         ),
       ],
     ),
@@ -271,7 +275,7 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Container(width: 1, height: 32, color: TayyColors.navyLine);
+      Container(width: 1, height: 32, color: ThiyabiColors.navyLine);
 }
 
 class _Note extends StatelessWidget {
@@ -283,14 +287,14 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsetsDirectional.all(12),
     decoration: const BoxDecoration(
-      color: TayyColors.amberSoft,
-      borderRadius: TayyRadius.control,
+      color: ThiyabiColors.amberSoft,
+      borderRadius: ThiyabiRadius.control,
     ),
     child: Row(
       children: [
-        const Icon(TayyIcons.cloudOff, size: 18),
+        const Icon(ThiyabiIcons.cloudOff, size: 18),
         const SizedBox(width: 8),
-        Expanded(child: Text(text, style: tayyText(13, FontWeight.w600))),
+        Expanded(child: Text(text, style: thiyabiText(13, FontWeight.w600))),
       ],
     ),
   );
@@ -307,26 +311,26 @@ class _Stuck extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
     final code = day.find(action.target)?.orderCode;
-    return TayyCard(
+    return ThiyabiCard(
       selected: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             code == null ? t.stuckTitle : t.stuckOrder(isolate(code)),
-            style: tayyText(15, FontWeight.w600, color: TayyColors.error),
+            style: thiyabiText(15, FontWeight.w600, color: ThiyabiColors.error),
           ),
           const SizedBox(height: 4),
-          Text(refusal(t, action.refused!), style: TayyText.body),
+          Text(refusal(t, action.refused!), style: ThiyabiText.body),
           const SizedBox(height: 12),
           if (day.dispatchPhone case final phone?)
-            TayyButton(
+            ThiyabiButton(
               label: t.callDispatch,
-              icon: TayyIcons.phone,
+              icon: ThiyabiIcons.phone,
               onPressed: () => ref.read(callProvider)(phone),
             ),
           const SizedBox(height: 8),
-          TayyButton.outline(
+          ThiyabiButton.outline(
             label: t.settled,
             onPressed: () =>
                 ref.read(dayProvider.notifier).forget(action.group),
@@ -362,7 +366,7 @@ class _DutyLight extends StatelessWidget {
             decoration: BoxDecoration(
               color: on ? BadgeTone.green.background : null,
               borderRadius: const BorderRadius.all(Radius.circular(999)),
-              border: on ? null : Border.all(color: TayyColors.navyLine),
+              border: on ? null : Border.all(color: ThiyabiColors.navyLine),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -372,16 +376,16 @@ class _DutyLight extends StatelessWidget {
                   height: 8,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: on ? TayyColors.live : TayyColors.muted,
+                    color: on ? ThiyabiColors.live : ThiyabiColors.muted,
                   ),
                 ),
                 const SizedBox(width: 7),
                 Text(
                   on ? t.onDuty : t.offDuty,
-                  style: tayyText(
+                  style: thiyabiText(
                     13,
                     FontWeight.w600,
-                    color: on ? BadgeTone.green.text : TayyColors.onNavy,
+                    color: on ? BadgeTone.green.text : ThiyabiColors.onNavy,
                   ),
                 ),
               ],
@@ -405,11 +409,11 @@ class _MissionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final legs = mission.legs;
     return Material(
-      color: TayyColors.card,
+      color: ThiyabiColors.card,
       shape: RoundedRectangleBorder(
-        borderRadius: TayyRadius.card,
+        borderRadius: ThiyabiRadius.card,
         side: BorderSide(
-          color: next == null ? TayyColors.line : TayyColors.navy,
+          color: next == null ? ThiyabiColors.line : ThiyabiColors.navy,
           width: next == null ? 1 : 1.3,
         ),
       ),
@@ -476,34 +480,37 @@ class _Leg extends StatelessWidget {
                     children: [
                       Text(
                         placeOf(t, stop),
-                        style: tayyText(
+                        style: thiyabiText(
                           15,
                           FontWeight.w600,
                           color: stop.isOpen
-                              ? TayyColors.navy
-                              : TayyColors.muted,
+                              ? ThiyabiColors.navy
+                              : ThiyabiColors.muted,
                           height: 1.5,
                         ),
                       ),
                       if (now)
                         if (stop.line case final address?)
-                          Text(address, style: tayyText(13, FontWeight.w400)),
+                          Text(
+                            address,
+                            style: thiyabiText(13, FontWeight.w400),
+                          ),
                       if (stop.status == 'failed')
                         Text(
                           t.stop_failed,
-                          style: tayyText(
+                          style: thiyabiText(
                             12,
                             FontWeight.w600,
-                            color: TayyColors.error,
+                            color: ThiyabiColors.error,
                           ),
                         )
                       else if (!stop.isDone)
                         Text(
                           secondOf(t, stop),
-                          style: tayyText(
+                          style: thiyabiText(
                             12,
                             FontWeight.w400,
-                            color: TayyColors.muted,
+                            color: ThiyabiColors.muted,
                             height: 1.5,
                           ),
                         ),
@@ -516,7 +523,7 @@ class _Leg extends StatelessWidget {
                 alignment: AlignmentDirectional.topCenter,
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(top: 12),
-                  child: TayyBadge(label: kind, tone: tone),
+                  child: ThiyabiBadge(label: kind, tone: tone),
                 ),
               ),
             ],
@@ -549,16 +556,16 @@ class _Number extends StatelessWidget {
     final fill = stop.isDone
         ? BadgeTone.green.text
         : stop.status == 'failed'
-        ? TayyColors.error
+        ? ThiyabiColors.error
         : now
-        ? TayyColors.amber
-        : TayyColors.card;
+        ? ThiyabiColors.amber
+        : ThiyabiColors.card;
     return Column(
       children: [
         Container(
           width: 1.5,
           height: 10,
-          color: first ? Colors.transparent : TayyColors.edge,
+          color: first ? Colors.transparent : ThiyabiColors.edge,
         ),
         Container(
           width: 26,
@@ -567,20 +574,22 @@ class _Number extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: fill,
-            border: closed || now ? null : Border.all(color: TayyColors.edge),
+            border: closed || now
+                ? null
+                : Border.all(color: ThiyabiColors.edge),
           ),
           child: closed
               ? Icon(
-                  stop.isDone ? TayyIcons.check : TayyIcons.close,
+                  stop.isDone ? ThiyabiIcons.check : ThiyabiIcons.close,
                   size: 14,
                   color: Colors.white,
                 )
-              : Text('$number', style: tayyText(12, FontWeight.w600)),
+              : Text('$number', style: thiyabiText(12, FontWeight.w600)),
         ),
         Expanded(
           child: Container(
             width: 1.5,
-            color: last ? Colors.transparent : TayyColors.edge,
+            color: last ? Colors.transparent : ThiyabiColors.edge,
           ),
         ),
       ],

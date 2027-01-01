@@ -5,11 +5,11 @@ plugins {
 }
 
 // Set by .github/workflows/apps.yml. Without them: the real app id, signed with the debug key of this computer.
-val staging = System.getenv("TAYY_ENV") == "staging"
-val uploadKey: String? = System.getenv("TAYY_UPLOAD_KEY_FILE")
+val staging = System.getenv("THIYABI_ENV") == "staging"
+val uploadKey: String? = System.getenv("THIYABI_UPLOAD_KEY_FILE")
 
 android {
-    namespace = "mr.tayy.customer"
+    namespace = "mr.thiyabi.customer"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -19,10 +19,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "mr.tayy.customer"
+        applicationId = "mr.thiyabi.customer"
         // Staging has its own id and name, so both live on the same phone.
         if (staging) applicationIdSuffix = ".staging"
-        manifestPlaceholders["appLabel"] = if (staging) "طيّ تجربة" else "طيّ"
+        manifestPlaceholders["appLabel"] = if (staging) "ثيابي تجربة" else "ثيابي"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -39,9 +39,9 @@ android {
         if (uploadKey != null) {
             create("upload") {
                 storeFile = file(uploadKey)
-                storePassword = System.getenv("TAYY_UPLOAD_KEY_PASSWORD")
+                storePassword = System.getenv("THIYABI_UPLOAD_KEY_PASSWORD")
                 keyAlias = "upload"
-                keyPassword = System.getenv("TAYY_UPLOAD_KEY_PASSWORD")
+                keyPassword = System.getenv("THIYABI_UPLOAD_KEY_PASSWORD")
             }
         }
     }

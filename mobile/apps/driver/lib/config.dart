@@ -7,4 +7,5 @@ const apiBaseUrl = String.fromEnvironment(
 /// Compared with the server's `minVersion` at every start. Keep it equal to `version` in pubspec.yaml.
 const appVersion = String.fromEnvironment('APP_VERSION', defaultValue: '0.1.0');
 
-const storeUrl = 'https://play.google.com/store/apps/details?id=mr.tayy.driver';
+const storeUrl =
+    'https://play.google.com/store/apps/details?id=mr.thiyabi.driver';

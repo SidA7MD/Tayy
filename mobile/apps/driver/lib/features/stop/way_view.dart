@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../calls.dart';
 import '../../l10n/app_localizations.dart';
@@ -33,7 +33,7 @@ class _WayViewState extends ConsumerState<WayView> with Acting {
       title: taskOf(t, stop),
       subtitle: [secondOf(t, stop), isolate(stop.orderCode)].join(' · '),
       bottom: [
-        TayyButton(
+        ThiyabiButton(
           label: started ? t.arrived : t.setOff,
           onPressed: busy || blocked || (!started && !widget.day.onDuty)
               ? null
@@ -43,31 +43,31 @@ class _WayViewState extends ConsumerState<WayView> with Acting {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TayyCard(
+          ThiyabiCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(placeOf(t, stop), style: TayyText.second),
-                Text(stop.line ?? '', style: tayyText(16, FontWeight.w600)),
+                Text(placeOf(t, stop), style: ThiyabiText.second),
+                Text(stop.line ?? '', style: thiyabiText(16, FontWeight.w600)),
                 if (stop.note case final note?) ...[
                   const SizedBox(height: 8),
-                  Text(note, style: TayyText.body),
+                  Text(note, style: ThiyabiText.body),
                 ],
               ],
             ),
           ),
           if (then != null) ...[
             const SizedBox(height: 10),
-            TayyPromise(
+            ThiyabiPromise(
               title: t.thenTitle,
               line: [placeOf(t, then), ?then.line].join(' · '),
             ),
           ],
           const SizedBox(height: 16),
           if ((stop.lat, stop.lng) case (final lat?, final lng?))
-            TayyButton.outline(
+            ThiyabiButton.outline(
               label: t.openInMaps,
-              icon: TayyIcons.mapPin,
+              icon: ThiyabiIcons.mapPin,
               onPressed: () => ref.read(directionsProvider)(lat, lng),
             ),
           const SizedBox(height: 10),
@@ -76,11 +76,11 @@ class _WayViewState extends ConsumerState<WayView> with Acting {
             const SizedBox(height: 16),
             Text(
               stop.kind == StopKind.dropoff ? t.pickupFirst : t.collectFirst,
-              style: TayyText.body,
+              style: ThiyabiText.body,
             ),
           ] else if (!started && !widget.day.onDuty) ...[
             const SizedBox(height: 16),
-            Text(t.error_off_duty, style: TayyText.body),
+            Text(t.error_off_duty, style: ThiyabiText.body),
           ],
           if (!blocked && (started || widget.day.onDuty)) ...[
             const SizedBox(height: 16),
@@ -104,9 +104,9 @@ class CallButton extends ConsumerWidget {
     final t = L10n.of(context);
     final phone = stop.phone;
     if (phone == null) return const SizedBox.shrink();
-    return TayyButton.outline(
+    return ThiyabiButton.outline(
       label: stop.atLaundry ? t.callLaundry : t.callCustomer,
-      icon: TayyIcons.phone,
+      icon: ThiyabiIcons.phone,
       onPressed: () {
         ref.read(dayProvider.notifier).called(stop).ignore();
         ref.read(callProvider)(phone);

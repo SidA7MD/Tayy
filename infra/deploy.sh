@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs on the server, in /srv/tayy, sent by .github/workflows/deploy.yml after each merge into develop:
+# Runs on the server, in /srv/thiyabi, sent by .github/workflows/deploy.yml after each merge into develop:
 #   bash deploy.sh <api image> <web image> <https://api host>
 # Migrates, starts the new copy, and waits for /readyz. If it never becomes ready, the previous images come back.
 set -euo pipefail
@@ -15,7 +15,7 @@ start() {
   docker compose --env-file .env --env-file images.env up -d --wait db
   # Migrations are written to work with the old code and the new (docs/03-api.md, "Deploying").
   docker compose --env-file .env --env-file images.env run --rm --no-deps --entrypoint ./efbundle api \
-    --connection "Host=db;Database=tayy;Username=tayy;Password=$(sed -n 's/^DB_PASSWORD=//p' .env)"
+    --connection "Host=db;Database=thiyabi;Username=thiyabi;Password=$(sed -n 's/^DB_PASSWORD=//p' .env)"
   docker compose --env-file .env --env-file images.env up -d --remove-orphans
 }
 

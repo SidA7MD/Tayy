@@ -39,7 +39,7 @@ insert into prices (price_version_id, category_id, customer_price, laundry_price
 -- ---------------------------------------------------------------- people --
 
 insert into users (id, kind, full_name, phone, email, locale) values
-  ('01970000-0000-7000-8000-000000000001', 'admin',    'Propriétaire Tayy',  null,           'owner@tayy.mr', 'fr'),
+  ('01970000-0000-7000-8000-000000000001', 'admin',    'Propriétaire Thiyabi',  null,           'owner@thiyabi.mr', 'fr'),
   ('01970000-0000-7000-8000-000000000011', 'driver',   'Sidi Brahim',        '+22236000011', null, 'ar'),
   ('01970000-0000-7000-8000-000000000012', 'driver',   'Moussa Ba',          '+22236000012', null, 'ar'),
   ('01970000-0000-7000-8000-000000000021', 'laundry',  'Accueil En-Nour',    '+22246000021', null, 'ar'),

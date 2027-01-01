@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useListDrivers } from '@/api/generated/admin-drivers-and-zones/admin-drivers-and-zones';
-import type { AdminDriver, NewPin } from '@/api/generated/tayyAPI.schemas';
+import type { AdminDriver, NewPin } from '@/api/generated/thiyabiAPI.schemas';
 import { formatMoney, formatPhone, type Locale, today } from '@/lib/format';
 import { can, useSession } from '@/lib/session';
 import { Badge, type Tone } from '@/ui/badge';
@@ -23,7 +23,7 @@ export default function DriversPage() {
   const { data: session } = useSession();
   const drivers = useListDrivers();
   const [open, setOpen] = useState<AdminDriver | 'new'>();
-  const [pin, setPin] = useState<NewPin & { name: string }>();
+  const [pin, setPin] = useState<NewPin & { name: string; phone: string }>();
   return (
     <section>
       <DriversHeader subtitle={t('drivers.subtitle')}>
@@ -93,13 +93,20 @@ export default function DriversPage() {
         <DriverDialog
           driver={open === 'new' ? undefined : open}
           onClose={() => setOpen(undefined)}
-          onPin={(next, name) => {
+          onPin={(next, name, phone) => {
             setOpen(undefined);
-            setPin({ ...next, name });
+            setPin({ ...next, name, phone });
           }}
         />
       ) : null}
-      {pin ? <PinDialog name={pin.name} pin={pin.temporaryPin} onClose={() => setPin(undefined)} /> : null}
+      {pin ? (
+        <PinDialog
+          name={pin.name}
+          phone={pin.phone}
+          pin={pin.temporaryPin}
+          onClose={() => setPin(undefined)}
+        />
+      ) : null}
     </section>
   );
 }

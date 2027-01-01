@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
@@ -35,20 +35,24 @@ class _Night extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
-    return TayyNight(
+    return ThiyabiNight(
       foot: foot == null
           ? null
           : Text(
               foot!,
               textAlign: TextAlign.center,
-              style: tayyText(12, FontWeight.w400, color: TayyColors.onNavy),
+              style: thiyabiText(
+                12,
+                FontWeight.w400,
+                color: ThiyabiColors.onNavy,
+              ),
             ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: TayyLanguagePill(
+            child: ThiyabiLanguagePill(
               label: t.otherLanguage,
               onPressed: ref.read(localeProvider.notifier).toggle,
             ),
@@ -56,20 +60,20 @@ class _Night extends ConsumerWidget {
           const SizedBox(height: 28),
           const Align(
             alignment: AlignmentDirectional.centerStart,
-            child: TayyMark(size: 54),
+            child: ThiyabiMark(size: 76),
           ),
           const SizedBox(height: 22),
           Text(
             title,
-            style: tayyText(26, FontWeight.w700, color: Colors.white),
+            style: thiyabiText(26, FontWeight.w700, color: Colors.white),
           ),
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: tayyText(
+            style: thiyabiText(
               14,
               FontWeight.w400,
-              color: TayyColors.onNavy,
+              color: ThiyabiColors.onNavy,
               height: 1.5,
             ),
           ),
@@ -80,7 +84,11 @@ class _Night extends ConsumerWidget {
               liveRegion: true,
               child: Text(
                 refusal(t, code),
-                style: tayyText(14, FontWeight.w400, color: TayyColors.amber),
+                style: thiyabiText(
+                  14,
+                  FontWeight.w400,
+                  color: ThiyabiColors.amber,
+                ),
               ),
             ),
             const SizedBox(height: 14),
@@ -128,9 +136,9 @@ class _SignInViewState extends ConsumerState<SignInView> {
       title: t.appTitle,
       subtitle: t.tagline,
       error: flow.error,
-      foot: t.accountsFromTayy,
+      foot: t.accountsFromThiyabi,
       fields: [
-        TayyField(
+        ThiyabiField(
           label: t.phone,
           controller: _phone,
           keyboardType: TextInputType.phone,
@@ -141,7 +149,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
               ? t.phoneWrong
               : null,
         ),
-        TayyField(
+        ThiyabiField(
           label: t.pin,
           controller: _pin,
           keyboardType: TextInputType.number,
@@ -152,7 +160,7 @@ class _SignInViewState extends ConsumerState<SignInView> {
           error: _checked && !_isPin(_pin.text) ? t.pinWrong : null,
         ),
       ],
-      button: TayyButton(
+      button: ThiyabiButton(
         label: t.signIn,
         onPressed: flow.busy ? null : _submit,
       ),
@@ -195,8 +203,8 @@ class _NewPinViewState extends ConsumerState<NewPinView> {
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final flow = ref.watch(signInProvider);
-    TayyField pin(String label, TextEditingController text, String? error) =>
-        TayyField(
+    ThiyabiField pin(String label, TextEditingController text, String? error) =>
+        ThiyabiField(
           label: label,
           controller: text,
           keyboardType: TextInputType.number,
@@ -223,7 +231,7 @@ class _NewPinViewState extends ConsumerState<NewPinView> {
           _checked && _again.text != _next.text ? t.pinDifferent : null,
         ),
       ],
-      button: TayyButton(
+      button: ThiyabiButton(
         label: t.save,
         onPressed: flow.busy ? null : () => _submit(flow.pin),
       ),

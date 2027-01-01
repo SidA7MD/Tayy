@@ -1,4 +1,4 @@
-import type { AdminOrderRow } from '@/api/generated/tayyAPI.schemas';
+import type { AdminOrderRow } from '@/api/generated/thiyabiAPI.schemas';
 import type { Tone } from '@/ui/badge';
 
 type Status = AdminOrderRow['status'];

@@ -1,5 +1,5 @@
 # The admin, built and served by Caddy, which also sends /v1 to the API and gets HTTPS certificates by itself.
-# Built from the repository root: docker build -f web/Dockerfile -t tayy-web .
+# Built from the repository root: docker build -f web/Dockerfile -t thiyabi-web .
 
 FROM node:24-alpine AS build
 WORKDIR /src

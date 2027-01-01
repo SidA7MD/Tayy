@@ -9,7 +9,7 @@ import {
   saveSlotTemplate,
   useListSlotTemplates,
 } from '@/api/generated/admin-app-control/admin-app-control';
-import type { SlotTemplate } from '@/api/generated/tayyAPI.schemas';
+import type { SlotTemplate } from '@/api/generated/thiyabiAPI.schemas';
 import { showFieldErrors, useFieldText } from '@/lib/form';
 import { formatWeekday, isolate, type Locale } from '@/lib/format';
 import { useRefusal } from '@/lib/refusal';

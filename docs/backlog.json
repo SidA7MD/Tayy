@@ -99,7 +99,7 @@
    "labels": [
     "area:ops"
    ],
-   "title": "Ask the data protection authority what Tayy must file",
+   "title": "Ask the data protection authority what Thiyabi must file",
    "done": "You know which form applies and whether hosting in Europe needs approval."
   },
   {
@@ -239,7 +239,7 @@
    "labels": [
     "area:mobile"
    ],
-   "title": "Flutter workspace and Tayy design package",
+   "title": "Flutter workspace and Thiyabi design package",
    "done": "Buttons, cards, steppers, badges and fields match the designs, with picture tests in Arabic and French."
   },
   {

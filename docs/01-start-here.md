@@ -1,10 +1,12 @@
-# Tayy documentation
+# Thiyabi documentation
 
 Written on 30 December 2026.
 
-## What Tayy is
+## What Thiyabi is
 
-Tayy (طيّ, “fold”) collects laundry at the customer’s door in Nouakchott, has a partner laundry wash it, and brings it back the next day before 7 pm. Your designs show four apps that share one order.
+Orders are numbered `TY-2481`, for **T**hi**Y**abi. The app ids are `mr.thiyabi.*`: an app id can never change after the first store release.
+
+Thiyabi (ثيابي, “my clothes”) collects laundry at the customer’s door in Nouakchott, has a partner laundry wash it, and brings it back the next day before 7 pm. Your designs show four apps that share one order.
 
 | App | Who uses it | First language | Screens designed | Built with |
 | --- | --- | --- | --- | --- |
@@ -27,7 +29,7 @@ The screens contradict each other in eight places. The first two are business de
 | 4 | The driver’s screen says the laundry confirms receipt in its own app. | The laundry app has no such button. | New jobs start with an “I received the bags” button, then counting. |
 | 5 | The laundry sees “whites separately” and “light starch”. | The customer has nowhere to ask for them. | Step 1 of booking gets these two choices. |
 | 6 | The customer sees a “drying and folding” stage. | The laundry never reports it, so the app would have to invent it. | The stage becomes “ready”, which the laundry does report. |
-| 7 | The customer can “message the laundry”. | The laundry app has no inbox, and a direct line invites customers to go around you. | The button opens a WhatsApp chat with Tayy support, with the order number filled in. |
+| 7 | The customer can “message the laundry”. | The laundry app has no inbox, and a direct line invites customers to go around you. | The button opens a WhatsApp chat with Thiyabi support, with the order number filled in. |
 | 8 | Sign-up asks for a name, phone and district, then creates the account. | Nothing proves the phone number belongs to that person. | Sign-up ends on the same code screen as login. |
 
 ### Your decisions
@@ -40,7 +42,7 @@ The screens contradict each other in eight places. The first two are business de
   **10 times the price the customer paid for that piece, reported within 48 hours of delivery.** Write it on `/terms` and in the laundry contract.
 - [x] Which districts open first? The designs mention Tevragh Zeina, Ksar and Teyarett.
   **Teyarett only.** It is also the pilot district of phase 9.
-- [ ] Which domain name? This documentation writes `tayy.mr`; check that it is free.
+- [ ] Which domain name? This documentation writes `thiyabi.mr`; check that it is free.
 
 ## The stack, and why
 
@@ -48,11 +50,11 @@ You chose Flutter and React. The backend is ASP.NET Core with PostgreSQL: the fa
 
 | Part | Choice | Why |
 | --- | --- | --- |
-| API | ASP.NET Core on .NET 10 | Supported until November 2028. Most of what Tayy needs comes in one download |
+| API | ASP.NET Core on .NET 10 | Supported until November 2028. Most of what Thiyabi needs comes in one download |
 | Database | PostgreSQL with PostGIS | Orders, money, map positions and waiting messages in one place |
 | Admin and public pages | React 19, TypeScript, Vite, Tailwind CSS | Your choice. These versions were tested together |
 | Three phone apps | Flutter 3.50, one workspace | Your choice. One code for Android and iPhone |
-| Contract between them | OpenAPI, 126 operations | The web and mobile clients are generated from it |
+| Contract between them | OpenAPI, 127 operations | The web and mobile clients are generated from it |
 | Hosting | One 4 GB server, Docker and Caddy | About 20 dollars a month each for staging and production, and one person can run them |
 | Code and checks | One private GitHub repository | The API and the apps change together |
 
@@ -75,7 +77,7 @@ Four decisions shape everything else:
 | [07-phases.md](07-phases.md) | Every Sunday, to choose the week’s work |
 | [08-launch.md](08-launch.md) | This week. Some answers take a month to arrive |
 
-Beside them are `openapi.yaml`, the contract, `schema.sql`, the database, and `backlog.json`, the 85 tasks. The contract is easier to read as the [Tayy API reference](https://claude.ai/artifact/LcsE829ZcYNgDpJLoKipY7).
+Beside them are `openapi.yaml`, the contract, `schema.sql`, the database, and `backlog.json`, the 85 tasks. The contract is easier to read as the [Thiyabi API reference](https://claude.ai/artifact/LcsE829ZcYNgDpJLoKipY7).
 
 This folder is the copy that counts. When the code and a page disagree, correct one of them in the same pull request.
 

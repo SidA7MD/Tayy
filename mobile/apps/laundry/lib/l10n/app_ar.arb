@@ -1,0 +1,216 @@
+{
+  "@@locale": "ar",
+  "otherLanguage": "Français",
+  "phone": "رقم الهاتف",
+  "phoneWrong": "رقم موريتاني من 8 أرقام يبدأ بـ 2 أو 3 أو 4",
+  "pin": "الرمز السري",
+  "pinWrong": "ستة أرقام",
+  "signIn": "دخول",
+  "newPinTitle": "اختر رمزك السري",
+  "newPinBody": "ستة أرقام تعرفها وحدك، بدل الرمز الذي استلمته.",
+  "currentPin": "الرمز الحالي",
+  "newPin": "الرمز الجديد",
+  "repeatPin": "أعد كتابة الرمز الجديد",
+  "pinDifferent": "الرمزان مختلفان",
+  "save": "حفظ",
+  "retry": "إعادة المحاولة",
+  "maintenanceTitle": "تطبيق ثيابي في صيانة",
+  "maintenanceBody": "نحسّن الخدمة. عد بعد قليل.",
+  "updateTitle": "حدّث التطبيق",
+  "updateButton": "تحديث",
+  "offlineTitle": "لا يوجد اتصال",
+  "errorTitle": "حدث خطأ",
+  "errorBody": "أعد المحاولة بعد قليل.",
+  "language": "اللغة",
+  "signOut": "تسجيل الخروج",
+  "error_credentials_invalid": "الرقم أو الرمز السري غير صحيح.",
+  "error_current_pin_wrong": "الرمز الحالي غير صحيح.",
+  "error_pin_too_simple": "هذا الرمز سهل التخمين. اختر غيره.",
+  "error_rate_limited": "محاولات كثيرة. انتظر دقيقة.",
+  "error_validation_failed": "راجع ما كتبته.",
+  "error_offline": "لا يوجد اتصال بالإنترنت.",
+  "hourMorning": "{hour} صباحاً",
+  "@hourMorning": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "hourNoon": "{hour} ظهراً",
+  "@hourNoon": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "hourEvening": "{hour} مساءً",
+  "@hourEvening": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "version": "النسخة {number}",
+  "@version": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "bagCount": "{count, plural, one{كيس واحد} two{كيسان} few{{count} أكياس} many{{count} كيساً} other{{count} كيس}}",
+  "@bagCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pieceCount": "{count, plural, one{قطعة واحدة} two{قطعتان} few{{count} قطع} many{{count} قطعة} other{{count} قطعة}}",
+  "@pieceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "laundryNamed": "مغسلة {name}",
+  "@laundryNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appTitle": "ثيابي للمغاسل",
+  "tagline": "اغسل ما نرسله إليك، وأبلغنا عندما يجهز.",
+  "accountsFromThiyabi": "تنشئ إدارة ثيابي الحسابات بعد توقيع العقد.",
+  "updateBody": "هذه النسخة قديمة. حدّثها لتتابع العمل.",
+  "tabJobs": "الأعمال",
+  "tabLaundry": "المغسلة",
+  "today": "اليوم",
+  "tomorrow": "غداً",
+  "yesterday": "أمس",
+  "readyBefore": "جاهز {day} قبل {hour}",
+  "@readyBefore": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "state_incoming": "قادم",
+  "state_to_count": "جديد",
+  "state_washing": "قيد الغسيل",
+  "state_ready": "جاهز",
+  "state_gone": "غادر",
+  "state_hold": "معلّق",
+  "sectionTodo": "للعمل الآن",
+  "sectionReady": "في انتظار السائق",
+  "sectionComing": "في الطريق إليك",
+  "noJobs": "لا توجد أعمال الآن. ستظهر هنا.",
+  "offlineJobs": "لا يوجد اتصال. هذه آخر الأعمال المعروفة.",
+  "paused": "أوقفت استقبال الطلبات الجديدة. يمكنك تشغيله من «المغسلة».",
+  "driverComes": "السائق سيأتي لأخذه",
+  "notCollectedYet": "السائق لم يأخذ الأكياس من الزبون بعد",
+  "holdBody": "نراجع مشكلة في هذا الطلب. لا تغسله قبل أن نتصل بك.",
+  "receive": "استلمت الأكياس",
+  "receiveTitle": "استلام الأكياس",
+  "receiveBody": "ضع علامة على كل كيس وصل، مع رقم ختمه.",
+  "tickAll": "ضع علامة على كل الأكياس.",
+  "countTitle": "عدّ القطع",
+  "countHint": "اضغط على الرقم لكتابته. يمكنك تصحيح العد خلال 15 دقيقة.",
+  "correctHint": "صحّح العدد ثم احفظ.",
+  "howMany": "كم قطعة: {name}",
+  "@howMany": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneLess": "إنقاص: {what}",
+  "@oneLess": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "oneMore": "زيادة: {what}",
+  "@oneMore": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "separateWhites": "البياض وحده",
+  "lightStarch": "نشا خفيف",
+  "startWashing": "ابدأ الغسيل",
+  "saveCount": "احفظ التصحيح",
+  "fixCountUntil": "تصحيح العد (حتى {hour})",
+  "@fixCountUntil": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "washingDone": "الغسيل جاهز",
+  "readyTitle": "هل كل الملابس جاهزة؟",
+  "readyBody": "{pieces} مغسولة وفي أكياسها. سيأتي السائق لأخذها.",
+  "@readyBody": {
+    "placeholders": {
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "readyYes": "نعم، جاهزة",
+  "notYet": "ليس بعد",
+  "sayCode": "اقرأ هذا الرمز للسائق",
+  "problem": "مشكلة؟",
+  "problemCall": "مشكلة؟ أبلغنا",
+  "callThiyabi": "اتصل بالإدارة",
+  "issueTitle": "ما المشكلة؟",
+  "issue_stain": "بقعة قبل الغسيل",
+  "issue_damaged": "ملابس ممزقة أو تالفة",
+  "issue_wrong_bag": "كيس ناقص أو ليس من هذا الطلب",
+  "issue_missing_piece": "قطعة ناقصة",
+  "issue_other": "مشكلة أخرى",
+  "wrongBagHint": "سيتوقف هذا الطلب حتى ترد الإدارة.",
+  "note": "ملاحظة (اختياري)",
+  "photo": "التقط صورة",
+  "photoTaken": "الصورة جاهزة، التقط غيرها",
+  "sendIssue": "أرسل إلى الإدارة",
+  "issueSent": "وصلت المشكلة إلى الإدارة.",
+  "jobClosedTitle": "تغيّر هذا الطلب",
+  "jobClosedBody": "أنجزه شخص آخر، أو غيّرته الإدارة.",
+  "backToJobs": "العودة إلى الأعمال",
+  "load": "حمل المغسلة",
+  "loadOf": "{load} قطعة في اليوم",
+  "@loadOf": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "newOrders": "الطلبات الجديدة",
+  "accept": "أستقبلها",
+  "pause": "متوقفة",
+  "pauseHint": "عند التوقف تبقى الطلبات التي وصلتك.",
+  "pausedByThiyabi": "أوقفت الإدارة الطلبات الجديدة لمغسلتك. اتصل بنا.",
+  "error_account_locked": "الحساب مقفل. حاول بعد 15 دقيقة أو اتصل بالإدارة.",
+  "error_bags_mismatch": "هذه ليست أكياس هذا الطلب.",
+  "error_count_empty": "عدّ قطعة واحدة على الأقل.",
+  "error_count_locked": "انتهت 15 دقيقة. اتصل بالإدارة لتصحيح العد.",
+  "error_changed": "تغيّر هذا الطلب، أو لم تصلنا بعد تحديثات السائق. حاول بعد قليل أو اتصل بالإدارة."
+}

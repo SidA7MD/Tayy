@@ -5,12 +5,12 @@
 set -eu
 
 backup_now() {
-  name="tayy-$(date -u +%Y%m%d-%H%M%S).dump.enc"
+  name="thiyabi-$(date -u +%Y%m%d-%H%M%S).dump.enc"
   pg_dump --format=custom --no-owner \
     | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:BACKUP_PASSPHRASE \
     > "/backups/$name.part"
   mv "/backups/$name.part" "/backups/$name"
-  find /backups -name 'tayy-*.dump.enc' -mtime +30 -delete
+  find /backups -name 'thiyabi-*.dump.enc' -mtime +30 -delete
   echo "backup: $name ($(wc -c < "/backups/$name") bytes)"
 }
 

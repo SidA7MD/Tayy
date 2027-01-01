@@ -6,9 +6,9 @@
       "dart": {
         "generatorName": "dart-dio",
         "inputSpec": "docs/openapi.yaml",
-        "output": "mobile/packages/tayy_api",
+        "output": "mobile/packages/thiyabi_api",
         "additionalProperties": {
-          "pubName": "tayy_api",
+          "pubName": "thiyabi_api",
           "serializationLibrary": "json_serializable",
           "enumUnknownDefaultCase": true
         }

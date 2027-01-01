@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import 'features/account/account_view.dart';
 import 'features/day/day_view.dart';
@@ -74,12 +74,12 @@ class _Tabs extends StatelessWidget {
     final t = L10n.of(context);
     return Scaffold(
       body: shell,
-      bottomNavigationBar: TayyTabs(
+      bottomNavigationBar: ThiyabiTabs(
         current: shell.currentIndex,
         onTap: shell.goBranch,
         tabs: [
-          (icon: TayyIcons.round, label: t.tabRound),
-          (icon: TayyIcons.person, label: t.tabProfile),
+          (icon: ThiyabiIcons.round, label: t.tabRound),
+          (icon: ThiyabiIcons.person, label: t.tabProfile),
         ],
       ),
     );
@@ -92,9 +92,9 @@ class DriverApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
-      title: 'Tayy',
+      title: 'Thiyabi',
       debugShowCheckedModeBanner: false,
-      theme: tayyTheme(),
+      theme: thiyabiTheme(),
       locale: ref.watch(localeProvider),
       supportedLocales: L10n.supportedLocales,
       localizationsDelegates: const [

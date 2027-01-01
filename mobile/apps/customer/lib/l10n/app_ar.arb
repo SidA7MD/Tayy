@@ -2,7 +2,7 @@
   "@@locale": "ar",
   "otherLanguage": "Français",
   "retry": "إعادة المحاولة",
-  "maintenanceTitle": "طيّ في صيانة",
+  "maintenanceTitle": "تطبيق ثيابي في صيانة",
   "maintenanceBody": "نحسّن الخدمة. عد بعد قليل.",
   "updateTitle": "حدّث التطبيق",
   "updateBody": "هذه النسخة قديمة. حدّثها لتتابع طلباتك.",
@@ -386,7 +386,7 @@
   "welcomeBack": "مرحباً بعودتك",
   "signInBody": "سجّل الدخول برقم هاتفك.",
   "sendCode": "أرسل لي الرمز",
-  "newToTayy": "جديد على طيّ؟",
+  "newToThiyabi": "جديد على ثيابي؟",
   "signUpBody": "ثلاث معلومات ويصبح طلبك الأول جاهزاً.",
   "createMyAccount": "إنشاء الحساب",
   "chooseDistrict": "اختر الحي"

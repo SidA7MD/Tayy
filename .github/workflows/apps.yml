@@ -7,7 +7,7 @@ on:
       app:
         description: Which app
         type: choice
-        options: [customer, driver] # laundry arrives with phase 4
+        options: [customer, driver, laundry]
         default: customer
 
 concurrency:
@@ -46,9 +46,9 @@ jobs:
         working-directory: mobile
       - name: Build
         env:
-          TAYY_ENV: staging
-          TAYY_UPLOAD_KEY_FILE: ${{ runner.temp }}/upload.jks
-          TAYY_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          THIYABI_ENV: staging
+          THIYABI_UPLOAD_KEY_FILE: ${{ runner.temp }}/upload.jks
+          THIYABI_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
         # Google Play refuses a number it has seen, and the run number only goes up.
         run: flutter build appbundle --release --build-number "$GITHUB_RUN_NUMBER" --dart-define-from-file=env/staging.json
       - uses: actions/upload-artifact@v4
@@ -67,7 +67,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
-          packageName: mr.tayy.${{ inputs.app }}.staging
+          packageName: mr.thiyabi.${{ inputs.app }}.staging
           releaseFiles: mobile/apps/${{ inputs.app }}/build/app/outputs/bundle/release/app-release.aab
           track: internal
           status: completed

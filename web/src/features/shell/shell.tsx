@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { adminLogout } from '@/api/generated/sign-in/sign-in';
 import { ApiError } from '@/api/http';
+import logo from '@/brand/horizontal-dark.svg';
 import { can, useSession } from '@/lib/session';
 import { Problem } from '@/ui/controls';
 import { PageHeader } from '@/ui/page-header';
+import { LateAlert } from './late-alert';
 import { type Section, sectionOf, sections } from './sections';
 
 /** Every page behind sign-in. Without a session, sign-in first, then back to the page asked for. */
@@ -49,9 +51,7 @@ function Layout() {
   return (
     <div className="flex min-h-screen bg-page text-navy">
       <nav className="sticky top-0 flex h-screen w-44 shrink-0 flex-col overflow-y-auto bg-navy p-3 text-card">
-        <p dir="ltr" className="px-3 py-2 text-start font-semibold text-lg">
-          tayy admin
-        </p>
+        <img src={logo} alt="ثيابي · Thiyabi" className="mx-auto mt-2 h-14" />
         <ul className="mt-6 space-y-1">
           {sections
             .filter((section) => can(session, section.permission))
@@ -83,6 +83,7 @@ function Layout() {
         </div>
       </nav>
       <main className="min-w-0 flex-1 p-6">
+        {can(session, 'orders.read') ? <LateAlert /> : null}
         <Suspense fallback={<div aria-busy="true" />}>
           <Outlet />
         </Suspense>

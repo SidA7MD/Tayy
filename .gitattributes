@@ -6,4 +6,4 @@
 # collapsed in pull requests
 *.g.dart linguist-generated=true
 *.freezed.dart linguist-generated=true
-mobile/packages/tayy_api/lib/src/** linguist-generated=true
+mobile/packages/thiyabi_api/lib/src/** linguist-generated=true

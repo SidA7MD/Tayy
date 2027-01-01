@@ -4,8 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Set by .github/workflows/apps.yml. Without them: the real app id, signed with the debug key of this computer.
+val staging = System.getenv("THIYABI_ENV") == "staging"
+val uploadKey: String? = System.getenv("THIYABI_UPLOAD_KEY_FILE")
+
 android {
-    namespace = "mr.tayy.laundry"
+    namespace = "mr.thiyabi.laundry"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +19,10 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "mr.tayy.laundry"
+        applicationId = "mr.thiyabi.laundry"
+        // Staging has its own id and name, so both live on the same phone.
+        if (staging) applicationIdSuffix = ".staging"
+        manifestPlaceholders["appLabel"] = if (staging) "ثيابي للمغاسل تجربة" else "ثيابي للمغاسل"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,11 +35,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (uploadKey != null) {
+            create("upload") {
+                storeFile = file(uploadKey)
+                storePassword = System.getenv("THIYABI_UPLOAD_KEY_PASSWORD")
+                keyAlias = "upload"
+                keyPassword = System.getenv("THIYABI_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (uploadKey != null) "upload" else "debug")
         }
     }
 }

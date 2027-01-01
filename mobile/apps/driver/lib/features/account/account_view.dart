@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../calls.dart';
 import '../../config.dart';
@@ -28,20 +28,20 @@ class AccountView extends ConsumerWidget {
     final state = ref.watch(dayProvider);
     final day = state.day;
     final language = ref.watch(localeProvider).languageCode;
-    return TayyScreen(
+    return ThiyabiScreen(
       header: Row(
         children: [
           CircleAvatar(
             radius: 25,
-            backgroundColor: TayyColors.amber,
+            backgroundColor: ThiyabiColors.amber,
             child: Text(
               (day?.name ?? ' ').characters.first,
-              style: tayyText(20, FontWeight.w700),
+              style: thiyabiText(20, FontWeight.w700),
             ),
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: TayyHeader(
+            child: ThiyabiHeader(
               title: day?.name ?? '',
               subtitle: formatPhone(day?.phone ?? ''),
             ),
@@ -51,8 +51,8 @@ class AccountView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TayyLabel(t.language),
-          TayySegments(
+          ThiyabiLabel(t.language),
+          ThiyabiSegments(
             value: language,
             options: const [('ar', 'العربية'), ('fr', 'Français')],
             onChanged: (code) {
@@ -61,15 +61,15 @@ class AccountView extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           if (day != null) ...[
-            TayyRow(
-              icon: TayyIcons.power,
+            ThiyabiRow(
+              icon: ThiyabiIcons.power,
               tone: day.onDuty ? BadgeTone.green : BadgeTone.orange,
               title: t.duty,
               second: day.onDuty ? t.onDuty : t.offDuty,
             ),
             const SizedBox(height: 10),
-            TayyRow(
-              icon: TayyIcons.cash,
+            ThiyabiRow(
+              icon: ThiyabiIcons.cash,
               tone: BadgeTone.amber,
               title: t.cashHeld,
               second: day.cashLimit == null
@@ -81,8 +81,8 @@ class AccountView extends ConsumerWidget {
             ),
             if (day.vehicle case final vehicle?) ...[
               const SizedBox(height: 10),
-              TayyRow(
-                icon: TayyIcons.motorbike,
+              ThiyabiRow(
+                icon: ThiyabiIcons.motorbike,
                 tone: BadgeTone.blue,
                 title: t.vehicle,
                 second: vehicle,
@@ -91,8 +91,8 @@ class AccountView extends ConsumerWidget {
           ],
           if (day?.dispatchPhone case final phone?) ...[
             const SizedBox(height: 10),
-            TayyRow(
-              icon: TayyIcons.support,
+            ThiyabiRow(
+              icon: ThiyabiIcons.support,
               tone: BadgeTone.green,
               title: t.callDispatch,
               second: formatPhone(phone),
@@ -101,17 +101,20 @@ class AccountView extends ConsumerWidget {
           ],
           const SizedBox(height: 32),
           if (state.unsent > 0) ...[
-            Text(t.signOutLater(state.unsent), style: TayyText.second),
+            Text(t.signOutLater(state.unsent), style: ThiyabiText.second),
             const SizedBox(height: 8),
           ],
-          TayyButton.outline(
+          ThiyabiButton.outline(
             label: t.signOut,
-            icon: TayyIcons.signOut,
+            icon: ThiyabiIcons.signOut,
             onPressed: state.unsent > 0 ? null : () => _signOut(ref),
           ),
           const SizedBox(height: 24),
           Center(
-            child: Text(t.version(isolate(appVersion)), style: TayyText.second),
+            child: Text(
+              t.version(isolate(appVersion)),
+              style: ThiyabiText.second,
+            ),
           ),
         ],
       ),

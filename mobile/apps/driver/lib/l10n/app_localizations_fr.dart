@@ -13,14 +13,14 @@ class L10nFr extends L10n {
   String get otherLanguage => 'العربية';
 
   @override
-  String get appTitle => 'Tayy pour les livreurs';
+  String get appTitle => 'Thiyabi pour les livreurs';
 
   @override
   String get tagline => 'Votre tournée, adresse après adresse.';
 
   @override
-  String get accountsFromTayy =>
-      'Les comptes des livreurs sont créés par Tayy.';
+  String get accountsFromThiyabi =>
+      'Les comptes des livreurs sont créés par Thiyabi.';
 
   @override
   String get phone => 'Numéro de téléphone';
@@ -64,7 +64,7 @@ class L10nFr extends L10n {
   String get retry => 'Réessayer';
 
   @override
-  String get maintenanceTitle => 'Tayy est en maintenance';
+  String get maintenanceTitle => 'Thiyabi est en maintenance';
 
   @override
   String get maintenanceBody =>
@@ -118,7 +118,7 @@ class L10nFr extends L10n {
   String get stuckTitle => 'Une commande demande une aide';
 
   @override
-  String get callDispatch => 'Appeler Tayy';
+  String get callDispatch => 'Appeler Thiyabi';
 
   @override
   String get settled => 'C’est réglé, retirer ce message';
@@ -145,7 +145,7 @@ class L10nFr extends L10n {
   String get stopClosedTitle => 'Cette étape est terminée';
 
   @override
-  String get stopClosedBody => 'Elle est faite, ou Tayy l’a changée.';
+  String get stopClosedBody => 'Elle est faite, ou Thiyabi l’a changée.';
 
   @override
   String get backToRound => 'Retour à la tournée';
@@ -301,19 +301,19 @@ class L10nFr extends L10n {
 
   @override
   String get next_dispatch =>
-      'La mission se ferme et Tayy décide de la suite. Continuez votre tournée.';
+      'La mission se ferme et Thiyabi décide de la suite. Continuez votre tournée.';
 
   @override
   String get next_delivery =>
-      'Ramenez les sacs au bureau. Tayy fixera un autre moment.';
+      'Ramenez les sacs au bureau. Thiyabi fixera un autre moment.';
 
   @override
   String get next_laundry_closed =>
-      'Gardez les sacs avec vous. Tayy choisira une autre laverie.';
+      'Gardez les sacs avec vous. Thiyabi choisira une autre laverie.';
 
   @override
   String get next_bag_mismatch =>
-      'La commande est suspendue jusqu’à la réponse de Tayy. Ne prenez pas le sac douteux.';
+      'La commande est suspendue jusqu’à la réponse de Thiyabi. Ne prenez pas le sac douteux.';
 
   @override
   String get language => 'Langue';
@@ -329,7 +329,7 @@ class L10nFr extends L10n {
 
   @override
   String get error_account_locked =>
-      'Compte bloqué. Réessayez dans 15 minutes ou appelez Tayy.';
+      'Compte bloqué. Réessayez dans 15 minutes ou appelez Thiyabi.';
 
   @override
   String get error_pin_too_simple =>
@@ -362,7 +362,7 @@ class L10nFr extends L10n {
 
   @override
   String get error_changed =>
-      'Cette commande a changé. Appelez Tayy avant de continuer.';
+      'Cette commande a changé. Appelez Thiyabi avant de continuer.';
 
   @override
   String get error_offline => 'Pas de connexion internet.';

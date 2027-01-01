@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useListAdminSlots } from '@/api/generated/admin-orders/admin-orders';
-import type { Slot } from '@/api/generated/tayyAPI.schemas';
+import type { Slot } from '@/api/generated/thiyabiAPI.schemas';
 import { formatDay, formatWindow, type Locale } from '@/lib/format';
 import { Select } from '@/ui/controls';
 

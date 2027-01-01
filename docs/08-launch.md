@@ -75,7 +75,7 @@ Law 2017-020 of 22 July 2017 protects personal data, and the Autorité de Protec
 
 ### Ask the APD
 
-- [ ] Does Tayy need a declaration or an authorization for names, phones, home positions and photos?
+- [ ] Does Thiyabi need a declaration or an authorization for names, phones, home positions and photos?
 - [ ] Does following a driver’s position during work need something more?
 - [ ] May the server and the backups be in Europe, and what must be signed?
 - [ ] How long may orders and photos be kept?
@@ -88,7 +88,7 @@ Law 2017-020 of 22 July 2017 protects personal data, and the Autorité de Protec
 | Name, phone, district | The account, and reaching the customer | Until the account is deleted | The driver, until the stop is finished |
 | Address, pin, note | Pickup and delivery | Until the account is deleted | The driver, until the stop is finished |
 | Orders and payments | The service and the accounts | As long as accounting law asks | The laundry sees pieces only. Bankily sees the payment |
-| Photos of a problem | Judging a complaint | One year after it is closed | Nobody outside Tayy |
+| Photos of a problem | Judging a complaint | One year after it is closed | Nobody outside Thiyabi |
 | Driver’s position | Showing the way, on duty only | 7 days | The customer, during their own stop |
 | Crash reports, without names | Repairing the apps | 90 days at most | Sentry |
 
@@ -116,7 +116,7 @@ Not in this table: Google’s 25 dollars, paid once, the domain, codes and messa
 
 **Choose the server by measuring.** Take a phone in Nouakchott and measure the delay to two or three European data centers, on each mobile network, for a day. Rent the closest one. Prices moved a lot in 2026, so look again on the day you order.
 
-## A day with Tayy
+## A day with Thiyabi
 
 The hours come from your designs: four windows from 12:00 to 20:00, laundry ready at 14:00, clothes back before 19:00.
 

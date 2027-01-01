@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:tayy_api/tayy_api.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
 
 /// Where the phone is, and how sure it is of it.
 class Located {

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../words.dart';
@@ -52,7 +52,7 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
       title: stop.title,
       subtitle: [secondOf(t, stop), isolate(stop.orderCode)].join(' · '),
       bottom: [
-        TayyButton.outline(
+        ThiyabiButton.outline(
           label: t.customerProblem,
           onPressed: busy
               ? null
@@ -64,7 +64,7 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
                 ? t.missingReference
                 : t.missingDelivery,
           ),
-        TayyButton(
+        ThiyabiButton(
           label: t.confirmDelivery,
           onPressed: due == null || busy || !ready ? null : () => _confirm(due),
         ),
@@ -73,19 +73,19 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TodoTitle(1, due == 0 ? t.nothingToTake : t.takeMoney),
-          TayyCard(
+          ThiyabiCard(
             child: Column(
               children: [
-                Text(t.amountDue, style: TayyText.second),
+                Text(t.amountDue, style: ThiyabiText.second),
                 const SizedBox(height: 4),
                 if (due == 0)
-                  TayyBadge(label: t.paid, tone: BadgeTone.green)
+                  ThiyabiBadge(label: t.paid, tone: BadgeTone.green)
                 else
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       due == null ? '—' : formatMoney(due, localeOf(t)),
-                      style: tayyText(32, FontWeight.w700),
+                      style: thiyabiText(32, FontWeight.w700),
                     ),
                   ),
                 const SizedBox(height: 4),
@@ -94,14 +94,14 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
                     t.bagCount(stop.bags),
                     if (stop.pieces case final pieces?) t.pieceCount(pieces),
                   ].join(' · '),
-                  style: TayyText.second,
+                  style: ThiyabiText.second,
                 ),
               ],
             ),
           ),
           const SizedBox(height: 14),
           if (due != 0) ...[
-            TayySegments(
+            ThiyabiSegments(
               value: _method,
               options: [('cash', t.cash), ('bankily', t.bankily)],
               onChanged: (method) => setState(() => _method = method),
@@ -109,7 +109,7 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
             const SizedBox(height: 14),
           ],
           if (transfer) ...[
-            TayyField(
+            ThiyabiField(
               label: t.bankilyReference,
               controller: _reference,
               ltr: true,
@@ -121,7 +121,7 @@ class _DeliverViewState extends ConsumerState<DeliverView> with Acting {
           ],
           const SizedBox(height: 10),
           TodoTitle(2, t.giveBags),
-          TayyToggle(
+          ThiyabiToggle(
             label: t.bagsGiven,
             on: _given,
             onChanged: (on) => setState(() => _given = on),

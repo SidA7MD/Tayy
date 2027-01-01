@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The first picture, before Flutter draws: the mark on navy. -->
+<!-- The first picture, before Flutter draws: the logo on navy. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/navy" />
     <item
-        android:width="72dp"
-        android:height="72dp"
+        android:width="132dp"
+        android:height="212dp"
         android:drawable="@drawable/mark"
         android:gravity="center" />
 </layer-list>

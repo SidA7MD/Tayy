@@ -14,16 +14,16 @@ mobile/
         features/<feature>/    view, controller, repository
       env/dev.json  staging.json  prod.json
   packages/
-    tayy_ui/                   colors, type, buttons, cards, steppers, badges
-    tayy_api/                  client generated from openapi.yaml, sign-in, errors
-    tayy_core/                 numbers and dates, network state, push, offline queue
+    thiyabi_ui/                   colors, type, buttons, cards, steppers, badges
+    thiyabi_api/                  client generated from openapi.yaml, sign-in, errors
+    thiyabi_core/                 numbers and dates, network state, push, offline queue
 ```
 
 | App | Store name | Id | Platforms at launch |
 | --- | --- | --- | --- |
-| Customer | طيّ · Tayy | `mr.tayy.customer` | Android and iPhone |
-| Driver | طيّ للسائقين | `mr.tayy.driver` | Android |
-| Laundry | طيّ للمغاسل | `mr.tayy.laundry` | Android |
+| Customer | ثيابي · Thiyabi | `mr.thiyabi.customer` | Android and iPhone |
+| Driver | ثيابي للسائقين | `mr.thiyabi.driver` | Android |
+| Laundry | ثيابي للمغاسل | `mr.thiyabi.laundry` | Android |
 
 **Drivers and laundries start on Android only.** They are your partners, so you can tell them which phone to use. It saves two iPhone releases, two Apple reviews and most of the paid Mac minutes. Flutter keeps the iPhone door open.
 
@@ -35,18 +35,18 @@ Run these once, in phase 1. They have not been tried yet.
 
 ```sh
 cd mobile
-flutter create --empty --org mr.tayy --platforms android,ios apps/customer
-flutter create --empty --org mr.tayy --platforms android     apps/driver
-flutter create --empty --org mr.tayy --platforms android     apps/laundry
-flutter create --template package packages/tayy_ui
-flutter create --template package packages/tayy_core
-flutter create --template package packages/tayy_api
+flutter create --empty --org mr.thiyabi --platforms android,ios apps/customer
+flutter create --empty --org mr.thiyabi --platforms android     apps/driver
+flutter create --empty --org mr.thiyabi --platforms android     apps/laundry
+flutter create --template package packages/thiyabi_ui
+flutter create --template package packages/thiyabi_core
+flutter create --template package packages/thiyabi_api
 ```
 
 Write `mobile/pubspec.yaml`, and add the line `resolution: workspace` to the pubspec of each app and package:
 
 ```yaml
-name: tayy_workspace
+name: thiyabi_workspace
 publish_to: none
 environment:
   sdk: ^3.14.0
@@ -54,15 +54,15 @@ workspace:
   - apps/customer
   - apps/driver
   - apps/laundry
-  - packages/tayy_ui
-  - packages/tayy_core
-  - packages/tayy_api
+  - packages/thiyabi_ui
+  - packages/thiyabi_core
+  - packages/thiyabi_api
 ```
 
 Then give the client what its generated code needs, and generate it:
 
 ```sh
-cd packages/tayy_api
+cd packages/thiyabi_api
 flutter pub add dio json_annotation copy_with_extension
 flutter pub add --dev build_runner json_serializable copy_with_extension_gen
 cd ../../.. && scripts/generate-dart-client.sh
@@ -83,7 +83,7 @@ Each feature has three layers, and calls go one way only.
 | State | `flutter_riverpod` | One way to do it, in the three apps |
 | Navigation | `go_router` | Links from push messages open the right screen |
 | Network | `dio` | Adds the token, renews it once, adds the idempotency key |
-| API client | `dart-dio`, from openapi-generator | `scripts/generate-dart-client.sh` writes the 126 operations from the contract. Version 7.29.0 was run on it. A state added later does not crash an old app |
+| API client | `dart-dio`, from openapi-generator | `scripts/generate-dart-client.sh` writes the 127 operations from the contract. Version 7.29.0 was run on it. A state added later does not crash an old app |
 | Kept on the phone | `flutter_secure_storage` | Driver’s round and queue, encrypted: they hold addresses and phone numbers. `drift` the day it is too big for that |
 | Secrets | `flutter_secure_storage` | Tokens |
 | Map | `google_maps_flutter` | Free on phones, see Maps below |
@@ -98,7 +98,7 @@ Add each one with `flutter pub add` when its phase starts, so you get the versio
 
 Two changes to know before you begin:
 
-- **Material is leaving Flutter’s core.** Since version 3.44 the design widgets are [moving to separate packages](https://www.cmarix.com/blog/latest-flutter-version/). Only `tayy_ui` touches them, so one package changes, not three apps.
+- **Material is leaving Flutter’s core.** Since version 3.44 the design widgets are [moving to separate packages](https://www.cmarix.com/blog/latest-flutter-version/). Only `thiyabi_ui` touches them, so one package changes, not three apps.
 - **CocoaPods is closing.** It [stops accepting updates in December 2026](https://verygood.ventures/blog/flutter-3-50-dart-3-14/). Turn on Swift Package Manager for the iPhone build from the first day.
 
 ## Customer app
@@ -117,7 +117,7 @@ The numbers are those on your designs. Operation names are the ones in the API r
 | 8 | ملخص الطلب | `createOrder` | Each “تغيير” comes straight back here. Without a count, the price line says it is set after counting |
 | 9 | تأكيد الطلب | None | Asks to send notifications here, when the customer understands why |
 | 10 | تتبع الاستلام | `trackOrder` every 10 seconds | Before the driver leaves, it shows the window and the code, without a map |
-| 11 | مراحل الغسيل | `getOrder` | Draws the `timeline` the API sends. The button opens WhatsApp with Tayy |
+| 11 | مراحل الغسيل | `getOrder` | Draws the `timeline` the API sends. The button opens WhatsApp with Thiyabi |
 | 12 | تتبع التوصيل | `trackOrder`, `confirmReceipt` | “تأكيد استلام ملابسي” wakes up once the driver has delivered |
 | 13 | سجل الطلبات | `listOrders` | Grouped by month. The last 20 can be read without network |
 | 14 | تفاصيل الطلب | `getOrder` | “اطلب مرة أخرى” copies bags, address and payment, then asks for a window |
@@ -152,16 +152,16 @@ It is used standing up, in the sun, with one hand. The main button names the pla
 
 ## Laundry app
 
-Two tabs and three actions. The person using it is washing, not reading.
+Two tabs and three actions. The person using it is washing, not reading. Until phase 5 brings مستحقاتي, the second tab is the laundry itself: its load, pausing new orders, the language and sign out.
 
 | # | Screen | Uses | How it behaves |
 | --- | --- | --- | --- |
 | 1 | تسجيل الدخول | `pinLogin`, `changePin` | One sign-in per person, so the history says who counted |
-| 2 | أعمال من طيّ | `listJobs`, `receiveJob`, `readyJob` | Earliest deadline first. The button follows the state: استلمت الأكياس, then عدّ القطع, then الغسيل جاهز. A ready card shows the collection code in large digits |
-| 3 | عدّ القطع | `countJob`, `laundryIssue` | A long press on the number opens a keypad for big loads. The total is the laundry’s amount, 600 for TY-2481, never the customer’s 638 |
+| 2 | أعمال من ثيابي | `listJobs`, `receiveJob`, `readyJob` | Earliest deadline first. The button follows the state: استلمت الأكياس, then عدّ القطع, then الغسيل جاهز. A ready card shows the collection code in large digits |
+| 3 | عدّ القطع | `countJob`, `laundryIssue` | A tap on the number opens a keypad for big loads. The total is the laundry’s amount, 600 for TY-2481, never the customer’s 638 |
 | 4 | مستحقاتي | `getEarnings`, `listPayouts` | Adds up the days since the last payout. A tap on a payout lists its orders |
 
-- **مشكلة؟ اتصل بطيّ** opens two choices: report with a photo, or call. A stain reported before washing protects the laundry and you.
+- **مشكلة؟ اتصل بالإدارة** opens two choices: report with a photo, or call. A stain reported before washing protects the laundry and you.
 - The washing choices appear as large chips above the count, as in your design. They come from step 1 of the booking.
 - The list refreshes when a push message arrives, when the app opens, and every 30 seconds while it is open.
 - Late jobs turn amber two hours before the deadline and red after it.
@@ -214,7 +214,7 @@ The texts are in [03-api.md](03-api.md). The API writes the push text in the lan
 - A tap opens the exact screen, even when the app was closed.
 - Ask for permission after the first booking, not at the first start.
 - Send the push token at every start, and remove it at sign-out.
-- Many low-cost phones stop apps in the background. In the driver and laundry apps, a help page shows how to allow Tayy to stay awake, with pictures for the brands your partners use.
+- Many low-cost phones stop apps in the background. In the driver and laundry apps, a help page shows how to allow Thiyabi to stay awake, with pictures for the brands your partners use.
 - Push is a bonus, never the only way. Every list also refreshes when it opens.
 
 ## Arabic, French, numbers and plurals
@@ -230,7 +230,7 @@ Arabic has a form for one, two, 3 to 10, and 11 to 99. These messages were teste
 }
 ```
 
-- Copy the rules of `format.ts` from [04-web.md](04-web.md) into `tayy_core`, with the same tests: 638, 22 560, −50, `+222 45 00 00 00`, 30 ديسمبر.
+- Copy the rules of `format.ts` from [04-web.md](04-web.md) into `thiyabi_core`, with the same tests: 638, 22 560, −50, `+222 45 00 00 00`, 30 ديسمبر.
 - Phone numbers, codes such as TY-2481-A and “86 / 150” stay left to right inside Arabic text.
 - Back arrows and chevrons mirror. The map, the clock, the logo and check marks do not.
 - In your design the + sits on the left in Arabic. It moves to the right in French by itself if the row uses `start` and `end`.
@@ -260,7 +260,7 @@ Buy the cheapest phone your customers use and test on it every week. A fast phon
 | --- | --- |
 | Unit | Controllers, formatting, plurals, the offline queue with a clock you can move |
 | Widget | Each screen loading, empty, in error, offline, and full |
-| Picture | Every `tayy_ui` component and the main screens, in Arabic and French, at normal and 1.3 text size |
+| Picture | Every `thiyabi_ui` component and the main screens, in Arabic and French, at normal and 1.3 text size |
 | On a phone | Book an order, run a nine-stop round, count a job |
 | By hand | Airplane mode in the middle of a delivery, app closed during a payment, a call during a count, battery at 5% |
 
@@ -270,7 +270,7 @@ The offline queue has the hardest test: 50 random actions, the network cut at ra
 
 ### Three environments
 
-`dev`, `staging` and `prod` differ by one settings file, passed with `--dart-define-from-file`. Staging has another icon color and the id `mr.tayy.customer.staging`, so both live on the same phone.
+`dev`, `staging` and `prod` differ by one settings file, passed with `--dart-define-from-file`. Staging has another icon color and the id `mr.thiyabi.customer.staging`, so both live on the same phone.
 
 ### Android
 

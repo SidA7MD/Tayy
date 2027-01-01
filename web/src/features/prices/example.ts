@@ -1,4 +1,4 @@
-import type { PriceRow } from '@/api/generated/tayyAPI.schemas';
+import type { PriceRow } from '@/api/generated/thiyabiAPI.schemas';
 
 /** TY-2481, the example of docs/02-product.md: 4 boubous, 5 melhfas, 10 others. 638 for the customer, 600 for the laundry. */
 const pieces: Record<string, number> = { boubou: 4, melhfa: 5, other: 10 };

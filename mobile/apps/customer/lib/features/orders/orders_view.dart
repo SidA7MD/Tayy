@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:tayy_api/session/session.dart';
-import 'package:tayy_api/tayy_api.dart';
-import 'package:tayy_core/tayy_core.dart';
-import 'package:tayy_ui/tayy_ui.dart';
+import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
+import 'package:thiyabi_core/thiyabi_core.dart';
+import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
@@ -48,8 +48,8 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
     final t = L10n.of(context);
     final now = ref.watch(clockProvider)();
     return switch (ref.watch(ordersProvider)) {
-      AsyncValue(value: final list?) => TayyScreen(
-        header: TayyHeader(title: t.tabOrders, subtitle: t.ordersSubtitle),
+      AsyncValue(value: final list?) => ThiyabiScreen(
+        header: ThiyabiHeader(title: t.tabOrders, subtitle: t.ordersSubtitle),
         onRefresh: () => ref.refresh(ordersProvider.future),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -57,14 +57,14 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
             if (list.items.isEmpty)
               Text(
                 t.ordersEmpty,
-                style: TayyText.body,
+                style: ThiyabiText.body,
                 textAlign: TextAlign.center,
               ),
             for (final MapEntry(:key, :value) in _groups(
               t,
               list.items,
             ).entries) ...[
-              Text(key, style: TayyText.second),
+              Text(key, style: ThiyabiText.second),
               const SizedBox(height: 8),
               for (final order in value) ...[
                 OrderRow(order: order, now: now),
@@ -75,10 +75,14 @@ class _OrdersViewState extends ConsumerState<OrdersView> {
             if (_error case final code?)
               Text(
                 refusal(t, code),
-                style: tayyText(14, FontWeight.w400, color: TayyColors.error),
+                style: thiyabiText(
+                  14,
+                  FontWeight.w400,
+                  color: ThiyabiColors.error,
+                ),
               ),
             if (list.next != null)
-              TayyButton.outline(label: t.showMore, onPressed: _more),
+              ThiyabiButton.outline(label: t.showMore, onPressed: _more),
           ],
         ),
       ),

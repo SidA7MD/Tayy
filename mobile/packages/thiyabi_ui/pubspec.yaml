@@ -1,0 +1,29 @@
+name: thiyabi_ui
+description: "Thiyabi colors, type, buttons, cards, steppers and badges."
+version: 0.0.1
+publish_to: none
+
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  # Readex Pro, one variable file for Arabic and Latin (SIL Open Font License, fonts/OFL.txt).
+  fonts:
+    - family: ReadexPro
+      fonts:
+        - asset: fonts/ReadexPro.ttf
+    - family: ThiyabiIcons
+      fonts:
+        - asset: fonts/ThiyabiIcons.ttf
