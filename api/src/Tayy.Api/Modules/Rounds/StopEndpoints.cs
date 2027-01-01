@@ -409,15 +409,9 @@ public static class StopEndpoints
     private static async Task<Results<Created<Issue>, ProblemHttpResult>> ReportIssue(
         Guid orderId, IssueInput body, ClaimsPrincipal user, TayyDb db, TimeProvider time, CancellationToken cancellationToken)
     {
-        var description = body.Description?.Trim();
-        var errors = new Dictionary<string, string[]>();
-        if (body.Type is not ("missing_piece" or "damaged" or "stain" or "wrong_bag" or "late" or "price" or "payment" or "customer_absent" or "behaviour" or "other"))
-            errors["type"] = ["unknown"];
-        if (description?.Length is not (>= 1 and <= 1000)) errors["description"] = ["length:1-1000"];
-        if (body.Pieces is < 1 or > 500) errors["pieces"] = ["between:1-500"];
-        if (errors.Count > 0)
+        if (OrderIssues.Check(body) is { } refusal)
         {
-            return Invalid(errors);
+            return refusal;
         }
 
         var now = time.GetUtcNow();
@@ -437,11 +431,10 @@ public static class StopEndpoints
         }
 
         var open = order.Status is not (OrderStatus.Delivered or OrderStatus.Cancelled);
-        var issue = DriverIssues.Add(db, order, driverId, body.Type!, description!, body.Pieces, blocks: open && body.Type == "wrong_bag", photos, now);
+        var issue = DriverIssues.Add(db, order, driverId, body.Type!, body.Description!.Trim(), body.Pieces, blocks: open && body.Type == "wrong_bag", photos, now);
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return TypedResults.Created((string?)null, new Issue(
-            issue.Id, issue.Number, order.Code!, issue.Type, issue.Status, issue.Resolution, issue.RefundAmount, issue.CreatedAt));
+        return TypedResults.Created((string?)null, OrderIssues.ToContract(issue, order));
     }
 
     /// <summary>
@@ -504,10 +497,10 @@ public static class StopEndpoints
         return true;
     }
 
-    private static Task<int> GiveBagsAsync(TayyDb db, Guid orderId, string holder, CancellationToken cancellationToken) =>
+    internal static Task<int> GiveBagsAsync(TayyDb db, Guid orderId, string holder, CancellationToken cancellationToken) =>
         db.OrderBags.Where(b => b.OrderId == orderId).ExecuteUpdateAsync(set => set.SetProperty(b => b.HeldBy, holder), cancellationToken);
 
-    private static async Task<bool> HoldsAsync(TayyDb db, Guid orderId, string holder, List<char> letters, CancellationToken cancellationToken) =>
+    internal static async Task<bool> HoldsAsync(TayyDb db, Guid orderId, string holder, List<char> letters, CancellationToken cancellationToken) =>
         (await db.OrderBags.Where(b => b.OrderId == orderId && b.HeldBy == holder).Select(b => b.Letter).ToListAsync(cancellationToken))
             .Order().SequenceEqual(letters);
 
@@ -526,7 +519,7 @@ public static class StopEndpoints
         TimeSpan.Zero);
 
     /// <summary>Sorted, each once, A to T. Null when they are not.</summary>
-    private static List<char>? Letters(List<string>? letters) =>
+    internal static List<char>? Letters(List<string>? letters) =>
         letters is { Count: >= 1 and <= 20 } && letters.All(l => l is { Length: 1 } && l[0] is >= 'A' and <= 'T') && letters.Distinct().Count() == letters.Count
             ? [.. letters.Select(l => l[0]).Order()]
             : null;

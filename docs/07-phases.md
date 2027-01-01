@@ -88,7 +88,7 @@ The same 85 tasks are in `docs/backlog.json`, and become GitHub issues with one 
 
 ## Phase 4: Laundry app
 
-**Weeks 12 to 13.** A partner laundry works from the app alone. It builds 9 API operations (`x-phase: 4` in the contract).
+**Weeks 12 to 13.** A partner laundry works from the app alone. It builds 10 API operations (`x-phase: 4` in the contract).
 
 - [ ] **Laundry jobs** (api). The answers never contain the customer’s name, phone, address or price. A test proves it.
 - [ ] **Laundry: sign-in, jobs, receive bags** (mobile). New bags must be received before counting.

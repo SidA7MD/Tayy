@@ -30,6 +30,9 @@ public static class LaundryLoads
     public static async Task<LaundryLoad> OneAsync(TayyDb db, Guid laundryId, CancellationToken cancellationToken) =>
         (await ReadAsync(db, db.Laundries.Where(l => l.Id == laundryId), exceptOrder: null, cancellationToken)).Single();
 
+    public static async Task<Dictionary<Guid, int>> AllAsync(TayyDb db, CancellationToken cancellationToken) =>
+        (await ReadAsync(db, db.Laundries, exceptOrder: null, cancellationToken)).ToDictionary(l => l.Id, l => l.Load);
+
     private static async Task<List<LaundryLoad>> ReadAsync(
         TayyDb db, IQueryable<Laundry> which, Guid? exceptOrder, CancellationToken cancellationToken)
     {

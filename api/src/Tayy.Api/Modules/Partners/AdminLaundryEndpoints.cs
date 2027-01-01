@@ -12,9 +12,9 @@ using Row = Tayy.Api.Infrastructure.Database.Entities.Laundry;
 
 namespace Tayy.Api.Modules.Partners;
 
-/// <summary>Contract: AdminLaundry. Owed is what the ledger says Tayy still has to pay.</summary>
+/// <summary>Contract: AdminLaundry. Load is the pieces it has to wash now; owed is what the ledger says Tayy still has to pay.</summary>
 public sealed record AdminLaundry(
-    Guid Id, Name Name, string Phone, string AddressLine, MapPoint Location, int DailyCapacity, bool AcceptingJobs,
+    Guid Id, Name Name, string Phone, string AddressLine, MapPoint Location, int DailyCapacity, int Load, bool AcceptingJobs,
     DateOnly? ContractSignedOn, string? PayoutPhone, string Status, int Owed);
 
 /// <summary>Contract: AdminLaundryInput. The whole form: a contract date or a payout phone that is not sent is removed.</summary>
@@ -41,13 +41,14 @@ public static class AdminLaundryEndpoints
     {
         var rows = await db.Laundries.AsNoTracking().OrderBy(l => l.Status == "ended").ThenBy(l => l.NameFr).ToListAsync(cancellationToken);
         var owed = await OwedAsync(db, cancellationToken);
-        return TypedResults.Ok(rows.Select(row => ToContract(row, owed)).ToList());
+        var loads = await LaundryLoads.AllAsync(db, cancellationToken);
+        return TypedResults.Ok(rows.Select(row => ToContract(row, owed, loads.GetValueOrDefault(row.Id))).ToList());
     }
 
     private static async Task<Results<Ok<AdminLaundry>, ProblemHttpResult>> GetLaundry(
         Guid laundryId, TayyDb db, CancellationToken cancellationToken) =>
         await db.Laundries.AsNoTracking().SingleOrDefaultAsync(l => l.Id == laundryId, cancellationToken) is { } row
-            ? TypedResults.Ok(ToContract(row, await OwedAsync(db, cancellationToken)))
+            ? TypedResults.Ok(await ReadAsync(db, row, cancellationToken))
             : Missing();
 
     private static async Task<Results<Created<AdminLaundry>, ProblemHttpResult>> CreateLaundry(
@@ -64,7 +65,7 @@ public static class AdminLaundryEndpoints
         db.Laundries.Add(row);
         Audit.Add(db, http, now, "laundry.created", "laundry", row.Id, null, Snapshot(row));
         await db.SaveChangesAsync(cancellationToken);
-        return TypedResults.Created($"/v1/admin/laundries/{row.Id}", ToContract(row, []));
+        return TypedResults.Created($"/v1/admin/laundries/{row.Id}", ToContract(row, [], load: 0));
     }
 
     private static async Task<Results<Ok<AdminLaundry>, ProblemHttpResult>> UpdateLaundry(
@@ -88,7 +89,7 @@ public static class AdminLaundryEndpoints
         var after = Snapshot(row, payoutPhoneChanged: payoutPhone != row.PayoutPhone);
         Audit.Add(db, http, time.GetUtcNow(), "laundry.changed", "laundry", row.Id, before, after);
         await db.SaveChangesAsync(cancellationToken);
-        return TypedResults.Ok(ToContract(row, await OwedAsync(db, cancellationToken)));
+        return TypedResults.Ok(await ReadAsync(db, row, cancellationToken));
     }
 
     private static ProblemHttpResult? Check(AdminLaundryInput body)
@@ -137,9 +138,12 @@ public static class AdminLaundryEndpoints
             group by a.owner_id
             """).ToListAsync(cancellationToken)).ToDictionary(b => b.LaundryId, b => b.Owed);
 
-    private static AdminLaundry ToContract(Row row, Dictionary<Guid, int> owed) => new(
+    private static async Task<AdminLaundry> ReadAsync(TayyDb db, Row row, CancellationToken cancellationToken) =>
+        ToContract(row, await OwedAsync(db, cancellationToken), (await LaundryLoads.OneAsync(db, row.Id, cancellationToken)).Load);
+
+    private static AdminLaundry ToContract(Row row, Dictionary<Guid, int> owed, int load) => new(
         row.Id, new Name(row.NameAr, row.NameFr), row.Phone, row.AddressLine, new MapPoint(row.Location.Y, row.Location.X),
-        row.DailyCapacityPieces, row.AcceptingJobs, row.ContractSignedOn, row.PayoutPhone, row.Status,
+        row.DailyCapacityPieces, load, row.AcceptingJobs, row.ContractSignedOn, row.PayoutPhone, row.Status,
         Math.Max(0, owed.GetValueOrDefault(row.Id)));
 
     private static ProblemHttpResult Missing() =>

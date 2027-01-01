@@ -4079,6 +4079,50 @@ paths:
       - adminCookie: []
       x-phase: 2
   /admin/laundries/{laundryId}/users:
+    get:
+      operationId: listLaundryUsers
+      tags:
+      - 'Admin: laundries'
+      summary: List the sign-ins of a laundry
+      parameters:
+      - name: laundryId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LaundryUser'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: '`not_found`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 4
     post:
       operationId: createLaundryUser
       tags:
@@ -8340,10 +8384,41 @@ components:
           minimum: 0
           examples:
           - 50
+        quantity:
+          type:
+          - integer
+          - 'null'
+          description: Pieces counted. Null before the count.
+          examples:
+          - 4
       required:
       - id
       - name
       - price
+      - quantity
+    LaundryUser:
+      type: object
+      description: Someone who signs in to the laundry app.
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+        fullName:
+          type: string
+        phone:
+          type: string
+          examples:
+          - '+22246000000'
+        mustChangePin:
+          type: boolean
+          description: The PIN that was handed over has not been changed yet.
+      required:
+      - id
+      - fullName
+      - phone
+      - mustChangePin
     LaundryJob:
       type: object
       description: Never contains the customer's name, phone, address or price.
@@ -8365,6 +8440,9 @@ components:
           - washing
           - ready
           - collected
+        onHold:
+          type: boolean
+          description: Tayy is looking at a problem. Nothing can be done until it is solved.
         bagLetters:
           type: array
           items:
@@ -8373,6 +8451,7 @@ components:
           examples:
           - - A
             - B
+          description: Empty until the driver has sealed the bags.
         separateWhites:
           type: boolean
         lightStarch:
@@ -8402,6 +8481,14 @@ components:
           description: Shown when ready. The laundry reads it to the driver.
           examples:
           - '7302'
+        countEditableUntil:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: The count can be corrected until then. Null when it cannot.
+          examples:
+          - '2026-12-30T17:35:00Z'
         categories:
           type: array
           items:
@@ -8410,6 +8497,7 @@ components:
       - orderId
       - code
       - state
+      - onHold
       - bagLetters
       - separateWhites
       - lightStarch
@@ -8417,6 +8505,7 @@ components:
       - pieces
       - amount
       - collectionCode
+      - countEditableUntil
       - categories
     ReceiveInput:
       type: object
@@ -9076,6 +9165,11 @@ components:
           type: integer
           examples:
           - 150
+        load:
+          type: integer
+          description: Pieces it has to wash now.
+          examples:
+          - 86
         acceptingJobs:
           type: boolean
         contractSignedOn:
@@ -9110,6 +9204,7 @@ components:
       - addressLine
       - location
       - dailyCapacity
+      - load
       - acceptingJobs
       - contractSignedOn
       - payoutPhone

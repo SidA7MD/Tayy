@@ -83,7 +83,7 @@ Each feature has three layers, and calls go one way only.
 | State | `flutter_riverpod` | One way to do it, in the three apps |
 | Navigation | `go_router` | Links from push messages open the right screen |
 | Network | `dio` | Adds the token, renews it once, adds the idempotency key |
-| API client | `dart-dio`, from openapi-generator | `scripts/generate-dart-client.sh` writes the 126 operations from the contract. Version 7.29.0 was run on it. A state added later does not crash an old app |
+| API client | `dart-dio`, from openapi-generator | `scripts/generate-dart-client.sh` writes the 127 operations from the contract. Version 7.29.0 was run on it. A state added later does not crash an old app |
 | Kept on the phone | `flutter_secure_storage` | Driver’s round and queue, encrypted: they hold addresses and phone numbers. `drift` the day it is too big for that |
 | Secrets | `flutter_secure_storage` | Tokens |
 | Map | `google_maps_flutter` | Free on phones, see Maps below |

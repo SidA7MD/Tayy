@@ -43,18 +43,22 @@ public static class AdminOrders
 {
     /// <summary>
     /// Late is the rule of the late alerts (docs/03-api.md, "Background jobs"): not sent to a laundry one hour before the
-    /// pickup, not ready when the laundry promised, or not back when the customer was promised. Keep it equal to WhereAny.
+    /// pickup, left at a laundry that does not say it has the bags, not ready when the laundry promised, or not back when the
+    /// customer was promised. Keep it equal to WhereAny and to LateAlerts.
     /// </summary>
     public static IQueryable<AdminOrderRow> Rows(IQueryable<Row> orders, DateTimeOffset now)
     {
         var at = now.UtcDateTime;
         var pickupSoon = at.AddHours(1);
+        var handedOver = at - LateAlerts.ReceiveWithin;
         return orders.Select(o => new AdminOrderRow(
             o.Id, o.Code!, o.ContactName, o.DeclaredBags, o.Laundry == null ? null : o.Laundry.NameFr,
             o.Total ?? o.EstimatedTotal, o.Total != null, o.Status, o.OnHold,
             o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled
                 && (o.ReturnDueAt < at
                     || (o.Status == OrderStatus.Placed && o.PickupFrom < pickupSoon)
+                    || (o.Status == OrderStatus.PickedUp
+                        && o.Stops.Any(s => s.Type == StopType.Dropoff && s.Status == "handed_over" && s.FinishedAt < handedOver))
                     || (o.LaundryDueAt < at && o.Status != OrderStatus.Ready && o.Status != OrderStatus.OutForDelivery)),
             o.PlacedAt));
     }
@@ -64,6 +68,7 @@ public static class AdminOrders
     {
         var at = now.UtcDateTime;
         var pickupSoon = at.AddHours(1);
+        var handedOver = at - LateAlerts.ReceiveWithin;
         var onHold = states.Contains("on_hold");
         var late = states.Contains("late");
         return orders.Where(o => states.Contains(o.Status)
@@ -71,6 +76,8 @@ public static class AdminOrders
             || (late && o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled
                 && (o.ReturnDueAt < at
                     || (o.Status == OrderStatus.Placed && o.PickupFrom < pickupSoon)
+                    || (o.Status == OrderStatus.PickedUp
+                        && o.Stops.Any(s => s.Type == StopType.Dropoff && s.Status == "handed_over" && s.FinishedAt < handedOver))
                     || (o.LaundryDueAt < at && o.Status != OrderStatus.Ready && o.Status != OrderStatus.OutForDelivery))));
     }
 

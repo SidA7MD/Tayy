@@ -8,6 +8,10 @@ internal static class TestOrders
 {
     public static readonly Guid EnNour = Guid.Parse("01970000-0000-7000-8000-000000000401");
     public static readonly Guid AlBaraka = Guid.Parse("01970000-0000-7000-8000-000000000402");
+
+    /// <summary>The people who sign in there.</summary>
+    public static readonly Guid AtEnNour = Guid.Parse("01970000-0000-7000-8000-000000000021");
+    public static readonly Guid AtAlBaraka = Guid.Parse("01970000-0000-7000-8000-000000000022");
     public const string PickupCode = "1234";
     public const string LaundryCode = "5678";
 
@@ -67,7 +71,7 @@ internal static class TestOrders
         return await admin.SendAsync(request);
     }
 
-    /// <summary>What the laundry app will do in phase 4, done by hand.</summary>
+    /// <summary>A correction by hand, when a test is not about the laundry app.</summary>
     public static Task<JsonElement> PutAtAsync(this HttpClient admin, Guid orderId, string status) =>
         admin.Once($"/v1/admin/orders/{orderId}/transition", new { to = status, reason = "Test", items = status is "washing" or "ready" ? Count() : null })
             .Json();

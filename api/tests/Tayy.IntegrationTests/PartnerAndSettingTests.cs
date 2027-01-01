@@ -22,6 +22,7 @@ public sealed class PartnerAndSettingTests(ApiFixture fixture) : IClassFixture<A
         Assert.Equal("En-Nour", enNour.GetProperty("name").GetProperty("fr").GetString());
         Assert.Equal(150, enNour.GetProperty("dailyCapacity").GetInt32());
         Assert.Equal(310, enNour.GetProperty("owed").GetInt32()); // TY-2466
+        Assert.True(enNour.GetProperty("load").GetInt32() >= 19); // TY-2481 is washing there
         Assert.Equal(18.1280, enNour.GetProperty("location").GetProperty("lat").GetDouble(), 4);
     }
 
@@ -34,6 +35,7 @@ public sealed class PartnerAndSettingTests(ApiFixture fixture) : IClassFixture<A
         Assert.Equal("active", created.GetProperty("status").GetString());
         Assert.True(created.GetProperty("acceptingJobs").GetBoolean());
         Assert.Equal(0, created.GetProperty("owed").GetInt32());
+        Assert.Equal(0, created.GetProperty("load").GetInt32());
 
         var changed = await owner.PatchAsJsonAsync($"{Laundries}/{id}", Input(status: "paused", payoutPhone: "+22245111222")).Json();
 

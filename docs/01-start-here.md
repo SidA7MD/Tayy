@@ -52,7 +52,7 @@ You chose Flutter and React. The backend is ASP.NET Core with PostgreSQL: the fa
 | Database | PostgreSQL with PostGIS | Orders, money, map positions and waiting messages in one place |
 | Admin and public pages | React 19, TypeScript, Vite, Tailwind CSS | Your choice. These versions were tested together |
 | Three phone apps | Flutter 3.50, one workspace | Your choice. One code for Android and iPhone |
-| Contract between them | OpenAPI, 126 operations | The web and mobile clients are generated from it |
+| Contract between them | OpenAPI, 127 operations | The web and mobile clients are generated from it |
 | Hosting | One 4 GB server, Docker and Caddy | About 20 dollars a month each for staging and production, and one person can run them |
 | Code and checks | One private GitHub repository | The API and the apps change together |
 

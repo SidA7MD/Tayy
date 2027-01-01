@@ -55,6 +55,8 @@ internal static class TestClients
 
     public static Task<HttpClient> DriverAsync(this ApiFixture fixture, Guid driverId) => fixture.PhoneAsync(driverId, Auth.Apps.Driver);
 
+    public static Task<HttpClient> LaundryAsync(this ApiFixture fixture, Guid userId) => fixture.PhoneAsync(userId, Auth.Apps.Laundry);
+
     private static async Task<HttpClient> PhoneAsync(this ApiFixture fixture, Guid userId, string app)
     {
         var (sessions, scope) = fixture.Resolve<Sessions>();
