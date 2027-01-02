@@ -77,9 +77,17 @@ void main() {
     await tap(tester, 'Pas encore');
     expect(server.writes, hasLength(2));
     await tap(tester, 'C’est prêt');
+    await tap(
+      tester,
+      'Oui, tout est prêt',
+    ); // not before they are counted again
+    expect(server.writes, hasLength(2));
+    await tap(tester, 'J’ai recompté : 19 pièces');
     await tap(tester, 'Oui, tout est prêt');
     expect(find.text('7 3 0 2'), findsOneWidget);
     expect(find.text('Lisez ce code au livreur'), findsOneWidget);
+    // Its own page opened, with the whole way behind it.
+    expect(find.text('Les étapes de cette commande'), findsOneWidget);
   });
 
   testWidgets('a count that was started survives a closed app', (tester) async {
@@ -197,6 +205,108 @@ void main() {
     await open(tester);
     expect(find.text('En route vers vous'), findsOneWidget);
     expect(find.text('J’ai reçu les sacs'), findsOneWidget); // only TY-2481
+  });
+
+  testWidgets('new work is announced while the app is open', (tester) async {
+    await open(tester);
+    server.jobs['o2'] = LaundryServer.job('o2', 'TY-2490', letters: const []);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('1 nouvelle commande'), findsOneWidget);
+
+    server.jobs['o2'] = LaundryServer.job('o2', 'TY-2490');
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('le livreur a les sacs'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+  });
+
+  testWidgets('every job opens, whatever its state', (tester) async {
+    server.jobs['o2'] = LaundryServer.job('o2', 'TY-2490', letters: const []);
+    await open(tester);
+    await tap(tester, '\u2066TY-2490\u2069');
+    expect(find.text('Détails de la commande'), findsOneWidget);
+    expect(find.textContaining('Ils arrivent bientôt'), findsOneWidget);
+    expect(find.text('50\u00a0MRU'), findsOneWidget); // a boubou
+    expect(find.text('J’ai reçu les sacs'), findsNothing);
+    await tester.tap(find.byTooltip('Travaux'));
+    await tester.pumpAndSettle();
+
+    // The whole work can be done from there.
+    await tap(tester, '\u2066TY-2481\u2069');
+    await tap(tester, 'J’ai reçu les sacs');
+    await tap(tester, '\u2066TY-2481-A\u2069');
+    await tap(tester, '\u2066TY-2481-B\u2069');
+    await tap(tester, 'J’ai reçu les sacs');
+    await tap(tester, 'Compter les pièces');
+    await plus(tester, 'Boubou', 2);
+    await tap(tester, 'Commencer le lavage');
+    expect(find.text('Ce travail vous rapporte'), findsOneWidget);
+    expect(find.text('100\u00a0MRU'), findsOneWidget);
+    await tap(tester, 'C’est prêt');
+    await tap(tester, 'J’ai recompté : 2 pièces');
+    await tap(tester, 'Oui, tout est prêt');
+    expect(find.text('7 3 0 2'), findsOneWidget);
+  });
+
+  testWidgets('tonight: what is left, how long, and one code for the driver', (
+    tester,
+  ) async {
+    const tonight = '2027-01-04T19:30:00Z';
+    server.warnAt = '2027-01-04T16:00:00Z';
+    server.visitAt = '2027-01-04T20:00:00Z';
+    server.jobs.clear();
+    for (final (i, state) in ['washing', 'ready', 'ready'].indexed) {
+      server.jobs['n$i'] = {
+        ...LaundryServer.job('n$i', 'TY-250$i', state: state, dueAt: tonight),
+        'pieces': 10,
+        if (state == 'ready') 'collectionCode': '730$i',
+      };
+    }
+    server.jobs['o2'] = LaundryServer.job('o2', 'TY-2490', letters: const []);
+    await open(tester, clock: () => DateTime.utc(2027, 1, 4, 16, 10));
+
+    expect(find.text('À finir avant 19h30'), findsOneWidget);
+    expect(find.text('2 sur 3 prêts'), findsOneWidget);
+    expect(find.text('Encore 3 h 20'), findsOneWidget);
+    expect(find.text('Le livreur passe vers 20h.'), findsOneWidget);
+    expect(
+      find.text('Il prend : 3 commandes · Il laisse : 1 commande'),
+      findsOneWidget,
+    );
+    expect(find.text('À finir aujourd’hui'), findsOneWidget);
+    expect(find.text('7 3 0 1'), findsOneWidget);
+    expect(find.text('7 3 0 2'), findsNothing);
+  });
+
+  testWidgets('everything the driver brings is received on one page', (
+    tester,
+  ) async {
+    server.jobs['o2'] = LaundryServer.job('o2', 'TY-2490', letters: ['A']);
+    for (final id in ['o1', 'o2']) {
+      server.on(
+        'POST',
+        '/laundry/jobs/$id/receive',
+        (_) =>
+            (200, server.jobs[id] = {...server.jobs[id]!, 'state': 'to_count'}),
+      );
+    }
+    await open(tester);
+    await tap(tester, 'Tout recevoir : 2 commandes');
+    await tap(tester, '\u2066TY-2481-A\u2069');
+    await tap(tester, 'J’ai reçu les sacs'); // half an order is not received
+    expect(server.writes, isEmpty);
+    await tap(tester, '\u2066TY-2481-B\u2069');
+    await tap(tester, '\u2066TY-2490-A\u2069');
+    await tap(tester, 'J’ai reçu les sacs');
+
+    expect(server.writes, [
+      '/laundry/jobs/o1/receive',
+      '/laundry/jobs/o2/receive',
+    ]);
+    expect(find.text('Compter les pièces'), findsNWidgets(2));
   });
 
   testWidgets('in Arabic, as in the design', (tester) async {

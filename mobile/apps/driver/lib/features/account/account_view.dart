@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:thiyabi_core/thiyabi_core.dart';
 import 'package:thiyabi_ui/thiyabi_ui.dart';
 
@@ -60,6 +61,15 @@ class AccountView extends ConsumerWidget {
             },
           ),
           const SizedBox(height: 20),
+          ThiyabiRow(
+            icon: ThiyabiIcons.orders,
+            tone: BadgeTone.blue,
+            title: t.myDays,
+            second: t.myDaysHint,
+            trailing: const Icon(ThiyabiIcons.chevronRight, size: 18),
+            onTap: () => context.push('/days'),
+          ),
+          const SizedBox(height: 10),
           if (day != null) ...[
             ThiyabiRow(
               icon: ThiyabiIcons.power,

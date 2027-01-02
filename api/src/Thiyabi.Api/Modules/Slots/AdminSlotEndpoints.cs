@@ -67,6 +67,7 @@ public static class AdminSlotEndpoints
         if (body.ReturnDays is not (>= 0 and <= 7)) errors["returnDays"] = ["between:0-7"];
         if (returnBy is null || (body.ReturnDays == 0 && returnBy <= to)) errors["returnBy"] = ["after_pickup"];
         if (laundryReadyBy is null || laundryReadyBy > returnBy) errors["laundryReadyBy"] = ["before_return"];
+        else if (body.ReturnDays == 0 && laundryReadyBy <= to) errors["laundryReadyBy"] = ["after_pickup"]; // late from the first minute
         if (body.IsActive is null) errors["isActive"] = ["required"];
         if (errors.Count > 0)
         {

@@ -38,7 +38,13 @@ class AdminOrderRow {
 
     required this.late_,
 
+    required this.lateReason,
+
     required this.placedAt,
+
+    required this.pickupFrom,
+
+    required this.pickupTo,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -78,8 +84,23 @@ class AdminOrderRow {
   @JsonKey(name: r'late', required: true, includeIfNull: false)
   final bool late_;
 
+  /// Why it is late, the one to act on first. Null when it is not.
+  @JsonKey(
+    name: r'lateReason',
+    required: true,
+    includeIfNull: true,
+    unknownEnumValue: AdminOrderRowLateReasonEnum.unknownDefaultOpenApi,
+  )
+  final AdminOrderRowLateReasonEnum? lateReason;
+
   @JsonKey(name: r'placedAt', required: true, includeIfNull: false)
   final DateTime placedAt;
+
+  @JsonKey(name: r'pickupFrom', required: true, includeIfNull: false)
+  final DateTime pickupFrom;
+
+  @JsonKey(name: r'pickupTo', required: true, includeIfNull: false)
+  final DateTime pickupTo;
 
   @override
   bool operator ==(Object other) =>
@@ -95,7 +116,10 @@ class AdminOrderRow {
           other.status == status &&
           other.onHold == onHold &&
           other.late_ == late_ &&
-          other.placedAt == placedAt;
+          other.lateReason == lateReason &&
+          other.placedAt == placedAt &&
+          other.pickupFrom == pickupFrom &&
+          other.pickupTo == pickupTo;
 
   @override
   int get hashCode =>
@@ -109,7 +133,10 @@ class AdminOrderRow {
       status.hashCode +
       onHold.hashCode +
       late_.hashCode +
-      placedAt.hashCode;
+      (lateReason == null ? 0 : lateReason.hashCode) +
+      placedAt.hashCode +
+      pickupFrom.hashCode +
+      pickupTo.hashCode;
 
   factory AdminOrderRow.fromJson(Map<String, dynamic> json) =>
       _$AdminOrderRowFromJson(json);
@@ -147,6 +174,31 @@ enum AdminOrderRowStatusEnum {
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
   const AdminOrderRowStatusEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}
+
+/// Why it is late, the one to act on first. Null when it is not.
+enum AdminOrderRowLateReasonEnum {
+  @JsonValue(r'no_driver')
+  noDriver(r'no_driver'),
+  @JsonValue(r'not_dispatched')
+  notDispatched(r'not_dispatched'),
+  @JsonValue(r'not_collected')
+  notCollected(r'not_collected'),
+  @JsonValue(r'not_received')
+  notReceived(r'not_received'),
+  @JsonValue(r'not_ready')
+  notReady(r'not_ready'),
+  @JsonValue(r'not_returned')
+  notReturned(r'not_returned'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const AdminOrderRowLateReasonEnum(this.value);
 
   final String value;
 

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
+  arrangeRound,
   getGetAdminRoundQueryKey,
   reorderRound,
   useGetAdminRound,
@@ -62,6 +63,13 @@ export default function RoundPage() {
     },
   });
 
+  const arrange = useMutation({
+    mutationFn: () => arrangeRound(driverId, day),
+    onMutate: clear,
+    onSuccess: (saved) => queries.setQueryData(key, saved),
+    onError: fail,
+  });
+
   const move = (data: Round, from: string, to: string) => {
     if (from === to || save.isPending) return;
     save.mutate({ ...data, stops: moved(data.stops, from, to) });
@@ -96,6 +104,14 @@ export default function RoundPage() {
               ))}
             </dl>
             <RefusalText refusal={refusal} />
+            {data.stops.some((stop) => stop.status === 'pending') ? (
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <Button tone="outline" disabled={arrange.isPending} onClick={() => arrange.mutate()}>
+                  {t('rounds.arrange')}
+                </Button>
+                <p className="text-muted text-sm">{t('rounds.arrangeHint')}</p>
+              </div>
+            ) : null}
             <Sheet>
               {data.stops.length === 0 ? (
                 <p className="py-8 text-center text-muted">{t('rounds.empty')}</p>
@@ -154,8 +170,9 @@ function StopRow({
 }) {
   const { t } = useTranslation();
   const open = movable(stop);
-  const when =
-    stop.from && stop.to
+  const when = stop.expectedAt
+    ? t('rounds.around', { time: formatTime(stop.expectedAt, locale) })
+    : stop.from && stop.to
       ? formatWindow(stop.from, stop.to, locale)
       : stop.to
         ? t('rounds.before', { time: formatTime(stop.to, locale) })

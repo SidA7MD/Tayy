@@ -765,6 +765,366 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'تغيّر هذا الطلب، أو لم تصلنا بعد تحديثات السائق. حاول بعد قليل أو اتصل بالإدارة.'**
   String get error_changed;
+
+  /// No description provided for @tabMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحقاتي'**
+  String get tabMoney;
+
+  /// No description provided for @moneySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما كسبته وما دُفع لك'**
+  String get moneySubtitle;
+
+  /// No description provided for @moneyWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ في الانتظار'**
+  String get moneyWaiting;
+
+  /// No description provided for @nextPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة القادمة: {day}'**
+  String nextPayout(String day);
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعمال المنتهية'**
+  String get historyTitle;
+
+  /// No description provided for @historyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن طلب أو اختر شهرًا'**
+  String get historyHint;
+
+  /// No description provided for @sinceLastPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُدفع بعد'**
+  String get sinceLastPayout;
+
+  /// No description provided for @nothingWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مبالغ في الانتظار. يظهر هنا كل طلب عندما يجهز.'**
+  String get nothingWaiting;
+
+  /// No description provided for @payouts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات'**
+  String get payouts;
+
+  /// No description provided for @noPayouts.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا دفعات حتى الآن. تُدفع المستحقات كل خميس.'**
+  String get noPayouts;
+
+  /// No description provided for @showMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get showMore;
+
+  /// No description provided for @orderCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{طلب واحد} two{طلبان} few{{count} طلبات} many{{count} طلبًا} other{{count} طلب}}'**
+  String orderCount(int count);
+
+  /// No description provided for @untilDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى {day}'**
+  String untilDay(String day);
+
+  /// No description provided for @referenceOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنكيلي {reference}'**
+  String referenceOf(String reference);
+
+  /// No description provided for @payoutPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع'**
+  String get payoutPaid;
+
+  /// No description provided for @payoutPrepared.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد التحضير'**
+  String get payoutPrepared;
+
+  /// No description provided for @paymentWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الانتظار'**
+  String get paymentWaiting;
+
+  /// No description provided for @payoutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات هذه الدفعة'**
+  String get payoutTitle;
+
+  /// No description provided for @findOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطلب'**
+  String get findOrder;
+
+  /// No description provided for @monthBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر السابق'**
+  String get monthBefore;
+
+  /// No description provided for @monthAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشهر التالي'**
+  String get monthAfter;
+
+  /// No description provided for @nothingFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلب بهذا الرقم.'**
+  String get nothingFound;
+
+  /// No description provided for @nothingThatMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أعمال منتهية في هذا الشهر.'**
+  String get nothingThatMonth;
+
+  /// No description provided for @monthEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما كسبته في هذا الشهر'**
+  String get monthEarned;
+
+  /// No description provided for @ordersWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get ordersWord;
+
+  /// No description provided for @piecesWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'القطع'**
+  String get piecesWord;
+
+  /// No description provided for @jobAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة هذا العمل'**
+  String get jobAmount;
+
+  /// No description provided for @washingNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الغسيل الآن'**
+  String get washingNow;
+
+  /// No description provided for @lastJobs.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الأعمال المنتهية'**
+  String get lastJobs;
+
+  /// No description provided for @pricePerPiece.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تكسبه عن كل قطعة'**
+  String get pricePerPiece;
+
+  /// No description provided for @step_coming.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن دور السائق: عليه أولاً أن يأخذ الأكياس من الزبون في تطبيقه. ستصلك قريباً.'**
+  String get step_coming;
+
+  /// No description provided for @step_receive.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكياس في الطريق. أكّد استلامها عندما تصل.'**
+  String get step_receive;
+
+  /// No description provided for @step_count.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكياس عندك. عدّ القطع، وبعدها يمكنك أن تقول إن الغسيل جاهز.'**
+  String get step_count;
+
+  /// No description provided for @step_wash.
+  ///
+  /// In ar, this message translates to:
+  /// **'اغسل القطع ثم اضغط «الغسيل جاهز». سيظهر رمز السائق.'**
+  String get step_wash;
+
+  /// No description provided for @step_ready.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى العمل. اقرأ هذا الرمز للسائق عندما يأتي.'**
+  String get step_ready;
+
+  /// No description provided for @pageOfJob.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الطلب'**
+  String get pageOfJob;
+
+  /// No description provided for @path_taken.
+  ///
+  /// In ar, this message translates to:
+  /// **'السائق يأخذ الأكياس من الزبون'**
+  String get path_taken;
+
+  /// No description provided for @path_received.
+  ///
+  /// In ar, this message translates to:
+  /// **'تستلم الأكياس'**
+  String get path_received;
+
+  /// No description provided for @path_counted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعدّ القطع وتعرف ما ستكسبه'**
+  String get path_counted;
+
+  /// No description provided for @path_washed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغسل ثم تضغط «الغسيل جاهز»'**
+  String get path_washed;
+
+  /// No description provided for @path_code.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرأ الرمز للسائق عندما يأتي'**
+  String get path_code;
+
+  /// No description provided for @pathTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوات هذا الطلب'**
+  String get pathTitle;
+
+  /// No description provided for @newJobs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{طلب جديد} two{طلبان جديدان} few{{count} طلبات جديدة} many{{count} طلباً جديداً} other{{count} طلب جديد}}'**
+  String newJobs(int count);
+
+  /// No description provided for @bagsOnTheWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code}: السائق أخذ الأكياس وهو قادم'**
+  String bagsOnTheWay(String code);
+
+  /// No description provided for @sectionTonight.
+  ///
+  /// In ar, this message translates to:
+  /// **'للإنهاء اليوم'**
+  String get sectionTonight;
+
+  /// No description provided for @tonightBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يجهز قبل {hour}'**
+  String tonightBefore(String hour);
+
+  /// No description provided for @tonightDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل شيء جاهز لهذا المساء'**
+  String get tonightDone;
+
+  /// No description provided for @tonightNothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء للإنهاء اليوم'**
+  String get tonightNothing;
+
+  /// No description provided for @tonightReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'{ready} من {total} جاهز'**
+  String tonightReady(String ready, String total);
+
+  /// No description provided for @tonightLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى الوقت'**
+  String get tonightLate;
+
+  /// No description provided for @timeLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقي {time}'**
+  String timeLeft(String time);
+
+  /// No description provided for @hoursLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} س {minutes} د'**
+  String hoursLeft(String hours, String minutes);
+
+  /// No description provided for @minutesLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د'**
+  String minutesLeft(String minutes);
+
+  /// No description provided for @visitAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمر السائق حوالي {hour}.'**
+  String visitAt(String hour);
+
+  /// No description provided for @visitTakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'يأخذ: {orders}'**
+  String visitTakes(String orders);
+
+  /// No description provided for @visitLeaves.
+  ///
+  /// In ar, this message translates to:
+  /// **'يترك: {orders}'**
+  String visitLeaves(String orders);
+
+  /// No description provided for @oneCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز واحد للسائق، لكل هذه الطلبات'**
+  String get oneCode;
+
+  /// No description provided for @recounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعدت العدّ: {pieces}'**
+  String recounted(String pieces);
+
+  /// No description provided for @tickOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع علامة على كل أكياس الطلب لتأكيده.'**
+  String get tickOrders;
+
+  /// No description provided for @receiveAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero{استلم كل شيء: لا طلبات} one{استلم كل شيء: طلب واحد} two{استلم كل شيء: طلبان} few{استلم كل شيء: {count} طلبات} many{استلم كل شيء: {count} طلباً} other{استلم كل شيء: {count} طلب}}'**
+  String receiveAll(int count);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

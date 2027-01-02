@@ -156,6 +156,53 @@ class RoundServer extends FakeServer {
       return answers['GET /driver/me']!(r);
     });
     on('GET', '/driver/round', (_) => (200, round()));
+    on('GET', '/driver/rounds', (_) => (200, coming));
+    on('GET', '/driver/cash', (_) => (200, statement()));
+    on('GET', '/driver/cash/handovers', (_) => (200, handovers));
+    on('POST', '/driver/cash/handovers', (r) {
+      handovers.insert(0, handover('h1', body(r)['declared'] as int));
+      cash = 0;
+      return (201, handovers.first);
+    });
+    on(
+      'GET',
+      '/driver/history',
+      (r) => (
+        200,
+        r.uri.queryParameters['month'] == '2027-01'
+            ? {
+                'month': '2027-01',
+                'missions': 2,
+                'cash': 638,
+                'days': [
+                  {
+                    'day': '2027-01-04',
+                    'cash': 638,
+                    'missions': [
+                      {
+                        'orderCode': 'TY-2466',
+                        'type': 'delivery',
+                        'at': '2027-01-04T15:05:00Z',
+                        'cash': 638,
+                      },
+                      {
+                        'orderCode': 'TY-2470',
+                        'type': 'pickup',
+                        'at': '2027-01-04T12:45:00Z',
+                        'cash': 0,
+                      },
+                    ],
+                  },
+                ],
+              }
+            : {
+                'month': r.uri.queryParameters['month'],
+                'missions': 0,
+                'cash': 0,
+                'days': <Object?>[],
+              },
+      ),
+    );
     for (final id in statuses.keys) {
       on('GET', '/driver/stops/$id', (_) => (200, stop(id)));
       for (final (action, status) in const [
@@ -169,6 +216,18 @@ class RoundServer extends FakeServer {
       ]) {
         on('POST', '/driver/stops/$id/$action', (r) {
           statuses[id] = status;
+          // One visit: the other bags at this laundry set off and arrive too.
+          if (_laundry(id) && (action == 'start' || action == 'arrive')) {
+            for (final other in const ['s2', 's3']) {
+              final waits = const {
+                'pending',
+                'en_route',
+              }.contains(statuses[other]);
+              if (waits && (other == 's3' || statuses['s1'] == 'done')) {
+                statuses[other] = status;
+              }
+            }
+          }
           if (action == 'pickup') {
             letters = (body(r)['bagLetters'] as List).cast<String>();
           }
@@ -186,9 +245,128 @@ class RoundServer extends FakeServer {
     }
   }
 
+  /// The days after today.
+  var coming = <Map<String, Object?>>[];
+
+  /// The stops of the first coming day also open. Once started they belong to today, as the API does.
+  void comingDetails() {
+    final stops = coming.first['stops']! as List<Map<String, Object?>>;
+    for (final (i, summary) in stops.indexed) {
+      final laundry = (summary['type']! as String).startsWith('laundry');
+      Map<String, Object?> details() => {
+        ...stop(laundry ? 's2' : 's1'),
+        'id': summary['id'],
+        'type': summary['type'],
+        'status': summary['status'],
+        'orderId': 'c',
+        'orderCode': summary['orderCode'],
+        'bagLetters': <String>[],
+      };
+      on('GET', '/driver/stops/${summary['id']}', (_) => (200, details()));
+      if (i > 0) continue;
+      on('POST', '/driver/stops/${summary['id']}/start', (_) {
+        summary['status'] = 'en_route';
+        coming = [];
+        on('GET', '/driver/round', (_) {
+          final today = round();
+          return (
+            200,
+            {
+              ...today,
+              'stops': [...today['stops']! as List, ...stops],
+            },
+          );
+        });
+        return (
+          200,
+          {
+            'stop': details(),
+            'cashOnHand': 0,
+            'remaining': 1,
+            'nextStopId': null,
+          },
+        );
+      });
+    }
+  }
+
+  static Map<String, Object?> comingDay(
+    String day, {
+    List<String> types = const ['pickup', 'laundry_dropoff'],
+    String code = 'TY-2484',
+  }) => {
+    'day': day,
+    'remaining': 2,
+    'done': 0,
+    'cashOnHand': 0,
+    'version': 1,
+    'notReady': <Object>[],
+    'waitingOrders': 0,
+    'sentAt': null,
+    'stops': [
+      for (final (i, type) in types.indexed)
+        {
+          'id': 'c$i',
+          'type': type,
+          'status': 'pending',
+          'position': i + 1,
+          'title': i == 0 ? 'Fatimetou Mint Sidi' : 'Al-Baraka',
+          'zone': i == 0 ? {'ar': 'تيارت', 'fr': 'Teyarett'} : null,
+          'from': i == 0 ? '${day}T16:00:00Z' : null,
+          'to': i == 0 ? '${day}T18:00:00Z' : null,
+          'orderCode': code,
+          'bags': 2,
+          'expectedAt': null,
+        },
+    ],
+  };
+
+  final handovers = <Map<String, Object?>>[
+    handover('h0', 1200, counted: 1190, expected: 1200),
+  ];
+
+  static Map<String, Object?> handover(
+    String id,
+    int declared, {
+    int? counted,
+    int expected = 2340,
+  }) => {
+    'id': id,
+    'driverName': 'Sidi Brahim',
+    'expected': expected,
+    'declared': declared,
+    'counted': counted,
+    'difference': counted == null ? null : counted - expected,
+    'status': counted == null ? 'declared' : 'confirmed',
+    'declaredAt': '2027-01-04T20:30:00Z',
+  };
+
+  Map<String, Object?> statement() => {
+    'balance': cash,
+    'lines': [
+      if (cash > 0)
+        {
+          'orderCode': 'TY-2466',
+          'customer': 'Mariem Ahmed',
+          'amount': cash,
+          'at': '2027-01-04T15:05:00Z',
+        },
+    ],
+    'tasksDone': 9,
+    'openHandover': handovers
+        .where((h) => h['status'] == 'declared')
+        .firstOrNull,
+  };
+
   bool onDuty = true;
   int cash = 2340;
   List<String> letters = [];
+
+  /// The hours of the evening, by stop, and what the laundry has not finished.
+  final expected = <String, String>{};
+  var notReady = <Map<String, Object?>>[];
+  int waiting = 0;
+  String? sentAt;
   final statuses = {
     's1': 'pending',
     's2': 'pending',
@@ -216,6 +394,9 @@ class RoundServer extends FakeServer {
     'done': 0,
     'cashOnHand': cash,
     'version': 1,
+    'notReady': notReady,
+    'waitingOrders': waiting,
+    'sentAt': sentAt,
     'stops': [
       for (final (i, id) in statuses.keys.indexed)
         {
@@ -233,6 +414,7 @@ class RoundServer extends FakeServer {
           },
           'orderCode': _code(id),
           'bags': _first(id) ? 2 : 1,
+          'expectedAt': expected[id],
         },
     ],
   };

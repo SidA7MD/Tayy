@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:thiyabi_api/src/model/address.dart';
+import 'package:thiyabi_api/src/model/booking_state.dart';
 import 'package:thiyabi_api/src/model/category.dart';
 import 'package:thiyabi_api/src/model/order_summary.dart';
 import 'package:thiyabi_api/src/model/slot.dart';
@@ -33,6 +34,8 @@ class Home {
     required this.activeOrders,
 
     required this.unreadNotifications,
+
+    required this.booking,
   });
 
   @JsonKey(name: r'firstName', required: true, includeIfNull: false)
@@ -53,6 +56,9 @@ class Home {
   @JsonKey(name: r'unreadNotifications', required: true, includeIfNull: false)
   final int unreadNotifications;
 
+  @JsonKey(name: r'booking', required: true, includeIfNull: false)
+  final BookingState booking;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -62,7 +68,8 @@ class Home {
           other.nextSlot == nextSlot &&
           other.categories == categories &&
           other.activeOrders == activeOrders &&
-          other.unreadNotifications == unreadNotifications;
+          other.unreadNotifications == unreadNotifications &&
+          other.booking == booking;
 
   @override
   int get hashCode =>
@@ -71,7 +78,8 @@ class Home {
       (nextSlot == null ? 0 : nextSlot.hashCode) +
       categories.hashCode +
       activeOrders.hashCode +
-      unreadNotifications.hashCode;
+      unreadNotifications.hashCode +
+      booking.hashCode;
 
   factory Home.fromJson(Map<String, dynamic> json) => _$HomeFromJson(json);
 

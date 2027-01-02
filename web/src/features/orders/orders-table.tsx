@@ -2,7 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AdminOrderRow } from '@/api/generated/thiyabiAPI.schemas';
 import type { ApiError } from '@/api/http';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, formatShortDay, formatWindow, type Locale } from '@/lib/format';
 import { Badge } from '@/ui/badge';
 import { Button, Problem } from '@/ui/controls';
 import { badgeOf } from './status';
@@ -25,7 +25,8 @@ export function OrdersTable({
   onOpen: (code: string) => void;
   onMore?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language as Locale;
   if (loading) {
     return (
       <div role="status" aria-label={t('common.loading')} className="space-y-3 py-2">
@@ -53,7 +54,7 @@ export function OrdersTable({
       <table className="w-full text-start text-sm">
         <thead className="text-muted text-xs">
           <tr className="border-line border-b">
-            {['code', 'customer', 'bags', 'laundry', 'total', 'status'].map((column) => (
+            {['code', 'customer', 'pickup', 'bags', 'laundry', 'total', 'status'].map((column) => (
               <th key={column} scope="col" className="py-2 pe-3 text-start font-normal">
                 {t(`orders.columns.${column}`)}
               </th>
@@ -85,6 +86,12 @@ export function OrdersTable({
                 <td className="py-3 pe-3">
                   <bdi>{row.customer}</bdi>
                 </td>
+                <td className="whitespace-nowrap py-3 pe-3">
+                  {formatShortDay(row.pickupFrom, locale)}
+                  <span className="block text-muted text-xs">
+                    {formatWindow(row.pickupFrom, row.pickupTo, locale)}
+                  </span>
+                </td>
                 <td className="py-3 pe-3">{row.bags}</td>
                 <td className="py-3 pe-3">{row.laundry ?? '—'}</td>
                 <td
@@ -95,8 +102,13 @@ export function OrdersTable({
                 </td>
                 <td className="py-3">
                   <Badge tone={badge.tone}>{t(badge.key)}</Badge>
-                  {row.late ? (
+                  {row.late && row.lateReason !== 'no_driver' ? (
                     <span className="ms-2 font-medium text-red-800 text-xs">{t('orders.late')}</span>
+                  ) : null}
+                  {row.lateReason ? (
+                    <span className="mt-1 block text-red-800 text-xs">
+                      {t(`orders.lateReasons.${row.lateReason}.why`)}
+                    </span>
                   ) : null}
                 </td>
               </tr>

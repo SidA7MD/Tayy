@@ -3,6 +3,7 @@ using Thiyabi.Api.Infrastructure.Database;
 using Thiyabi.Api.Infrastructure.Database.Entities;
 using Thiyabi.Domain;
 using PaymentRow = Thiyabi.Api.Infrastructure.Database.Entities.Payment;
+using PayoutRow = Thiyabi.Api.Infrastructure.Database.Entities.Payout;
 
 namespace Thiyabi.Api.Modules.Finance;
 
@@ -44,8 +45,35 @@ public static class Ledger
             ? PostAsync(db, "payment", payment.Id, order, LedgerPostings.Paid(payment.Method, payment.Amount, payment.CollectedBy), actorId, now, cancellationToken)
             : Task.CompletedTask;
 
-    private static async Task PostAsync(
+    /// <summary>A delivered order is worth more or less than what was written at the door.</summary>
+    public static Task PostPriceChangedAsync(
+        ThiyabiDb db, Order order, int difference, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        PostAsync(db, "correction", Guid.CreateVersion7(now), order, LedgerPostings.PriceChanged(difference), actorId, now, cancellationToken);
+
+    public static Task PostHandoverAsync(
+        ThiyabiDb db, CashHandover handover, int expected, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        PostAsync(db, "cash_handover", handover.Id, null, "handover",
+            LedgerPostings.HandedOver(handover.DriverId, expected, handover.Counted ?? 0), actorId, now, cancellationToken);
+
+    public static Task PostPayoutAsync(ThiyabiDb db, PayoutRow payout, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        PostAsync(db, "payout", payout.Id, null, $"payout {payout.Reference}", LedgerPostings.PaidOut(payout.LaundryId, payout.Amount), actorId, now, cancellationToken);
+
+    /// <summary>Money that only changes place: it is nobody's order, and each deposit is its own event.</summary>
+    public static Task PostDepositAsync(ThiyabiDb db, int amount, string reference, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        PostAsync(db, "correction", Guid.CreateVersion7(now), null, $"deposit {reference}", LedgerPostings.Deposited(amount), actorId, now, cancellationToken);
+
+    /// <summary>One payment can be given back in several times, so each refund is its own event.</summary>
+    public static Task PostRefundAsync(
+        ThiyabiDb db, Order order, int amount, string reference, string reason, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        PostAsync(db, "refund", Guid.CreateVersion7(now), order.Id, $"{order.Code} refund {reference}: {reason}", LedgerPostings.Refunded(amount), actorId, now, cancellationToken);
+
+    private static Task PostAsync(
         ThiyabiDb db, string type, Guid sourceId, Order order, IReadOnlyList<Posting> lines, Guid? actorId, DateTimeOffset now,
+        CancellationToken cancellationToken) =>
+        PostAsync(db, type, sourceId, order.Id, $"{order.Code} {type}", lines, actorId, now, cancellationToken);
+
+    private static async Task PostAsync(
+        ThiyabiDb db, string type, Guid sourceId, Guid? orderId, string memo, IReadOnlyList<Posting> lines, Guid? actorId, DateTimeOffset now,
         CancellationToken cancellationToken)
     {
         if (lines.Count == 0)
@@ -70,8 +98,8 @@ public static class Ledger
             Id = Guid.CreateVersion7(now),
             Type = type,
             SourceId = sourceId,
-            OrderId = order.Id,
-            Memo = $"{order.Code} {type}",
+            OrderId = orderId,
+            Memo = memo,
             CreatedBy = actorId,
             CreatedAt = now.UtcDateTime,
             LedgerLines = [.. lines.Select(l => new LedgerLine { AccountId = accounts[l.Account], Amount = l.Amount })],

@@ -396,4 +396,247 @@ class L10nAr extends L10n {
   @override
   String get error_changed =>
       'تغيّر هذا الطلب، أو لم تصلنا بعد تحديثات السائق. حاول بعد قليل أو اتصل بالإدارة.';
+
+  @override
+  String get tabMoney => 'مستحقاتي';
+
+  @override
+  String get moneySubtitle => 'ما كسبته وما دُفع لك';
+
+  @override
+  String get moneyWaiting => 'مبلغ في الانتظار';
+
+  @override
+  String nextPayout(String day) {
+    return 'الدفعة القادمة: $day';
+  }
+
+  @override
+  String get historyTitle => 'الأعمال المنتهية';
+
+  @override
+  String get historyHint => 'ابحث عن طلب أو اختر شهرًا';
+
+  @override
+  String get sinceLastPayout => 'لم تُدفع بعد';
+
+  @override
+  String get nothingWaiting =>
+      'لا مبالغ في الانتظار. يظهر هنا كل طلب عندما يجهز.';
+
+  @override
+  String get payouts => 'الدفعات';
+
+  @override
+  String get noPayouts => 'لا دفعات حتى الآن. تُدفع المستحقات كل خميس.';
+
+  @override
+  String get showMore => 'عرض المزيد';
+
+  @override
+  String orderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب',
+      many: '$count طلبًا',
+      few: '$count طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String untilDay(String day) {
+    return 'حتى $day';
+  }
+
+  @override
+  String referenceOf(String reference) {
+    return 'بنكيلي $reference';
+  }
+
+  @override
+  String get payoutPaid => 'مدفوع';
+
+  @override
+  String get payoutPrepared => 'قيد التحضير';
+
+  @override
+  String get paymentWaiting => 'في الانتظار';
+
+  @override
+  String get payoutTitle => 'طلبات هذه الدفعة';
+
+  @override
+  String get findOrder => 'رقم الطلب';
+
+  @override
+  String get monthBefore => 'الشهر السابق';
+
+  @override
+  String get monthAfter => 'الشهر التالي';
+
+  @override
+  String get nothingFound => 'لا يوجد طلب بهذا الرقم.';
+
+  @override
+  String get nothingThatMonth => 'لا أعمال منتهية في هذا الشهر.';
+
+  @override
+  String get monthEarned => 'ما كسبته في هذا الشهر';
+
+  @override
+  String get ordersWord => 'الطلبات';
+
+  @override
+  String get piecesWord => 'القطع';
+
+  @override
+  String get jobAmount => 'قيمة هذا العمل';
+
+  @override
+  String get washingNow => 'قيد الغسيل الآن';
+
+  @override
+  String get lastJobs => 'آخر الأعمال المنتهية';
+
+  @override
+  String get pricePerPiece => 'ما تكسبه عن كل قطعة';
+
+  @override
+  String get step_coming =>
+      'الآن دور السائق: عليه أولاً أن يأخذ الأكياس من الزبون في تطبيقه. ستصلك قريباً.';
+
+  @override
+  String get step_receive => 'الأكياس في الطريق. أكّد استلامها عندما تصل.';
+
+  @override
+  String get step_count =>
+      'الأكياس عندك. عدّ القطع، وبعدها يمكنك أن تقول إن الغسيل جاهز.';
+
+  @override
+  String get step_wash => 'اغسل القطع ثم اضغط «الغسيل جاهز». سيظهر رمز السائق.';
+
+  @override
+  String get step_ready => 'انتهى العمل. اقرأ هذا الرمز للسائق عندما يأتي.';
+
+  @override
+  String get pageOfJob => 'تفاصيل الطلب';
+
+  @override
+  String get path_taken => 'السائق يأخذ الأكياس من الزبون';
+
+  @override
+  String get path_received => 'تستلم الأكياس';
+
+  @override
+  String get path_counted => 'تعدّ القطع وتعرف ما ستكسبه';
+
+  @override
+  String get path_washed => 'تغسل ثم تضغط «الغسيل جاهز»';
+
+  @override
+  String get path_code => 'تقرأ الرمز للسائق عندما يأتي';
+
+  @override
+  String get pathTitle => 'خطوات هذا الطلب';
+
+  @override
+  String newJobs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب جديد',
+      many: '$count طلباً جديداً',
+      few: '$count طلبات جديدة',
+      two: 'طلبان جديدان',
+      one: 'طلب جديد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bagsOnTheWay(String code) {
+    return '$code: السائق أخذ الأكياس وهو قادم';
+  }
+
+  @override
+  String get sectionTonight => 'للإنهاء اليوم';
+
+  @override
+  String tonightBefore(String hour) {
+    return 'يجب أن يجهز قبل $hour';
+  }
+
+  @override
+  String get tonightDone => 'كل شيء جاهز لهذا المساء';
+
+  @override
+  String get tonightNothing => 'لا شيء للإنهاء اليوم';
+
+  @override
+  String tonightReady(String ready, String total) {
+    return '$ready من $total جاهز';
+  }
+
+  @override
+  String get tonightLate => 'انتهى الوقت';
+
+  @override
+  String timeLeft(String time) {
+    return 'بقي $time';
+  }
+
+  @override
+  String hoursLeft(String hours, String minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String minutesLeft(String minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String visitAt(String hour) {
+    return 'يمر السائق حوالي $hour.';
+  }
+
+  @override
+  String visitTakes(String orders) {
+    return 'يأخذ: $orders';
+  }
+
+  @override
+  String visitLeaves(String orders) {
+    return 'يترك: $orders';
+  }
+
+  @override
+  String get oneCode => 'رمز واحد للسائق، لكل هذه الطلبات';
+
+  @override
+  String recounted(String pieces) {
+    return 'أعدت العدّ: $pieces';
+  }
+
+  @override
+  String get tickOrders => 'ضع علامة على كل أكياس الطلب لتأكيده.';
+
+  @override
+  String receiveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'استلم كل شيء: $count طلب',
+      many: 'استلم كل شيء: $count طلباً',
+      few: 'استلم كل شيء: $count طلبات',
+      two: 'استلم كل شيء: طلبان',
+      one: 'استلم كل شيء: طلب واحد',
+      zero: 'استلم كل شيء: لا طلبات',
+    );
+    return '$_temp0';
+  }
 }

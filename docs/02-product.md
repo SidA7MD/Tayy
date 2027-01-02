@@ -8,6 +8,31 @@ Nine states carry an order from the first tap to the paid delivery, and each has
 
 A problem does not change the state. It puts the order on hold, so when you release it the order continues from where it stopped.
 
+No order waits in silence. After a visit that failed, when a pickup window ends without the bags, or when nobody confirmed them, the admin sees the order and the reason at once.
+
+The driver sees the missions of the coming days and opens them: address, map, phone. He may do one today, a pickup or clothes that are ready early, once the customer has agreed on the phone.
+
+## One evening a day
+
+The service starts with one car, so the day has one trip. Every hour below is on one page of the admin, “La journée”, and changes without a release.
+
+| Hour | What happens |
+| --- | --- |
+| 08:00 to 18:00 | Customers book for tonight. There is no day to choose: collected tonight, back tomorrow evening |
+| 16:00 | The admin names the orders that the laundry has not finished, in time to call |
+| 18:00 | Booking closes and the apps say when it opens again. Every order goes to the main laundry and the driver of the evening by itself, and the trip is planned |
+| 18:00 to 20:00 | The driver collects, the last customer near the laundry |
+| 19:30 | The clothes of yesterday are ready |
+| 20:00 | One visit to each laundry: he leaves the new bags and takes the clean ones, with one code for the visit |
+| 20:00 to midnight | He delivers, the shortest way. Each customer sees the hour in which he should come, and it moves if he is late |
+
+- The main laundry takes everything while it has room. Another one is used only when it is full, because each laundry makes the trip longer.
+- An order that fits nowhere stays, and every page of the admin says so.
+- Until “La journée” is saved once, the old windows still count, and every page of the admin says so.
+- Before the orders are sent, the driver sees how many wait and when they come. When nothing is left he reads that he has finished, and how much cash to hand over.
+- Dispatch may send the orders earlier, change the order of the trip, or close booking for one evening.
+- A day of rest needs two days without pickup: to rest on Friday, nothing is collected on Thursday or Friday.
+
 ## What each app calls a state
 
 The API stores one name. Each app shows its own words, and those words live in the translation files.
@@ -15,7 +40,7 @@ The API stores one name. Each app shows its own words, and those words live in t
 | State | Admin (your design) | Customer | Laundry |
 | --- | --- | --- | --- |
 | `placed` | À envoyer | تم الحجز | Not visible yet |
-| `dispatched` | En route | تم الحجز | قادم |
+| `dispatched` | Envoyée | تم الحجز | قادم |
 | `pickup_en_route` | En route | السائق في الطريق | قادم |
 | `picked_up` | En route | تم الاستلام | قادم |
 | `at_laundry` | Lavage | تم الاستلام | جديد |
@@ -56,12 +81,13 @@ Total = pieces + delivery fee − discount ± adjustment. The estimate uses the 
 
 | Rule | Starting value | From | Where to change it |
 | --- | --- | --- | --- |
-| Days a customer can book | Today and the next 3 | Design | App control |
-| Pickup windows | 12–14, 14–16, 16–18, 18–20 | Design | App control |
-| Orders per window | 20 | Proposed | App control |
-| Booking closes | 60 minutes before the window | Proposed | App control |
-| Return | Next day before 19:00 | Design | Each window |
-| Laundry must be ready | Next day at 14:00 | Design | Each window |
+| Days a customer can book | Only tonight | Your plan | La journée |
+| Booking | 08:00 to 18:00, for the same evening | Your plan | La journée |
+| Pickup | 18:00 to 20:00 | Your plan | La journée |
+| Orders an evening | 8 | Proposed | La journée |
+| A visit, with the way to it | 12 minutes | Proposed | La journée |
+| Laundry must be ready | Next day at 19:30 | Proposed | La journée |
+| Return | Next day, 20:00 to midnight | Your plan | La journée |
 | Laundry capacity | Pieces a day: 150, 100, 120 | Design | Partner laundries |
 | Load before counting | Customer’s estimate, or 10 pieces a bag | Proposed | App control |
 | Bags per order | 1 to 20 | Proposed | Code |

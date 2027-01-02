@@ -27,7 +27,13 @@ abstract class _$AdminOrderRowCWProxy {
 
   AdminOrderRow late_(bool late_);
 
+  AdminOrderRow lateReason(AdminOrderRowLateReasonEnum? lateReason);
+
   AdminOrderRow placedAt(DateTime placedAt);
+
+  AdminOrderRow pickupFrom(DateTime pickupFrom);
+
+  AdminOrderRow pickupTo(DateTime pickupTo);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -48,7 +54,10 @@ abstract class _$AdminOrderRowCWProxy {
     AdminOrderRowStatusEnum status,
     bool onHold,
     bool late_,
+    AdminOrderRowLateReasonEnum? lateReason,
     DateTime placedAt,
+    DateTime pickupFrom,
+    DateTime pickupTo,
   });
 }
 
@@ -91,7 +100,17 @@ class _$AdminOrderRowCWProxyImpl implements _$AdminOrderRowCWProxy {
   AdminOrderRow late_(bool late_) => call(late_: late_);
 
   @override
+  AdminOrderRow lateReason(AdminOrderRowLateReasonEnum? lateReason) =>
+      call(lateReason: lateReason);
+
+  @override
   AdminOrderRow placedAt(DateTime placedAt) => call(placedAt: placedAt);
+
+  @override
+  AdminOrderRow pickupFrom(DateTime pickupFrom) => call(pickupFrom: pickupFrom);
+
+  @override
+  AdminOrderRow pickupTo(DateTime pickupTo) => call(pickupTo: pickupTo);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -113,7 +132,10 @@ class _$AdminOrderRowCWProxyImpl implements _$AdminOrderRowCWProxy {
     Object? status = const $CopyWithPlaceholder(),
     Object? onHold = const $CopyWithPlaceholder(),
     Object? late_ = const $CopyWithPlaceholder(),
+    Object? lateReason = const $CopyWithPlaceholder(),
     Object? placedAt = const $CopyWithPlaceholder(),
+    Object? pickupFrom = const $CopyWithPlaceholder(),
+    Object? pickupTo = const $CopyWithPlaceholder(),
   }) {
     return AdminOrderRow(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -157,10 +179,23 @@ class _$AdminOrderRowCWProxyImpl implements _$AdminOrderRowCWProxy {
           ? _value.late_
           // ignore: cast_nullable_to_non_nullable
           : late_ as bool,
+      lateReason: lateReason == const $CopyWithPlaceholder()
+          ? _value.lateReason
+          // ignore: cast_nullable_to_non_nullable
+          : lateReason as AdminOrderRowLateReasonEnum?,
       placedAt: placedAt == const $CopyWithPlaceholder() || placedAt == null
           ? _value.placedAt
           // ignore: cast_nullable_to_non_nullable
           : placedAt as DateTime,
+      pickupFrom:
+          pickupFrom == const $CopyWithPlaceholder() || pickupFrom == null
+          ? _value.pickupFrom
+          // ignore: cast_nullable_to_non_nullable
+          : pickupFrom as DateTime,
+      pickupTo: pickupTo == const $CopyWithPlaceholder() || pickupTo == null
+          ? _value.pickupTo
+          // ignore: cast_nullable_to_non_nullable
+          : pickupTo as DateTime,
     );
   }
 }
@@ -176,49 +211,63 @@ extension $AdminOrderRowCopyWith on AdminOrderRow {
 // JsonSerializableGenerator
 // **************************************************************************
 
-AdminOrderRow _$AdminOrderRowFromJson(Map<String, dynamic> json) =>
-    $checkedCreate('AdminOrderRow', json, ($checkedConvert) {
-      $checkKeys(
-        json,
-        requiredKeys: const [
-          'id',
-          'code',
-          'customer',
-          'bags',
-          'laundry',
-          'total',
-          'totalIsFinal',
-          'status',
-          'onHold',
-          'late',
-          'placedAt',
-        ],
-      );
-      final val = AdminOrderRow(
-        id: $checkedConvert('id', (v) => v as String),
-        code: $checkedConvert('code', (v) => v as String),
-        customer: $checkedConvert('customer', (v) => v as String),
-        bags: $checkedConvert('bags', (v) => (v as num).toInt()),
-        laundry: $checkedConvert('laundry', (v) => v as String?),
-        total: $checkedConvert('total', (v) => (v as num?)?.toInt()),
-        totalIsFinal: $checkedConvert('totalIsFinal', (v) => v as bool),
-        status: $checkedConvert(
-          'status',
-          (v) => $enumDecode(
-            _$AdminOrderRowStatusEnumEnumMap,
-            v,
-            unknownValue: AdminOrderRowStatusEnum.unknownDefaultOpenApi,
-          ),
-        ),
-        onHold: $checkedConvert('onHold', (v) => v as bool),
-        late_: $checkedConvert('late', (v) => v as bool),
-        placedAt: $checkedConvert(
-          'placedAt',
-          (v) => DateTime.parse(v as String),
-        ),
-      );
-      return val;
-    }, fieldKeyMap: const {'late_': 'late'});
+AdminOrderRow _$AdminOrderRowFromJson(
+  Map<String, dynamic> json,
+) => $checkedCreate('AdminOrderRow', json, ($checkedConvert) {
+  $checkKeys(
+    json,
+    requiredKeys: const [
+      'id',
+      'code',
+      'customer',
+      'bags',
+      'laundry',
+      'total',
+      'totalIsFinal',
+      'status',
+      'onHold',
+      'late',
+      'lateReason',
+      'placedAt',
+      'pickupFrom',
+      'pickupTo',
+    ],
+  );
+  final val = AdminOrderRow(
+    id: $checkedConvert('id', (v) => v as String),
+    code: $checkedConvert('code', (v) => v as String),
+    customer: $checkedConvert('customer', (v) => v as String),
+    bags: $checkedConvert('bags', (v) => (v as num).toInt()),
+    laundry: $checkedConvert('laundry', (v) => v as String?),
+    total: $checkedConvert('total', (v) => (v as num?)?.toInt()),
+    totalIsFinal: $checkedConvert('totalIsFinal', (v) => v as bool),
+    status: $checkedConvert(
+      'status',
+      (v) => $enumDecode(
+        _$AdminOrderRowStatusEnumEnumMap,
+        v,
+        unknownValue: AdminOrderRowStatusEnum.unknownDefaultOpenApi,
+      ),
+    ),
+    onHold: $checkedConvert('onHold', (v) => v as bool),
+    late_: $checkedConvert('late', (v) => v as bool),
+    lateReason: $checkedConvert(
+      'lateReason',
+      (v) => $enumDecodeNullable(
+        _$AdminOrderRowLateReasonEnumEnumMap,
+        v,
+        unknownValue: AdminOrderRowLateReasonEnum.unknownDefaultOpenApi,
+      ),
+    ),
+    placedAt: $checkedConvert('placedAt', (v) => DateTime.parse(v as String)),
+    pickupFrom: $checkedConvert(
+      'pickupFrom',
+      (v) => DateTime.parse(v as String),
+    ),
+    pickupTo: $checkedConvert('pickupTo', (v) => DateTime.parse(v as String)),
+  );
+  return val;
+}, fieldKeyMap: const {'late_': 'late'});
 
 Map<String, dynamic> _$AdminOrderRowToJson(AdminOrderRow instance) =>
     <String, dynamic>{
@@ -232,7 +281,10 @@ Map<String, dynamic> _$AdminOrderRowToJson(AdminOrderRow instance) =>
       'status': _$AdminOrderRowStatusEnumEnumMap[instance.status]!,
       'onHold': instance.onHold,
       'late': instance.late_,
+      'lateReason': _$AdminOrderRowLateReasonEnumEnumMap[instance.lateReason],
       'placedAt': instance.placedAt.toIso8601String(),
+      'pickupFrom': instance.pickupFrom.toIso8601String(),
+      'pickupTo': instance.pickupTo.toIso8601String(),
     };
 
 const _$AdminOrderRowStatusEnumEnumMap = {
@@ -247,4 +299,14 @@ const _$AdminOrderRowStatusEnumEnumMap = {
   AdminOrderRowStatusEnum.delivered: 'delivered',
   AdminOrderRowStatusEnum.cancelled: 'cancelled',
   AdminOrderRowStatusEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
+};
+
+const _$AdminOrderRowLateReasonEnumEnumMap = {
+  AdminOrderRowLateReasonEnum.noDriver: 'no_driver',
+  AdminOrderRowLateReasonEnum.notDispatched: 'not_dispatched',
+  AdminOrderRowLateReasonEnum.notCollected: 'not_collected',
+  AdminOrderRowLateReasonEnum.notReceived: 'not_received',
+  AdminOrderRowLateReasonEnum.notReady: 'not_ready',
+  AdminOrderRowLateReasonEnum.notReturned: 'not_returned',
+  AdminOrderRowLateReasonEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

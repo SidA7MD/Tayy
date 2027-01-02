@@ -64,7 +64,10 @@ void main() {
     await open(tester);
 
     expect(find.text('Sidi Brahim'), findsOneWidget);
-    expect(find.text('2'), findsWidgets); // four stops, two missions
+    expect(
+      find.text('3'),
+      findsWidgets,
+    ); // three doors: two customers, one laundry
     expect(find.text('2\u00a0340'), findsOneWidget);
     expect(find.text('Mariem Ahmed'), findsOneWidget);
     expect(find.text('Aller chez Mariem Ahmed'), findsOneWidget);
@@ -72,18 +75,153 @@ void main() {
     expect(find.text('Teyarett · avant 19h · 1 sac'), findsOneWidget);
   });
 
-  testWidgets('the driver knows the laundry before he collects', (
+  testWidgets('an order for another day is there at once, under its day', (
     tester,
   ) async {
     await open(tester);
-    expect(find.text('Mission en cours'), findsOneWidget);
-    expect(find.text('laverie En-Nour'), findsNWidgets(2));
-    expect(find.text('Dépôt'), findsOneWidget);
-    expect(find.text('Retrait'), findsOneWidget);
+    expect(find.text('Prochains jours'), findsNothing);
+
+    server.coming = [RoundServer.comingDay('2027-01-06')];
+    await open(tester);
+    expect(find.text('Prochains jours'), findsOneWidget);
+    expect(find.text('Mercredi 6 janvier'), findsOneWidget);
+    expect(find.textContaining('Fatimetou Mint Sidi'), findsOneWidget);
+    expect(find.textContaining('Al-Baraka'), findsOneWidget);
+
+    // It opens before its day, with everything that is needed to call and to go.
+    server.comingDetails();
+    await tester.tap(find.textContaining('Fatimetou Mint Sidi'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Mercredi 6 janvier · \u2066TY-2484\u2069'),
+      findsOneWidget,
+    );
+    expect(find.text('Îlot K, villa 214'), findsOneWidget);
+    expect(find.text('Appeler le client'), findsOneWidget);
+    expect(find.text('Appeler la laverie'), findsOneWidget);
+  });
+
+  testWidgets(
+    'a mission of another day is done today when the customer agrees',
+    (tester) async {
+      for (final types in const [
+        ['pickup', 'laundry_dropoff'],
+        ['laundry_collect', 'delivery'],
+      ]) {
+        server = RoundServer();
+        preferences = MemoryPreferences();
+        server.coming = [RoundServer.comingDay('2027-01-06', types: types)];
+        server.comingDetails();
+        await tester.pumpWidget(const SizedBox());
+        await open(tester);
+        await tap(tester, 'Ouvrir la mission');
+        await tap(tester, 'Le faire aujourd’hui');
+        await tap(tester, 'Pas aujourd’hui');
+        bool started() => server.seen.any((r) => r.path.endsWith('/c0/start'));
+        expect(started(), isFalse);
+
+        await tap(tester, 'Le faire aujourd’hui');
+        await tap(tester, 'Oui, je pars maintenant');
+        expect(started(), isTrue);
+        // It is in the round of today, and he is on his way.
+        expect(find.text('Je suis arrivé'), findsOneWidget);
+      }
+    },
+  );
+
+  testWidgets('off duty, a coming mission says what to do first', (
+    tester,
+  ) async {
+    server.onDuty = false;
+    server.coming = [RoundServer.comingDay('2027-01-06')];
+    server.comingDetails();
+    await open(tester);
+    await tap(tester, 'Ouvrir la mission');
+    expect(find.text('Le faire aujourd’hui'), findsNothing);
+    await tap(tester, 'Passer en service');
+    expect(find.text('Le faire aujourd’hui'), findsOneWidget);
+  });
+
+  testWidgets('a mission that dispatch adds is announced', (tester) async {
+    await open(tester);
+    server.coming = [RoundServer.comingDay('2027-01-06')];
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('1 nouvelle mission'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+  });
+
+  testWidgets('the evening is one trip: collect, one laundry visit, deliver', (
+    tester,
+  ) async {
+    server.expected['s4'] = '2027-01-04T20:45:00Z';
+    await open(tester);
+    expect(find.text('Collecter chez les clients'), findsOneWidget);
+    expect(find.text('Laverie En-Nour'), findsOneWidget);
+    expect(find.text('À laisser : 1 commande · 2 sacs'), findsOneWidget);
+    expect(find.text('À prendre : 1 commande · 1 sac'), findsOneWidget);
+    expect(find.text('Livrer les clients'), findsOneWidget);
+    expect(find.text('Teyarett · vers 20h45 · 1 sac'), findsOneWidget);
 
     await go(tester);
-    expect(find.text('Puis, dans la même mission'), findsOneWidget);
+    expect(find.text('Ensuite'), findsOneWidget);
     expect(find.text('laverie En-Nour · Avenue principale'), findsOneWidget);
+  });
+
+  testWidgets('when everything is done, it says so and what comes next', (
+    tester,
+  ) async {
+    server
+      ..statuses['s1'] = 'done'
+      ..statuses['s2'] = 'done'
+      ..statuses['s3'] = 'done'
+      ..statuses['s4'] = 'done'
+      ..waiting = 1
+      ..sentAt = '2027-01-04T18:00:00Z';
+    await open(tester);
+
+    expect(find.text('Vous avez tout terminé'), findsOneWidget);
+    expect(
+      find.text('1 nouvelle commande attend. Ce sera ici à 18h.'),
+      findsOneWidget,
+    );
+    expect(find.text('Remettez l’argent au bureau'), findsOneWidget);
+    expect(find.text('Mariem Ahmed'), findsNothing);
+    await tap(tester, 'Collecter chez les clients');
+    expect(find.text('Mariem Ahmed'), findsOneWidget);
+  });
+
+  testWidgets('at the laundry he leaves, then takes, with one code', (
+    tester,
+  ) async {
+    server
+      ..letters = ['A', 'B']
+      ..notReady = [
+        {'laundry': 'En-Nour', 'orderCode': 'TY-2500', 'bags': 1},
+      ]
+      ..statuses['s1'] = 'done';
+    await open(tester);
+    await go(tester);
+    expect(find.text('Passer à la laverie En-Nour'), findsOneWidget);
+    await tap(tester, 'Je suis arrivé');
+    await seal(tester);
+    await tap(tester, 'J’ai déposé les sacs');
+
+    // The same visit: no way, no second arrival.
+    expect(find.text('Pas encore prêt : \u2066TY-2500\u2069'), findsOneWidget);
+    await tap(tester, '\u2066TY-2468-A\u2069');
+    await typeCode(tester, '2037');
+    await tap(tester, 'J’ai pris les sacs');
+
+    expect(last('collect')['code'], '2037');
+    expect(server.writes, [
+      '/driver/stops/s2/start',
+      '/driver/stops/s2/arrive',
+      '/driver/stops/s2/dropoff',
+      '/driver/stops/s3/collect',
+    ]);
+    expect(find.text('Aller chez Aïcha Mohamed'), findsOneWidget);
   });
 
   testWidgets('the language and the profile are one tap away', (tester) async {
@@ -107,7 +245,7 @@ void main() {
     expect(find.text('اذهب إلى Mariem Ahmed'), findsOneWidget);
     expect(find.text('في الخدمة'), findsOneWidget);
     expect(find.text('تيارت · 4 – 6 مساءً · كيسان'), findsOneWidget);
-    expect(find.text('مغسلة En-Nour'), findsNWidgets(2));
+    expect(find.text('مغسلة En-Nour'), findsOneWidget);
   });
 
   testWidgets('off duty, nothing starts', (tester) async {
@@ -211,12 +349,11 @@ void main() {
       await arrive(tester);
       await seal(tester);
       await tap(tester, 'J’ai déposé les sacs');
-      expect(find.text('6 actions pas encore envoyées'), findsOneWidget);
 
       // Closed and opened again, still without network.
       await open(tester);
       expect(find.text('6 actions pas encore envoyées'), findsOneWidget);
-      await arrive(tester);
+      await go(tester); // he is still at the laundry
       await tap(tester, '\u2066TY-2468-A\u2069');
       await typeCode(tester, '2037');
       await tap(tester, 'J’ai pris les sacs');
@@ -234,8 +371,6 @@ void main() {
           ('s2', 'start'),
           ('s2', 'arrive'),
           ('s2', 'dropoff'),
-          ('s3', 'start'),
-          ('s3', 'arrive'),
           ('s3', 'collect'),
         ])
           '/driver/stops/$stop/$action',

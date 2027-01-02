@@ -102,15 +102,15 @@ The same 85 tasks are in `docs/backlog.json`, and become GitHub issues with one 
 
 ## Phase 5: Money
 
-**Weeks 14 to 16.** Every ouguiya is explained. It builds 17 API operations (`x-phase: 5` in the contract).
+**Weeks 14 to 16.** Every ouguiya is explained. It builds 30 API operations (`x-phase: 5` in the contract).
 
 - [ ] **Cash statement and handover** (api). A gap between declared and counted cash is recorded against the driver.
 - [ ] **Weekly payouts** (api). Preparing Thursday’s payouts twice creates them once.
 - [ ] **Bankily in the app** (api). An unclear answer stays pending and is checked every minute. The customer is never charged twice.
 - [ ] **Transfers at the door and refunds** (api). One Bankily reference can pay one order only.
 - [ ] **Customer: pay with Bankily** (mobile). Waiting, success, refusal and “still checking” each have a screen.
-- [ ] **Driver: cash and handover** (mobile). The list adds up to the total, and the button closes the day.
-- [ ] **Laundry: earnings and payouts** (mobile). Days, pieces and the last payout match finance.
+- [ ] **Driver: cash and handover** (mobile). The list adds up to the total, and the button closes the day. He reads his past days and handovers.
+- [ ] **Laundry: earnings and payouts** (mobile). Days, pieces and the last payout match finance. Every finished job can be found again.
 - [ ] **Finance** (web). Summary, handovers, payouts, payments to check, export.
 
 **Move on when:** After a simulated week, cash held, office cash and Bankily match what customers paid minus what laundries received, to the ouguiya.
@@ -184,8 +184,8 @@ The first version leaves these out on purpose. Each has a sign that its time has
 | Later | Why it waits | Start when |
 | --- | --- | --- |
 | Masrvi and Sedad | Cash and one wallet cover the pilot. Each wallet is another contract and another integration | One customer in ten asks for it |
-| Automatic choice of driver and laundry | With two laundries and three drivers, you choose better than a rule | You spend 30 minutes a day on it |
-| Best order of the stops | Drivers know the streets | A round passes 15 stops |
+| Dividing the orders between several drivers | With one car, every order goes to the driver of the evening | There is a second car |
+| The trip along the streets | It is planned in a straight line, and dispatch can change it | A round passes 15 stops |
 | Chat inside the app | Customers already use WhatsApp, and you can answer from there | Support no longer fits on one phone |
 | Promo codes and referral | A discount on a margin of 2 MRU a piece is a loss | The margin covers the driver |
 | Weekly or monthly plans | A fair price needs real habits | A third of customers order every week |

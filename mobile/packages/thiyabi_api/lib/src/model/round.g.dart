@@ -19,6 +19,12 @@ abstract class _$RoundCWProxy {
 
   Round version(int version);
 
+  Round notReady(List<NotReady> notReady);
+
+  Round waitingOrders(int waitingOrders);
+
+  Round sentAt(DateTime? sentAt);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `Round(...).copyWith.fieldName(value)`.
@@ -34,6 +40,9 @@ abstract class _$RoundCWProxy {
     int cashOnHand,
     List<StopSummary> stops,
     int version,
+    List<NotReady> notReady,
+    int waitingOrders,
+    DateTime? sentAt,
   });
 }
 
@@ -62,6 +71,15 @@ class _$RoundCWProxyImpl implements _$RoundCWProxy {
   @override
   Round version(int version) => call(version: version);
 
+  @override
+  Round notReady(List<NotReady> notReady) => call(notReady: notReady);
+
+  @override
+  Round waitingOrders(int waitingOrders) => call(waitingOrders: waitingOrders);
+
+  @override
+  Round sentAt(DateTime? sentAt) => call(sentAt: sentAt);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `Round(...).copyWith.fieldName(value)`.
@@ -78,6 +96,9 @@ class _$RoundCWProxyImpl implements _$RoundCWProxy {
     Object? cashOnHand = const $CopyWithPlaceholder(),
     Object? stops = const $CopyWithPlaceholder(),
     Object? version = const $CopyWithPlaceholder(),
+    Object? notReady = const $CopyWithPlaceholder(),
+    Object? waitingOrders = const $CopyWithPlaceholder(),
+    Object? sentAt = const $CopyWithPlaceholder(),
   }) {
     return Round(
       day: day == const $CopyWithPlaceholder() || day == null
@@ -105,6 +126,19 @@ class _$RoundCWProxyImpl implements _$RoundCWProxy {
           ? _value.version
           // ignore: cast_nullable_to_non_nullable
           : version as int,
+      notReady: notReady == const $CopyWithPlaceholder() || notReady == null
+          ? _value.notReady
+          // ignore: cast_nullable_to_non_nullable
+          : notReady as List<NotReady>,
+      waitingOrders:
+          waitingOrders == const $CopyWithPlaceholder() || waitingOrders == null
+          ? _value.waitingOrders
+          // ignore: cast_nullable_to_non_nullable
+          : waitingOrders as int,
+      sentAt: sentAt == const $CopyWithPlaceholder()
+          ? _value.sentAt
+          // ignore: cast_nullable_to_non_nullable
+          : sentAt as DateTime?,
     );
   }
 }
@@ -131,6 +165,9 @@ Round _$RoundFromJson(Map<String, dynamic> json) =>
           'cashOnHand',
           'stops',
           'version',
+          'notReady',
+          'waitingOrders',
+          'sentAt',
         ],
       );
       final val = Round(
@@ -145,6 +182,20 @@ Round _$RoundFromJson(Map<String, dynamic> json) =>
               .toList(),
         ),
         version: $checkedConvert('version', (v) => (v as num).toInt()),
+        notReady: $checkedConvert(
+          'notReady',
+          (v) => (v as List<dynamic>)
+              .map((e) => NotReady.fromJson(e as Map<String, dynamic>))
+              .toList(),
+        ),
+        waitingOrders: $checkedConvert(
+          'waitingOrders',
+          (v) => (v as num).toInt(),
+        ),
+        sentAt: $checkedConvert(
+          'sentAt',
+          (v) => v == null ? null : DateTime.parse(v as String),
+        ),
       );
       return val;
     });
@@ -156,4 +207,7 @@ Map<String, dynamic> _$RoundToJson(Round instance) => <String, dynamic>{
   'cashOnHand': instance.cashOnHand,
   'stops': instance.stops.map((e) => e.toJson()).toList(),
   'version': instance.version,
+  'notReady': instance.notReady.map((e) => e.toJson()).toList(),
+  'waitingOrders': instance.waitingOrders,
+  'sentAt': instance.sentAt?.toIso8601String(),
 };

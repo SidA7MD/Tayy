@@ -26,7 +26,6 @@ const phones = ['android', 'ios'] as const;
 const form = z
   .object({
     bookingOpen: z.boolean(),
-    bookingDays: whole(1, 7),
     minimumOrder: whole(0, 1_000_000),
     deliveryFee: whole(0, 10_000),
     freeDeliveryFrom: z.string().regex(/^\d{0,7}$/),
@@ -92,7 +91,6 @@ function SettingsForm({
     mode: 'onTouched',
     defaultValues: {
       bookingOpen: settings.bookingOpen,
-      bookingDays: String(settings.bookingDays),
       minimumOrder: String(settings.minimumOrder),
       deliveryFee: String(settings.deliveryFee),
       freeDeliveryFrom: settings.freeDeliveryFrom === null ? '' : String(settings.freeDeliveryFrom),
@@ -119,6 +117,7 @@ function SettingsForm({
     const { messageFr, messageAr, freeDeliveryFrom, minVersion, supportWhatsApp, ...same } = data;
     const body: AppSettings = {
       ...same,
+      bookingDays: settings.bookingDays, // the plan of the day decides it
       supportWhatsApp: toE164(supportWhatsApp),
       freeDeliveryFrom: freeDeliveryFrom === '' ? null : Number(freeDeliveryFrom),
       maintenanceMessage: messageFr.trim() ? { fr: messageFr.trim(), ar: messageAr.trim() } : null,
@@ -156,12 +155,6 @@ function SettingsForm({
     <form onSubmit={submit} onChange={onEdit} noValidate>
       <Group title={t('control.booking')}>
         <Checkbox label={t('control.bookingOpen')} {...register('bookingOpen')} />
-        <Field
-          label={t('control.bookingDays')}
-          inputMode="numeric"
-          error={wrong('bookingDays')}
-          {...register('bookingDays')}
-        />
         {amount('minimumOrder')}
         <Field
           label={t('control.averagePiecesPerBag')}
@@ -192,7 +185,12 @@ function SettingsForm({
           error={wrong('claimWindowHours')}
           {...register('claimWindowHours')}
         />
-        <Checkbox label={t('control.bankilyEnabled')} {...register('bankilyEnabled')} />
+        <div>
+          <Checkbox label={t('control.bankilyEnabled')} {...register('bankilyEnabled')} />
+          {formState.errors.bankilyEnabled ? (
+            <p className="mt-1 text-red-700 text-sm">{textOf(formState.errors.bankilyEnabled)}</p>
+          ) : null}
+        </div>
       </Group>
       <Group title={t('control.maintenanceTitle')}>
         <div className="sm:col-span-2">

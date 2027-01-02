@@ -27,6 +27,8 @@ abstract class _$StopSummaryCWProxy {
 
   StopSummary bags(int bags);
 
+  StopSummary expectedAt(DateTime? expectedAt);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `StopSummary(...).copyWith.fieldName(value)`.
@@ -46,6 +48,7 @@ abstract class _$StopSummaryCWProxy {
     DateTime? to,
     String orderCode,
     int bags,
+    DateTime? expectedAt,
   });
 }
 
@@ -86,6 +89,9 @@ class _$StopSummaryCWProxyImpl implements _$StopSummaryCWProxy {
   @override
   StopSummary bags(int bags) => call(bags: bags);
 
+  @override
+  StopSummary expectedAt(DateTime? expectedAt) => call(expectedAt: expectedAt);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `StopSummary(...).copyWith.fieldName(value)`.
@@ -106,6 +112,7 @@ class _$StopSummaryCWProxyImpl implements _$StopSummaryCWProxy {
     Object? to = const $CopyWithPlaceholder(),
     Object? orderCode = const $CopyWithPlaceholder(),
     Object? bags = const $CopyWithPlaceholder(),
+    Object? expectedAt = const $CopyWithPlaceholder(),
   }) {
     return StopSummary(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -148,6 +155,10 @@ class _$StopSummaryCWProxyImpl implements _$StopSummaryCWProxy {
           ? _value.bags
           // ignore: cast_nullable_to_non_nullable
           : bags as int,
+      expectedAt: expectedAt == const $CopyWithPlaceholder()
+          ? _value.expectedAt
+          // ignore: cast_nullable_to_non_nullable
+          : expectedAt as DateTime?,
     );
   }
 }
@@ -178,6 +189,7 @@ StopSummary _$StopSummaryFromJson(Map<String, dynamic> json) =>
           'to',
           'orderCode',
           'bags',
+          'expectedAt',
         ],
       );
       final val = StopSummary(
@@ -214,6 +226,10 @@ StopSummary _$StopSummaryFromJson(Map<String, dynamic> json) =>
         ),
         orderCode: $checkedConvert('orderCode', (v) => v as String),
         bags: $checkedConvert('bags', (v) => (v as num).toInt()),
+        expectedAt: $checkedConvert(
+          'expectedAt',
+          (v) => v == null ? null : DateTime.parse(v as String),
+        ),
       );
       return val;
     });
@@ -230,6 +246,7 @@ Map<String, dynamic> _$StopSummaryToJson(StopSummary instance) =>
       'to': instance.to?.toIso8601String(),
       'orderCode': instance.orderCode,
       'bags': instance.bags,
+      'expectedAt': instance.expectedAt?.toIso8601String(),
     };
 
 const _$StopSummaryTypeEnumEnumMap = {

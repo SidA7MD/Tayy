@@ -64,6 +64,27 @@ public sealed class RoundTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task An_order_for_another_day_is_seen_at_once()
+    {
+        var admin = await fixture.AdminAsync("dispatcher");
+        var driverId = await fixture.NewDriverAsync();
+        var driver = await fixture.DriverAsync(driverId);
+        var order = await fixture.DispatchedAsync(admin, driverId);
+        await using (var db = fixture.NewDb())
+        {
+            await db.Stops.Where(s => s.OrderId == order).ExecuteUpdateAsync(set => set.SetProperty(s => s.Day, Today.AddDays(2)));
+        }
+
+        Assert.Empty((await driver.GetAsync("/v1/driver/round").Json()).GetProperty("stops").EnumerateArray());
+        var coming = Assert.Single((await driver.GetAsync("/v1/driver/rounds").Json()).EnumerateArray());
+
+        Assert.Equal(Today.AddDays(2).ToString("yyyy-MM-dd"), coming.GetProperty("day").GetString());
+        Assert.Equal(["pickup", "laundry_dropoff"], coming.GetProperty("stops").EnumerateArray().Select(s => s.GetProperty("type").GetString()));
+        var other = await fixture.DriverAsync(await fixture.NewDriverAsync());
+        Assert.Empty((await other.GetAsync("/v1/driver/rounds").Json()).EnumerateArray());
+    }
+
+    [Fact]
     public async Task What_was_not_done_yesterday_opens_the_round_of_today()
     {
         var admin = await fixture.AdminAsync("dispatcher");
@@ -130,7 +151,10 @@ public sealed class RoundTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var round = await admin.GetAsync(path).Json();
         var ids = round.GetProperty("stops").EnumerateArray().Select(s => s.GetProperty("id").GetGuid()).ToList();
         var version = round.GetProperty("version").GetInt32();
-        List<Guid> both = [ids[0], ids[2], ids[1], ids[3]]; // both pickups, then the laundry once
+        Assert.Equal(
+            ["pickup", "pickup", "laundry_dropoff", "laundry_dropoff"],
+            round.GetProperty("stops").EnumerateArray().Select(s => s.GetProperty("type").GetString())); // one visit to the laundry
+        List<Guid> both = [ids[0], ids[2], ids[1], ids[3]]; // dispatch may still want one after the other
 
         var changed = await admin.PutAsJsonAsync(path, new { stopIds = both, version }).Json();
 
@@ -138,7 +162,7 @@ public sealed class RoundTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         await admin.PutAsJsonAsync(path, new { stopIds = ids, version }).Problem(HttpStatusCode.Conflict, "round_changed");
         var fresh = changed.GetProperty("version").GetInt32();
         await admin.PutAsJsonAsync(path, new { stopIds = ids.Take(3), version = fresh }).Problem(HttpStatusCode.BadRequest, "validation_failed");
-        List<Guid> backwards = [ids[1], ids[0], ids[2], ids[3]];
+        List<Guid> backwards = [ids[2], ids[0], ids[1], ids[3]];
         await admin.PutAsJsonAsync(path, new { stopIds = backwards, version = fresh }).Problem(HttpStatusCode.BadRequest, "validation_failed");
         await admin.GetAsync($"/v1/admin/rounds/{Guid.NewGuid()}/{Today:yyyy-MM-dd}").Problem(HttpStatusCode.NotFound, "not_found");
         await (await fixture.AdminAsync("support")).GetAsync(path).Problem(HttpStatusCode.Forbidden, "forbidden");

@@ -68,12 +68,13 @@ public static class OrderBooking
         return (place, order);
     }
 
+    /// <summary>A window whose laundry hour comes before its own pickup would make every order late: the return counts then.</summary>
     internal static void CopySlot(Order order, Infrastructure.Database.Entities.Slot slot)
     {
         order.SlotId = slot.Id;
         order.PickupFrom = slot.StartsAt;
         order.PickupTo = slot.EndsAt;
-        order.LaundryDueAt = slot.LaundryDueAt;
+        order.LaundryDueAt = slot.LaundryDueAt > slot.EndsAt ? slot.LaundryDueAt : slot.ReturnDueAt;
         order.ReturnDueAt = slot.ReturnDueAt;
     }
 

@@ -99,6 +99,20 @@ public sealed class AdminSlotTests(ApiFixture fixture) : IClassFixture<ApiFixtur
             ["capacity", "cutoffMinutes", "from", "isActive", "laundryReadyBy", "returnBy", "returnDays", "weekday"], problem.Fields());
         await owner.PutAsJsonAsync($"{Templates}/{template}", Window(Day(5), "12:00", "14:00"))
             .Problem(HttpStatusCode.BadRequest, "validation_failed");
+        // Washed before it is collected: every order of this window would be late from its first minute.
+        var tooEarly = await owner.PutAsJsonAsync($"{Templates}/{template}", new
+        {
+            weekday = Day(5),
+            from = "15:00",
+            to = "16:00",
+            capacity = 5,
+            cutoffMinutes = 0,
+            returnDays = 0,
+            returnBy = "19:00",
+            laundryReadyBy = "14:00",
+            isActive = true,
+        }).Problem(HttpStatusCode.BadRequest, "validation_failed");
+        Assert.Equal(["laundryReadyBy"], tooEarly.Fields());
         await owner.PutAsJsonAsync($"{Templates}/{Guid.NewGuid()}", Window(1, "10:00", "11:00"))
             .Problem(HttpStatusCode.NotFound, "not_found");
     }

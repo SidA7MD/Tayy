@@ -21,7 +21,7 @@ public sealed class PartnerAndSettingTests(ApiFixture fixture) : IClassFixture<A
         var enNour = list.EnumerateArray().Single(l => l.GetProperty("id").GetGuid() == EnNour);
         Assert.Equal("En-Nour", enNour.GetProperty("name").GetProperty("fr").GetString());
         Assert.Equal(150, enNour.GetProperty("dailyCapacity").GetInt32());
-        Assert.Equal(310, enNour.GetProperty("owed").GetInt32()); // TY-2466
+        Assert.Equal(560, enNour.GetProperty("owed").GetInt32()); // TY-2466 and TY-2463
         Assert.True(enNour.GetProperty("load").GetInt32() >= 19); // TY-2481 is washing there
         Assert.Equal(18.1280, enNour.GetProperty("location").GetProperty("lat").GetDouble(), 4);
     }

@@ -8,8 +8,8 @@ import logo from '@/brand/horizontal-dark.svg';
 import { can, useSession } from '@/lib/session';
 import { Problem } from '@/ui/controls';
 import { PageHeader } from '@/ui/page-header';
-import { LateAlert } from './late-alert';
-import { type Section, sectionOf, sections } from './sections';
+import { LateAlert, NotReadyAlert, PlanAlert, ToSendAlert } from './late-alert';
+import { builtPhase, type Section, sectionOf, sections } from './sections';
 
 /** Every page behind sign-in. Without a session, sign-in first, then back to the page asked for. */
 export function RequireSession() {
@@ -54,9 +54,9 @@ function Layout() {
         <img src={logo} alt="ثيابي · Thiyabi" className="mx-auto mt-2 h-14" />
         <ul className="mt-6 space-y-1">
           {sections
-            .filter((section) => can(session, section.permission))
+            .filter((section) => section.phase <= builtPhase && can(session, section.permission))
             .map((section) => {
-              // A section may hold several pages: /app-control/windows still lights "Contrôle de l'application".
+              // A section may hold several pages: /app-control/plan still lights "Contrôle de l'application".
               const first = pathname.split('/')[1] ?? '';
               const here = (sectionOf[first] ?? first) === section.path.split('/')[1];
               return (
@@ -84,6 +84,9 @@ function Layout() {
       </nav>
       <main className="min-w-0 flex-1 p-6">
         {can(session, 'orders.read') ? <LateAlert /> : null}
+        {can(session, 'settings.manage') ? <PlanAlert /> : null}
+        {can(session, 'orders.dispatch') ? <ToSendAlert /> : null}
+        {can(session, 'orders.dispatch') ? <NotReadyAlert /> : null}
         <Suspense fallback={<div aria-busy="true" />}>
           <Outlet />
         </Suspense>

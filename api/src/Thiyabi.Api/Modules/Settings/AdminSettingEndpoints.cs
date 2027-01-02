@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Thiyabi.Api.Infrastructure.Audit;
 using Thiyabi.Api.Infrastructure.Auth;
+using Thiyabi.Api.Infrastructure.Bankily;
 using Thiyabi.Api.Infrastructure.Database;
 using Thiyabi.Api.Infrastructure.Database.Entities;
 using Thiyabi.Api.Infrastructure.Errors;
@@ -52,9 +53,10 @@ public static partial class AdminSettingEndpoints
 
     private static async Task<Results<Ok<AppSettings>, ProblemHttpResult>> UpdateSettings(
         AppSettingsInput body, [FromHeader(Name = "If-Match")] string? version, HttpContext http, ThiyabiDb db, IConfiguration configuration,
-        TimeProvider time, CancellationToken cancellationToken)
+        IBankily bankily, TimeProvider time, CancellationToken cancellationToken)
     {
         var errors = Check(body);
+        if (body.BankilyEnabled == true && !bankily.IsConfigured) errors["bankilyEnabled"] = ["not_configured"];
         if (string.IsNullOrWhiteSpace(version)) errors["If-Match"] = ["required"];
         if (errors.Count > 0)
         {

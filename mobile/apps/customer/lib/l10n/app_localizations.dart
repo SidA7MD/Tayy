@@ -346,12 +346,6 @@ abstract class L10n {
   /// **'مساء الخير، {name}'**
   String goodEvening(String name);
 
-  /// No description provided for @noWindow.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يوجد موعد متاح الآن'**
-  String get noWindow;
-
   /// No description provided for @bagCount.
   ///
   /// In ar, this message translates to:
@@ -820,42 +814,6 @@ abstract class L10n {
   /// **'المبلغ التقديري'**
   String get estimatedAmount;
 
-  /// No description provided for @slotTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'متى نأتي إليك؟'**
-  String get slotTitle;
-
-  /// No description provided for @slot_full.
-  ///
-  /// In ar, this message translates to:
-  /// **'ممتلئ'**
-  String get slot_full;
-
-  /// No description provided for @slot_past.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهى'**
-  String get slot_past;
-
-  /// No description provided for @slot_closed.
-  ///
-  /// In ar, this message translates to:
-  /// **'غير متاح'**
-  String get slot_closed;
-
-  /// No description provided for @noSlotThatDay.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا مواعيد في هذا اليوم.'**
-  String get noSlotThatDay;
-
-  /// No description provided for @returnTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'موعد الإرجاع'**
-  String get returnTitle;
-
   /// No description provided for @addressTitle.
   ///
   /// In ar, this message translates to:
@@ -973,13 +931,13 @@ abstract class L10n {
   /// No description provided for @error_slot_full.
   ///
   /// In ar, this message translates to:
-  /// **'امتلأ هذا الموعد. اختر موعداً آخر.'**
+  /// **'اكتمل العدد هذا المساء قبل وصول طلبك. خياراتك محفوظة.'**
   String get error_slot_full;
 
   /// No description provided for @error_slot_closed.
   ///
   /// In ar, this message translates to:
-  /// **'لم يعد هذا الموعد متاحاً. اختر موعداً آخر.'**
+  /// **'أُغلق الطلب لهذا المساء. خياراتك محفوظة.'**
   String get error_slot_closed;
 
   /// No description provided for @error_zone_closed.
@@ -1216,12 +1174,6 @@ abstract class L10n {
   /// **'طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه.'**
   String get error_address_in_use;
 
-  /// No description provided for @useSlot.
-  ///
-  /// In ar, this message translates to:
-  /// **'اعتماد هذا الموعد'**
-  String get useSlot;
-
   /// No description provided for @welcomeTitle.
   ///
   /// In ar, this message translates to:
@@ -1293,6 +1245,216 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'اختر الحي'**
   String get chooseDistrict;
+
+  /// No description provided for @payWithBankily.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفع عبر بنكيلي'**
+  String get payWithBankily;
+
+  /// No description provided for @payNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع'**
+  String get payNow;
+
+  /// No description provided for @payAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ادفع {amount}'**
+  String payAmount(String amount);
+
+  /// No description provided for @toPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المطلوب'**
+  String get toPay;
+
+  /// No description provided for @payHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ رمز دفع في تطبيق بنكيلي، ثم اكتبه هنا مع رقمك في بنكيلي.'**
+  String get payHow;
+
+  /// No description provided for @bankilyPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقمك في بنكيلي'**
+  String get bankilyPhone;
+
+  /// No description provided for @bankilyCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الدفع'**
+  String get bankilyCode;
+
+  /// No description provided for @bankilyCodeWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'من 4 إلى 8 أرقام'**
+  String get bankilyCodeWrong;
+
+  /// No description provided for @bankilyCodeSafe.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُستعمل الرمز مرة واحدة ولا نحتفظ به.'**
+  String get bankilyCodeSafe;
+
+  /// No description provided for @waitingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ننتظر رد بنكيلي'**
+  String get waitingTitle;
+
+  /// No description provided for @waitingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'قد يستغرق ذلك 20 ثانية. لا تغلق الصفحة.'**
+  String get waitingBody;
+
+  /// No description provided for @unclearTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما زلنا نتحقق'**
+  String get unclearTitle;
+
+  /// No description provided for @unclearBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يؤكد بنكيلي بعد. لا تدفع مرة أخرى: نتابع نحن، ويمكنك إغلاق الصفحة.'**
+  String get unclearBody;
+
+  /// No description provided for @paidTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الدفع'**
+  String get paidTitle;
+
+  /// No description provided for @paidBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'شكرًا. لا شيء تدفعه للسائق.'**
+  String get paidBody;
+
+  /// No description provided for @seeOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الطلب'**
+  String get seeOrder;
+
+  /// No description provided for @payment_paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع'**
+  String get payment_paid;
+
+  /// No description provided for @payment_pending.
+  ///
+  /// In ar, this message translates to:
+  /// **'نتحقق من الدفع. لا تدفع مرة أخرى.'**
+  String get payment_pending;
+
+  /// No description provided for @payment_refunded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استرداد المبلغ'**
+  String get payment_refunded;
+
+  /// No description provided for @payment_part_refunded.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُرد جزء من المبلغ'**
+  String get payment_part_refunded;
+
+  /// No description provided for @error_payment_refused.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض بنكيلي الدفع. تحقق من الرقم والرمز والرصيد. لم يُسحب أي مبلغ.'**
+  String get error_payment_refused;
+
+  /// No description provided for @error_bankily_unavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنكيلي لا يجيب الآن. لم يُسحب أي مبلغ. يمكنك الدفع عند التسليم.'**
+  String get error_bankily_unavailable;
+
+  /// No description provided for @error_already_paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الطلب مدفوع.'**
+  String get error_already_paid;
+
+  /// No description provided for @error_payment_pending.
+  ///
+  /// In ar, this message translates to:
+  /// **'هناك دفعة قيد التحقق. لا تدفع مرة أخرى.'**
+  String get error_payment_pending;
+
+  /// No description provided for @error_not_final_price.
+  ///
+  /// In ar, this message translates to:
+  /// **'السعر ليس نهائيًا بعد. حاول بعد قليل.'**
+  String get error_not_final_price;
+
+  /// No description provided for @help.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاج مساعدة؟'**
+  String get help;
+
+  /// No description provided for @helpHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'راسلنا على واتساب، {hours}'**
+  String helpHint(String hours);
+
+  /// No description provided for @helpAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً، بخصوص الطلب {code}:'**
+  String helpAbout(String code);
+
+  /// No description provided for @midnight.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتصف الليل'**
+  String get midnight;
+
+  /// No description provided for @arrivalBetween.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصل السائق بين {start} و{end}'**
+  String arrivalBetween(String start, String end);
+
+  /// No description provided for @fullTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل العدد هذا المساء'**
+  String get fullTitle;
+
+  /// No description provided for @closedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحن مغلقون الآن'**
+  String get closedTitle;
+
+  /// No description provided for @opensAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفتح من جديد {day} عند {hour}.'**
+  String opensAgain(String day, String hour);
+
+  /// No description provided for @closedForNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن الطلب في الوقت الحالي.'**
+  String get closedForNow;
+
+  /// No description provided for @orderBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب {day} قبل {hour}.'**
+  String orderBefore(String day, String hour);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

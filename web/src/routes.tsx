@@ -12,10 +12,15 @@ const LaundriesPage = lazy(() => import('@/features/laundries/laundries-page'));
 const LaundryPage = lazy(() => import('@/features/laundries/laundry-page'));
 const PricesPage = lazy(() => import('@/features/prices/prices-page'));
 const SettingsPage = lazy(() => import('@/features/app-control/settings-page'));
-const WindowsPage = lazy(() => import('@/features/app-control/windows-page'));
+const PlanPage = lazy(() => import('@/features/app-control/plan-page'));
+const EveningPage = lazy(() => import('@/features/evening/evening-page'));
 const HolidaysPage = lazy(() => import('@/features/app-control/holidays-page'));
 const DriversPage = lazy(() => import('@/features/drivers/drivers-page'));
 const RoundPage = lazy(() => import('@/features/drivers/round-page'));
+const FinancePage = lazy(() => import('@/features/finance/finance-page'));
+const HandoversPage = lazy(() => import('@/features/finance/handovers-page'));
+const PayoutsPage = lazy(() => import('@/features/finance/payouts-page'));
+const PaymentsPage = lazy(() => import('@/features/finance/payments-page'));
 const ZonesPage = lazy(() => import('@/features/zones/zones-page'));
 
 /** A page behind the permission of its section. */
@@ -36,11 +41,16 @@ const built: RouteObject[] = [
   page('/laundries/:laundryId', 'partners.manage', LaundryPage),
   page('/prices', 'prices.manage', PricesPage),
   page('/app-control/settings', 'settings.manage', SettingsPage),
-  page('/app-control/windows', 'prices.manage', WindowsPage),
+  page('/app-control/plan', 'settings.manage', PlanPage),
+  page('/evening', 'orders.dispatch', EveningPage),
   page('/app-control/holidays', 'prices.manage', HolidaysPage),
   page('/drivers', 'partners.manage', DriversPage),
   page('/rounds/:driverId/:day', 'orders.dispatch', RoundPage),
   page('/zones', 'partners.manage', ZonesPage),
+  page('/finance', 'finance.confirm', FinancePage),
+  page('/handovers', 'finance.confirm', HandoversPage),
+  page('/payouts', 'finance.confirm', PayoutsPage),
+  page('/payments', 'finance.confirm', PaymentsPage),
 ];
 
 export const routes: RouteObject[] = [

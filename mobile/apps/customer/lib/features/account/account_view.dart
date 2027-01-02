@@ -8,6 +8,7 @@ import 'package:thiyabi_ui/thiyabi_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../words.dart';
+import 'help_row.dart';
 import '../sign_in/sign_in_controller.dart';
 import '../start/start_views.dart';
 
@@ -94,6 +95,8 @@ class AccountView extends ConsumerWidget {
               trailing: Text(t.otherLanguage, style: ThiyabiText.name),
               onTap: ref.read(localeProvider.notifier).toggle,
             ),
+            const SizedBox(height: 10),
+            const HelpRow(),
             const SizedBox(height: 32),
             ThiyabiButton.outline(
               label: t.signOut,

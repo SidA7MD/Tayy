@@ -31,7 +31,6 @@
   "cashHeld": "النقد معك",
   "onDuty": "في الخدمة",
   "offDuty": "خارج الخدمة",
-  "noStops": "لا توجد مهام اليوم. ستظهر هنا حين تُسند إليك.",
   "offlineRound": "لا يوجد اتصال. جولتك محفوظة في الهاتف.",
   "stuckTitle": "طلب يحتاج إلى الإدارة",
   "callDispatch": "اتصل بالإدارة",
@@ -233,10 +232,7 @@
   },
   "tabRound": "الجولة",
   "tabProfile": "حسابي",
-  "now": "المهمة الآن",
-  "later": "المهام التالية",
-  "finished": "مهام انتهت",
-  "thenTitle": "ثم، في نفس المهمة",
+  "thenTitle": "بعد ذلك",
   "stepLeave": "الانطلاق",
   "stepArrive": "الوصول",
   "stepBags": "الأكياس",
@@ -252,7 +248,7 @@
   "tickLeft": "علّم كل كيس تتركه في المغسلة",
   "missingDropoff": "علّم كل أكياس الطلب أولاً.",
   "tickTaken": "علّم كل كيس تأخذه",
-  "askLaundryCode": "اطلب الرمز من المغسلة",
+  "askLaundryCode": "اطلب الرمز من المغسلة: رمز واحد للكل",
   "missingCollect": "علّم الأكياس واكتب رمز المغسلة أولاً.",
   "vehicle": "المركبة",
   "duty": "الخدمة",
@@ -326,5 +322,191 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tabCash": "النقد",
+  "cashSubtitle": "سلّمه للمكتب كل مساء",
+  "cashToHandOver": "النقد معي",
+  "noCash": "لا نقد معك الآن.",
+  "paymentCount": "{count, plural, one{دفعة واحدة} two{دفعتان} few{{count} دفعات} many{{count} دفعة} other{{count} دفعة}}",
+  "@paymentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendFirst": "{count, plural, one{إجراء واحد لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.} two{إجراءان لم يُرسلا بعد. انتظر الشبكة ثم سلّم النقد.} few{{count} إجراءات لم تُرسل بعد. انتظر الشبكة ثم سلّم النقد.} many{{count} إجراءً لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.} other{{count} إجراء لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.}}",
+  "@sendFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "officeCounts": "المكتب يعدّ ما سلّمته",
+  "nextHandover": "النقد الجديد يُسلَّم بعد أن ينتهي المكتب من العد.",
+  "cashLines": "من أين جاء",
+  "pastHandovers": "ما سلّمته سابقًا",
+  "noHandovers": "لم تسلّم أي نقد بعد.",
+  "handOver": "تسليم النقد",
+  "handOverBody": "عُدّ النقد أولًا ثم اكتب المبلغ.",
+  "youCounted": "كم عددت؟ (أوقية)",
+  "handOverConfirm": "سلّمت النقد للمكتب",
+  "handedOver": "تم إبلاغ المكتب.",
+  "cashMissing": "ينقص {amount}. عُدّ مرة أخرى.",
+  "@cashMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashExtra": "زيادة {amount}.",
+  "@cashExtra": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingOffice": "قيد العد",
+  "exact": "مطابق",
+  "short": "ناقص",
+  "over": "زائد",
+  "myDays": "أيامي السابقة",
+  "myDaysHint": "المهام والنقد، شهرًا بشهر",
+  "noDays": "لا مهام منتهية في هذا الشهر.",
+  "cashTaken": "النقد الذي استلمته",
+  "missionsWord": "المهام",
+  "daysWord": "الأيام",
+  "missionCount": "{count, plural, one{مهمة واحدة} two{مهمتان} few{{count} مهام} many{{count} مهمة} other{{count} مهمة}}",
+  "@missionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthBefore": "الشهر السابق",
+  "monthAfter": "الشهر التالي",
+  "dayAndTime": "{day} · {time}",
+  "@dayAndTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "error_handover_open": "المكتب لم يعدّ التسليم السابق بعد.",
+  "error_nothing_to_hand_over": "لا نقد معك لتسليمه.",
+  "wasMissing": "نقص {amount}",
+  "@wasMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wasExtra": "زيادة {amount}",
+  "@wasExtra": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "comingTitle": "الأيام القادمة",
+  "comingHint": "هذه المهام لك. اضغط على مهمة لتراها أو لتبدأها قبل موعدها.",
+  "doItToday": "ابدأها اليوم",
+  "earlyHint": "الغسيل جاهز. اتصل بالزبون أولاً ليكون في البيت.",
+  "newMissions": "{count, plural, one{مهمة جديدة} two{مهمتان جديدتان} few{{count} مهام جديدة} many{{count} مهمة جديدة} other{{count} مهمة جديدة}}",
+  "@newMissions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openMission": "افتح المهمة",
+  "earlyPickupHint": "اختار الزبون هذا الموعد. للذهاب قبله، اتصل به أولاً.",
+  "earlyTitle": "هل وافق الزبون على اليوم؟",
+  "earlyBody": "اتصل به قبل أن تنطلق. ستنتقل المهمة إلى جولة اليوم.",
+  "earlyYes": "نعم، أنطلق الآن",
+  "earlyNo": "ليس اليوم",
+  "midnight": "منتصف الليل",
+  "around": "حوالي {hour}",
+  "@around": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "part_collect": "الاستلام من الزبائن",
+  "part_deliver": "التسليم للزبائن",
+  "task_visit": "مرّ على {name}",
+  "@task_visit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCount": "{count, plural, zero{لا طلبات} one{طلب واحد} two{طلبان} few{{count} طلبات} many{{count} طلباً} other{{count} طلب}}",
+  "@orderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toLeave": "للترك: {load}",
+  "@toLeave": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "toTake": "للأخذ: {load}",
+  "@toTake": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "notReady": "غير جاهز بعد: {codes}",
+  "@notReady": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "notReadyBody": "اطلبها من المغسلة قبل أن تذهب. تظهر هنا بعد أن تضغط المغسلة «الغسيل جاهز».",
+  "allDone": "أنهيت كل مهامك",
+  "nothingYet": "لا مهام لك الآن",
+  "noWaiting": "ستظهر المهام الجديدة هنا وحدها.",
+  "newOrders": "{count, plural, one{طلب جديد واحد في الانتظار.} two{طلبان جديدان في الانتظار.} few{{count} طلبات جديدة في الانتظار.} many{{count} طلباً جديداً في الانتظار.} other{{count} طلب جديد في الانتظار.}}",
+  "@newOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comeAt": "تصل إلى هنا عند {hour}.",
+  "@comeAt": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "comeWhenSent": "تظهر هنا حين ترسلها لك الإدارة.",
+  "cashToGive": "سلّم النقد إلى المكتب"
 }

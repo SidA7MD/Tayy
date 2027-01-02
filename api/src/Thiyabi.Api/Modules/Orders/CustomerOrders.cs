@@ -2,7 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Thiyabi.Api.Infrastructure.Database;
 using Thiyabi.Api.Modules.Catalog;
 using Thiyabi.Api.Modules.Customers;
+using Thiyabi.Api.Modules.Evening;
+using Thiyabi.Api.Modules.Finance;
 using Thiyabi.Api.Modules.Public;
+using Thiyabi.Api.Modules.Settings;
 using Thiyabi.Api.Modules.Slots;
 using Thiyabi.Domain;
 using Row = Thiyabi.Api.Infrastructure.Database.Entities.Order;
@@ -16,11 +19,11 @@ public sealed record TimelineStep(string Step, string State, DateTime? At, DateT
 public sealed record CustomerOrder(
     Guid Id, string Code, string Status, bool OnHold, int Bags, bool SeparateWhites, bool LightStarch, Slot Pickup, DateTime ReturnBy,
     Address Address, Price? Price, List<TimelineStep> Timeline, string? PickupCode, string PaymentMethod, string PaymentStatus,
-    List<string> Actions, DateTime PlacedAt, DateTime? DeliveredAt);
+    List<string> Actions, DateTime PlacedAt, DateTime? DeliveredAt, Arrival? Arrival);
 
 /// <summary>Contract: OrderSummary. Pieces and total are the count, else the customer's own estimate, else null.</summary>
 public sealed record OrderSummary(
-    Guid Id, string Code, string Status, int Bags, int? Pieces, int? Total, DateTime PlacedAt, DateTime ReturnBy);
+    Guid Id, string Code, string Status, int Bags, int? Pieces, int? Total, DateTime PlacedAt, DateTime ReturnBy, Arrival? Arrival);
 
 /// <summary>Reads orders as their customer may see them.</summary>
 public static class CustomerOrders
@@ -39,6 +42,8 @@ public static class CustomerOrders
             return null;
         }
 
+        var settings = await SettingValues.LoadAsync(db, cancellationToken);
+        var arrivals = await Arrivals.OfAsync(db, EveningPlan.Read(settings), [order.Id], now, cancellationToken);
         return new CustomerOrder(
             order.Id, order.Code!, order.Status, order.OnHold, order.DeclaredBags, order.SeparateWhites, order.LightStarch,
             new Slot(order.SlotId, order.PickupFrom, order.PickupTo, SlotEndpoints.StateOf(order.Slot, now), order.ReturnDueAt),
@@ -48,8 +53,8 @@ public static class CustomerOrders
             TimelineOf(order),
             order.Status is OrderStatus.Placed or OrderStatus.Dispatched or OrderStatus.PickupEnRoute ? order.PickupCode : null,
             order.PaymentMethod, order.PaymentStatus,
-            ActionsOf(order),
-            order.PlacedAt, order.DeliveredAt);
+            ActionsOf(order, settings, now),
+            order.PlacedAt, order.DeliveredAt, arrivals.GetValueOrDefault(order.Id));
     }
 
     /// <summary>
@@ -77,14 +82,30 @@ public static class CustomerOrders
             o.OrderItems.Any(i => i.Kind == (o.CountedAt == null ? "estimate" : "counted"))
                 ? o.OrderItems.Where(i => i.Kind == (o.CountedAt == null ? "estimate" : "counted")).Sum(i => i.Quantity)
                 : null,
-            o.Total ?? o.EstimatedTotal, o.PlacedAt, o.ReturnDueAt));
+            o.Total ?? o.EstimatedTotal, o.PlacedAt, o.ReturnDueAt, null));
+
+    /// <summary>The same rows, with the hour of the driver on those he visits tonight.</summary>
+    public static async Task<List<OrderSummary>> WithArrivalsAsync(
+        ThiyabiDb db, SettingValues settings, List<OrderSummary> orders, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var open = orders.Where(o => o.Status is not (OrderStatus.Delivered or OrderStatus.Cancelled)).Select(o => o.Id).ToList();
+        var arrivals = await Arrivals.OfAsync(db, EveningPlan.Read(settings), open, now, cancellationToken);
+        return orders.ConvertAll(o => o with { Arrival = arrivals.GetValueOrDefault(o.Id) });
+    }
 
     /// <summary>The buttons of the app. Each one arrives with the operation behind it.</summary>
-    private static List<string> ActionsOf(Row order)
+    private static List<string> ActionsOf(Row order, SettingValues settings, DateTimeOffset now)
     {
         var actions = new List<string>();
         if (OrderFlow.Allows(order.Status, OrderStatus.Cancelled, ActorKind.Customer, order.OnHold)) actions.Add("cancel");
-        if (OrderFlow.AllowsChange(order.Status, ActorKind.Customer, order.OnHold)) actions.AddRange(["change_slot", "change_address"]);
+        if (OrderFlow.AllowsChange(order.Status, ActorKind.Customer, order.OnHold))
+        {
+            // With one pickup an evening there is no other window to choose.
+            if (EveningPlan.Read(settings) is null) actions.Add("change_slot");
+            actions.Add("change_address");
+        }
+
+        if (BankilyPayments.MayPay(order, settings, now)) actions.Add("pay_bankily");
         return actions;
     }
 

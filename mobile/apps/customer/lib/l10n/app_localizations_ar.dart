@@ -149,9 +149,6 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get noWindow => 'لا يوجد موعد متاح الآن';
-
-  @override
   String bagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -444,24 +441,6 @@ class L10nAr extends L10n {
   String get estimatedAmount => 'المبلغ التقديري';
 
   @override
-  String get slotTitle => 'متى نأتي إليك؟';
-
-  @override
-  String get slot_full => 'ممتلئ';
-
-  @override
-  String get slot_past => 'انتهى';
-
-  @override
-  String get slot_closed => 'غير متاح';
-
-  @override
-  String get noSlotThatDay => 'لا مواعيد في هذا اليوم.';
-
-  @override
-  String get returnTitle => 'موعد الإرجاع';
-
-  @override
   String get addressTitle => 'عنوان الاستلام';
 
   @override
@@ -522,10 +501,11 @@ class L10nAr extends L10n {
   String get backHome => 'العودة إلى الرئيسية';
 
   @override
-  String get error_slot_full => 'امتلأ هذا الموعد. اختر موعداً آخر.';
+  String get error_slot_full =>
+      'اكتمل العدد هذا المساء قبل وصول طلبك. خياراتك محفوظة.';
 
   @override
-  String get error_slot_closed => 'لم يعد هذا الموعد متاحاً. اختر موعداً آخر.';
+  String get error_slot_closed => 'أُغلق الطلب لهذا المساء. خياراتك محفوظة.';
 
   @override
   String get error_zone_closed => 'لا نخدم هذا الحي بعد. اختر عنواناً آخر.';
@@ -654,9 +634,6 @@ class L10nAr extends L10n {
       'طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه.';
 
   @override
-  String get useSlot => 'اعتماد هذا الموعد';
-
-  @override
   String get welcomeTitle => 'غسيلك،';
 
   @override
@@ -692,4 +669,125 @@ class L10nAr extends L10n {
 
   @override
   String get chooseDistrict => 'اختر الحي';
+
+  @override
+  String get payWithBankily => 'الدفع عبر بنكيلي';
+
+  @override
+  String get payNow => 'ادفع';
+
+  @override
+  String payAmount(String amount) {
+    return 'ادفع $amount';
+  }
+
+  @override
+  String get toPay => 'المبلغ المطلوب';
+
+  @override
+  String get payHow =>
+      'أنشئ رمز دفع في تطبيق بنكيلي، ثم اكتبه هنا مع رقمك في بنكيلي.';
+
+  @override
+  String get bankilyPhone => 'رقمك في بنكيلي';
+
+  @override
+  String get bankilyCode => 'رمز الدفع';
+
+  @override
+  String get bankilyCodeWrong => 'من 4 إلى 8 أرقام';
+
+  @override
+  String get bankilyCodeSafe => 'يُستعمل الرمز مرة واحدة ولا نحتفظ به.';
+
+  @override
+  String get waitingTitle => 'ننتظر رد بنكيلي';
+
+  @override
+  String get waitingBody => 'قد يستغرق ذلك 20 ثانية. لا تغلق الصفحة.';
+
+  @override
+  String get unclearTitle => 'ما زلنا نتحقق';
+
+  @override
+  String get unclearBody =>
+      'لم يؤكد بنكيلي بعد. لا تدفع مرة أخرى: نتابع نحن، ويمكنك إغلاق الصفحة.';
+
+  @override
+  String get paidTitle => 'تم الدفع';
+
+  @override
+  String get paidBody => 'شكرًا. لا شيء تدفعه للسائق.';
+
+  @override
+  String get seeOrder => 'عرض الطلب';
+
+  @override
+  String get payment_paid => 'مدفوع';
+
+  @override
+  String get payment_pending => 'نتحقق من الدفع. لا تدفع مرة أخرى.';
+
+  @override
+  String get payment_refunded => 'تم استرداد المبلغ';
+
+  @override
+  String get payment_part_refunded => 'استُرد جزء من المبلغ';
+
+  @override
+  String get error_payment_refused =>
+      'رفض بنكيلي الدفع. تحقق من الرقم والرمز والرصيد. لم يُسحب أي مبلغ.';
+
+  @override
+  String get error_bankily_unavailable =>
+      'بنكيلي لا يجيب الآن. لم يُسحب أي مبلغ. يمكنك الدفع عند التسليم.';
+
+  @override
+  String get error_already_paid => 'هذا الطلب مدفوع.';
+
+  @override
+  String get error_payment_pending => 'هناك دفعة قيد التحقق. لا تدفع مرة أخرى.';
+
+  @override
+  String get error_not_final_price => 'السعر ليس نهائيًا بعد. حاول بعد قليل.';
+
+  @override
+  String get help => 'تحتاج مساعدة؟';
+
+  @override
+  String helpHint(String hours) {
+    return 'راسلنا على واتساب، $hours';
+  }
+
+  @override
+  String helpAbout(String code) {
+    return 'مرحباً، بخصوص الطلب $code:';
+  }
+
+  @override
+  String get midnight => 'منتصف الليل';
+
+  @override
+  String arrivalBetween(String start, String end) {
+    return 'يصل السائق بين $start و$end';
+  }
+
+  @override
+  String get fullTitle => 'اكتمل العدد هذا المساء';
+
+  @override
+  String get closedTitle => 'نحن مغلقون الآن';
+
+  @override
+  String opensAgain(String day, String hour) {
+    return 'نفتح من جديد $day عند $hour.';
+  }
+
+  @override
+  String get closedForNow => 'لا يمكن الطلب في الوقت الحالي.';
+
+  @override
+  String orderBefore(String day, String hour) {
+    return 'اطلب $day قبل $hour.';
+  }
 }

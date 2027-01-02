@@ -28,7 +28,7 @@ class CollectDone {
   @JsonKey(name: r'bagLetters', required: true, includeIfNull: false)
   final List<String> bagLetters;
 
-  /// The laundry's code.
+  /// The laundry's code. On one visit, the code of any order that he takes there.
   @JsonKey(name: r'code', required: true, includeIfNull: false)
   final String code;
 

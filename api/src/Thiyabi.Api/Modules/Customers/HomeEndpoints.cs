@@ -5,8 +5,8 @@ using Thiyabi.Api.Infrastructure.Auth;
 using Thiyabi.Api.Infrastructure.Database;
 using Thiyabi.Api.Infrastructure.Errors;
 using Thiyabi.Api.Modules.Catalog;
+using Thiyabi.Api.Modules.Evening;
 using Thiyabi.Api.Modules.Orders;
-using Thiyabi.Api.Modules.Public;
 using Thiyabi.Api.Modules.Settings;
 using Thiyabi.Api.Modules.Slots;
 using Thiyabi.Domain;
@@ -15,7 +15,8 @@ namespace Thiyabi.Api.Modules.Customers;
 
 /// <summary>Contract: Home.</summary>
 public sealed record Home(
-    string FirstName, Address? DefaultAddress, Slot? NextSlot, List<Category> Categories, List<OrderSummary> ActiveOrders, int UnreadNotifications);
+    string FirstName, Address? DefaultAddress, Slot? NextSlot, List<Category> Categories, List<OrderSummary> ActiveOrders, int UnreadNotifications,
+    BookingState Booking);
 
 /// <summary>getHome: everything the first screen shows, in one call.</summary>
 public static class HomeEndpoints
@@ -38,13 +39,8 @@ public static class HomeEndpoints
         }
 
         var now = time.GetUtcNow();
-        var at = now.UtcDateTime;
         var settings = await SettingValues.LoadAsync(db, cancellationToken);
-        var end = DateOnly.FromDateTime(at).AddDays(settings.Read("bookingDays", ConfigEndpoints.DefaultBookingDays));
-        var next = await db.Slots.AsNoTracking()
-            .Where(s => s.BookableUntil > at && !s.IsClosed && s.Reserved < s.Capacity && s.Day < end)
-            .OrderBy(s => s.StartsAt)
-            .FirstOrDefaultAsync(cancellationToken);
+        var (booking, next) = await Bookings.ReadAsync(db, settings, now, cancellationToken);
         var prices = await PriceList.InForceAsync(db, now, cancellationToken);
         return TypedResults.Ok(new Home(
             fullName.Split(' ', 2)[0],
@@ -52,8 +48,12 @@ public static class HomeEndpoints
                 .Select(AddressEndpoints.ToContract).SingleOrDefaultAsync(cancellationToken),
             next is null ? null : new Slot(next.Id, next.StartsAt, next.EndsAt, "open", next.ReturnDueAt),
             prices.ForCustomers(),
-            await CustomerOrders.Summaries(CustomerOrders.Open(db.Orders.AsNoTracking().Where(o => o.CustomerId == customerId))
-                .OrderByDescending(o => o.Number)).ToListAsync(cancellationToken),
-            await db.Notifications.CountAsync(n => n.UserId == customerId && n.ReadAt == null, cancellationToken)));
+            await CustomerOrders.WithArrivalsAsync(
+                db, settings,
+                await CustomerOrders.Summaries(CustomerOrders.Open(db.Orders.AsNoTracking().Where(o => o.CustomerId == customerId))
+                    .OrderByDescending(o => o.Number)).ToListAsync(cancellationToken),
+                now, cancellationToken),
+            await db.Notifications.CountAsync(n => n.UserId == customerId && n.ReadAt == null, cancellationToken),
+            booking));
     }
 }

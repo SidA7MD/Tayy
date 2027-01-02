@@ -45,11 +45,35 @@ class DayRepository {
       vehicle: me.data!.vehicle,
       cashLimit: me.data!.cashLimit,
       dispatchPhone: await _dispatchPhone() ?? before?.dispatchPhone,
+      waiting: round.data!.waitingOrders,
+      sentAt: round.data!.sentAt,
+      notReady: [
+        for (final one in round.data!.notReady)
+          (laundry: one.laundry, orderCode: one.orderCode),
+      ],
+      coming: await _coming() ?? before?.coming ?? const [],
       stops: [
         for (final stop in stops)
           DayStop.of(stop, details[stop.id], before: before?.find(stop.id)),
       ],
     );
+  }
+
+  /// The days after today. The round of today works without them.
+  Future<List<ComingDay>?> _coming() async {
+    try {
+      return [
+        for (final round in (await _api.listComingRounds(
+          headers: _headers,
+        )).data!)
+          ComingDay(
+            day: round.day,
+            stops: [for (final stop in round.stops) DayStop.of(stop, null)],
+          ),
+      ];
+    } on DioException {
+      return null;
+    }
   }
 
   Future<String?> _dispatchPhone() async {
@@ -61,6 +85,18 @@ class DayRepository {
       return null;
     }
   }
+
+  /// A stop of a coming day, read when it is opened.
+  Future<Stop> details(String stopId) async =>
+      (await _api.getStop(stopId: stopId, headers: _headers)).data!;
+
+  /// A mission before its day. It needs the network: the round of today changes with it.
+  Future<void> startEarly(String stopId, String key, DateTime at) =>
+      _api.startStop(
+        stopId: stopId,
+        idempotencyKey: key,
+        occurred: Occurred(occurredAt: at),
+      );
 
   Future<bool> setDuty(bool onDuty) async =>
       (await _api.setDuty(duty: Duty(onDuty: onDuty))).data!.onDuty;

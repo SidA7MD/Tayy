@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:thiyabi_api/session/session.dart';
+import 'package:thiyabi_api/thiyabi_api.dart';
 import 'package:thiyabi_core/thiyabi_core.dart';
 
 import '../../providers.dart';
@@ -69,6 +70,9 @@ class DayController extends Notifier<DayState> {
   late final Future<void> _ready;
 
   Future<void>? _loading;
+
+  /// Early starts whose answer did not come.
+  final _early = <String, (String, DateTime)>{};
 
   DayRepository get _repository => ref.read(dayRepositoryProvider);
   Preferences get _preferences => ref.read(preferencesProvider);
@@ -196,6 +200,27 @@ class DayController extends Notifier<DayState> {
     }
   }
 
+  /// Sets off for a mission of a coming day, which then belongs to today. Answers the code of a refusal, else null.
+  Future<String?> startEarly(DayStop stop) async {
+    final (key, at) = _early.putIfAbsent(
+      stop.id,
+      () => (newIdempotencyKey(), ref.read(clockProvider)().toUtc()),
+    );
+    try {
+      await _repository.startEarly(stop.id, key, at);
+    } catch (error) {
+      final problem = ApiProblem.from(error);
+      // Without an answer it may have arrived: the next try sends the same one.
+      if (!problem.offline) _early.remove(stop.id);
+      return problem.code;
+    }
+    _early.remove(stop.id);
+    // A load that began before does not know it yet.
+    await _loading;
+    await _load();
+    return null;
+  }
+
   Future<void> called(DayStop stop) async {
     final server = state.server;
     if (server == null) return;
@@ -217,6 +242,11 @@ class DayController extends Notifier<DayState> {
     state.server == null ? null : jsonEncode(state.server!.toJson()),
   );
 }
+
+/// What is needed at the door of a stop that is not in the round of today.
+final stopDetailsProvider = FutureProvider.autoDispose.family<Stop, String>(
+  (ref, id) => ref.watch(dayRepositoryProvider).details(id),
+);
 
 final dayProvider = NotifierProvider<DayController, DayState>(
   DayController.new,

@@ -33,6 +33,8 @@ class Payout {
     required this.reference,
 
     required this.paidAt,
+
+    required this.payoutPhone,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -65,6 +67,10 @@ class Payout {
   @JsonKey(name: r'paidAt', required: true, includeIfNull: true)
   final DateTime? paidAt;
 
+  /// The Bankily number that receives it.
+  @JsonKey(name: r'payoutPhone', required: true, includeIfNull: true)
+  final String? payoutPhone;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -76,7 +82,8 @@ class Payout {
           other.amount == amount &&
           other.status == status &&
           other.reference == reference &&
-          other.paidAt == paidAt;
+          other.paidAt == paidAt &&
+          other.payoutPhone == payoutPhone;
 
   @override
   int get hashCode =>
@@ -87,7 +94,8 @@ class Payout {
       amount.hashCode +
       status.hashCode +
       (reference == null ? 0 : reference.hashCode) +
-      (paidAt == null ? 0 : paidAt.hashCode);
+      (paidAt == null ? 0 : paidAt.hashCode) +
+      (payoutPhone == null ? 0 : payoutPhone.hashCode);
 
   factory Payout.fromJson(Map<String, dynamic> json) => _$PayoutFromJson(json);
 

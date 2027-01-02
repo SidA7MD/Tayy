@@ -1,3 +1,4 @@
+import 'package:thiyabi_api/session/session.dart';
 import 'package:thiyabi_api/thiyabi_api.dart';
 import 'package:thiyabi_core/thiyabi_core.dart';
 import 'package:thiyabi_ui/thiyabi_ui.dart';
@@ -19,9 +20,32 @@ String refusal(L10n t, String code) => switch (code) {
   'amount_mismatch' => t.error_amount_mismatch,
   'reference_used' => t.error_reference_used,
   'invalid_transition' || 'not_found' => t.error_changed,
+  'handover_open' => t.error_handover_open,
+  'nothing_to_hand_over' => t.error_nothing_to_hand_over,
   'offline' => t.error_offline,
   _ => t.errorBody,
 };
+
+/// The same, from whatever was thrown.
+String refusalOf(L10n t, Object error) =>
+    refusal(t, ApiProblem.from(error).code);
+
+/// "Mercredi 30 décembre" at the start of a line.
+String sentence(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+/// A day of the API, 2026-12-30, in Nouakchott: UTC all year, wherever the phone thinks it is.
+DateTime dayOf(DateTime day) => DateTime.utc(day.year, day.month, day.day);
+
+/// 2026-12, as the API asks for a month.
+String monthKey(DateTime month) =>
+    '${month.year}-${month.month.toString().padLeft(2, '0')}';
+
+String timeOf(L10n t, DateTime at) => isolate(formatTime(at, localeOf(t)));
+
+/// "30 décembre · 16:05".
+String momentOf(L10n t, DateTime at) =>
+    t.dayAndTime(formatDate(at, localeOf(t)), timeOf(t, at));
 
 AppLocale localeOf(L10n t) =>
     t.localeName == 'fr' ? AppLocale.fr : AppLocale.ar;
@@ -32,6 +56,8 @@ String nameOf(L10n t, Name name) => t.localeName == 'fr' ? name.fr : name.ar;
 String hourOf(L10n t, DateTime at) {
   final hour = formatHour(at, localeOf(t));
   final minutes = at.toUtc().hour * 60 + at.toUtc().minute;
+  // The last minute of a day, as the API writes the end of an evening.
+  if (minutes == 0 || minutes == 24 * 60 - 1) return t.midnight;
   if (minutes < 12 * 60) return t.hourMorning(hour);
   return minutes <= 14 * 60 ? t.hourNoon(hour) : t.hourEvening(hour);
 }
@@ -69,9 +95,10 @@ String goTo(L10n t, DayStop stop) => stop.atLaundry
     ? t.goToLaundry(laundryOf(t, stop.title))
     : t.goToCustomer(stop.title);
 
-/// "Teyarett · 4 – 6 in the evening · 2 bags".
+/// "Teyarett · around 8:30 · 2 bags", or the hours that were promised.
 String secondOf(L10n t, DayStop stop) {
   final hours = switch ((stop.from, stop.to)) {
+    _ when stop.expectedAt != null => t.around(hourOf(t, stop.expectedAt!)),
     (final from?, final to?) => t.hoursBetween(
       formatHour(from, localeOf(t)),
       hourOf(t, to),
@@ -89,3 +116,9 @@ String secondOf(L10n t, DayStop stop) {
 /// TY-2481-A, left to right inside Arabic too.
 String sealOf(DayStop stop, String letter) =>
     isolate('${stop.orderCode}-$letter');
+
+/// "2 new orders. They come here at 18:00."
+String waitingOf(L10n t, Day day) => switch (day.sentAt) {
+  final at? => '${t.newOrders(day.waiting)} ${t.comeAt(hourOf(t, at))}',
+  null => '${t.newOrders(day.waiting)} ${t.comeWhenSent}',
+};

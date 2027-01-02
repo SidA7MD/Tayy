@@ -73,6 +73,7 @@ public static class StopEndpoints
             var (order, stop) = (moment.Order, moment.Stop);
             if (stop.Status is "en_route" or "arrived")
             {
+                await BringToTodayAsync(moment, cancellationToken);
                 return null;
             }
 
@@ -95,26 +96,29 @@ public static class StopEndpoints
 
             stop.Status = "en_route";
             stop.StartedAt = moment.At.UtcDateTime;
+            await BringToTodayAsync(moment, cancellationToken);
+            await WithTheVisitAsync(moment, cancellationToken);
             return null;
         }, cancellationToken);
 
     private static Task<Results<Ok<StopResult>, ProblemHttpResult>> Arrive(
         Guid stopId, Occurred body, HttpContext http, ThiyabiDb db, TimeProvider time, CancellationToken cancellationToken) =>
-        ActAsync(http, db, time, stopId, type: null, body.OccurredAt, moment =>
+        ActAsync(http, db, time, stopId, type: null, body.OccurredAt, async moment =>
         {
             if (moment.Stop.Status == "arrived")
             {
-                return Task.FromResult<ProblemHttpResult?>(null);
+                return null;
             }
 
             if (moment.Stop.Status != "en_route")
             {
-                return Task.FromResult<ProblemHttpResult?>(NotNow());
+                return NotNow();
             }
 
             moment.Stop.Status = "arrived";
             moment.Stop.ArrivedAt = moment.At.UtcDateTime;
-            return Task.FromResult<ProblemHttpResult?>(null);
+            await WithTheVisitAsync(moment, cancellationToken);
+            return null;
         }, cancellationToken);
 
     /// <summary>The bags leave their owner: sealed A, B, C… and proved by the customer's code, or a reason why there is none.</summary>
@@ -232,7 +236,7 @@ public static class StopEndpoints
                 return WrongBags();
             }
 
-            var wrong = body.Code != order.LaundryCode;
+            var wrong = body.Code != order.LaundryCode && !await IsCodeOfVisitAsync(moment, body.Code!, cancellationToken);
             if (wrong && !moment.Late)
             {
                 return WrongCode();
@@ -251,6 +255,7 @@ public static class StopEndpoints
 
             await GiveBagsAsync(db, order.Id, "driver", cancellationToken);
             Finish(moment, "done");
+            await BringToTodayAsync(moment, cancellationToken);
             return null;
         }, cancellationToken);
     }
@@ -482,6 +487,75 @@ public static class StopEndpoints
         var result = await Rounds.ResultAsync(db, stop, Rounds.LanguageOf(http.Request), now, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return TypedResults.Ok(result);
+    }
+
+    /// <summary>
+    /// The customer agreed to an earlier visit, or the laundry was ready before the promised day. Once the driver sets off,
+    /// both ends of the mission are in the round of today. At a pickup the customer's code still proves it.
+    /// </summary>
+    private static async Task BringToTodayAsync(Moment moment, CancellationToken cancellationToken)
+    {
+        var wayBack = moment.Stop.Type is StopType.Collect or StopType.Delivery;
+        var (db, orderId, driverId, today) = (moment.Db, moment.Order.Id, moment.Stop.DriverId, RoundPlanner.Today(moment.Now));
+        var early = await db.Stops
+            .Where(s => s.OrderId == orderId && s.DriverId == driverId && s.Day > today
+                && (s.Type == StopType.Collect || s.Type == StopType.Delivery) == wayBack && s.Status != "failed" && s.Status != "cancelled")
+            .OrderBy(s => s.Type == StopType.Delivery || s.Type == StopType.Dropoff).ToListAsync(cancellationToken);
+        if (early.Count == 0)
+        {
+            return;
+        }
+
+        await db.Database.ExecuteSqlInterpolatedAsync($"select 1 from drivers where user_id = {driverId} for update", cancellationToken);
+        foreach (var stop in early)
+        {
+            stop.Day = today;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        await RoundPlanner.InsertAsync(db, driverId, today, early.ConvertAll(s => s.Id), cancellationToken);
+    }
+
+    /// <summary>
+    /// One trip to a laundry is for all its bags: what he can leave there or take there sets off, and arrives, together.
+    /// Each row changes only if it still waits, whatever happens to its order meanwhile.
+    /// </summary>
+    private static async Task WithTheVisitAsync(Moment moment, CancellationToken cancellationToken)
+    {
+        var (db, stop, today) = (moment.Db, moment.Stop, RoundPlanner.Today(moment.Now));
+        if (!Rounds.AtLaundry(stop.Type))
+        {
+            return;
+        }
+
+        var others = db.Stops.Where(s => s.DriverId == stop.DriverId && s.Id != stop.Id && s.Day <= today
+            && s.Order.LaundryId == moment.Order.LaundryId
+            && ((s.Type == StopType.Dropoff && s.Order.Status == OrderStatus.PickedUp)
+                || (s.Type == StopType.Collect && s.Order.Status == OrderStatus.Ready && !s.Order.OnHold)));
+        var at = moment.At.UtcDateTime;
+        if (stop.Status == "en_route")
+        {
+            await others.Where(s => s.Status == "pending").ExecuteUpdateAsync(
+                set => set.SetProperty(s => s.Status, "en_route").SetProperty(s => s.StartedAt, at), cancellationToken);
+        }
+        else
+        {
+            await others.Where(s => s.Status == "pending" || s.Status == "en_route").ExecuteUpdateAsync(
+                set => set.SetProperty(s => s.Status, "arrived").SetProperty(s => s.StartedAt, s => s.StartedAt ?? at)
+                    .SetProperty(s => s.ArrivedAt, at), cancellationToken);
+        }
+    }
+
+    /// <summary>The laundry reads out one code for everything that leaves today: the code of any of these orders.</summary>
+    private static Task<bool> IsCodeOfVisitAsync(Moment moment, string code, CancellationToken cancellationToken)
+    {
+        var today = RoundPlanner.Today(moment.Now);
+        var since = moment.Now.UtcDateTime.AddHours(-12);
+        return moment.Db.Stops.AnyAsync(
+            s => s.Type == StopType.Collect && s.Order.LaundryId == moment.Order.LaundryId
+                && s.Order.LaundryCode == code && s.Day <= today
+                && (s.Status == "pending" || s.Status == "en_route" || s.Status == "arrived" || (s.Status == "done" && s.FinishedAt > since)),
+            cancellationToken);
     }
 
     /// <summary>The bags of a delivery that failed wait at the office: setting off again takes them along.</summary>

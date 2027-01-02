@@ -212,5 +212,183 @@
   "error_bags_mismatch": "Ce ne sont pas les sacs de cette commande.",
   "error_count_empty": "Comptez au moins une pièce.",
   "error_count_locked": "Les 15 minutes sont passées. Appelez Thiyabi pour corriger.",
-  "error_changed": "Cette commande a changé, ou le téléphone du livreur n’a pas encore envoyé. Réessayez bientôt ou appelez Thiyabi."
+  "error_changed": "Cette commande a changé, ou le téléphone du livreur n’a pas encore envoyé. Réessayez bientôt ou appelez Thiyabi.",
+  "tabMoney": "Mes gains",
+  "moneySubtitle": "Ce que vous avez gagné, ce qui est payé",
+  "moneyWaiting": "Argent en attente",
+  "nextPayout": "Prochain versement : {day}",
+  "@nextPayout": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTitle": "Travaux terminés",
+  "historyHint": "Chercher une commande, voir un mois",
+  "sinceLastPayout": "Pas encore versé",
+  "nothingWaiting": "Rien en attente. Chaque commande prête s’ajoute ici.",
+  "payouts": "Versements",
+  "noPayouts": "Aucun versement pour l’instant. Vous êtes payé chaque jeudi.",
+  "showMore": "Afficher plus",
+  "orderCount": "{count, plural, one{{count} commande} other{{count} commandes}}",
+  "@orderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "untilDay": "jusqu’au {day}",
+  "@untilDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceOf": "Bankily {reference}",
+  "@referenceOf": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutPaid": "Payé",
+  "payoutPrepared": "En préparation",
+  "paymentWaiting": "En attente",
+  "payoutTitle": "Commandes de ce versement",
+  "findOrder": "Numéro de commande",
+  "monthBefore": "Mois précédent",
+  "monthAfter": "Mois suivant",
+  "nothingFound": "Aucune commande avec ce numéro.",
+  "nothingThatMonth": "Aucun travail terminé ce mois-ci.",
+  "monthEarned": "Gagné ce mois-ci",
+  "ordersWord": "commandes",
+  "piecesWord": "pièces",
+  "jobAmount": "Ce travail vous rapporte",
+  "washingNow": "En lavage maintenant",
+  "lastJobs": "Derniers travaux terminés",
+  "pricePerPiece": "Ce que vous gagnez par pièce",
+  "step_coming": "C’est au livreur : il doit d’abord prendre les sacs chez le client, dans son application. Ils arrivent bientôt.",
+  "step_receive": "Les sacs arrivent. Confirmez quand vous les avez.",
+  "step_count": "Les sacs sont chez vous. Comptez les pièces : vous pourrez ensuite dire que c’est prêt.",
+  "step_wash": "Lavez les pièces, puis touchez « C’est prêt ». Le code pour le livreur s’affichera.",
+  "step_ready": "Le travail est fini. Lisez ce code au livreur quand il vient.",
+  "pageOfJob": "Détails de la commande",
+  "path_taken": "Le livreur prend les sacs chez le client",
+  "path_received": "Vous recevez les sacs",
+  "path_counted": "Vous comptez les pièces et voyez votre gain",
+  "path_washed": "Vous lavez, puis touchez « C’est prêt »",
+  "path_code": "Le code s’affiche : vous le lisez au livreur",
+  "pathTitle": "Les étapes de cette commande",
+  "newJobs": "{count, plural, one{{count} nouvelle commande} other{{count} nouvelles commandes}}",
+  "@newJobs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bagsOnTheWay": "{code} : le livreur a les sacs, il arrive",
+  "@bagsOnTheWay": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionTonight": "À finir aujourd’hui",
+  "tonightBefore": "À finir avant {hour}",
+  "@tonightBefore": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightDone": "Tout est prêt pour ce soir",
+  "tonightNothing": "Rien à finir aujourd’hui",
+  "tonightReady": "{ready} sur {total} prêts",
+  "@tonightReady": {
+    "placeholders": {
+      "ready": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightLate": "L’heure est passée",
+  "timeLeft": "Encore {time}",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursLeft": "{hours} h {minutes}",
+  "@hoursLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesLeft": "{minutes} min",
+  "@minutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "visitAt": "Le livreur passe vers {hour}.",
+  "@visitAt": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "visitTakes": "Il prend : {orders}",
+  "@visitTakes": {
+    "placeholders": {
+      "orders": {
+        "type": "String"
+      }
+    }
+  },
+  "visitLeaves": "Il laisse : {orders}",
+  "@visitLeaves": {
+    "placeholders": {
+      "orders": {
+        "type": "String"
+      }
+    }
+  },
+  "oneCode": "Un seul code à lire au livreur, pour toutes ces commandes",
+  "recounted": "J’ai recompté : {pieces}",
+  "@recounted": {
+    "placeholders": {
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "tickOrders": "Cochez tous les sacs d’une commande pour la confirmer.",
+  "receiveAll": "{count, plural, one{Tout recevoir : {count} commande} other{Tout recevoir : {count} commandes}}",
+  "@receiveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

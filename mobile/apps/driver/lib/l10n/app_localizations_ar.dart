@@ -103,9 +103,6 @@ class L10nAr extends L10n {
   String get offDuty => 'خارج الخدمة';
 
   @override
-  String get noStops => 'لا توجد مهام اليوم. ستظهر هنا حين تُسند إليك.';
-
-  @override
   String get offlineRound => 'لا يوجد اتصال. جولتك محفوظة في الهاتف.';
 
   @override
@@ -475,16 +472,7 @@ class L10nAr extends L10n {
   String get tabProfile => 'حسابي';
 
   @override
-  String get now => 'المهمة الآن';
-
-  @override
-  String get later => 'المهام التالية';
-
-  @override
-  String get finished => 'مهام انتهت';
-
-  @override
-  String get thenTitle => 'ثم، في نفس المهمة';
+  String get thenTitle => 'بعد ذلك';
 
   @override
   String get stepLeave => 'الانطلاق';
@@ -532,7 +520,7 @@ class L10nAr extends L10n {
   String get tickTaken => 'علّم كل كيس تأخذه';
 
   @override
-  String get askLaundryCode => 'اطلب الرمز من المغسلة';
+  String get askLaundryCode => 'اطلب الرمز من المغسلة: رمز واحد للكل';
 
   @override
   String get missingCollect => 'علّم الأكياس واكتب رمز المغسلة أولاً.';
@@ -595,4 +583,289 @@ class L10nAr extends L10n {
   String goToLaundry(String name) {
     return 'اذهب إلى $name';
   }
+
+  @override
+  String get tabCash => 'النقد';
+
+  @override
+  String get cashSubtitle => 'سلّمه للمكتب كل مساء';
+
+  @override
+  String get cashToHandOver => 'النقد معي';
+
+  @override
+  String get noCash => 'لا نقد معك الآن.';
+
+  @override
+  String paymentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دفعة',
+      many: '$count دفعة',
+      few: '$count دفعات',
+      two: 'دفعتان',
+      one: 'دفعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sendFirst(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count إجراء لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.',
+      many: '$count إجراءً لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.',
+      few: '$count إجراءات لم تُرسل بعد. انتظر الشبكة ثم سلّم النقد.',
+      two: 'إجراءان لم يُرسلا بعد. انتظر الشبكة ثم سلّم النقد.',
+      one: 'إجراء واحد لم يُرسل بعد. انتظر الشبكة ثم سلّم النقد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get officeCounts => 'المكتب يعدّ ما سلّمته';
+
+  @override
+  String get nextHandover =>
+      'النقد الجديد يُسلَّم بعد أن ينتهي المكتب من العد.';
+
+  @override
+  String get cashLines => 'من أين جاء';
+
+  @override
+  String get pastHandovers => 'ما سلّمته سابقًا';
+
+  @override
+  String get noHandovers => 'لم تسلّم أي نقد بعد.';
+
+  @override
+  String get handOver => 'تسليم النقد';
+
+  @override
+  String get handOverBody => 'عُدّ النقد أولًا ثم اكتب المبلغ.';
+
+  @override
+  String get youCounted => 'كم عددت؟ (أوقية)';
+
+  @override
+  String get handOverConfirm => 'سلّمت النقد للمكتب';
+
+  @override
+  String get handedOver => 'تم إبلاغ المكتب.';
+
+  @override
+  String cashMissing(String amount) {
+    return 'ينقص $amount. عُدّ مرة أخرى.';
+  }
+
+  @override
+  String cashExtra(String amount) {
+    return 'زيادة $amount.';
+  }
+
+  @override
+  String get waitingOffice => 'قيد العد';
+
+  @override
+  String get exact => 'مطابق';
+
+  @override
+  String get short => 'ناقص';
+
+  @override
+  String get over => 'زائد';
+
+  @override
+  String get myDays => 'أيامي السابقة';
+
+  @override
+  String get myDaysHint => 'المهام والنقد، شهرًا بشهر';
+
+  @override
+  String get noDays => 'لا مهام منتهية في هذا الشهر.';
+
+  @override
+  String get cashTaken => 'النقد الذي استلمته';
+
+  @override
+  String get missionsWord => 'المهام';
+
+  @override
+  String get daysWord => 'الأيام';
+
+  @override
+  String missionCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة',
+      many: '$count مهمة',
+      few: '$count مهام',
+      two: 'مهمتان',
+      one: 'مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get monthBefore => 'الشهر السابق';
+
+  @override
+  String get monthAfter => 'الشهر التالي';
+
+  @override
+  String dayAndTime(String day, String time) {
+    return '$day · $time';
+  }
+
+  @override
+  String get error_handover_open => 'المكتب لم يعدّ التسليم السابق بعد.';
+
+  @override
+  String get error_nothing_to_hand_over => 'لا نقد معك لتسليمه.';
+
+  @override
+  String wasMissing(String amount) {
+    return 'نقص $amount';
+  }
+
+  @override
+  String wasExtra(String amount) {
+    return 'زيادة $amount';
+  }
+
+  @override
+  String get comingTitle => 'الأيام القادمة';
+
+  @override
+  String get comingHint =>
+      'هذه المهام لك. اضغط على مهمة لتراها أو لتبدأها قبل موعدها.';
+
+  @override
+  String get doItToday => 'ابدأها اليوم';
+
+  @override
+  String get earlyHint => 'الغسيل جاهز. اتصل بالزبون أولاً ليكون في البيت.';
+
+  @override
+  String newMissions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة جديدة',
+      many: '$count مهمة جديدة',
+      few: '$count مهام جديدة',
+      two: 'مهمتان جديدتان',
+      one: 'مهمة جديدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openMission => 'افتح المهمة';
+
+  @override
+  String get earlyPickupHint =>
+      'اختار الزبون هذا الموعد. للذهاب قبله، اتصل به أولاً.';
+
+  @override
+  String get earlyTitle => 'هل وافق الزبون على اليوم؟';
+
+  @override
+  String get earlyBody => 'اتصل به قبل أن تنطلق. ستنتقل المهمة إلى جولة اليوم.';
+
+  @override
+  String get earlyYes => 'نعم، أنطلق الآن';
+
+  @override
+  String get earlyNo => 'ليس اليوم';
+
+  @override
+  String get midnight => 'منتصف الليل';
+
+  @override
+  String around(String hour) {
+    return 'حوالي $hour';
+  }
+
+  @override
+  String get part_collect => 'الاستلام من الزبائن';
+
+  @override
+  String get part_deliver => 'التسليم للزبائن';
+
+  @override
+  String task_visit(String name) {
+    return 'مرّ على $name';
+  }
+
+  @override
+  String orderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب',
+      many: '$count طلباً',
+      few: '$count طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+      zero: 'لا طلبات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String toLeave(String load) {
+    return 'للترك: $load';
+  }
+
+  @override
+  String toTake(String load) {
+    return 'للأخذ: $load';
+  }
+
+  @override
+  String notReady(String codes) {
+    return 'غير جاهز بعد: $codes';
+  }
+
+  @override
+  String get notReadyBody =>
+      'اطلبها من المغسلة قبل أن تذهب. تظهر هنا بعد أن تضغط المغسلة «الغسيل جاهز».';
+
+  @override
+  String get allDone => 'أنهيت كل مهامك';
+
+  @override
+  String get nothingYet => 'لا مهام لك الآن';
+
+  @override
+  String get noWaiting => 'ستظهر المهام الجديدة هنا وحدها.';
+
+  @override
+  String newOrders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب جديد في الانتظار.',
+      many: '$count طلباً جديداً في الانتظار.',
+      few: '$count طلبات جديدة في الانتظار.',
+      two: 'طلبان جديدان في الانتظار.',
+      one: 'طلب جديد واحد في الانتظار.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String comeAt(String hour) {
+    return 'تصل إلى هنا عند $hour.';
+  }
+
+  @override
+  String get comeWhenSent => 'تظهر هنا حين ترسلها لك الإدارة.';
+
+  @override
+  String get cashToGive => 'سلّم النقد إلى المكتب';
 }

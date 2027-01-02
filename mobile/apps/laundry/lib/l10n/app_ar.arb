@@ -212,5 +212,183 @@
   "error_bags_mismatch": "هذه ليست أكياس هذا الطلب.",
   "error_count_empty": "عدّ قطعة واحدة على الأقل.",
   "error_count_locked": "انتهت 15 دقيقة. اتصل بالإدارة لتصحيح العد.",
-  "error_changed": "تغيّر هذا الطلب، أو لم تصلنا بعد تحديثات السائق. حاول بعد قليل أو اتصل بالإدارة."
+  "error_changed": "تغيّر هذا الطلب، أو لم تصلنا بعد تحديثات السائق. حاول بعد قليل أو اتصل بالإدارة.",
+  "tabMoney": "مستحقاتي",
+  "moneySubtitle": "ما كسبته وما دُفع لك",
+  "moneyWaiting": "مبلغ في الانتظار",
+  "nextPayout": "الدفعة القادمة: {day}",
+  "@nextPayout": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "historyTitle": "الأعمال المنتهية",
+  "historyHint": "ابحث عن طلب أو اختر شهرًا",
+  "sinceLastPayout": "لم تُدفع بعد",
+  "nothingWaiting": "لا مبالغ في الانتظار. يظهر هنا كل طلب عندما يجهز.",
+  "payouts": "الدفعات",
+  "noPayouts": "لا دفعات حتى الآن. تُدفع المستحقات كل خميس.",
+  "showMore": "عرض المزيد",
+  "orderCount": "{count, plural, one{طلب واحد} two{طلبان} few{{count} طلبات} many{{count} طلبًا} other{{count} طلب}}",
+  "@orderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "untilDay": "حتى {day}",
+  "@untilDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceOf": "بنكيلي {reference}",
+  "@referenceOf": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutPaid": "مدفوع",
+  "payoutPrepared": "قيد التحضير",
+  "paymentWaiting": "في الانتظار",
+  "payoutTitle": "طلبات هذه الدفعة",
+  "findOrder": "رقم الطلب",
+  "monthBefore": "الشهر السابق",
+  "monthAfter": "الشهر التالي",
+  "nothingFound": "لا يوجد طلب بهذا الرقم.",
+  "nothingThatMonth": "لا أعمال منتهية في هذا الشهر.",
+  "monthEarned": "ما كسبته في هذا الشهر",
+  "ordersWord": "الطلبات",
+  "piecesWord": "القطع",
+  "jobAmount": "قيمة هذا العمل",
+  "washingNow": "قيد الغسيل الآن",
+  "lastJobs": "آخر الأعمال المنتهية",
+  "pricePerPiece": "ما تكسبه عن كل قطعة",
+  "step_coming": "الآن دور السائق: عليه أولاً أن يأخذ الأكياس من الزبون في تطبيقه. ستصلك قريباً.",
+  "step_receive": "الأكياس في الطريق. أكّد استلامها عندما تصل.",
+  "step_count": "الأكياس عندك. عدّ القطع، وبعدها يمكنك أن تقول إن الغسيل جاهز.",
+  "step_wash": "اغسل القطع ثم اضغط «الغسيل جاهز». سيظهر رمز السائق.",
+  "step_ready": "انتهى العمل. اقرأ هذا الرمز للسائق عندما يأتي.",
+  "pageOfJob": "تفاصيل الطلب",
+  "path_taken": "السائق يأخذ الأكياس من الزبون",
+  "path_received": "تستلم الأكياس",
+  "path_counted": "تعدّ القطع وتعرف ما ستكسبه",
+  "path_washed": "تغسل ثم تضغط «الغسيل جاهز»",
+  "path_code": "تقرأ الرمز للسائق عندما يأتي",
+  "pathTitle": "خطوات هذا الطلب",
+  "newJobs": "{count, plural, one{طلب جديد} two{طلبان جديدان} few{{count} طلبات جديدة} many{{count} طلباً جديداً} other{{count} طلب جديد}}",
+  "@newJobs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bagsOnTheWay": "{code}: السائق أخذ الأكياس وهو قادم",
+  "@bagsOnTheWay": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionTonight": "للإنهاء اليوم",
+  "tonightBefore": "يجب أن يجهز قبل {hour}",
+  "@tonightBefore": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightDone": "كل شيء جاهز لهذا المساء",
+  "tonightNothing": "لا شيء للإنهاء اليوم",
+  "tonightReady": "{ready} من {total} جاهز",
+  "@tonightReady": {
+    "placeholders": {
+      "ready": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightLate": "انتهى الوقت",
+  "timeLeft": "بقي {time}",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursLeft": "{hours} س {minutes} د",
+  "@hoursLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesLeft": "{minutes} د",
+  "@minutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "visitAt": "يمر السائق حوالي {hour}.",
+  "@visitAt": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "visitTakes": "يأخذ: {orders}",
+  "@visitTakes": {
+    "placeholders": {
+      "orders": {
+        "type": "String"
+      }
+    }
+  },
+  "visitLeaves": "يترك: {orders}",
+  "@visitLeaves": {
+    "placeholders": {
+      "orders": {
+        "type": "String"
+      }
+    }
+  },
+  "oneCode": "رمز واحد للسائق، لكل هذه الطلبات",
+  "recounted": "أعدت العدّ: {pieces}",
+  "@recounted": {
+    "placeholders": {
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "tickOrders": "ضع علامة على كل أكياس الطلب لتأكيده.",
+  "receiveAll": "{count, plural, zero{استلم كل شيء: لا طلبات} one{استلم كل شيء: طلب واحد} two{استلم كل شيء: طلبان} few{استلم كل شيء: {count} طلبات} many{استلم كل شيء: {count} طلباً} other{استلم كل شيء: {count} طلب}}",
+  "@receiveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

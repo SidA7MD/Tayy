@@ -89,6 +89,7 @@ public static class OrderChanges
             // What changed, never the address itself.
             OrderMoves.AddNote(db, order, "changed", actor, now, new { changed, pickupBefore = oldPickup, pickupNow = order.PickupFrom });
             await db.SaveChangesAsync(cancellationToken);
+            await LateAlerts.CatchUpAsync(db, order.Id, now, cancellationToken);
         }
 
         return (null, ChangeResult.Changed);

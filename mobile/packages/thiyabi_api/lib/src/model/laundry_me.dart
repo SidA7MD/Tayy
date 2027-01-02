@@ -28,6 +28,10 @@ class LaundryMe {
     required this.dailyCapacity,
 
     required this.loadToday,
+
+    required this.warnAt,
+
+    required this.visitAt,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -46,6 +50,14 @@ class LaundryMe {
   @JsonKey(name: r'loadToday', required: true, includeIfNull: false)
   final int loadToday;
 
+  /// From this hour today, what is not ready worries the team.
+  @JsonKey(name: r'warnAt', required: true, includeIfNull: true)
+  final DateTime? warnAt;
+
+  /// When the driver should come today.
+  @JsonKey(name: r'visitAt', required: true, includeIfNull: true)
+  final DateTime? visitAt;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -54,7 +66,9 @@ class LaundryMe {
           other.name == name &&
           other.acceptingJobs == acceptingJobs &&
           other.dailyCapacity == dailyCapacity &&
-          other.loadToday == loadToday;
+          other.loadToday == loadToday &&
+          other.warnAt == warnAt &&
+          other.visitAt == visitAt;
 
   @override
   int get hashCode =>
@@ -62,7 +76,9 @@ class LaundryMe {
       name.hashCode +
       acceptingJobs.hashCode +
       dailyCapacity.hashCode +
-      loadToday.hashCode;
+      loadToday.hashCode +
+      (warnAt == null ? 0 : warnAt.hashCode) +
+      (visitAt == null ? 0 : visitAt.hashCode);
 
   factory LaundryMe.fromJson(Map<String, dynamic> json) =>
       _$LaundryMeFromJson(json);

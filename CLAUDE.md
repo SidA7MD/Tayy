@@ -4,6 +4,7 @@ Laundry pickup and next-day delivery in Nouakchott. One order runs through four 
 
 ## Where things are
 
+- `docs/09-handover.md`: where the project stands, what was decided on the way, what comes next. Read it first, and keep it true.
 - `docs/`: the plan. Read the part that covers your task before writing code.
 - `docs/openapi.yaml`: the API contract. Change it first, then the code. `x-phase` says which phase builds each operation.
 - `docs/schema.sql`: the tested target for the first migration. After that, migrations are the truth.

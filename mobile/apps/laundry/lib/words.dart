@@ -1,3 +1,4 @@
+import 'package:thiyabi_api/session/session.dart';
 import 'package:thiyabi_api/thiyabi_api.dart';
 import 'package:thiyabi_core/thiyabi_core.dart';
 import 'package:thiyabi_ui/thiyabi_ui.dart';
@@ -19,6 +20,25 @@ String refusal(L10n t, String code) => switch (code) {
   'offline' => t.error_offline,
   _ => t.errorBody,
 };
+
+/// The same, from whatever was thrown.
+String refusalOf(L10n t, Object error) =>
+    refusal(t, ApiProblem.from(error).code);
+
+/// "Mercredi 30 décembre" at the start of a line.
+String sentence(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+/// A day of the API, 2026-12-30, in Nouakchott: UTC all year, wherever the phone thinks it is.
+DateTime dayOf(DateTime day) => DateTime.utc(day.year, day.month, day.day);
+
+/// A payout counts until midnight: the day that ends then, not the one that starts.
+DateTime lastDayOf(DateTime cutoff) =>
+    cutoff.toUtc().subtract(const Duration(minutes: 1));
+
+/// 2026-12, as the API asks for a month.
+String monthKey(DateTime month) =>
+    '${month.year}-${month.month.toString().padLeft(2, '0')}';
 
 AppLocale localeOf(L10n t) =>
     t.localeName == 'fr' ? AppLocale.fr : AppLocale.ar;
@@ -49,10 +69,18 @@ String dueOf(L10n t, DateTime due, DateTime now) {
   return t.readyBefore(day, hourOf(t, due));
 }
 
-/// Amber in the two hours before the promise, red after it.
-Color dueColor(DateTime due, DateTime now) => now.isAfter(due)
+/// For today, or late: the driver takes it tonight.
+bool isTonight(DateTime due, DateTime now) {
+  final today = now.toUtc();
+  return due.isBefore(DateTime.utc(today.year, today.month, today.day + 1));
+}
+
+/// Amber in the two hours before the promise, or from the hour that the team chose, and red after it.
+Color dueColor(DateTime due, DateTime now, [DateTime? warnAt]) =>
+    now.isAfter(due)
     ? ThiyabiColors.error
-    : due.difference(now) < const Duration(hours: 2)
+    : due.difference(now) < const Duration(hours: 2) ||
+          (warnAt != null && now.isAfter(warnAt) && isTonight(due, now))
     ? BadgeTone.orange.text
     : ThiyabiColors.muted;
 

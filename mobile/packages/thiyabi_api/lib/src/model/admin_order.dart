@@ -8,6 +8,7 @@ import 'package:thiyabi_api/src/model/price.dart';
 import 'package:thiyabi_api/src/model/payment.dart';
 import 'package:thiyabi_api/src/model/laundry_load.dart';
 import 'package:thiyabi_api/src/model/contact.dart';
+import 'package:thiyabi_api/src/model/order_problem.dart';
 import 'package:thiyabi_api/src/model/slot.dart';
 import 'package:thiyabi_api/src/model/issue.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
@@ -68,6 +69,10 @@ class AdminOrder {
     required this.actions,
 
     required this.version,
+
+    required this.problems,
+
+    required this.lateReason,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -149,6 +154,18 @@ class AdminOrder {
   @JsonKey(name: r'version', required: true, includeIfNull: false)
   final String version;
 
+  @JsonKey(name: r'problems', required: true, includeIfNull: false)
+  final List<OrderProblem> problems;
+
+  /// Why it is late, the one to act on first. Null when it is not.
+  @JsonKey(
+    name: r'lateReason',
+    required: true,
+    includeIfNull: true,
+    unknownEnumValue: AdminOrderLateReasonEnum.unknownDefaultOpenApi,
+  )
+  final AdminOrderLateReasonEnum? lateReason;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -174,7 +191,9 @@ class AdminOrder {
           other.issues == issues &&
           other.pickupCode == pickupCode &&
           other.actions == actions &&
-          other.version == version;
+          other.version == version &&
+          other.problems == problems &&
+          other.lateReason == lateReason;
 
   @override
   int get hashCode =>
@@ -199,7 +218,9 @@ class AdminOrder {
       issues.hashCode +
       (pickupCode == null ? 0 : pickupCode.hashCode) +
       actions.hashCode +
-      version.hashCode;
+      version.hashCode +
+      problems.hashCode +
+      (lateReason == null ? 0 : lateReason.hashCode);
 
   factory AdminOrder.fromJson(Map<String, dynamic> json) =>
       _$AdminOrderFromJson(json);
@@ -253,6 +274,31 @@ enum AdminOrderSource_Enum {
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
   const AdminOrderSource_Enum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}
+
+/// Why it is late, the one to act on first. Null when it is not.
+enum AdminOrderLateReasonEnum {
+  @JsonValue(r'no_driver')
+  noDriver(r'no_driver'),
+  @JsonValue(r'not_dispatched')
+  notDispatched(r'not_dispatched'),
+  @JsonValue(r'not_collected')
+  notCollected(r'not_collected'),
+  @JsonValue(r'not_received')
+  notReceived(r'not_received'),
+  @JsonValue(r'not_ready')
+  notReady(r'not_ready'),
+  @JsonValue(r'not_returned')
+  notReturned(r'not_returned'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const AdminOrderLateReasonEnum(this.value);
 
   final String value;
 

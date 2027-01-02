@@ -5,6 +5,8 @@ public static class LedgerCode
 {
     public const string Bankily = "bankily";
     public const string CashOffice = "cash:office";
+    public const string CashShortage = "cash_shortage";
+    public const string Claims = "claims";
     public const string LaundryCost = "laundry_cost";
     public const string Receivable = "receivable";
     public const string Revenue = "revenue";
@@ -17,7 +19,7 @@ public static class LedgerCode
     public static string KindOf(string code) => code switch
     {
         Revenue => "income",
-        LaundryCost or "claims" or "cash_shortage" => "expense",
+        LaundryCost or Claims or CashShortage => "expense",
         _ when code.StartsWith("payable:", StringComparison.Ordinal) => "liability",
         _ => "asset",
     };
@@ -62,6 +64,25 @@ public static class LedgerPostings
     public static IReadOnlyList<Posting> Paid(string method, int amount, Guid? driverId) => Move(
         method == "bankily" ? LedgerCode.Bankily : driverId is { } id ? LedgerCode.CashOf(id) : LedgerCode.CashOffice,
         LedgerCode.Receivable, amount);
+
+    /// <summary>The driver owes nothing any more; what is missing is a loss, and what is too much makes the loss smaller.</summary>
+    public static IReadOnlyList<Posting> HandedOver(Guid driverId, int expected, int counted) =>
+    [
+        .. new Posting[]
+        {
+            new(LedgerCode.CashOffice, counted), new(LedgerCode.CashShortage, expected - counted), new(LedgerCode.CashOf(driverId), -expected),
+        }.Where(line => line.Amount != 0),
+    ];
+
+    public static IReadOnlyList<Posting> PaidOut(Guid laundryId, int amount) => Move(LedgerCode.PayableTo(laundryId), LedgerCode.Bankily, amount);
+
+    /// <summary>The cash of the office that was put on the Bankily account, from which the laundries are paid.</summary>
+    public static IReadOnlyList<Posting> Deposited(int amount) => Move(LedgerCode.Bankily, LedgerCode.CashOffice, amount);
+
+    public static IReadOnlyList<Posting> Refunded(int amount) => Move(LedgerCode.Claims, LedgerCode.Bankily, amount);
+
+    /// <summary>A delivered order whose price changed: the difference, up or down.</summary>
+    public static IReadOnlyList<Posting> PriceChanged(int difference) => Move(LedgerCode.Receivable, LedgerCode.Revenue, difference);
 
     private static IReadOnlyList<Posting> Move(string debit, string credit, int amount) =>
         amount == 0 ? [] : [new(debit, amount), new(credit, -amount)];

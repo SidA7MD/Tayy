@@ -56,6 +56,20 @@ public sealed class LedgerPostingsTests
         Assert.Equal(0, LedgerPostings.LaundryEarned(null, 0, written).Sum(l => l.Amount));
     }
 
+    [Fact]
+    public void The_evening_and_the_Thursday_of_the_documentation()
+    {
+        Assert.Equal(
+            [new(LedgerCode.CashOffice, 2330), new(LedgerCode.CashShortage, 10), new(LedgerCode.CashOf(Driver), -2340)],
+            LedgerPostings.HandedOver(Driver, expected: 2340, counted: 2330));
+        Assert.Equal(2, LedgerPostings.HandedOver(Driver, 2340, 2340).Count); // no gap, no line
+        Assert.Equal(-5, LedgerPostings.HandedOver(Driver, 2340, 2345).Single(l => l.Account == LedgerCode.CashShortage).Amount);
+        Assert.Equal([new(LedgerCode.PayableTo(EnNour), 22560), new(LedgerCode.Bankily, -22560)], LedgerPostings.PaidOut(EnNour, 22560));
+        Assert.Equal([new(LedgerCode.Bankily, 2000), new(LedgerCode.CashOffice, -2000)], LedgerPostings.Deposited(2000));
+        Assert.Equal([new(LedgerCode.Claims, 52), new(LedgerCode.Bankily, -52)], LedgerPostings.Refunded(52));
+        Assert.Equal([new(LedgerCode.Receivable, -38), new(LedgerCode.Revenue, 38)], LedgerPostings.PriceChanged(-38));
+    }
+
     [Theory]
     [InlineData("cash:office", "asset")]
     [InlineData("revenue", "income")]

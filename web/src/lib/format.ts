@@ -22,6 +22,14 @@ export const formatDay = (iso: string, l: Locale) =>
   new Intl.DateTimeFormat(tag(l), { ...zone, weekday: 'long', day: 'numeric', month: 'long' }).format(
     new Date(iso),
   );
+/** For a narrow column: "sam. 2 janv.". */
+export const formatShortDay = (iso: string, l: Locale) =>
+  new Intl.DateTimeFormat(tag(l), {
+    ...zone,
+    weekday: l === 'ar' ? 'long' : 'short',
+    day: 'numeric',
+    month: l === 'ar' ? 'long' : 'short',
+  }).format(new Date(iso));
 export const formatTime = (iso: string, l: Locale) =>
   new Intl.DateTimeFormat(tag(l), { ...zone, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 /** The hours of a window as in the designs: "16h – 18h", and "4:00 م – 6:00 م" in Arabic. */

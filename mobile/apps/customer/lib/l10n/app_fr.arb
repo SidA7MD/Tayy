@@ -42,7 +42,6 @@
   "error_offline": "Pas de connexion. Vérifiez votre accès à Internet.",
   "goodMorning": "Bonjour, {name}",
   "goodEvening": "Bonsoir, {name}",
-  "noWindow": "Aucun créneau disponible pour le moment",
   "bagCount": "{count, plural, one{{count} sac} other{{count} sacs}}",
   "pieceCount": "{count, plural, one{{count} pièce} other{{count} pièces}}",
   "status_booked": "Réservée",
@@ -121,12 +120,6 @@
   "estimateTitle": "Estimer le prix (facultatif)",
   "estimateHint": "Indiquez à peu près le nombre de pièces",
   "estimatedAmount": "Montant estimé",
-  "slotTitle": "Quand passer chez vous ?",
-  "slot_full": "Complet",
-  "slot_past": "Passé",
-  "slot_closed": "Indisponible",
-  "noSlotThatDay": "Aucun créneau ce jour-là.",
-  "returnTitle": "Retour de vos vêtements",
   "addressTitle": "Adresse de collecte",
   "noAddress": "Vous n’avez pas encore d’adresse enregistrée.",
   "driverNote": "Note pour le livreur",
@@ -146,8 +139,8 @@
   "bookedHint": "Gardez les sacs près de la porte. Le code de collecte est sur la page de votre commande : donnez-le au livreur en lui remettant les sacs.",
   "followOrder": "Suivre ma commande",
   "backHome": "Retour à l’accueil",
-  "error_slot_full": "Ce créneau vient d’être complété. Choisissez-en un autre.",
-  "error_slot_closed": "Ce créneau n’est plus disponible. Choisissez-en un autre.",
+  "error_slot_full": "Ce soir vient d’être complet. Vos choix sont gardés.",
+  "error_slot_closed": "Les commandes de ce soir viennent de fermer. Vos choix sont gardés.",
   "error_zone_closed": "Nous ne desservons pas encore ce quartier. Choisissez une autre adresse.",
   "error_below_minimum": "Le montant est inférieur au minimum de commande.",
   "error_too_many_open_orders": "Vous avez déjà trois commandes en cours. Attendez que l’une d’elles se termine.",
@@ -187,7 +180,6 @@
   "makeDefault": "En faire l’adresse par défaut",
   "error_location_outside_zone": "Cette position est en dehors du quartier choisi, ou dans un quartier que nous ne desservons pas encore.",
   "error_address_in_use": "Une commande en cours utilise cette adresse. Supprimez-la une fois la commande terminée.",
-  "useSlot": "Choisir ce créneau",
   "welcomeTitle": "Votre linge,",
   "welcomePromise": "sans effort.",
   "welcomeBody": "Nous prenons votre sac de linge à votre porte et le rendons propre le lendemain.",
@@ -199,5 +191,91 @@
   "newToThiyabi": "Nouveau chez Thiyabi ?",
   "signUpBody": "Trois informations, et votre première commande est prête.",
   "createMyAccount": "Créer mon compte",
-  "chooseDistrict": "Choisir un quartier"
+  "chooseDistrict": "Choisir un quartier",
+  "payWithBankily": "Payer avec Bankily",
+  "payNow": "Payer",
+  "payAmount": "Payer {amount}",
+  "@payAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "toPay": "À payer",
+  "payHow": "Créez un code de paiement dans l’application Bankily, puis écrivez-le ici avec votre numéro Bankily.",
+  "bankilyPhone": "Votre numéro Bankily",
+  "bankilyCode": "Code de paiement",
+  "bankilyCodeWrong": "De 4 à 8 chiffres",
+  "bankilyCodeSafe": "Ce code sert une seule fois. Nous ne le gardons pas.",
+  "waitingTitle": "Bankily répond",
+  "waitingBody": "Cela peut prendre 20 secondes. Gardez cette page ouverte.",
+  "unclearTitle": "Vérification en cours",
+  "unclearBody": "Bankily n’a pas encore confirmé. Ne payez pas une deuxième fois : nous continuons à vérifier, même si vous fermez cette page.",
+  "paidTitle": "C’est payé",
+  "paidBody": "Merci. Vous n’avez rien à payer au livreur.",
+  "seeOrder": "Voir la commande",
+  "payment_paid": "Payé",
+  "payment_pending": "Paiement en cours de vérification. Ne payez pas une deuxième fois.",
+  "payment_refunded": "Remboursé",
+  "payment_part_refunded": "Remboursé en partie",
+  "error_payment_refused": "Bankily a refusé. Vérifiez le numéro, le code et votre solde. Rien n’a été pris.",
+  "error_bankily_unavailable": "Bankily ne répond pas. Rien n’a été pris. Vous pouvez aussi payer à la livraison.",
+  "error_already_paid": "Cette commande est déjà payée.",
+  "error_payment_pending": "Un paiement est déjà en cours de vérification. Ne payez pas une deuxième fois.",
+  "error_not_final_price": "Le prix n’est pas encore définitif. Réessayez un peu plus tard.",
+  "help": "Besoin d’aide ?",
+  "helpHint": "Écrivez-nous sur WhatsApp, {hours}",
+  "@helpHint": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "helpAbout": "Bonjour, au sujet de la commande {code} :",
+  "@helpAbout": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "midnight": "minuit",
+  "arrivalBetween": "Le livreur passe entre {start} et {end}",
+  "@arrivalBetween": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "fullTitle": "Complet pour ce soir",
+  "closedTitle": "Nous sommes fermés",
+  "opensAgain": "Nous rouvrons {day} à {hour}.",
+  "@opensAgain": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "closedForNow": "Les commandes sont fermées pour le moment.",
+  "orderBefore": "Commandez {day} avant {hour}.",
+  "@orderBefore": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  }
 }

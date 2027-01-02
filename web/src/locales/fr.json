@@ -27,8 +27,13 @@
     "signOut": "Se déconnecter",
     "forbidden": "Votre rôle ne peut pas faire ceci.",
     "comingIn": "Cette section arrive en phase {{phase}}.",
-    "late_one": "{{shown}} commande en retard : voir",
-    "late_other": "{{shown}} commandes en retard : voir"
+    "late_one": "{{shown}} commande en retard ou sans livreur : voir",
+    "late_other": "{{shown}} commandes en retard ou sans livreur : voir",
+    "toSend_one": "{{shown}} nouvelle commande à envoyer : choisir la laverie et le livreur",
+    "toSend_other": "{{shown}} nouvelles commandes à envoyer : choisir la laverie et le livreur",
+    "notReady_one": "{{count}} commande n’est pas prête à la laverie. Elle doit l’être avant {{time}} : voir",
+    "notReady_other": "{{count}} commandes ne sont pas prêtes à la laverie. Elles doivent l’être avant {{time}} : voir",
+    "noPlan": "Vos nouvelles heures ne sont pas actives : les applications suivent encore les anciens créneaux. Ouvrez « La journée » et enregistrez"
   },
   "sections": {
     "dashboard": "Tableau de bord",
@@ -39,7 +44,8 @@
     "drivers": "Livreurs et zones",
     "finance": "Finances",
     "complaints": "Réclamations",
-    "messages": "Messages et équipe"
+    "messages": "Messages et équipe",
+    "evening": "Ce soir"
   },
   "roles": {
     "owner": "propriétaire",
@@ -71,7 +77,11 @@
     "capacity_below_reserved": "Plus de places sont déjà réservées dans un créneau à venir.",
     "settings_conflict": "Quelqu’un vient de changer les réglages. Relisez-les avant de recommencer.",
     "round_changed": "La tournée vient de changer. Regardez le nouvel ordre, puis recommencez.",
-    "wrong_sequence": "Une commande se collecte avant d’être déposée, et se retire avant d’être livrée."
+    "wrong_sequence": "Une commande se collecte avant d’être déposée, et se retire avant d’être livrée.",
+    "nothing_to_pay": "Aucune commande à payer jusqu’à cette date.",
+    "refund_too_high": "C’est plus que ce qu’il reste à rembourser.",
+    "already_paid": "Cette commande est déjà payée. Enregistrez un remboursement.",
+    "not_final_price": "Cette commande n’est pas encore comptée."
   },
   "orders": {
     "subtitle": "Suivre, attribuer et corriger chaque commande",
@@ -89,7 +99,8 @@
       "bags": "Sacs",
       "laundry": "Laverie",
       "total": "Total",
-      "status": "État"
+      "status": "État",
+      "pickup": "Collecte"
     },
     "filters": {
       "day": "Jour de collecte",
@@ -110,7 +121,7 @@
     },
     "status": {
       "placed": "À envoyer",
-      "dispatched": "En route",
+      "dispatched": "Envoyée",
       "pickup_en_route": "En route",
       "picked_up": "En route",
       "at_laundry": "Lavage",
@@ -119,7 +130,8 @@
       "out_for_delivery": "Livraison",
       "delivered": "Livrée",
       "cancelled": "Annulée",
-      "on_hold": "Problème"
+      "on_hold": "Problème",
+      "no_driver": "À replanifier"
     },
     "exact": {
       "placed": "Réservée",
@@ -167,7 +179,8 @@
       "stops_other": "{{count}} arrêts",
       "overCapacity_one": "{{name}} est à {{load}} sur {{capacity}}. Envoyer {{count}} pièce de plus ?",
       "overCapacity_other": "{{name}} est à {{load}} sur {{capacity}}. Envoyer {{count}} pièces de plus ?",
-      "pickupCode": "Code de collecte"
+      "pickupCode": "Code de collecte",
+      "anotherDay": "La collecte est le {{day}}. Le livreur la voit dans « Prochains jours ». Il peut la faire plus tôt si le client est d’accord."
     },
     "edit": {
       "title": "Modifier {{code}}",
@@ -198,7 +211,11 @@
         "laundry_changed": "Autre laverie choisie",
         "handed_to_laundry": "Sacs déposés à la laverie",
         "issue_opened": "Problème signalé",
-        "count_corrected": "Comptage corrigé"
+        "count_corrected": "Comptage corrigé",
+        "price_adjusted": "Prix changé",
+        "refunded": "Remboursement enregistré",
+        "payment_checked": "Paiement vérifié",
+        "released": "Problème réglé"
       }
     },
     "new": {
@@ -263,7 +280,85 @@
         "code_mismatch": "Code absent ou faux",
         "behaviour": "Comportement",
         "other": "Autre"
+      },
+      "held": "Cette commande est arrêtée. Personne ne peut continuer avant votre décision.",
+      "note": "Ce que vous avez décidé (facultatif)",
+      "release": "Problème réglé, continuer",
+      "photos_one": "{{count}} photo",
+      "photos_other": "{{count}} photos",
+      "sources": {
+        "customer": "Client",
+        "driver": "Livreur",
+        "laundry": "Laverie",
+        "admin": "Équipe",
+        "system": "Automatique"
+      },
+      "reasons": {
+        "no_answer": "ne répond pas",
+        "absent": "absent",
+        "refused": "refuse",
+        "wrong_address": "mauvaise adresse",
+        "laundry_closed": "laverie fermée",
+        "bag_mismatch": "les sacs ne correspondent pas",
+        "vehicle": "moto en panne",
+        "other": "autre raison",
+        "no_code": "le client n’avait pas le code",
+        "wrong_code_offline": "faux code, tapé sans réseau",
+        "wrong_laundry_code_offline": "faux code de la laverie, tapé sans réseau",
+        "over_estimate": "bien plus que l’estimation : prévenez le client"
       }
+    },
+    "adjust": {
+      "button": "Changer le prix",
+      "title": "Changer le prix de {{code}}",
+      "way": "Le client paie",
+      "less": "Moins",
+      "more": "Plus",
+      "amount": "Différence (MRU)",
+      "reason": "Raison",
+      "newTotal": "Nouveau total",
+      "submit": "Changer le prix"
+    },
+    "lateReasons": {
+      "not_dispatched": {
+        "why": "Pas encore envoyée à une laverie",
+        "what": "La collecte commence bientôt ou a déjà commencé : choisissez une laverie et un livreur, ou donnez une autre heure."
+      },
+      "not_received": {
+        "why": "La laverie n’a pas confirmé les sacs",
+        "what": "Le livreur les a déposés. Appelez la laverie."
+      },
+      "not_ready": {
+        "why": "L’heure « prêt à la laverie » est passée",
+        "what": "Regardez où est la commande. Avant la collecte, donnez une nouvelle heure ; ensuite, appelez la laverie."
+      },
+      "not_returned": {
+        "why": "La date de retour promise est passée",
+        "what": "Prévenez le client et finissez la livraison."
+      },
+      "no_driver": {
+        "why": "Aucun livreur sur cette commande",
+        "what": "Le dernier passage n’a pas marché. Choisissez de nouveau un livreur, ou changez l’heure avec le client."
+      },
+      "not_collected": {
+        "why": "Les sacs n’ont pas été pris à l’heure prévue",
+        "what": "Appelez le livreur, ou donnez une nouvelle heure au client."
+      }
+    },
+    "next": {
+      "title": "Prochaine étape",
+      "theDriver": "Le livreur",
+      "theLaundry": "La laverie",
+      "placed": "À vous : choisissez une laverie et un livreur.",
+      "dispatched": "{{driver}} prend les sacs chez le client {{day}}, {{hours}}.",
+      "pickup_en_route": "{{driver}} va chez le client. Il entre les sacs et le code du client.",
+      "picked_up": "{{driver}} a les sacs et les apporte. {{laundry}} touche « J’ai reçu les sacs ».",
+      "at_laundry": "{{laundry}} compte les pièces.",
+      "washing": "{{laundry}} lave, puis touche « C’est prêt ». Promis : {{ready}}.",
+      "ready": "{{driver}} prend le linge propre à {{laundry}} avec son code, puis le rend au client.",
+      "out_for_delivery": "{{driver}} rend le linge au client et reçoit le paiement.",
+      "on_hold": "À vous : réglez le problème ci-dessous, puis laissez la commande continuer.",
+      "no_driver": "À vous : choisissez de nouveau un livreur."
     }
   },
   "fields": {
@@ -282,7 +377,9 @@
     "after_from": "Doit venir après le début",
     "after_pickup": "Doit venir après la collecte",
     "before_return": "Doit venir avant le retour",
-    "within_days": "{{value}} jours au plus"
+    "within_days": "{{value}} jours au plus",
+    "not_configured": "Bankily n’est pas encore configuré sur le serveur",
+    "pending": "Un paiement attend sa réponse"
   },
   "laundries": {
     "subtitle": "Qui lave, combien par jour, et ce que vous leur devez",
@@ -377,14 +474,13 @@
     "subtitle": "Ce que montrent les applications, sans nouvelle version",
     "tabs": {
       "settings": "Réglages",
-      "windows": "Créneaux",
-      "holidays": "Jours fermés"
+      "holidays": "Jours fermés",
+      "plan": "La journée"
     },
     "saved": "Réglages enregistrés.",
     "readAgain": "Relire les réglages",
     "booking": "Commandes",
     "bookingOpen": "Les clients peuvent commander",
-    "bookingDays": "Jours proposés, aujourd’hui compris (1 à 7)",
     "minimumOrder": "Commande minimum (MRU)",
     "averagePiecesPerBag": "Pièces par sac, sans estimation",
     "deliveryFee": "Frais de livraison (MRU)",
@@ -406,25 +502,8 @@
       "driver": "Livreurs",
       "laundry": "Laveries"
     },
-    "windows": {
-      "hint": "Choisissez un créneau pour changer ses places, ses heures ou ses délais.",
-      "hour": "Début",
-      "from": "De",
-      "to": "À",
-      "capacity": "Places",
-      "cutoff": "Fermeture avant (minutes)",
-      "returnDays": "Retour après (jours)",
-      "returnBy": "Rendu avant",
-      "laundryReadyBy": "Prêt à la laverie avant",
-      "isActive": "Créneau proposé",
-      "everyDay": "Appliquer à tous les jours de la semaine",
-      "booked": "Les collectes déjà réservées gardent leur heure.",
-      "stoppedAt": "Arrêté à {{day}}. Les jours d’avant sont enregistrés.",
-      "places_one": "{{count}} place",
-      "places_other": "{{count}} places"
-    },
     "holidays": {
-      "hint": "Aucune collecte ces jours-là. Les clients voient les créneaux en gris.",
+      "hint": "Aucune collecte ces jours-là. Les clients voient quand nous rouvrons.",
       "first": "Premier jour",
       "last": "Dernier jour",
       "reason": "Raison",
@@ -432,6 +511,38 @@
       "nobody": "Jours fermés. Personne n’avait réservé.",
       "call_one": "Jours fermés. {{count}} client à appeler :",
       "call_other": "Jours fermés. {{count}} clients à appeler :"
+    },
+    "plan": {
+      "notYet": "Ces heures sont une proposition. Enregistrez pour les appliquer.",
+      "saved": "La journée est enregistrée. Les applications suivent déjà ces heures.",
+      "booking": "Les clients commandent",
+      "bookFrom": "Ouverture",
+      "bookUntil": "Fermeture",
+      "places": "Commandes par soir, au plus",
+      "visits_one": "Le livreur a le temps pour {{count}} collecte.",
+      "visits_other": "Le livreur a le temps pour {{count}} collectes.",
+      "tooMany_one": "C’est plus que ce qu’il peut collecter ({{count}}). Baissez le nombre ou allongez la collecte.",
+      "tooMany_other": "C’est plus que ce qu’il peut collecter ({{count}}). Baissez le nombre ou allongez la collecte.",
+      "collect": "Le livreur collecte",
+      "collectFrom": "Début de la collecte",
+      "collectUntil": "Arrivée à la laverie",
+      "minutesPerVisit": "Minutes par visite, trajet compris",
+      "driver": "Livreur du soir",
+      "anyDriver": "Celui qui est libre",
+      "laundry": "La laverie prépare",
+      "mainLaundry": "Laverie principale",
+      "anyLaundry": "Celle qui a le plus de place",
+      "mainLaundryHint": "Une autre laverie ne sert que si elle est pleine.",
+      "readyBy": "Tout doit être prêt à",
+      "warnAt": "Me prévenir à",
+      "autoSend": "À la fermeture, envoyer les commandes à la laverie sans attendre",
+      "deliver": "Le livreur rend les vêtements d’hier",
+      "deliverFrom": "Début des livraisons",
+      "deliverUntil": "Fin du service",
+      "midnight": "Pour minuit, écrivez 23:59.",
+      "days": "Jours de collecte",
+      "oneDay": "Choisissez au moins un jour.",
+      "daysHint": "Les vêtements reviennent toujours le lendemain. Pour vous reposer le vendredi, décochez jeudi et vendredi."
     }
   },
   "drivers": {
@@ -497,6 +608,189 @@
       "failed": "Échoué"
     },
     "bags_one": "{{count}} sac",
-    "bags_other": "{{count}} sacs"
+    "bags_other": "{{count}} sacs",
+    "arrange": "Meilleur trajet",
+    "arrangeHint": "Toutes les collectes, une seule visite par laverie, puis les livraisons.",
+    "around": "vers {{time}}"
+  },
+  "finance": {
+    "tabs": {
+      "finance": "Résumé",
+      "handovers": "Remises de caisse",
+      "payouts": "Versements aux laveries",
+      "payments": "Paiements à vérifier"
+    },
+    "summary": {
+      "subtitle": "Ce qui est entré, ce que cela a coûté, ce qu’il reste",
+      "from": "Du",
+      "to": "Au",
+      "export": "Exporter (Excel)",
+      "orders_zero": "Aucune commande livrée",
+      "orders_one": "{{shown}} commande livrée",
+      "orders_two": "{{shown}} commandes livrées",
+      "orders_few": "{{shown}} commandes livrées",
+      "orders_many": "{{shown}} commandes livrées",
+      "orders_other": "{{shown}} commandes livrées",
+      "revenue": "Ventes",
+      "laundryCost": "Laveries",
+      "refunds": "Remboursements",
+      "cashShortage": "Argent manquant en caisse",
+      "margin": "Votre marge",
+      "now": "Où est l’argent maintenant",
+      "cashWithDrivers": "Chez les livreurs",
+      "cashAtOffice": "Au bureau",
+      "bankilyBalance": "Sur Bankily",
+      "owedToLaundries": "Dû aux laveries"
+    },
+    "handovers": {
+      "subtitle": "Comptez l’argent de chaque livreur, puis confirmez",
+      "empty": "Aucun livreur n’attend.",
+      "counted": "Déjà comptées",
+      "declared": "Déclaré par le livreur",
+      "youCounted": "Vous avez compté",
+      "confirm": "Confirmer",
+      "exact": "Compte juste",
+      "missing": "Il manque {{amount}}",
+      "extra": "{{amount}} en trop",
+      "gapHint": "L’écart sera écrit avec le nom du livreur.",
+      "columns": {
+        "driver": "Livreur",
+        "day": "Jour",
+        "expected": "Attendu",
+        "counted": "Compté",
+        "gap": "Écart"
+      }
+    },
+    "payouts": {
+      "subtitle": "Chaque jeudi : préparez, envoyez avec Bankily, collez la référence",
+      "prepare": "Préparer les versements",
+      "hint": "Compte les commandes sorties des laveries jusqu’au {{day}} à minuit.",
+      "empty": "Aucun versement pour l’instant.",
+      "pay": "Marquer comme payé",
+      "payTitle": "Payer {{name}}",
+      "send": "À envoyer",
+      "to": "Au numéro Bankily",
+      "noPhone": "Cette laverie n’a pas de numéro Bankily. Ajoutez-le dans sa fiche.",
+      "paid": "C’est envoyé",
+      "states": {
+        "prepared": "À payer",
+        "paid": "Payé"
+      },
+      "columns": {
+        "laundry": "Laverie",
+        "until": "Jusqu’au",
+        "orders": "Commandes",
+        "amount": "Montant",
+        "status": "État",
+        "reference": "Référence Bankily"
+      }
+    },
+    "payments": {
+      "subtitle": "Comparez chaque référence avec votre relevé Bankily",
+      "nothingToCheck": "Rien à vérifier.",
+      "empty": "Aucun paiement ici.",
+      "found": "Trouvé",
+      "notFound": "Introuvable",
+      "note": "Note (facultatif)",
+      "foundTitle": "L’argent est arrivé ?",
+      "foundHint": "{{amount}} pour {{code}}, référence {{reference}}. Confirmez seulement si vous le voyez sur votre relevé Bankily.",
+      "foundConfirm": "Oui, je le vois",
+      "notFoundTitle": "Paiement introuvable ?",
+      "notFoundHint": "La commande {{code}} sera de nouveau à payer : {{amount}}. Appelez le client.",
+      "notFoundConfirm": "Oui, il est introuvable",
+      "states": {
+        "pending": "À vérifier",
+        "confirmed": "Confirmé",
+        "failed": "Échoué",
+        "refunded": "Remboursé"
+      },
+      "methods": {
+        "cash_door": "Espèces",
+        "cash_in_app": "Espèces",
+        "bankily_door": "Bankily à la porte",
+        "bankily_in_app": "Bankily dans l’application"
+      },
+      "columns": {
+        "order": "Commande",
+        "customer": "Client",
+        "method": "Moyen",
+        "amount": "Montant",
+        "reference": "Référence",
+        "status": "État",
+        "action": "Action"
+      }
+    },
+    "refund": {
+      "button": "Rembourser",
+      "title": "Rembourser {{code}}",
+      "hint": "Payé : {{amount}}. Envoyez d’abord l’argent avec Bankily, puis écrivez-le ici.",
+      "amount": "Montant remboursé (MRU)",
+      "reference": "Référence du transfert",
+      "reason": "Raison",
+      "submit": "Enregistrer le remboursement"
+    },
+    "deposit": {
+      "title": "Mettre l’argent du bureau sur Bankily",
+      "hint": "Déposez l’argent, puis notez-le ici. Les laveries sont payées depuis Bankily.",
+      "amount": "Montant déposé (MRU)",
+      "reference": "Référence du dépôt",
+      "submit": "Enregistrer le dépôt",
+      "done": "Dépôt enregistré.",
+      "atMost": "Le bureau a {{amount}}"
+    }
+  },
+  "evening": {
+    "notPlanned": "La journée n’est pas encore réglée.",
+    "makePlan": "Régler les heures",
+    "booked": "Réservées",
+    "toSend": "À envoyer",
+    "collected": "Collectées",
+    "delivered": "Livrées",
+    "states": {
+      "open": "Ouvert",
+      "full": "Complet",
+      "closed": "Fermé"
+    },
+    "openUntil": "Les clients peuvent commander jusqu’à {{time}}.",
+    "opensAt": "Les clients peuvent commander à partir de : {{day}}, {{time}}.",
+    "noBooking": "Les clients ne peuvent pas commander.",
+    "close": "Fermer pour ce soir",
+    "reopen": "Rouvrir",
+    "sendTitle_one": "{{count}} commande à envoyer",
+    "sendTitle_other": "{{count}} commandes à envoyer",
+    "sendHint": "Toutes ensemble, pour un seul trajet.",
+    "laundry": "Laverie",
+    "driver": "Livreur",
+    "fromPlan": "Selon « La journée »",
+    "send_one": "Envoyer la commande",
+    "send_other": "Envoyer les {{count}} commandes",
+    "notSent_one": "{{count}} commande attend encore :",
+    "notSent_other": "{{count}} commandes attendent encore :",
+    "reasons": {
+      "laundry_paused": "la laverie ne prend pas de travail",
+      "laundry_over_capacity": "trop de pièces pour la laverie",
+      "no_driver": "aucun livreur actif",
+      "on_hold": "en attente, ouvrez-la"
+    },
+    "sendAnyway": "Envoyer quand même",
+    "laundries": "Laveries",
+    "noLaundry": "Rien à prendre ni à laisser ce soir.",
+    "ready_one": "{{ready}} sur {{count}} prête",
+    "ready_other": "{{ready}} sur {{count}} prêtes",
+    "toLeave_one": "À laisser : {{count}} commande, {{bags}} sacs",
+    "toLeave_other": "À laisser : {{count}} commandes, {{bags}} sacs",
+    "before": "à prendre : prêt avant {{time}}",
+    "notReady": "Pas encore prêtes :",
+    "call": "Appeler",
+    "drivers": "Livreurs",
+    "noDriver": "Aucun trajet ce soir.",
+    "onDuty": "En service",
+    "offDuty": "Pas en service",
+    "stopsLeft_one": "{{count}} arrêt restant",
+    "stopsLeft_other": "{{count}} arrêts restants",
+    "lastVisit": "dernière visite vers {{time}}",
+    "seeRound": "Voir le trajet",
+    "tooLong": "La dernière visite serait après la fin du service. Donnez des commandes à un autre livreur, ou fermez les réservations.",
+    "waitUntil": "D’autres peuvent encore arriver jusqu’à {{time}}. Le livreur ne les voit qu’une fois envoyées."
   }
 }

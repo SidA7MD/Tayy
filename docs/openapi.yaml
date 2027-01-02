@@ -1753,6 +1753,12 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '429':
+          description: '`rate_limited`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '503':
           description: '`bankily_unavailable`'
           content:
@@ -1918,6 +1924,37 @@ paths:
       security:
       - bearer: []
       x-phase: 3
+  /driver/rounds:
+    get:
+      operationId: listComingRounds
+      tags:
+      - Driver
+      summary: The coming days that already have work
+      description: The nearest day first, without today. Dispatch may give an order days before its pickup.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Round'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearer: []
+      x-phase: 5
   /driver/stops/{stopId}:
     get:
       operationId: getStop
@@ -2497,6 +2534,36 @@ paths:
       - bearer: []
       x-phase: 5
   /driver/cash/handovers:
+    get:
+      operationId: listMyHandovers
+      tags:
+      - Driver
+      summary: List your handovers
+      description: The last 30, newest first.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Handover'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearer: []
+      x-phase: 5
     post:
       operationId: declareHandover
       tags:
@@ -2537,6 +2604,51 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: '`idempotency_conflict`, `work_in_progress`, `handover_open`, `nothing_to_hand_over`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearer: []
+      x-phase: 5
+  /driver/history:
+    get:
+      operationId: getDriverHistory
+      tags:
+      - Driver
+      summary: Read a month of your work
+      description: Only finished missions. Never the name, phone or address of a customer.
+      parameters:
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+          examples:
+          - 2026-12
+        description: Defaults to this month.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverHistory'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
           content:
             application/problem+json:
               schema:
@@ -3073,6 +3185,114 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PayoutPage'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearer: []
+      x-phase: 5
+  /laundry/payouts/{payoutId}/orders:
+    get:
+      operationId: listPayoutOrders
+      tags:
+      - Laundry
+      summary: List the orders of a payout
+      parameters:
+      - name: payoutId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LaundryHistoryItem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: '`not_found`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearer: []
+      x-phase: 5
+  /laundry/history:
+    get:
+      operationId: listLaundryHistory
+      tags:
+      - Laundry
+      summary: Read the jobs you finished
+      description: One month, newest first, or every month when `q` is sent.
+      parameters:
+      - name: month
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[0-9]{4}-(0[1-9]|1[0-2])$
+          examples:
+          - 2026-12
+        description: Defaults to this month.
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Part of an order number, such as 2481.
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+        description: From the previous page.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: 1 to 100, default 20.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LaundryHistory'
         '400':
           description: '`validation_failed`'
           content:
@@ -3811,6 +4031,7 @@ paths:
       tags:
       - 'Admin: orders'
       summary: Adjust the price
+      description: After the count and before any payment.
       parameters:
       - name: orderId
         in: path
@@ -3860,6 +4081,69 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: '`idempotency_conflict`, `work_in_progress`, `already_paid`, `not_final_price`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+  /admin/orders/{orderId}/release:
+    post:
+      operationId: releaseOrder
+      tags:
+      - 'Admin: orders'
+      summary: Say that the problem is solved
+      description: Closes the open problems; an order on hold goes on from where it stopped.
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrder'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: '`not_found`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: '`idempotency_conflict`, `work_in_progress`'
           content:
             application/problem+json:
               schema:
@@ -4791,6 +5075,241 @@ paths:
       security:
       - adminCookie: []
       x-phase: 6
+  /admin/evening:
+    get:
+      operationId: getEvening
+      tags:
+      - 'Admin: orders'
+      summary: Tonight on one page
+      description: What to collect, what each laundry has, what goes back, and until when it lasts.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evening'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+  /admin/evening/send:
+    post:
+      operationId: sendEvening
+      tags:
+      - 'Admin: orders'
+      summary: Send every order of tonight
+      description: To one laundry and one driver, then plans the trip. Without a laundry, the one of the plan, and another only when it is
+        full.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EveningSend'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EveningSent'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: '`idempotency_conflict`, `work_in_progress`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+  /admin/evening/booking:
+    put:
+      operationId: setEveningBooking
+      tags:
+      - 'Admin: orders'
+      summary: Close booking for tonight, or open it again
+      description: The orders that are booked stay.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EveningBooking'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evening'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+  /admin/evening-plan:
+    get:
+      operationId: getEveningPlan
+      tags:
+      - 'Admin: app control'
+      summary: Read the plan of the evenings
+      description: Proposed hours, with active false, until it is saved for the first time.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EveningPlan'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+    put:
+      operationId: saveEveningPlan
+      tags:
+      - 'Admin: app control'
+      summary: Save the plan of the evenings
+      description: Makes one weekly window on each chosen day, back the day after, and stops every other window.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EveningPlanInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EveningPlan'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+  /admin/rounds/{driverId}/{day}/arrange:
+    post:
+      operationId: arrangeRound
+      tags:
+      - 'Admin: drivers and zones'
+      summary: Plan a round again
+      description: Every pickup, each laundry once, then every delivery, the shortest way. What has begun stays.
+      parameters:
+      - name: driverId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+      - name: day
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+          examples:
+          - '2026-12-30'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Round'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: '`not_found`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
   /admin/rounds/{driverId}/{day}:
     get:
       operationId: getAdminRound
@@ -5080,6 +5599,55 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+  /admin/finance/deposits:
+    post:
+      operationId: recordDeposit
+      tags:
+      - 'Admin: finance'
+      summary: Record cash put on Bankily
+      description: The cash of the office that was put on the Bankily account. Never more than the office has.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepositInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deposit'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: '`idempotency_conflict`, `work_in_progress`'
           content:
             application/problem+json:
               schema:
@@ -6993,6 +7561,8 @@ components:
           type: integer
           examples:
           - 1
+        booking:
+          $ref: '#/components/schemas/BookingState'
       required:
       - firstName
       - defaultAddress
@@ -7000,6 +7570,7 @@ components:
       - categories
       - activeOrders
       - unreadNotifications
+      - booking
     ItemInput:
       type: object
       description: Pieces of one kind.
@@ -7197,6 +7768,10 @@ components:
           format: date-time
           examples:
           - '2026-12-30T16:20:00Z'
+        arrival:
+          oneOf:
+          - $ref: '#/components/schemas/Arrival'
+          - type: 'null'
       required:
       - id
       - code
@@ -7206,6 +7781,7 @@ components:
       - total
       - placedAt
       - returnBy
+      - arrival
     TimelineStep:
       type: object
       description: The five steps of the washing screen, ready to draw.
@@ -7338,6 +7914,10 @@ components:
           format: date-time
           examples:
           - '2026-12-30T16:20:00Z'
+        arrival:
+          oneOf:
+          - $ref: '#/components/schemas/Arrival'
+          - type: 'null'
       required:
       - id
       - code
@@ -7357,6 +7937,7 @@ components:
       - actions
       - placedAt
       - deliveredAt
+      - arrival
     OrderChange:
       type: object
       description: Allowed until the driver sets off.
@@ -7813,6 +8394,13 @@ components:
           type: integer
           examples:
           - 2
+        expectedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
       required:
       - id
       - type
@@ -7824,6 +8412,7 @@ components:
       - to
       - orderCode
       - bags
+      - expectedAt
     Round:
       type: object
       description: The driver's day.
@@ -7855,6 +8444,23 @@ components:
           description: Changes when dispatch reorders the round.
           examples:
           - 7
+        notReady:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotReady'
+        waitingOrders:
+          type: integer
+          description: Booked for today, and not sent to a driver yet.
+          examples:
+          - 2
+        sentAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When they are sent by themselves. Null when dispatch sends them.
+          examples:
+          - '2026-12-30T18:00:00Z'
       required:
       - day
       - remaining
@@ -7862,6 +8468,9 @@ components:
       - cashOnHand
       - stops
       - version
+      - notReady
+      - waitingOrders
+      - sentAt
     Stop:
       type: object
       description: Everything needed at the door, so it also works offline.
@@ -8074,7 +8683,7 @@ components:
         code:
           type: string
           pattern: ^[0-9]{4}$
-          description: The laundry's code.
+          description: The laundry's code. On one visit, the code of any order that he takes there.
           examples:
           - '7302'
         occurredAt:
@@ -8362,12 +8971,30 @@ components:
           type: integer
           examples:
           - 86
+        warnAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+          description: From this hour today, what is not ready worries the team.
+        visitAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+          description: When the driver should come today.
       required:
       - id
       - name
       - acceptingJobs
       - dailyCapacity
       - loadToday
+      - warnAt
+      - visitAt
     LaundryCategory:
       type: object
       description: What the laundry is paid for one piece.
@@ -8589,6 +9216,155 @@ components:
       - nextPayoutOn
       - days
       - lastPayout
+    DriverMission:
+      type: object
+      description: A mission that is done. A pickup ends at the laundry, a delivery at the customer.
+      properties:
+        orderCode: &id001
+          type: string
+          examples:
+          - TY-2481
+        type:
+          type: string
+          enum:
+          - pickup
+          - delivery
+        at: &id002
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T16:20:00Z'
+        cash:
+          type: integer
+          minimum: 0
+          description: Cash taken for it.
+          examples:
+          - 638
+      required:
+      - orderCode
+      - type
+      - at
+      - cash
+    DriverDay:
+      type: object
+      description: One day of work.
+      properties:
+        day:
+          type: string
+          format: date
+          examples:
+          - '2026-12-30'
+        cash:
+          type: integer
+          minimum: 0
+          examples:
+          - 2340
+        missions:
+          type: array
+          items:
+            $ref: '#/components/schemas/DriverMission'
+      required:
+      - day
+      - cash
+      - missions
+    DriverHistory:
+      type: object
+      description: A month of work, the latest day first. Days without work are not listed.
+      properties:
+        month:
+          type: string
+          examples:
+          - 2026-12
+        missions:
+          type: integer
+          examples:
+          - 184
+        cash:
+          type: integer
+          minimum: 0
+          examples:
+          - 61200
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/DriverDay'
+      required:
+      - month
+      - missions
+      - cash
+      - days
+    LaundryHistoryItem:
+      type: object
+      description: A job that was finished. Never contains the customer's name, phone, address or price.
+      properties:
+        orderId:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+        code: *id001
+        readyAt: *id002
+        pieces:
+          type: integer
+          examples:
+          - 19
+        amount:
+          type: integer
+          minimum: 0
+          examples:
+          - 600
+        payment:
+          type: string
+          enum:
+          - waiting
+          - prepared
+          - paid
+      required:
+      - orderId
+      - code
+      - readyAt
+      - pieces
+      - amount
+      - payment
+    LaundryHistory:
+      type: object
+      description: Finished jobs. The totals count every job of the month or of the search, on all pages.
+      properties:
+        month:
+          type:
+          - string
+          - 'null'
+          description: Null for a search.
+          examples:
+          - 2026-12
+        orders:
+          type: integer
+          examples:
+          - 184
+        pieces:
+          type: integer
+          examples:
+          - 3120
+        amount:
+          type: integer
+          minimum: 0
+          examples:
+          - 93600
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LaundryHistoryItem'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+      required:
+      - month
+      - orders
+      - pieces
+      - amount
+      - items
+      - nextCursor
     Payout:
       type: object
       description: A weekly payment to a laundry.
@@ -8632,6 +9408,13 @@ components:
           format: date-time
           examples:
           - '2026-12-30T16:20:00Z'
+        payoutPhone:
+          type:
+          - string
+          - 'null'
+          description: The Bankily number that receives it.
+          examples:
+          - '+22245000401'
       required:
       - id
       - laundryName
@@ -8641,6 +9424,7 @@ components:
       - status
       - reference
       - paidAt
+      - payoutPhone
     Availability:
       type: object
       description: Stop or restart new jobs.
@@ -8778,7 +9562,30 @@ components:
           type: boolean
         late:
           type: boolean
+        lateReason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - no_driver
+          - not_dispatched
+          - not_collected
+          - not_received
+          - not_ready
+          - not_returned
+          - null
+          description: Why it is late, the one to act on first. Null when it is not.
         placedAt:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T16:20:00Z'
+        pickupFrom:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T16:20:00Z'
+        pickupTo:
           type: string
           format: date-time
           examples:
@@ -8794,7 +9601,10 @@ components:
       - status
       - onHold
       - late
+      - lateReason
       - placedAt
+      - pickupFrom
+      - pickupTo
     AdminOrder:
       type: object
       description: Everything about an order.
@@ -8904,6 +9714,23 @@ components:
         version:
           type: string
           description: Send it back in If-Match when you change the order.
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderProblem'
+        lateReason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - no_driver
+          - not_dispatched
+          - not_collected
+          - not_received
+          - not_ready
+          - not_returned
+          - null
+          description: Why it is late, the one to act on first. Null when it is not.
       required:
       - id
       - code
@@ -8927,6 +9754,106 @@ components:
       - pickupCode
       - actions
       - version
+      - lateReason
+      - problems
+    OrderProblem:
+      type: object
+      description: An open problem of an order, with what was written. A delay is not one, `lateReason` says it.
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+        number:
+          type: integer
+          examples:
+          - 118
+        type:
+          type: string
+        source:
+          type: string
+          enum:
+          - customer
+          - driver
+          - laundry
+          - admin
+          - system
+        reason:
+          type:
+          - string
+          - 'null'
+          description: A known reason, which the admin translates.
+          examples:
+          - no_answer
+        note:
+          type:
+          - string
+          - 'null'
+        photos:
+          type: integer
+          description: How many photos it has.
+        createdAt:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T16:20:00Z'
+      required:
+      - id
+      - number
+      - type
+      - source
+      - reason
+      - note
+      - photos
+      - createdAt
+    ReleaseInput:
+      type: object
+      description: What was decided, for the history.
+      properties:
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 300
+    DepositInput:
+      type: object
+      description: Cash of the office put on the Bankily account.
+      properties:
+        amount:
+          type: integer
+          minimum: 1
+          examples:
+          - 20000
+        reference:
+          type: string
+          maxLength: 60
+          examples:
+          - BK-77120
+      required:
+      - amount
+      - reference
+    Deposit:
+      type: object
+      description: A deposit that was recorded.
+      properties:
+        amount:
+          type: integer
+        reference:
+          type: string
+        cashAtOffice:
+          type: integer
+          description: What the office has left.
+        at:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T16:20:00Z'
+      required:
+      - amount
+      - reference
+      - cashAtOffice
+      - at
     AdminOrderInput:
       type: object
       description: For customers who call or write on WhatsApp. Creates the customer when the phone is new.
@@ -9405,6 +10332,483 @@ components:
       - effectiveFrom
       - note
       - prices
+    Arrival:
+      type: object
+      description: The hour in which the driver should come. It moves when he is late.
+      properties:
+        from:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+        to:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+      required:
+      - from
+      - to
+    BookingState:
+      type: object
+      description: Whether a customer can book now.
+      properties:
+        state:
+          type: string
+          enum:
+          - open
+          - full
+          - closed
+        closesAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+        opensAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+          description: When booking opens again, if that is known.
+      required:
+      - state
+      - closesAt
+      - opensAt
+    Evening:
+      type: object
+      description: Tonight, for dispatch.
+      properties:
+        day:
+          type: string
+          format: date
+          examples:
+          - '2026-12-30'
+        planned:
+          type: boolean
+          description: False until the plan of the evenings is saved.
+        booking:
+          $ref: '#/components/schemas/BookingState'
+        closedByHand:
+          type: boolean
+          description: Closed before its hour, and can be opened again.
+        booked:
+          type: integer
+          examples:
+          - 6
+        places:
+          type: integer
+          examples:
+          - 8
+        toSend:
+          type: integer
+          examples:
+          - 2
+        toCollect:
+          $ref: '#/components/schemas/EveningCount'
+        toDeliver:
+          $ref: '#/components/schemas/EveningCount'
+        readyBy:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+        warnAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+        laundries:
+          type: array
+          items:
+            $ref: '#/components/schemas/EveningLaundry'
+        drivers:
+          type: array
+          items:
+            $ref: '#/components/schemas/EveningDriver'
+      required:
+      - day
+      - planned
+      - booking
+      - closedByHand
+      - booked
+      - places
+      - toSend
+      - toCollect
+      - toDeliver
+      - readyBy
+      - warnAt
+      - laundries
+      - drivers
+    EveningBooking:
+      type: object
+      description: Open or closed for tonight.
+      properties:
+        open:
+          type: boolean
+      required:
+      - open
+    EveningCount:
+      type: object
+      description: How many, and how many are done.
+      properties:
+        total:
+          type: integer
+          examples:
+          - 6
+        done:
+          type: integer
+          examples:
+          - 2
+      required:
+      - total
+      - done
+    EveningDriver:
+      type: object
+      description: The trip of one driver tonight.
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+        name:
+          type: string
+          examples:
+          - Sidi Brahim
+        onDuty:
+          type: boolean
+        left:
+          type: integer
+          examples:
+          - 9
+        lastVisit:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+        tooLong:
+          type: boolean
+          description: The last customer would be served after the end of the evening.
+      required:
+      - id
+      - name
+      - onDuty
+      - left
+      - lastVisit
+      - tooLong
+    EveningLaundry:
+      type: object
+      description: One visit to a laundry.
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+        name:
+          type: string
+          examples:
+          - En-Nour
+        phone:
+          type: string
+          examples:
+          - '+22245000000'
+        toLeave:
+          type: integer
+          examples:
+          - 5
+          description: Orders.
+        bagsToLeave:
+          type: integer
+          examples:
+          - 9
+        ready:
+          type: integer
+          examples:
+          - 3
+        due:
+          type: integer
+          examples:
+          - 4
+        notReady:
+          type: array
+          items:
+            type: string
+          examples:
+          - - TY-2481
+      required:
+      - id
+      - name
+      - phone
+      - toLeave
+      - bagsToLeave
+      - ready
+      - due
+      - notReady
+    EveningPlan:
+      type: object
+      description: One pickup an evening, back the evening after.
+      properties:
+        active:
+          type: boolean
+        bookFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '08:00'
+        bookUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '18:00'
+        collectFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '18:00'
+        collectUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '20:00'
+        readyBy:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '19:30'
+        warnAt:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '16:00'
+        deliverFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '20:00'
+        deliverUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '23:59'
+        places:
+          type: integer
+          examples:
+          - 8
+          description: Orders an evening.
+        minutesPerVisit:
+          type: integer
+          examples:
+          - 12
+        weekdays:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+            maximum: 6
+          description: Days with a pickup, 0 is Sunday. The clothes go back the day after.
+          examples:
+          - - 0
+            - 1
+        laundryId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The main laundry. Null chooses the one with the most room.
+        driverId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        autoSend:
+          type: boolean
+          description: When booking closes, the orders go to the laundry by themselves.
+      required:
+      - active
+      - bookFrom
+      - bookUntil
+      - collectFrom
+      - collectUntil
+      - readyBy
+      - warnAt
+      - deliverFrom
+      - deliverUntil
+      - places
+      - minutesPerVisit
+      - weekdays
+      - laundryId
+      - driverId
+      - autoSend
+    EveningPlanInput:
+      type: object
+      description: The plan to save.
+      properties:
+        bookFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '08:00'
+        bookUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '18:00'
+        collectFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '18:00'
+        collectUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '20:00'
+        readyBy:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '19:30'
+        warnAt:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '16:00'
+        deliverFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '20:00'
+        deliverUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '23:59'
+        places:
+          type: integer
+          examples:
+          - 8
+          description: Orders an evening.
+        minutesPerVisit:
+          type: integer
+          examples:
+          - 12
+        weekdays:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+            maximum: 6
+          description: Days with a pickup, 0 is Sunday. The clothes go back the day after.
+          examples:
+          - - 0
+            - 1
+        laundryId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The main laundry. Null chooses the one with the most room.
+        driverId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        autoSend:
+          type: boolean
+          description: When booking closes, the orders go to the laundry by themselves.
+      required:
+      - bookFrom
+      - bookUntil
+      - collectFrom
+      - collectUntil
+      - readyBy
+      - warnAt
+      - deliverFrom
+      - deliverUntil
+      - places
+      - minutesPerVisit
+      - weekdays
+      - autoSend
+    EveningSend:
+      type: object
+      description: Who takes the orders of tonight.
+      properties:
+        laundryId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        driverId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        acceptOverCapacity:
+          type: boolean
+    EveningSent:
+      type: object
+      description: What was sent, and what still waits.
+      properties:
+        sent:
+          type: integer
+          examples:
+          - 6
+        notSent:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotSent'
+      required:
+      - sent
+      - notSent
+    NotReady:
+      type: object
+      description: An order that this driver brought, due tonight and still at the laundry.
+      properties:
+        laundry:
+          type: string
+          examples:
+          - En-Nour
+        orderCode:
+          type: string
+          examples:
+          - TY-2481
+        bags:
+          type: integer
+          examples:
+          - 2
+      required:
+      - laundry
+      - orderCode
+      - bags
+    NotSent:
+      type: object
+      description: An order that still waits for a laundry.
+      properties:
+        orderCode:
+          type: string
+          examples:
+          - TY-2481
+        reason:
+          type: string
+          enum:
+          - laundry_paused
+          - laundry_over_capacity
+          - no_driver
+          - on_hold
+      required:
+      - orderCode
+      - reason
     AppSettings:
       type: object
       description: Controls the apps without a new release.
@@ -9721,8 +11125,12 @@ components:
         refunds:
           type: integer
           minimum: 0
+        cashShortage:
+          type: integer
+          description: What was missing when the cash was counted.
         margin:
           type: integer
+          description: Revenue less the laundries, the refunds and the missing cash.
         cashWithDrivers:
           type: integer
           minimum: 0
@@ -9740,6 +11148,7 @@ components:
       - revenue
       - laundryCost
       - refunds
+      - cashShortage
       - margin
       - cashWithDrivers
       - cashAtOffice

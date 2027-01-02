@@ -16,6 +16,8 @@ import 'package:thiyabi_api/src/model/count_input.dart';
 import 'package:thiyabi_api/src/model/earnings.dart';
 import 'package:thiyabi_api/src/model/issue.dart';
 import 'package:thiyabi_api/src/model/issue_input.dart';
+import 'package:thiyabi_api/src/model/laundry_history.dart';
+import 'package:thiyabi_api/src/model/laundry_history_item.dart';
 import 'package:thiyabi_api/src/model/laundry_job.dart';
 import 'package:thiyabi_api/src/model/laundry_me.dart';
 import 'package:thiyabi_api/src/model/payout_page.dart';
@@ -534,6 +536,179 @@ class LaundryApi {
     }
 
     return Response<List<LaundryJob>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Read the jobs you finished
+  /// One month, newest first, or every month when &#x60;q&#x60; is sent.
+  ///
+  /// Parameters:
+  /// * [month] - Defaults to this month.
+  /// * [q] - Part of an order number, such as 2481.
+  /// * [cursor] - From the previous page.
+  /// * [limit] - 1 to 100, default 20.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [LaundryHistory] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<LaundryHistory>> listLaundryHistory({
+    String? month,
+    String? q,
+    String? cursor,
+    int? limit,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/laundry/history';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _queryParameters = <String, dynamic>{
+      if (month != null) r'month': month,
+      if (q != null) r'q': q,
+      if (cursor != null) r'cursor': cursor,
+      if (limit != null) r'limit': limit,
+    };
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      queryParameters: _queryParameters,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    LaundryHistory? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<LaundryHistory, LaundryHistory>(
+              rawData,
+              'LaundryHistory',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<LaundryHistory>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// List the orders of a payout
+  ///
+  ///
+  /// Parameters:
+  /// * [payoutId]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [List<LaundryHistoryItem>] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<List<LaundryHistoryItem>>> listPayoutOrders({
+    required String payoutId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/laundry/payouts/{payoutId}/orders'.replaceAll(
+      '{'
+      r'payoutId'
+      '}',
+      encodePathParameter(payoutId),
+    );
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearer'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    List<LaundryHistoryItem>? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<List<LaundryHistoryItem>, LaundryHistoryItem>(
+              rawData,
+              'List<LaundryHistoryItem>',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<List<LaundryHistoryItem>>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

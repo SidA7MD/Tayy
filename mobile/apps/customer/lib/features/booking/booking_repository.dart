@@ -4,14 +4,11 @@ import 'package:thiyabi_api/thiyabi_api.dart';
 
 import '../../providers.dart';
 
-/// The only one that asks the API about windows and prices for a booking.
+/// The only one that asks the API about prices for a booking.
 class BookingRepository {
   const BookingRepository(this._session);
 
   final ThiyabiSession _session;
-
-  Future<List<SlotDay>> slots() async =>
-      (await _session.api.getCustomerOrdersApi().listSlots()).data!;
 
   Future<Price> quote(List<ItemInput> items) async =>
       (await _session.api.getCustomerOrdersApi().quote(

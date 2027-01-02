@@ -24,6 +24,11 @@ String refusal(L10n t, String code) => switch (code) {
   'below_minimum' => t.error_below_minimum,
   'too_many_open_orders' => t.error_too_many_open_orders,
   'booking_closed' => t.error_booking_closed,
+  'payment_refused' => t.error_payment_refused,
+  'bankily_unavailable' => t.error_bankily_unavailable,
+  'already_paid' => t.error_already_paid,
+  'payment_pending' => t.error_payment_pending,
+  'not_final_price' => t.error_not_final_price,
   'offline' => t.error_offline,
   _ => t.errorBody,
 };
@@ -37,14 +42,11 @@ String nameOf(L10n t, Name name) => t.localeName == 'fr' ? name.fr : name.ar;
 String hourOf(L10n t, DateTime at) {
   final hour = formatHour(at, localeOf(t));
   final minutes = at.toUtc().hour * 60 + at.toUtc().minute;
+  // The last minute of a day, as the API writes the end of an evening.
+  if (minutes == 0 || minutes == 24 * 60 - 1) return t.midnight;
   if (minutes < 12 * 60) return t.hourMorning(hour);
   return minutes <= 14 * 60 ? t.hourNoon(hour) : t.hourEvening(hour);
 }
-
-/// "De 16h à 18h", without the day.
-String hoursOf(L10n t, Slot slot) => sentence(
-  t.hoursFromTo(formatHour(slot.from, localeOf(t)), hourOf(t, slot.to)),
-);
 
 /// The picture and color of a garment. One added later in the admin gets the shirt.
 (IconData, BadgeTone) garmentIcon(String icon) => switch (icon) {
@@ -82,6 +84,22 @@ String windowOf(L10n t, Slot slot, DateTime now) => sentence(
 /// "tomorrow before 7 in the evening".
 String beforeOf(L10n t, DateTime at, DateTime now) =>
     t.beforeHour(dayOf(t, at, now), hourOf(t, at));
+
+/// "The driver comes between 8:30 and 9:30 in the evening".
+String arrivalOf(L10n t, Arrival arrival) => t.arrivalBetween(
+  formatHour(arrival.from, localeOf(t)),
+  hourOf(t, arrival.to),
+);
+
+String closedTitle(L10n t, BookingState state) =>
+    state.state == BookingStateStateEnum.full ? t.fullTitle : t.closedTitle;
+
+/// "We open again tomorrow at 8", when that is known.
+String opensAgain(L10n t, BookingState state, DateTime now) =>
+    switch (state.opensAt) {
+      final at? => t.opensAgain(dayOf(t, at, now), hourOf(t, at)),
+      null => t.closedForNow,
+    };
 
 /// "2 bags · 19 pieces".
 String loadOf(L10n t, int bags, int? pieces) =>

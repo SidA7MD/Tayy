@@ -4,8 +4,8 @@ import { can, useSession } from '@/lib/session';
 import { PageHeader } from '@/ui/page-header';
 
 const tabs = [
+  { key: 'plan', permission: 'settings.manage' },
   { key: 'settings', permission: 'settings.manage' },
-  { key: 'windows', permission: 'prices.manage' },
   { key: 'holidays', permission: 'prices.manage' },
 ] as const;
 

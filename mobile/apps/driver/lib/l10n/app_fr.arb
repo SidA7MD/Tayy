@@ -31,7 +31,6 @@
   "cashHeld": "Espèces",
   "onDuty": "En service",
   "offDuty": "Hors service",
-  "noStops": "Aucune mission aujourd’hui. Elles apparaîtront ici.",
   "offlineRound": "Pas de connexion. Votre tournée est gardée sur le téléphone.",
   "stuckTitle": "Une commande demande une aide",
   "callDispatch": "Appeler Thiyabi",
@@ -233,10 +232,7 @@
   },
   "tabRound": "Tournée",
   "tabProfile": "Mon profil",
-  "now": "Mission en cours",
-  "later": "Missions suivantes",
-  "finished": "Missions terminées",
-  "thenTitle": "Puis, dans la même mission",
+  "thenTitle": "Ensuite",
   "stepLeave": "Départ",
   "stepArrive": "Arrivée",
   "stepBags": "Sacs",
@@ -252,7 +248,7 @@
   "tickLeft": "Cochez chaque sac que vous laissez",
   "missingDropoff": "Cochez tous les sacs de la commande.",
   "tickTaken": "Cochez chaque sac que vous prenez",
-  "askLaundryCode": "Demandez le code à la laverie",
+  "askLaundryCode": "Demandez le code à la laverie : un seul pour tout",
   "missingCollect": "Cochez les sacs et écrivez le code de la laverie.",
   "vehicle": "Véhicule",
   "duty": "Service",
@@ -326,5 +322,191 @@
         "type": "String"
       }
     }
-  }
+  },
+  "tabCash": "Ma caisse",
+  "cashSubtitle": "À remettre au bureau chaque soir",
+  "cashToHandOver": "Argent à remettre",
+  "noCash": "Vous n’avez pas d’argent pour l’instant.",
+  "paymentCount": "{count, plural, one{{count} paiement reçu} other{{count} paiements reçus}}",
+  "@paymentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendFirst": "{count, plural, one{{count} action pas encore envoyée. Attendez le réseau avant de remettre l’argent.} other{{count} actions pas encore envoyées. Attendez le réseau avant de remettre l’argent.}}",
+  "@sendFirst": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "officeCounts": "Le bureau compte votre remise",
+  "nextHandover": "Vous remettrez le nouvel argent quand le bureau aura fini de compter.",
+  "cashLines": "D’où il vient",
+  "pastHandovers": "Mes remises",
+  "noHandovers": "Vous n’avez encore rien remis.",
+  "handOver": "Remettre l’argent",
+  "handOverBody": "Comptez d’abord, puis écrivez le montant.",
+  "youCounted": "Combien avez-vous compté ? (MRU)",
+  "handOverConfirm": "J’ai remis l’argent au bureau",
+  "handedOver": "Le bureau est prévenu.",
+  "cashMissing": "Il manque {amount}. Recomptez.",
+  "@cashMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cashExtra": "{amount} en trop.",
+  "@cashExtra": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingOffice": "En attente",
+  "exact": "Juste",
+  "short": "Manque",
+  "over": "En trop",
+  "myDays": "Mes journées",
+  "myDaysHint": "Missions et argent, mois par mois",
+  "noDays": "Aucune mission terminée ce mois-ci.",
+  "cashTaken": "Argent reçu",
+  "missionsWord": "missions",
+  "daysWord": "jours",
+  "missionCount": "{count, plural, one{{count} mission} other{{count} missions}}",
+  "@missionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthBefore": "Mois précédent",
+  "monthAfter": "Mois suivant",
+  "dayAndTime": "{day} · {time}",
+  "@dayAndTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "error_handover_open": "Le bureau n’a pas encore compté la remise précédente.",
+  "error_nothing_to_hand_over": "Vous n’avez pas d’argent à remettre.",
+  "wasMissing": "Il manquait {amount}",
+  "@wasMissing": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "wasExtra": "{amount} en trop",
+  "@wasExtra": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "comingTitle": "Prochains jours",
+  "comingHint": "Ces missions sont à vous. Touchez-en une pour la voir ou la faire plus tôt.",
+  "doItToday": "Le faire aujourd’hui",
+  "earlyHint": "Le linge est prêt. Appelez d’abord le client pour qu’il soit chez lui.",
+  "newMissions": "{count, plural, one{{count} nouvelle mission} other{{count} nouvelles missions}}",
+  "@newMissions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openMission": "Ouvrir la mission",
+  "earlyPickupHint": "Le client a choisi cette heure. Pour y aller plus tôt, appelez-le d’abord.",
+  "earlyTitle": "Le client est d’accord pour aujourd’hui ?",
+  "earlyBody": "Appelez-le avant de partir. La mission passe dans votre tournée d’aujourd’hui.",
+  "earlyYes": "Oui, je pars maintenant",
+  "earlyNo": "Pas aujourd’hui",
+  "midnight": "minuit",
+  "around": "vers {hour}",
+  "@around": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "part_collect": "Collecter chez les clients",
+  "part_deliver": "Livrer les clients",
+  "task_visit": "Passer à la {name}",
+  "@task_visit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCount": "{count, plural, one{{count} commande} other{{count} commandes}}",
+  "@orderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toLeave": "À laisser : {load}",
+  "@toLeave": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "toTake": "À prendre : {load}",
+  "@toTake": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "notReady": "Pas encore prêt : {codes}",
+  "@notReady": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "notReadyBody": "Demandez-les à la laverie avant de partir. Elles arrivent ici dès que la laverie touche « C’est prêt ».",
+  "allDone": "Vous avez tout terminé",
+  "nothingYet": "Aucune mission pour le moment",
+  "noWaiting": "Les nouvelles missions apparaîtront ici toutes seules.",
+  "newOrders": "{count, plural, one{{count} nouvelle commande attend.} other{{count} nouvelles commandes attendent.}}",
+  "@newOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comeAt": "Ce sera ici à {hour}.",
+  "@comeAt": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "comeWhenSent": "Ce sera ici quand Thiyabi vous l’enverra.",
+  "cashToGive": "Remettez l’argent au bureau"
 }

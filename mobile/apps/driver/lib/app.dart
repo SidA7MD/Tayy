@@ -3,10 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import 'features/account/account_view.dart';
+import 'features/cash/cash_controller.dart';
+import 'features/cash/cash_view.dart';
+import 'features/cash/past_view.dart';
 import 'features/day/day_view.dart';
 import 'features/sign_in/sign_in_controller.dart';
 import 'features/sign_in/sign_in_views.dart';
 import 'features/start/start_gate.dart';
+import 'features/stop/coming_view.dart';
 import 'features/stop/stop_view.dart';
 import 'features/stop/trouble_view.dart';
 import 'l10n/app_localizations.dart';
@@ -34,6 +38,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           for (final (path, view) in const [
             ('/', DayView()),
+            ('/cash', CashView()),
             ('/account', AccountView()),
           ])
             StatefulShellBranch(
@@ -50,6 +55,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const NewPinView(),
       ),
       GoRoute(
+        path: '/cash/hand-over',
+        builder: (context, state) => const HandOverView(),
+      ),
+      GoRoute(
+        path: '/cash/past',
+        builder: (context, state) => const PastHandoversView(),
+      ),
+      GoRoute(path: '/days', builder: (context, state) => const PastDaysView()),
+      GoRoute(
+        path: '/coming/:id',
+        builder: (context, state) =>
+            ComingView(stopId: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: '/stop/:id',
         builder: (context, state) =>
             StopView(stopId: state.pathParameters['id']!),
@@ -63,22 +82,27 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-/// The round and the profile: always one tap away.
-class _Tabs extends StatelessWidget {
+/// The round, the cash and the profile: always one tap away.
+class _Tabs extends ConsumerWidget {
   const _Tabs({required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
     return Scaffold(
       body: shell,
       bottomNavigationBar: ThiyabiTabs(
         current: shell.currentIndex,
-        onTap: shell.goBranch,
+        onTap: (index) {
+          // A delivery may have been paid since: read the cash again each time it is opened.
+          if (index == 1) ref.invalidate(cashProvider);
+          shell.goBranch(index);
+        },
         tabs: [
           (icon: ThiyabiIcons.round, label: t.tabRound),
+          (icon: ThiyabiIcons.cash, label: t.tabCash),
           (icon: ThiyabiIcons.person, label: t.tabProfile),
         ],
       ),

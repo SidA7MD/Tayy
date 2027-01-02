@@ -38,6 +38,8 @@ class StopSummary {
     required this.orderCode,
 
     required this.bags,
+
+    required this.expectedAt,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -81,6 +83,9 @@ class StopSummary {
   @JsonKey(name: r'bags', required: true, includeIfNull: false)
   final int bags;
 
+  @JsonKey(name: r'expectedAt', required: true, includeIfNull: true)
+  final DateTime? expectedAt;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -94,7 +99,8 @@ class StopSummary {
           other.from == from &&
           other.to == to &&
           other.orderCode == orderCode &&
-          other.bags == bags;
+          other.bags == bags &&
+          other.expectedAt == expectedAt;
 
   @override
   int get hashCode =>
@@ -107,7 +113,8 @@ class StopSummary {
       (from == null ? 0 : from.hashCode) +
       (to == null ? 0 : to.hashCode) +
       orderCode.hashCode +
-      bags.hashCode;
+      bags.hashCode +
+      (expectedAt == null ? 0 : expectedAt.hashCode);
 
   factory StopSummary.fromJson(Map<String, dynamic> json) =>
       _$StopSummaryFromJson(json);

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:thiyabi_api/thiyabi_api.dart';
 import 'package:thiyabi_core/thiyabi_core.dart';
 
-enum BookingStep { bags, slot, address, review }
+enum BookingStep { bags, address, review }
 
 /// What someone has chosen so far. Saved on the phone after each choice, so closing the app loses nothing.
 class BookingDraft {
@@ -31,6 +31,8 @@ class BookingDraft {
 
   /// How many of each kind, by category id. Empty when the customer did not count.
   final Map<String, int> pieces;
+
+  /// The window it was sent for. Kept with the key, so that sending it again means the same order.
   final Slot? slot;
 
   /// Null: the default address.
@@ -47,12 +49,13 @@ class BookingDraft {
 
   BookingDraft at(BookingStep step) => _copy(key: key, step: step);
 
+  BookingDraft sentFor(Slot slot) => _copy(key: key, slot: slot);
+
   BookingDraft choose({
     int? bags,
     bool? separateWhites,
     bool? lightStarch,
     Map<String, int>? pieces,
-    Slot? slot,
     String? driverNote,
     OrderInputPaymentMethodEnum? payment,
   }) => _copy(
@@ -61,7 +64,6 @@ class BookingDraft {
     separateWhites: separateWhites,
     lightStarch: lightStarch,
     pieces: pieces,
-    slot: slot,
     driverNote: driverNote,
     payment: payment,
   );
@@ -128,7 +130,7 @@ class BookingDraft {
   });
 
   /// The saved booking, or a fresh one when there is none or another version of the app wrote it. A window that has
-  /// started is forgotten, and only that step is asked again.
+  /// started is forgotten.
   static BookingDraft restore(String? json, DateTime now) {
     if (json == null) return BookingDraft.fresh();
     try {
@@ -148,11 +150,9 @@ class BookingDraft {
           (method) => method.value == saved['payment'],
         ),
       );
-      if (draft.slot?.from.isAfter(now) ?? false) return draft;
-      final open = draft.withoutSlot();
-      return draft.step.index > BookingStep.slot.index
-          ? open.at(BookingStep.slot)
-          : open;
+      return draft.slot?.from.isAfter(now) ?? true
+          ? draft
+          : draft.withoutSlot();
     } catch (_) {
       return BookingDraft.fresh();
     }

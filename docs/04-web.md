@@ -63,7 +63,7 @@ web/
 
 ## Routes
 
-The sidebar keeps the nine entries of your design, in the same order. An entry disappears when the role has no permission for it.
+The sidebar keeps the nine entries of your design, in the same order, after “Ce soir”. An entry disappears when the role has no permission for it, and appears once its phase is built.
 
 | Address | Sidebar | Roles | Phase |
 | --- | --- | --- | --- |
@@ -73,7 +73,8 @@ The sidebar keeps the nine entries of your design, in the same order. An entry d
 | `/orders/new` | Button “Nouvelle commande” | Owner, dispatcher, support | 2 |
 | `/laundries`, `/laundries/:id` | Laveries partenaires | Owner, dispatcher | 2 |
 | `/prices` | Services et prix | Owner | 2 |
-| `/app-control/settings`, `/windows`, `/holidays` | Contrôle de l’application | Owner | 2, 7 |
+| `/evening` | Ce soir: booking, the orders to send, each laundry, the trip | Owner, dispatcher | 5 |
+| `/app-control/plan`, `/settings`, `/holidays` | Contrôle de l’application | Owner | 2, 5, 7 |
 | `/drivers`, `/drivers/:id`, `/rounds/:driver/:day`, `/zones`, `/map` | Livreurs et zones | Owner, dispatcher | 2, 3, 6 |
 | `/finance`, `/handovers`, `/payouts`, `/payments` | Finances | Owner, finance | 5 |
 | `/complaints`, `/complaints/:number` | Réclamations | Owner, dispatcher, support | 7 |
@@ -109,6 +110,9 @@ Your design shows Commandes in full. The other eight are only names in the sideb
 | Livrée | Payment, confirmation, rating | None |
 | Problème | The complaint, photos, history | Résoudre |
 
+- At the top of the panel, one sentence says whose turn it is: the admin, the driver or the laundry. Under it, why the order is late or stopped, in the words of the person who met the problem.
+- “Problème réglé” closes the problems and lets an order on hold go on. Sending an order again closes what stopped it.
+- A banner on every page counts the new orders to send, and another the orders that are late or without a driver.
 - “Modifier ou annuler” opens the slot, address, note and cancel choices. Cancelling asks for a reason.
 - Over capacity, the button asks “En-Nour is at 148 of 150. Send 19 more pieces?”
 - **Nouvelle commande:** type the phone first. A known customer fills the rest. A new one needs a name and a pin, which can come from a shared WhatsApp position.
@@ -127,8 +131,8 @@ Your design shows Commandes in full. The other eight are only names in the sideb
 
 ### 5. Contrôle de l’application
 
-- Settings: open or closed for booking, days ahead, fees, minimum order, claim window, support number and hours.
-- Weekly windows with places and deadlines. Holidays: choose dates, see which orders are touched, then call those customers.
+- Settings: open or closed for booking, fees, minimum order, claim window, support number and hours.
+- La journée: the hours of booking, collecting, washing and delivering, the orders an evening, the main laundry, the days. It says when that is more than the driver can do. Holidays: choose dates, see which orders are touched, then call those customers.
 - Oldest allowed version per app, and the maintenance message in both languages.
 
 ### 6. Livreurs et zones

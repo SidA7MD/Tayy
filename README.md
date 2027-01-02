@@ -31,4 +31,5 @@ export ConnectionStrings__Main="Host=localhost;Port=55432;Database=thiyabi;Usern
 | `docs/06-github.md` | How work moves from an issue to the stores |
 | `docs/07-phases.md`, `docs/backlog.json` | What to build, in which order |
 | `docs/08-launch.md` | Payments, codes, stores, law, costs |
+| `docs/09-handover.md` | What is done, what was decided on the way, what comes next |
 | `CLAUDE.md` | Rules for Claude Code |

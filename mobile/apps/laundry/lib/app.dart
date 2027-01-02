@@ -5,8 +5,13 @@ import 'package:thiyabi_ui/thiyabi_ui.dart';
 import 'features/account/account_view.dart';
 import 'features/jobs/count_view.dart';
 import 'features/jobs/issue_view.dart';
+import 'features/jobs/job_view.dart';
 import 'features/jobs/jobs_view.dart';
+import 'features/jobs/receive_all_view.dart';
 import 'features/jobs/receive_view.dart';
+import 'features/money/history_view.dart';
+import 'features/money/money_controller.dart';
+import 'features/money/money_view.dart';
 import 'features/sign_in/sign_in_controller.dart';
 import 'features/sign_in/sign_in_views.dart';
 import 'features/start/start_gate.dart';
@@ -35,6 +40,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           for (final (path, view) in const [
             ('/', JobsView()),
+            ('/money', MoneyView()),
             ('/account', AccountView()),
           ])
             StatefulShellBranch(
@@ -49,6 +55,29 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/new-pin',
         builder: (context, state) => const NewPinView(),
+      ),
+      GoRoute(
+        path: '/history',
+        builder: (context, state) => const HistoryView(),
+      ),
+      GoRoute(
+        path: '/history/:id',
+        builder: (context, state) =>
+            PastJobView(orderId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/payouts/:id',
+        builder: (context, state) =>
+            PayoutView(payoutId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/receive',
+        builder: (context, state) => const ReceiveAllView(),
+      ),
+      GoRoute(
+        path: '/jobs/:id',
+        builder: (context, state) =>
+            JobView(orderId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/jobs/:id/receive',
@@ -69,22 +98,31 @@ final routerProvider = Provider<GoRouter>((ref) {
   );
 });
 
-/// The jobs and the laundry itself. What it has earned joins them in phase 5.
-class _Tabs extends StatelessWidget {
+/// The jobs, what they have earned, and the laundry itself.
+class _Tabs extends ConsumerWidget {
   const _Tabs({required this.shell});
 
   final StatefulNavigationShell shell;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = L10n.of(context);
     return Scaffold(
       body: shell,
       bottomNavigationBar: ThiyabiTabs(
         current: shell.currentIndex,
-        onTap: shell.goBranch,
+        onTap: (index) {
+          // A job may have become ready since: read the money again each time it is opened.
+          if (index == 1) {
+            ref
+              ..invalidate(moneyProvider)
+              ..invalidate(historyProvider);
+          }
+          shell.goBranch(index);
+        },
         tabs: [
           (icon: ThiyabiIcons.laundry, label: t.tabJobs),
+          (icon: ThiyabiIcons.cash, label: t.tabMoney),
           (icon: ThiyabiIcons.shop, label: t.tabLaundry),
         ],
       ),

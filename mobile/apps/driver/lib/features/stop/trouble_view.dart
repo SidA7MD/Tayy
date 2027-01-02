@@ -101,7 +101,7 @@ class _TroubleViewState extends ConsumerState<TroubleView> with Acting {
     final order = together.where((s) => s.id == _order).firstOrNull;
     // A closed laundry takes none of its orders; anything else is about one.
     final concerned = _reason == 'laundry_closed'
-        ? together
+        ? day.visit(stop).where((s) => s.hasDetails).toList()
         : [asksOrder ? order : stop].nonNulls.toList();
     return StopFrame(
       stop: stop,
