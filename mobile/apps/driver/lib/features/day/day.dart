@@ -109,6 +109,31 @@ class DayStop {
     calls: calls ?? this.calls,
   );
 
+  /// The same stop with what is needed at the door.
+  DayStop withDetails(Stop details) => DayStop(
+    id: id,
+    kind: kind,
+    status: status,
+    title: details.contact.name,
+    orderCode: orderCode,
+    bags: bags,
+    orderId: details.orderId,
+    zone: zone,
+    from: from,
+    to: to,
+    phone: details.contact.phone,
+    line: details.line,
+    note: details.note,
+    lat: details.location.lat.toDouble(),
+    lng: details.location.lng.toDouble(),
+    letters: details.bagLetters,
+    pieces: details.pieces,
+    laundryDueAt: details.laundryDueAt,
+    amountDue: details.amountDue,
+    arrivedAt: arrivedAt,
+    calls: calls,
+  );
+
   /// Moves the stop on, or leaves it where it is when it is already further.
   DayStop reach(String next) {
     final from = _steps.indexOf(status);
@@ -209,7 +234,7 @@ class Mission {
   bool get isOpen => legs.any((leg) => leg.isOpen);
   bool get isDone => !isOpen && legs.every((leg) => leg.isDone);
 
-  /// The clothes are washed and wait: this one may be done before its day. A pickup waits for the customer's.
+  /// The clothes are washed and go back to the customer.
   bool get isWayBack =>
       legs.first.kind == StopKind.collect ||
       legs.first.kind == StopKind.delivery;
@@ -245,7 +270,7 @@ List<Mission> missionsOf(List<DayStop> stops) {
   return missions;
 }
 
-/// A day after today that already has work. It is read only: its missions start on their day.
+/// A day after today that already has work. A mission that the driver does earlier moves to today.
 class ComingDay {
   const ComingDay({required this.day, required this.stops});
 
@@ -305,6 +330,18 @@ class Day {
       if (stop.kind == StopKind.pickup || stop.kind == StopKind.delivery)
         '${stop.orderCode} ${stop.kind}',
   };
+
+  /// The mission of a coming day that has this stop.
+  ({DateTime day, Mission mission})? findComing(String id) {
+    for (final later in coming) {
+      for (final mission in later.missions) {
+        if (mission.legs.any((leg) => leg.id == id)) {
+          return (day: later.day, mission: mission);
+        }
+      }
+    }
+    return null;
+  }
 
   DayStop? find(String id) => stops.where((stop) => stop.id == id).firstOrNull;
 

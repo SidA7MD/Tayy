@@ -423,7 +423,7 @@
     }
   },
   "comingTitle": "Prochains jours",
-  "comingHint": "Ces missions sont à vous. Elles commencent ce jour-là.",
+  "comingHint": "Ces missions sont à vous. Touchez-en une pour la voir ou la faire plus tôt.",
   "doItToday": "Le faire aujourd’hui",
   "earlyHint": "Le linge est prêt. Appelez d’abord le client pour qu’il soit chez lui.",
   "newMissions": "{count, plural, one{{count} nouvelle mission} other{{count} nouvelles missions}}",
@@ -433,5 +433,11 @@
         "type": "int"
       }
     }
-  }
+  },
+  "openMission": "Ouvrir la mission",
+  "earlyPickupHint": "Le client a choisi cette heure. Pour y aller plus tôt, appelez-le d’abord.",
+  "earlyTitle": "Le client est d’accord pour aujourd’hui ?",
+  "earlyBody": "Appelez-le avant de partir. La mission passe dans votre tournée d’aujourd’hui.",
+  "earlyYes": "Oui, je pars maintenant",
+  "earlyNo": "Pas aujourd’hui"
 }

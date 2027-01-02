@@ -10,6 +10,7 @@ import 'features/day/day_view.dart';
 import 'features/sign_in/sign_in_controller.dart';
 import 'features/sign_in/sign_in_views.dart';
 import 'features/start/start_gate.dart';
+import 'features/stop/coming_view.dart';
 import 'features/stop/stop_view.dart';
 import 'features/stop/trouble_view.dart';
 import 'l10n/app_localizations.dart';
@@ -62,6 +63,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const PastHandoversView(),
       ),
       GoRoute(path: '/days', builder: (context, state) => const PastDaysView()),
+      GoRoute(
+        path: '/coming/:id',
+        builder: (context, state) =>
+            ComingView(stopId: state.pathParameters['id']!),
+      ),
       GoRoute(
         path: '/stop/:id',
         builder: (context, state) =>

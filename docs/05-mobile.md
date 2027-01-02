@@ -134,7 +134,7 @@ It is used standing up, in the sun, with one hand. The main button names the pla
 | # | Screen | Uses | How it behaves |
 | --- | --- | --- | --- |
 | 1 | تسجيل الدخول | `pinLogin`, `changePin` | Six digits. The first sign-in asks for a new PIN |
-| 2 | جولة اليوم | `getRound`, `listComingRounds`, `setDuty` | Saved on the phone, readable without network. Under today, the missions of the coming days. A pickup starts on its day; clothes that are ready may go back earlier. The main button starts the first stop left; a tap on another starts that one |
+| 2 | جولة اليوم | `getRound`, `listComingRounds`, `setDuty` | Saved on the phone, readable without network. Under today, the missions of the coming days. Each one opens, and may be done today when the customer agrees. The main button starts the first stop left; a tap on another starts that one |
 | 3 | الطريق إلى الزبون | `startStop`, `arriveStop` | Adds “Open in Google Maps” for the voice directions. “وصلت” tells the customer |
 | 4 | استلام الأكياس | `completePickup` | Letters A, B, C are given by the app. “+ كيس آخر” adds one. Without a code, choose why |
 | 5 | التسليم للمغسلة | `completeDropoff` | Tick each bag. The driver leaves at once; the laundry confirms on its side |

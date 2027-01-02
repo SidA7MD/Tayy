@@ -73,6 +73,7 @@ public static class StopEndpoints
             var (order, stop) = (moment.Order, moment.Stop);
             if (stop.Status is "en_route" or "arrived")
             {
+                await BringToTodayAsync(moment, cancellationToken);
                 return null;
             }
 
@@ -487,21 +488,17 @@ public static class StopEndpoints
     }
 
     /// <summary>
-    /// The laundry was ready before the promised day and the driver has time: once he sets off, the whole way back is in the
-    /// round of today. A pickup stays on the day the customer chose.
+    /// The customer agreed to an earlier visit, or the laundry was ready before the promised day. Once the driver sets off,
+    /// both ends of the mission are in the round of today. At a pickup the customer's code still proves it.
     /// </summary>
     private static async Task BringToTodayAsync(Moment moment, CancellationToken cancellationToken)
     {
-        if (moment.Stop.Type is not (StopType.Collect or StopType.Delivery))
-        {
-            return;
-        }
-
+        var wayBack = moment.Stop.Type is StopType.Collect or StopType.Delivery;
         var (db, orderId, driverId, today) = (moment.Db, moment.Order.Id, moment.Stop.DriverId, RoundPlanner.Today(moment.Now));
         var early = await db.Stops
             .Where(s => s.OrderId == orderId && s.DriverId == driverId && s.Day > today
-                && (s.Type == StopType.Collect || s.Type == StopType.Delivery) && s.Status != "failed" && s.Status != "cancelled")
-            .OrderBy(s => s.Type == StopType.Delivery).ToListAsync(cancellationToken);
+                && (s.Type == StopType.Collect || s.Type == StopType.Delivery) == wayBack && s.Status != "failed" && s.Status != "cancelled")
+            .OrderBy(s => s.Type == StopType.Delivery || s.Type == StopType.Dropoff).ToListAsync(cancellationToken);
         if (early.Count == 0)
         {
             return;

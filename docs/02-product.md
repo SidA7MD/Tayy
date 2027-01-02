@@ -10,7 +10,7 @@ A problem does not change the state. It puts the order on hold, so when you rele
 
 No order waits in silence. After a visit that failed, when a pickup window ends without the bags, or when nobody confirmed them, the admin sees the order and the reason at once.
 
-A laundry that is ready early does not wait for the promised day: the driver sees the way back under the coming days and may do it today, after calling the customer. A pickup stays on the day the customer chose.
+The driver sees the missions of the coming days and opens them: address, map, phone. He may do one today, a pickup or clothes that are ready early, once the customer has agreed on the phone.
 
 ## What each app calls a state
 

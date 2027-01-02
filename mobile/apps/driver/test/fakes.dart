@@ -236,6 +236,48 @@ class RoundServer extends FakeServer {
   /// The days after today.
   var coming = <Map<String, Object?>>[];
 
+  /// The stops of the first coming day also open. Once started they belong to today, as the API does.
+  void comingDetails() {
+    final stops = coming.first['stops']! as List<Map<String, Object?>>;
+    for (final (i, summary) in stops.indexed) {
+      final laundry = (summary['type']! as String).startsWith('laundry');
+      Map<String, Object?> details() => {
+        ...stop(laundry ? 's2' : 's1'),
+        'id': summary['id'],
+        'type': summary['type'],
+        'status': summary['status'],
+        'orderId': 'c',
+        'orderCode': summary['orderCode'],
+        'bagLetters': <String>[],
+      };
+      on('GET', '/driver/stops/${summary['id']}', (_) => (200, details()));
+      if (i > 0) continue;
+      on('POST', '/driver/stops/${summary['id']}/start', (_) {
+        summary['status'] = 'en_route';
+        coming = [];
+        on('GET', '/driver/round', (_) {
+          final today = round();
+          return (
+            200,
+            {
+              ...today,
+              'stops': [...today['stops']! as List, ...stops],
+            },
+          );
+        });
+        return (
+          200,
+          {
+            'stop': details(),
+            'cashOnHand': 0,
+            'remaining': 1,
+            'nextStopId': null,
+          },
+        );
+      });
+    }
+  }
+
   static Map<String, Object?> comingDay(
     String day, {
     List<String> types = const ['pickup', 'laundry_dropoff'],

@@ -748,7 +748,7 @@ class L10nFr extends L10n {
 
   @override
   String get comingHint =>
-      'Ces missions sont à vous. Elles commencent ce jour-là.';
+      'Ces missions sont à vous. Touchez-en une pour la voir ou la faire plus tôt.';
 
   @override
   String get doItToday => 'Le faire aujourd’hui';
@@ -767,4 +767,24 @@ class L10nFr extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get openMission => 'Ouvrir la mission';
+
+  @override
+  String get earlyPickupHint =>
+      'Le client a choisi cette heure. Pour y aller plus tôt, appelez-le d’abord.';
+
+  @override
+  String get earlyTitle => 'Le client est d’accord pour aujourd’hui ?';
+
+  @override
+  String get earlyBody =>
+      'Appelez-le avant de partir. La mission passe dans votre tournée d’aujourd’hui.';
+
+  @override
+  String get earlyYes => 'Oui, je pars maintenant';
+
+  @override
+  String get earlyNo => 'Pas aujourd’hui';
 }

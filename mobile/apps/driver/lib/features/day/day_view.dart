@@ -70,18 +70,6 @@ class _DayViewState extends ConsumerState<DayView> {
     unawaited(context.push('/stop/${stop.id}'));
   }
 
-  Future<void> _early(Day day, Mission mission) async {
-    final t = L10n.of(context);
-    if (!day.onDuty) return _say(t.error_off_duty);
-    final stop = mission.legs.first;
-    setState(() => _busy = true);
-    final code = await ref.read(dayProvider.notifier).startEarly(stop);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    if (code != null) return _say(refusal(t, code));
-    unawaited(context.push('/stop/${stop.id}'));
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
@@ -196,17 +184,7 @@ class _DayViewState extends ConsumerState<DayView> {
               ),
             ),
             for (final mission in later.missions) ...[
-              _MissionCard(mission: mission),
-              if (mission.isWayBack && mission.isOpen) ...[
-                const SizedBox(height: 8),
-                Text(t.earlyHint, style: ThiyabiText.second),
-                const SizedBox(height: 8),
-                ThiyabiButton.outline(
-                  label: t.doItToday,
-                  icon: ThiyabiIcons.go,
-                  onPressed: _busy ? null : () => _early(day, mission),
-                ),
-              ],
+              _MissionCard(mission: mission, coming: true),
               const SizedBox(height: 10),
             ],
             const SizedBox(height: 8),
@@ -450,10 +428,13 @@ class _DutyLight extends StatelessWidget {
 /// A mission from one side to the other: where the bags are taken, and where they are brought, joined by a line. The leg
 /// to do now has the amber number, and its card the navy border.
 class _MissionCard extends StatelessWidget {
-  const _MissionCard({required this.mission, this.next});
+  const _MissionCard({required this.mission, this.next, this.coming = false});
 
   final Mission mission;
   final DayStop? next;
+
+  /// Of another day: the card opens as a whole.
+  final bool coming;
 
   @override
   Widget build(BuildContext context) {
@@ -478,11 +459,46 @@ class _MissionCard extends StatelessWidget {
               now: leg.id == next?.id,
               first: i == 0,
               last: i == legs.length - 1,
+              onTap: coming
+                  ? () => context.push('/coming/${legs.first.id}')
+                  : null,
+            ),
+          if (coming)
+            InkWell(
+              onTap: () => context.push('/coming/${legs.first.id}'),
+              child: const _Open(),
             ),
         ],
       ),
     );
   }
+}
+
+/// Says that the card opens. The tap is on the whole card.
+class _Open extends StatelessWidget {
+  const _Open();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsetsDirectional.symmetric(
+      horizontal: 14,
+      vertical: 10,
+    ),
+    decoration: const BoxDecoration(
+      border: Border(top: BorderSide(color: ThiyabiColors.line)),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            L10n.of(context).openMission,
+            style: thiyabiText(13, FontWeight.w600),
+          ),
+        ),
+        const Icon(ThiyabiIcons.chevronRight, size: 18),
+      ],
+    ),
+  );
 }
 
 class _Leg extends StatelessWidget {
@@ -492,6 +508,7 @@ class _Leg extends StatelessWidget {
     required this.now,
     required this.first,
     required this.last,
+    this.onTap,
   });
 
   final int number;
@@ -499,15 +516,18 @@ class _Leg extends StatelessWidget {
   final bool now;
   final bool first;
   final bool last;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
     final (kind, tone) = kindOf(t, stop.kind);
     return InkWell(
-      onTap: stop.isOpen && stop.hasDetails
-          ? () => context.push('/stop/${stop.id}')
-          : null,
+      onTap:
+          onTap ??
+          (stop.isOpen && stop.hasDetails
+              ? () => context.push('/stop/${stop.id}')
+              : null),
       child: Padding(
         padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
         child: IntrinsicHeight(

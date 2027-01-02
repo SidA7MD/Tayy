@@ -85,39 +85,58 @@ void main() {
     expect(find.textContaining('Fatimetou Mint Sidi'), findsOneWidget);
     expect(find.textContaining('Al-Baraka'), findsOneWidget);
 
-    // It does not open before its day.
+    // It opens before its day, with everything that is needed to call and to go.
+    server.comingDetails();
     await tester.tap(find.textContaining('Fatimetou Mint Sidi'));
     await tester.pumpAndSettle();
-    expect(find.text('Prochains jours'), findsOneWidget);
+    expect(
+      find.text('Mercredi 6 janvier · \u2066TY-2484\u2069'),
+      findsOneWidget,
+    );
+    expect(find.text('Îlot K, villa 214'), findsOneWidget);
+    expect(find.text('Appeler le client'), findsOneWidget);
+    expect(find.text('Appeler la laverie'), findsOneWidget);
   });
 
-  testWidgets('clothes that are ready early go back today', (tester) async {
-    server.coming = [
-      RoundServer.comingDay(
-        '2027-01-06',
-        types: ['laundry_collect', 'delivery'],
-        code: 'TY-2490',
-      ),
-    ];
-    server.on('POST', '/driver/stops/c0/start', (_) {
-      server.coming = [];
-      return (
-        200,
-        {
-          'stop': server.stop('s3'),
-          'cashOnHand': 0,
-          'remaining': 1,
-          'nextStopId': null,
-        },
-      );
-    });
-    await open(tester);
-    await tap(tester, 'Le faire aujourd’hui');
+  testWidgets(
+    'a mission of another day is done today when the customer agrees',
+    (tester) async {
+      for (final types in const [
+        ['pickup', 'laundry_dropoff'],
+        ['laundry_collect', 'delivery'],
+      ]) {
+        server = RoundServer();
+        preferences = MemoryPreferences();
+        server.coming = [RoundServer.comingDay('2027-01-06', types: types)];
+        server.comingDetails();
+        await tester.pumpWidget(const SizedBox());
+        await open(tester);
+        await tap(tester, 'Ouvrir la mission');
+        await tap(tester, 'Le faire aujourd’hui');
+        await tap(tester, 'Pas aujourd’hui');
+        bool started() => server.seen.any((r) => r.path.endsWith('/c0/start'));
+        expect(started(), isFalse);
 
-    expect(
-      server.seen.where((r) => r.path.endsWith('/stops/c0/start')),
-      hasLength(1),
-    );
+        await tap(tester, 'Le faire aujourd’hui');
+        await tap(tester, 'Oui, je pars maintenant');
+        expect(started(), isTrue);
+        // It is in the round of today, and he is on his way.
+        expect(find.text('Je suis arrivé'), findsOneWidget);
+      }
+    },
+  );
+
+  testWidgets('off duty, a coming mission says what to do first', (
+    tester,
+  ) async {
+    server.onDuty = false;
+    server.coming = [RoundServer.comingDay('2027-01-06')];
+    server.comingDetails();
+    await open(tester);
+    await tap(tester, 'Ouvrir la mission');
+    expect(find.text('Le faire aujourd’hui'), findsNothing);
+    await tap(tester, 'Passer en service');
+    expect(find.text('Le faire aujourd’hui'), findsOneWidget);
   });
 
   testWidgets('a mission that dispatch adds is announced', (tester) async {

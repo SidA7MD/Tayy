@@ -1303,7 +1303,7 @@ abstract class L10n {
   /// No description provided for @comingHint.
   ///
   /// In ar, this message translates to:
-  /// **'هذه المهام مُسندة إليك. تبدأ في يومها.'**
+  /// **'هذه المهام لك. اضغط على مهمة لتراها أو لتبدأها قبل موعدها.'**
   String get comingHint;
 
   /// No description provided for @doItToday.
@@ -1323,6 +1323,42 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'{count, plural, one{مهمة جديدة} two{مهمتان جديدتان} few{{count} مهام جديدة} many{{count} مهمة جديدة} other{{count} مهمة جديدة}}'**
   String newMissions(int count);
+
+  /// No description provided for @openMission.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح المهمة'**
+  String get openMission;
+
+  /// No description provided for @earlyPickupHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الزبون هذا الموعد. للذهاب قبله، اتصل به أولاً.'**
+  String get earlyPickupHint;
+
+  /// No description provided for @earlyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'هل وافق الزبون على اليوم؟'**
+  String get earlyTitle;
+
+  /// No description provided for @earlyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصل به قبل أن تنطلق. ستنتقل المهمة إلى جولة اليوم.'**
+  String get earlyBody;
+
+  /// No description provided for @earlyYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، أنطلق الآن'**
+  String get earlyYes;
+
+  /// No description provided for @earlyNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس اليوم'**
+  String get earlyNo;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

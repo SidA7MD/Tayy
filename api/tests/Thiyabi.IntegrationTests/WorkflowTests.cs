@@ -87,6 +87,24 @@ public sealed class WorkflowTests(ApiFixture fixture) : IClassFixture<ApiFixture
         await Act(driver, order, "delivery", "start", new { occurredAt = Now() }).Json();
     }
 
+    [Fact]
+    public async Task A_customer_who_agrees_is_collected_before_the_day()
+    {
+        var (_, driver, _, order) = await Dispatched();
+        await using (var db = fixture.NewDb())
+        {
+            var later = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1);
+            await db.Stops.Where(s => s.OrderId == order).ExecuteUpdateAsync(set => set.SetProperty(s => s.Day, later));
+        }
+
+        Assert.Empty((await driver.GetAsync("/v1/driver/round").Json()).GetProperty("stops").EnumerateArray());
+        await Act(driver, order, "pickup", "start", new { occurredAt = Now() }).Json();
+
+        Assert.Empty((await driver.GetAsync("/v1/driver/rounds").Json()).EnumerateArray());
+        var today = (await driver.GetAsync("/v1/driver/round").Json()).GetProperty("stops").EnumerateArray();
+        Assert.Equal(["pickup", "laundry_dropoff"], today.Select(s => s.GetProperty("type").GetString()));
+    }
+
     private async Task<(HttpClient Admin, HttpClient Driver, Guid DriverId, Guid Order)> Dispatched()
     {
         var admin = await fixture.AdminAsync("owner");

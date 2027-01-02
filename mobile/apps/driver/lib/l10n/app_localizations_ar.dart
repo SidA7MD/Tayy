@@ -752,7 +752,8 @@ class L10nAr extends L10n {
   String get comingTitle => 'الأيام القادمة';
 
   @override
-  String get comingHint => 'هذه المهام مُسندة إليك. تبدأ في يومها.';
+  String get comingHint =>
+      'هذه المهام لك. اضغط على مهمة لتراها أو لتبدأها قبل موعدها.';
 
   @override
   String get doItToday => 'ابدأها اليوم';
@@ -773,4 +774,23 @@ class L10nAr extends L10n {
     );
     return '$_temp0';
   }
+
+  @override
+  String get openMission => 'افتح المهمة';
+
+  @override
+  String get earlyPickupHint =>
+      'اختار الزبون هذا الموعد. للذهاب قبله، اتصل به أولاً.';
+
+  @override
+  String get earlyTitle => 'هل وافق الزبون على اليوم؟';
+
+  @override
+  String get earlyBody => 'اتصل به قبل أن تنطلق. ستنتقل المهمة إلى جولة اليوم.';
+
+  @override
+  String get earlyYes => 'نعم، أنطلق الآن';
+
+  @override
+  String get earlyNo => 'ليس اليوم';
 }

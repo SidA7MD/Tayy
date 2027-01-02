@@ -80,7 +80,11 @@ class DayRepository {
     }
   }
 
-  /// The way back before its day. It needs the network: the round of today changes with it.
+  /// A stop of a coming day, read when it is opened.
+  Future<Stop> details(String stopId) async =>
+      (await _api.getStop(stopId: stopId, headers: _headers)).data!;
+
+  /// A mission before its day. It needs the network: the round of today changes with it.
   Future<void> startEarly(String stopId, String key, DateTime at) =>
       _api.startStop(
         stopId: stopId,

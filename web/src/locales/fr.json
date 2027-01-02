@@ -176,7 +176,7 @@
       "overCapacity_one": "{{name}} est à {{load}} sur {{capacity}}. Envoyer {{count}} pièce de plus ?",
       "overCapacity_other": "{{name}} est à {{load}} sur {{capacity}}. Envoyer {{count}} pièces de plus ?",
       "pickupCode": "Code de collecte",
-      "anotherDay": "La collecte est le {{day}}. Le livreur la voit dans « Prochains jours » et la commence ce jour-là. Pour aujourd’hui, changez d’abord le créneau."
+      "anotherDay": "La collecte est le {{day}}. Le livreur la voit dans « Prochains jours ». Il peut la faire plus tôt si le client est d’accord."
     },
     "edit": {
       "title": "Modifier {{code}}",
