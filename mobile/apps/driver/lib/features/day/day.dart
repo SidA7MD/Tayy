@@ -212,6 +212,57 @@ class Mission {
   bool has(DayStop? stop) => legs.any((leg) => leg.id == stop?.id);
 }
 
+/// The stops two by two, each mission where its first stop is in the round.
+List<Mission> missionsOf(List<DayStop> stops) {
+  final seen = <String>{};
+  final missions = <Mission>[];
+  for (final stop in stops) {
+    if (!seen.add(stop.id)) continue;
+    // One that failed stays alone: what was planned again is another mission.
+    final other = stops
+        .where(
+          (s) =>
+              stop.status != 'failed' &&
+              s.status != 'failed' &&
+              s.orderCode == stop.orderCode &&
+              s.kind == _otherSide[stop.kind] &&
+              !seen.contains(s.id),
+        )
+        .firstOrNull;
+    if (other != null) seen.add(other.id);
+    final takes = stop.kind == StopKind.pickup || stop.kind == StopKind.collect;
+    missions.add(
+      takes
+          ? Mission(take: stop, bring: other)
+          : Mission(take: other, bring: stop),
+    );
+  }
+  return missions;
+}
+
+/// A day after today that already has work. It is read only: its missions start on their day.
+class ComingDay {
+  const ComingDay({required this.day, required this.stops});
+
+  final DateTime day;
+  final List<DayStop> stops;
+
+  List<Mission> get missions => missionsOf(stops);
+
+  Map<String, Object?> toJson() => {
+    'day': day.toIso8601String(),
+    'stops': [for (final stop in stops) stop.toJson()],
+  };
+
+  factory ComingDay.fromJson(Map<String, dynamic> json) => ComingDay(
+    day: DateTime.parse(json['day'] as String),
+    stops: [
+      for (final stop in json['stops'] as List)
+        DayStop.fromJson((stop as Map).cast<String, dynamic>()),
+    ],
+  );
+}
+
 /// The driver's day: who he is, the stops in order, and the cash he holds.
 class Day {
   const Day({
@@ -220,6 +271,7 @@ class Day {
     required this.onDuty,
     required this.cash,
     required this.stops,
+    this.coming = const [],
     this.dispatchPhone,
     this.vehicle,
     this.cashLimit,
@@ -230,6 +282,7 @@ class Day {
   final bool onDuty;
   final int cash;
   final List<DayStop> stops;
+  final List<ComingDay> coming;
 
   /// Whom to call when an order is stuck.
   final String? dispatchPhone;
@@ -239,34 +292,7 @@ class Day {
   int get remaining => missions.where((mission) => mission.isOpen).length;
   int get done => missions.where((mission) => mission.isDone).length;
 
-  /// The stops two by two, each mission where its first stop is in the round.
-  List<Mission> get missions {
-    final seen = <String>{};
-    final missions = <Mission>[];
-    for (final stop in stops) {
-      if (!seen.add(stop.id)) continue;
-      // One that failed stays alone: what was planned again is another mission.
-      final other = stops
-          .where(
-            (s) =>
-                stop.status != 'failed' &&
-                s.status != 'failed' &&
-                s.orderCode == stop.orderCode &&
-                s.kind == _otherSide[stop.kind] &&
-                !seen.contains(s.id),
-          )
-          .firstOrNull;
-      if (other != null) seen.add(other.id);
-      final takes =
-          stop.kind == StopKind.pickup || stop.kind == StopKind.collect;
-      missions.add(
-        takes
-            ? Mission(take: stop, bring: other)
-            : Mission(take: other, bring: stop),
-      );
-    }
-    return missions;
-  }
+  List<Mission> get missions => missionsOf(stops);
 
   DayStop? find(String id) => stops.where((stop) => stop.id == id).firstOrNull;
 
@@ -326,6 +352,7 @@ class Day {
     onDuty: onDuty ?? this.onDuty,
     cash: cash ?? this.cash,
     stops: stops ?? this.stops,
+    coming: coming,
     dispatchPhone: dispatchPhone ?? this.dispatchPhone,
     vehicle: vehicle,
     cashLimit: cashLimit,
@@ -397,6 +424,7 @@ class Day {
     'vehicle': vehicle,
     'cashLimit': cashLimit,
     'stops': [for (final stop in stops) stop.toJson()],
+    'coming': [for (final day in coming) day.toJson()],
   };
 
   factory Day.fromJson(Map<String, dynamic> json) => Day(
@@ -407,6 +435,10 @@ class Day {
     dispatchPhone: json['dispatchPhone'] as String?,
     vehicle: json['vehicle'] as String?,
     cashLimit: json['cashLimit'] as int?,
+    coming: [
+      for (final day in json['coming'] as List? ?? [])
+        ComingDay.fromJson((day as Map).cast<String, dynamic>()),
+    ],
     stops: [
       for (final stop in json['stops'] as List)
         DayStop.fromJson((stop as Map).cast<String, dynamic>()),

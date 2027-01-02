@@ -161,6 +161,28 @@ class _DayViewState extends ConsumerState<DayView> {
             _MissionCard(mission: mission),
             const SizedBox(height: 10),
           ],
+          if (day.coming.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text(t.comingTitle, style: thiyabiText(17, FontWeight.w700)),
+            const SizedBox(height: 2),
+            Text(t.comingHint, style: ThiyabiText.second),
+            const SizedBox(height: 12),
+          ],
+          for (final later in day.coming) ...[
+            _Title(
+              sentence(
+                formatDay(
+                  DateTime.utc(later.day.year, later.day.month, later.day.day),
+                  localeOf(t),
+                ),
+              ),
+            ),
+            for (final mission in later.missions) ...[
+              _MissionCard(mission: mission),
+              const SizedBox(height: 10),
+            ],
+            const SizedBox(height: 8),
+          ],
         ],
       ),
     );

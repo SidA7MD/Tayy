@@ -179,7 +179,8 @@
       "overCapacity_few": "{{name}} عند {{load}} من {{capacity}}. هل ترسل {{count}} قطع إضافية؟",
       "overCapacity_many": "{{name}} عند {{load}} من {{capacity}}. هل ترسل {{count}} قطعة إضافية؟",
       "overCapacity_other": "{{name}} عند {{load}} من {{capacity}}. هل ترسل {{count}} قطعة إضافية؟",
-      "pickupCode": "رمز الاستلام"
+      "pickupCode": "رمز الاستلام",
+      "anotherDay": "الاستلام يوم {{day}}. يراه السائق في «الأيام القادمة» ويبدأه في ذلك اليوم. لليوم، غيّر الموعد أولاً."
     },
     "edit": {
       "title": "تعديل {{code}}",

@@ -421,5 +421,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "comingTitle": "Prochains jours",
+  "comingHint": "Ces missions sont à vous. Elles commencent ce jour-là."
 }

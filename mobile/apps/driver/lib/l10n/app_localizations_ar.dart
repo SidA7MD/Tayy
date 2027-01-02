@@ -747,4 +747,10 @@ class L10nAr extends L10n {
   String wasExtra(String amount) {
     return 'زيادة $amount';
   }
+
+  @override
+  String get comingTitle => 'الأيام القادمة';
+
+  @override
+  String get comingHint => 'هذه المهام مُسندة إليك. تبدأ في يومها.';
 }

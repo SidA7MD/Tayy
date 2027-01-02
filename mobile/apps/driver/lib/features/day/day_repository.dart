@@ -45,11 +45,29 @@ class DayRepository {
       vehicle: me.data!.vehicle,
       cashLimit: me.data!.cashLimit,
       dispatchPhone: await _dispatchPhone() ?? before?.dispatchPhone,
+      coming: await _coming() ?? before?.coming ?? const [],
       stops: [
         for (final stop in stops)
           DayStop.of(stop, details[stop.id], before: before?.find(stop.id)),
       ],
     );
+  }
+
+  /// The days after today. The round of today works without them.
+  Future<List<ComingDay>?> _coming() async {
+    try {
+      return [
+        for (final round in (await _api.listComingRounds(
+          headers: _headers,
+        )).data!)
+          ComingDay(
+            day: round.day,
+            stops: [for (final stop in round.stops) DayStop.of(stop, null)],
+          ),
+      ];
+    } on DioException {
+      return null;
+    }
   }
 
   Future<String?> _dispatchPhone() async {

@@ -156,6 +156,7 @@ class RoundServer extends FakeServer {
       return answers['GET /driver/me']!(r);
     });
     on('GET', '/driver/round', (_) => (200, round()));
+    on('GET', '/driver/rounds', (_) => (200, coming));
     on('GET', '/driver/cash', (_) => (200, statement()));
     on('GET', '/driver/cash/handovers', (_) => (200, handovers));
     on('POST', '/driver/cash/handovers', (r) {
@@ -231,6 +232,32 @@ class RoundServer extends FakeServer {
       }
     }
   }
+
+  /// The days after today.
+  var coming = <Map<String, Object?>>[];
+
+  static Map<String, Object?> comingDay(String day) => {
+    'day': day,
+    'remaining': 2,
+    'done': 0,
+    'cashOnHand': 0,
+    'version': 1,
+    'stops': [
+      for (final (i, type) in const ['pickup', 'laundry_dropoff'].indexed)
+        {
+          'id': 'c$i',
+          'type': type,
+          'status': 'pending',
+          'position': i + 1,
+          'title': i == 0 ? 'Fatimetou Mint Sidi' : 'Al-Baraka',
+          'zone': i == 0 ? {'ar': 'تيارت', 'fr': 'Teyarett'} : null,
+          'from': i == 0 ? '${day}T16:00:00Z' : null,
+          'to': i == 0 ? '${day}T18:00:00Z' : null,
+          'orderCode': 'TY-2484',
+          'bags': 2,
+        },
+    ],
+  };
 
   final handovers = <Map<String, Object?>>[
     handover('h0', 1200, counted: 1190, expected: 1200),

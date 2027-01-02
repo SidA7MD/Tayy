@@ -72,6 +72,25 @@ void main() {
     expect(find.text('Teyarett · avant 19h · 1 sac'), findsOneWidget);
   });
 
+  testWidgets('an order for another day is there at once, under its day', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.text('Prochains jours'), findsNothing);
+
+    server.coming = [RoundServer.comingDay('2027-01-06')];
+    await open(tester);
+    expect(find.text('Prochains jours'), findsOneWidget);
+    expect(find.text('Mercredi 6 janvier'), findsOneWidget);
+    expect(find.textContaining('Fatimetou Mint Sidi'), findsOneWidget);
+    expect(find.textContaining('Al-Baraka'), findsOneWidget);
+
+    // It does not open before its day.
+    await tester.tap(find.textContaining('Fatimetou Mint Sidi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Prochains jours'), findsOneWidget);
+  });
+
   testWidgets('the driver knows the laundry before he collects', (
     tester,
   ) async {

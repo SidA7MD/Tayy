@@ -7,12 +7,15 @@ using Thiyabi.Api.Infrastructure.Errors;
 
 namespace Thiyabi.Api.Modules.Rounds;
 
-/// <summary>getRound and getStop: what the driver's phone loads, and keeps for when there is no network.</summary>
+/// <summary>getRound, listComingRounds and getStop: what the driver's phone loads, and keeps for when there is no network.</summary>
 public static class RoundEndpoints
 {
+    private const int MostDays = 14;
+
     public static RouteGroupBuilder MapRound(this RouteGroupBuilder driverApi)
     {
         driverApi.MapGet("/round", GetRound).WithName("getRound");
+        driverApi.MapGet("/rounds", ListComingRounds).WithName("listComingRounds");
         driverApi.MapGet("/stops/{stopId:guid}", GetStop).WithName("getStop");
         return driverApi;
     }
@@ -23,6 +26,27 @@ public static class RoundEndpoints
         var now = time.GetUtcNow();
         return TypedResults.Ok(await Rounds.ReadAsync(
             db, Sessions.UserId(user), day ?? RoundPlanner.Today(now), Rounds.LanguageOf(request), now, cancellationToken));
+    }
+
+    /// <summary>
+    /// The days after today that already have work, the nearest first. Dispatch gives an order days before its pickup: the
+    /// driver sees it as soon as the laundry does.
+    /// </summary>
+    private static async Task<Ok<List<Round>>> ListComingRounds(
+        ClaimsPrincipal user, HttpRequest request, ThiyabiDb db, TimeProvider time, CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        var today = RoundPlanner.Today(now);
+        var driverId = Sessions.UserId(user);
+        var days = await db.Stops.Where(s => s.DriverId == driverId && s.Day > today && s.Status != "cancelled")
+            .Select(s => s.Day).Distinct().OrderBy(d => d).Take(MostDays).ToListAsync(cancellationToken);
+        var rounds = new List<Round>();
+        foreach (var day in days)
+        {
+            rounds.Add(await Rounds.ReadAsync(db, driverId, day, Rounds.LanguageOf(request), now, cancellationToken));
+        }
+
+        return TypedResults.Ok(rounds);
     }
 
     private static async Task<Results<Ok<StopDetails>, ProblemHttpResult>> GetStop(

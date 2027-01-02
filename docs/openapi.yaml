@@ -1924,6 +1924,37 @@ paths:
       security:
       - bearer: []
       x-phase: 3
+  /driver/rounds:
+    get:
+      operationId: listComingRounds
+      tags:
+      - Driver
+      summary: The coming days that already have work
+      description: The nearest day first, without today. Dispatch may give an order days before its pickup.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Round'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - bearer: []
+      x-phase: 5
   /driver/stops/{stopId}:
     get:
       operationId: getStop

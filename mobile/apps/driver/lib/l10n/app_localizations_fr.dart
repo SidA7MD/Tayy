@@ -742,4 +742,11 @@ class L10nFr extends L10n {
   String wasExtra(String amount) {
     return '$amount en trop';
   }
+
+  @override
+  String get comingTitle => 'Prochains jours';
+
+  @override
+  String get comingHint =>
+      'Ces missions sont à vous. Elles commencent ce jour-là.';
 }

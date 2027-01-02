@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { dispatchOrder, useGetDispatchOptions } from '@/api/generated/admin-orders/admin-orders';
 import type { AdminOrder } from '@/api/generated/thiyabiAPI.schemas';
 import { ApiError } from '@/api/http';
-import { formatNumber, isolate } from '@/lib/format';
+import { formatDay, formatNumber, isolate, type Locale } from '@/lib/format';
 import { useIdempotency } from '@/lib/idempotency';
 import { useRefusal } from '@/lib/refusal';
 import { Button, Problem, RefusalText } from '@/ui/controls';
@@ -19,7 +19,7 @@ export function DispatchForm({
   onChanged: (order: AdminOrder) => void;
   onStale: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const options = useGetDispatchOptions(order.id);
   const idempotency = useIdempotency();
   const { refusal, fail, clear } = useRefusal();
@@ -109,6 +109,12 @@ export function DispatchForm({
           />
         ))}
       </Choices>
+      {order.status !== 'picked_up' &&
+      order.pickup.from.slice(0, 10) > new Date().toISOString().slice(0, 10) ? (
+        <p className="mt-3 rounded-control bg-page p-3 text-sm">
+          {t('orders.panel.anotherDay', { day: formatDay(order.pickup.from, i18n.language as Locale) })}
+        </p>
+      ) : null}
       {full && laundry ? (
         <div role="alert" className="mt-3 rounded-control border border-navy bg-amber-soft p-3 text-sm">
           <p>

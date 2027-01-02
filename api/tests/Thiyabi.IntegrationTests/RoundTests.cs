@@ -64,6 +64,27 @@ public sealed class RoundTests(ApiFixture fixture) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task An_order_for_another_day_is_seen_at_once()
+    {
+        var admin = await fixture.AdminAsync("dispatcher");
+        var driverId = await fixture.NewDriverAsync();
+        var driver = await fixture.DriverAsync(driverId);
+        var order = await fixture.DispatchedAsync(admin, driverId);
+        await using (var db = fixture.NewDb())
+        {
+            await db.Stops.Where(s => s.OrderId == order).ExecuteUpdateAsync(set => set.SetProperty(s => s.Day, Today.AddDays(2)));
+        }
+
+        Assert.Empty((await driver.GetAsync("/v1/driver/round").Json()).GetProperty("stops").EnumerateArray());
+        var coming = Assert.Single((await driver.GetAsync("/v1/driver/rounds").Json()).EnumerateArray());
+
+        Assert.Equal(Today.AddDays(2).ToString("yyyy-MM-dd"), coming.GetProperty("day").GetString());
+        Assert.Equal(["pickup", "laundry_dropoff"], coming.GetProperty("stops").EnumerateArray().Select(s => s.GetProperty("type").GetString()));
+        var other = await fixture.DriverAsync(await fixture.NewDriverAsync());
+        Assert.Empty((await other.GetAsync("/v1/driver/rounds").Json()).EnumerateArray());
+    }
+
+    [Fact]
     public async Task What_was_not_done_yesterday_opens_the_round_of_today()
     {
         var admin = await fixture.AdminAsync("dispatcher");

@@ -1293,6 +1293,18 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'زيادة {amount}'**
   String wasExtra(String amount);
+
+  /// No description provided for @comingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأيام القادمة'**
+  String get comingTitle;
+
+  /// No description provided for @comingHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه المهام مُسندة إليك. تبدأ في يومها.'**
+  String get comingHint;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

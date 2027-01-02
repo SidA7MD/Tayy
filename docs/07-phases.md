@@ -102,7 +102,7 @@ The same 85 tasks are in `docs/backlog.json`, and become GitHub issues with one 
 
 ## Phase 5: Money
 
-**Weeks 14 to 16.** Every ouguiya is explained. It builds 21 API operations (`x-phase: 5` in the contract).
+**Weeks 14 to 16.** Every ouguiya is explained. It builds 22 API operations (`x-phase: 5` in the contract).
 
 - [ ] **Cash statement and handover** (api). A gap between declared and counted cash is recorded against the driver.
 - [ ] **Weekly payouts** (api). Preparing Thursday’s payouts twice creates them once.
