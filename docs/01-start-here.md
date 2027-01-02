@@ -54,7 +54,7 @@ You chose Flutter and React. The backend is ASP.NET Core with PostgreSQL: the fa
 | Database | PostgreSQL with PostGIS | Orders, money, map positions and waiting messages in one place |
 | Admin and public pages | React 19, TypeScript, Vite, Tailwind CSS | Your choice. These versions were tested together |
 | Three phone apps | Flutter 3.50, one workspace | Your choice. One code for Android and iPhone |
-| Contract between them | OpenAPI, 134 operations | The web and mobile clients are generated from it |
+| Contract between them | OpenAPI, 143 operations | The web and mobile clients are generated from it |
 | Hosting | One 4 GB server, Docker and Caddy | About 20 dollars a month each for staging and production, and one person can run them |
 | Code and checks | One private GitHub repository | The API and the apps change together |
 
@@ -76,6 +76,7 @@ Four decisions shape everything else:
 | [06-github.md](06-github.md) | The first day, then every time you merge or ship |
 | [07-phases.md](07-phases.md) | Every Sunday, to choose the week’s work |
 | [08-launch.md](08-launch.md) | This week. Some answers take a month to arrive |
+| [09-handover.md](09-handover.md) | Before you continue the work: what is done, what was decided, what comes next |
 
 Beside them are `openapi.yaml`, the contract, `schema.sql`, the database, and `backlog.json`, the 85 tasks. The contract is easier to read as the [Thiyabi API reference](https://claude.ai/artifact/LcsE829ZcYNgDpJLoKipY7).
 

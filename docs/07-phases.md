@@ -184,8 +184,8 @@ The first version leaves these out on purpose. Each has a sign that its time has
 | Later | Why it waits | Start when |
 | --- | --- | --- |
 | Masrvi and Sedad | Cash and one wallet cover the pilot. Each wallet is another contract and another integration | One customer in ten asks for it |
-| Automatic choice of driver and laundry | With two laundries and three drivers, you choose better than a rule | You spend 30 minutes a day on it |
-| Best order of the stops | Drivers know the streets | A round passes 15 stops |
+| Dividing the orders between several drivers | With one car, every order goes to the driver of the evening | There is a second car |
+| The trip along the streets | It is planned in a straight line, and dispatch can change it | A round passes 15 stops |
 | Chat inside the app | Customers already use WhatsApp, and you can answer from there | Support no longer fits on one phone |
 | Promo codes and referral | A discount on a margin of 2 MRU a piece is a loss | The margin covers the driver |
 | Weekly or monthly plans | A fair price needs real habits | A third of customers order every week |

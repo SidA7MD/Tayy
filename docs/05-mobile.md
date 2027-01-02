@@ -83,7 +83,7 @@ Each feature has three layers, and calls go one way only.
 | State | `flutter_riverpod` | One way to do it, in the three apps |
 | Navigation | `go_router` | Links from push messages open the right screen |
 | Network | `dio` | Adds the token, renews it once, adds the idempotency key |
-| API client | `dart-dio`, from openapi-generator | `scripts/generate-dart-client.sh` writes the 134 operations from the contract. Version 7.29.0 was run on it. A state added later does not crash an old app |
+| API client | `dart-dio`, from openapi-generator | `scripts/generate-dart-client.sh` writes the 143 operations from the contract. Version 7.29.0 was run on it. A state added later does not crash an old app |
 | Kept on the phone | `flutter_secure_storage` | Driver’s round and queue, encrypted: they hold addresses and phone numbers. `drift` the day it is too big for that |
 | Secrets | `flutter_secure_storage` | Tokens |
 | Map | `google_maps_flutter` | Free on phones, see Maps below |
@@ -138,7 +138,7 @@ It is used standing up, in the sun, with one hand. The main button names the pla
 | 3 | الطريق إلى الزبون | `startStop`, `arriveStop` | Adds “Open in Google Maps” for the voice directions. “وصلت” tells the customer |
 | 4 | استلام الأكياس | `completePickup` | Letters A, B, C are given by the app. “+ كيس آخر” adds one. Without a code, choose why |
 | 5 | التسليم للمغسلة | `completeDropoff` | Tick each bag. The driver leaves at once; the laundry confirms on its side |
-| 6 | الأخذ من المغسلة | `completeCollect` | Several ready orders of one laundry appear together, each with its own code |
+| 6 | الأخذ من المغسلة | `completeCollect` | Opens by itself after the drop-off. Everything that is ready appears together, with one code for the visit. What is not ready is named, so that he asks before he leaves |
 | 7 | التوصيل والدفع | `completeDelivery` | Shows مدفوع and no choice when the customer paid in the app. Bankily at the door asks for the reference |
 | 8 | النقد معي | `getCash`, `declareHandover` | The total is the sum of the lines. He counts first and types what he counted, so a gap is seen before the office sees it. After “تسليم النقد”, new cash starts a new list, even before the office has counted |
 | 9 | أيامي السابقة | `getDriverHistory`, `listMyHandovers` | Month by month: missions and cash, without the customers. Past handovers show what the office counted |
@@ -158,7 +158,7 @@ Three tabs and three actions. The person using it is washing, not reading. The j
 | # | Screen | Uses | How it behaves |
 | --- | --- | --- | --- |
 | 1 | تسجيل الدخول | `pinLogin`, `changePin` | One sign-in per person, so the history says who counted |
-| 2 | أعمال من ثيابي | `listJobs`, `receiveJob`, `readyJob` | Earliest deadline first. The button follows the state: استلمت الأكياس, then عدّ القطع, then الغسيل جاهز. A ready card shows the collection code in large digits |
+| 2 | أعمال من ثيابي | `listJobs`, `receiveJob`, `readyJob` | Earliest deadline first. The button follows the state: استلمت الأكياس, then عدّ القطع, then الغسيل جاهز. At the top, what must be ready tonight, how long is left and when the driver comes. “Tout recevoir” ticks the bags of several orders on one page. The pieces are counted again before a job is ready. One code in large digits is for everything he takes |
 | 3 | عدّ القطع | `countJob`, `laundryIssue` | A tap on the number opens a keypad for big loads. The total is the laundry’s amount, 600 for TY-2481, never the customer’s 638 |
 | 4 | مستحقاتي | `getEarnings`, `listPayouts` | The money that waits, day by day, and the date of the next payout. Then the payouts, paid or being prepared. A tap on a payout lists its orders (`listPayoutOrders`) |
 | 5 | الأعمال المنتهية | `listLaundryHistory`, `getJob` | Every finished job, month by month with its total, or by order number. Each one says whether it was paid |
