@@ -23,6 +23,7 @@ public static class AdminRoundEndpoints
     {
         adminApi.MapGet("/rounds/{driverId:guid}/{day}", GetRound).WithName("getAdminRound").RequirePermission(Permissions.OrdersDispatch);
         adminApi.MapPut("/rounds/{driverId:guid}/{day}", Reorder).WithName("reorderRound").RequirePermission(Permissions.OrdersDispatch);
+        adminApi.MapPost("/rounds/{driverId:guid}/{day}/arrange", Arrange).WithName("arrangeRound").RequirePermission(Permissions.OrdersDispatch);
         adminApi.MapPost("/orders/{orderId:guid}/delivery", PlanDelivery).WithName("planDelivery")
             .RequirePermission(Permissions.OrdersDispatch).WithIdempotency();
         return adminApi;
@@ -83,6 +84,23 @@ public static class AdminRoundEndpoints
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return TypedResults.Ok(await Rounds.ReadAsync(db, driverId, day, language, now, cancellationToken));
+    }
+
+    /// <summary>The whole round again, in one trip and the shortest way.</summary>
+    private static async Task<Results<Ok<Round>, ProblemHttpResult>> Arrange(
+        Guid driverId, DateOnly day, HttpRequest request, ThiyabiDb db, TimeProvider time, CancellationToken cancellationToken)
+    {
+        if (!await IsDriverAsync(db, driverId, cancellationToken))
+        {
+            return Missing("No such driver");
+        }
+
+        var now = time.GetUtcNow();
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await RoundPlanner.ArrangeAsync(db, driverId, day, now, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return TypedResults.Ok(await Rounds.ReadAsync(db, driverId, day, Rounds.LanguageOf(request, "fr"), now, cancellationToken));
     }
 
     private static async Task<Results<Ok<AdminOrder>, ProblemHttpResult>> PlanDelivery(

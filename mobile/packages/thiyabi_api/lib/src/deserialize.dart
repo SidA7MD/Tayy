@@ -19,10 +19,12 @@ import 'package:thiyabi_api/src/model/admin_payment.dart';
 import 'package:thiyabi_api/src/model/admin_payment_page.dart';
 import 'package:thiyabi_api/src/model/admin_session.dart';
 import 'package:thiyabi_api/src/model/app_settings.dart';
+import 'package:thiyabi_api/src/model/arrival.dart';
 import 'package:thiyabi_api/src/model/audit_entry.dart';
 import 'package:thiyabi_api/src/model/audit_entry_page.dart';
 import 'package:thiyabi_api/src/model/availability.dart';
 import 'package:thiyabi_api/src/model/bankily_pay_input.dart';
+import 'package:thiyabi_api/src/model/booking_state.dart';
 import 'package:thiyabi_api/src/model/broadcast.dart';
 import 'package:thiyabi_api/src/model/cash_line.dart';
 import 'package:thiyabi_api/src/model/cash_statement.dart';
@@ -52,6 +54,15 @@ import 'package:thiyabi_api/src/model/dropoff_done.dart';
 import 'package:thiyabi_api/src/model/duty.dart';
 import 'package:thiyabi_api/src/model/earnings.dart';
 import 'package:thiyabi_api/src/model/earnings_day.dart';
+import 'package:thiyabi_api/src/model/evening.dart';
+import 'package:thiyabi_api/src/model/evening_booking.dart';
+import 'package:thiyabi_api/src/model/evening_count.dart';
+import 'package:thiyabi_api/src/model/evening_driver.dart';
+import 'package:thiyabi_api/src/model/evening_laundry.dart';
+import 'package:thiyabi_api/src/model/evening_plan.dart';
+import 'package:thiyabi_api/src/model/evening_plan_input.dart';
+import 'package:thiyabi_api/src/model/evening_send.dart';
+import 'package:thiyabi_api/src/model/evening_sent.dart';
 import 'package:thiyabi_api/src/model/file_request.dart';
 import 'package:thiyabi_api/src/model/file_upload.dart';
 import 'package:thiyabi_api/src/model/finance_summary.dart';
@@ -77,6 +88,8 @@ import 'package:thiyabi_api/src/model/mfa_challenge.dart';
 import 'package:thiyabi_api/src/model/mfa_verify.dart';
 import 'package:thiyabi_api/src/model/name.dart';
 import 'package:thiyabi_api/src/model/new_pin.dart';
+import 'package:thiyabi_api/src/model/not_ready.dart';
+import 'package:thiyabi_api/src/model/not_sent.dart';
 import 'package:thiyabi_api/src/model/notification.dart';
 import 'package:thiyabi_api/src/model/notification_page.dart';
 import 'package:thiyabi_api/src/model/occurred.dart';
@@ -218,6 +231,8 @@ ReturnType deserialize<ReturnType, BaseType>(
       return AdminSession.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'AppSettings':
       return AppSettings.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'Arrival':
+      return Arrival.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'AuditEntry':
       return AuditEntry.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'AuditEntryPage':
@@ -228,6 +243,8 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'BankilyPayInput':
       return BankilyPayInput.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'BookingState':
+      return BookingState.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Broadcast':
       return Broadcast.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'CashLine':
@@ -296,6 +313,28 @@ ReturnType deserialize<ReturnType, BaseType>(
       return Earnings.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'EarningsDay':
       return EarningsDay.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'Evening':
+      return Evening.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'EveningBooking':
+      return EveningBooking.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'EveningCount':
+      return EveningCount.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'EveningDriver':
+      return EveningDriver.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'EveningLaundry':
+      return EveningLaundry.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'EveningPlan':
+      return EveningPlan.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'EveningPlanInput':
+      return EveningPlanInput.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'EveningSend':
+      return EveningSend.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'EveningSent':
+      return EveningSent.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'FileRequest':
       return FileRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'FileUpload':
@@ -352,6 +391,10 @@ ReturnType deserialize<ReturnType, BaseType>(
       return Name.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'NewPin':
       return NewPin.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'NotReady':
+      return NotReady.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'NotSent':
+      return NotSent.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Notification':
       return Notification.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'NotificationPage':

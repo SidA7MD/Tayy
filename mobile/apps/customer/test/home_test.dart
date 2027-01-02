@@ -23,6 +23,7 @@ void main() {
     'total': 638,
     'placedAt': '2026-12-31T10:00:00Z',
     'returnBy': '2027-01-01T19:00:00Z',
+    'arrival': null,
   };
   Map<String, Object?> order({
     String status = 'placed',
@@ -90,6 +91,7 @@ void main() {
     'actions': actions,
     'placedAt': '2026-12-31T10:00:00Z',
     'deliveredAt': null,
+    'arrival': null,
   };
 
   MemoryTokens signedIn() =>
@@ -113,7 +115,9 @@ void main() {
 
     expect(find.text('Bonjour, Mariem'), findsOneWidget);
     expect(find.text('2 sacs · 19 pièces'), findsOneWidget);
-    expect(find.textContaining('demain avant 19h'), findsOneWidget);
+    // The order, and the evening that can be booked.
+    expect(find.textContaining('demain avant 19h'), findsNWidgets(2));
+    expect(find.text('Commandez aujourd’hui avant 16h.'), findsOneWidget);
     expect(find.text('Réservée'), findsOneWidget);
     expect(find.text('Aujourd’hui, de 16h à 18h'), findsOneWidget);
     expect(find.text('Boubou'), findsOneWidget);
@@ -125,7 +129,7 @@ void main() {
 
     expect(find.text('اليوم، من 4 إلى 6 مساءً'), findsOneWidget);
     expect(find.text('كيسان · 19 قطعة'), findsOneWidget);
-    expect(find.textContaining('غداً قبل 7 مساءً'), findsOneWidget);
+    expect(find.textContaining('غداً قبل 7 مساءً'), findsNWidgets(2));
   });
 
   testWidgets('the evening greeting starts at noon', (tester) async {
@@ -215,10 +219,7 @@ void main() {
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Aucun créneau disponible pour le moment'),
-      findsOneWidget,
-    );
+    expect(find.text('Nous sommes fermés'), findsOneWidget);
   });
 
   testWidgets('an order shows its code, price and address', (tester) async {
@@ -274,65 +275,72 @@ void main() {
     expect(find.textContaining('trop tard'), findsOneWidget);
   });
 
-  testWidgets('the pickup moves to another window from the order', (
+  testWidgets('in the evening nobody books, and everyone knows the hour', (
     tester,
   ) async {
-    var full = true;
-    Map<String, Object?> at18() => {
-      ...window,
-      'id': 's2',
-      'from': '2026-12-31T18:00:00Z',
-      'to': '2026-12-31T20:00:00Z',
+    const arrival = {
+      'from': '2026-12-31T20:30:00Z',
+      'to': '2026-12-31T21:30:00Z',
     };
     server
       ..on(
         'GET',
-        '/customer/orders/o1',
+        '/customer/home',
         (_) => (
           200,
-          order(actions: const ['cancel', 'change_slot', 'change_address']),
+          home(
+            activeOrders: [
+              {...summary, 'status': 'ready', 'arrival': arrival},
+            ],
+            booking: {
+              'state': 'closed',
+              'closesAt': null,
+              'opensAt': '2027-01-01T08:00:00Z',
+            },
+          ),
         ),
       )
       ..on(
         'GET',
-        '/customer/slots',
+        '/customer/orders/o1',
         (_) => (
           200,
-          [
-            {
-              'day': '2026-12-31',
-              'slots': [window, at18()],
-            },
-          ],
+          {
+            ...order(status: 'ready', actions: const []),
+            'returnBy': '2026-12-31T23:59:00Z',
+            'arrival': arrival,
+          },
         ),
-      )
-      ..on(
-        'PATCH',
-        '/customer/orders/o1',
-        (_) => full
-            ? (409, problem('slot_full'))
-            : (200, {...order(), 'pickup': at18()}),
       );
+    await openApp(
+      tester,
+      server,
+      tokens: signedIn(),
+      now: DateTime.utc(2026, 12, 31, 18, 30),
+    );
+
+    expect(find.text('Nous sommes fermés'), findsOneWidget);
+    expect(find.text('Nous rouvrons demain à 8h.'), findsOneWidget);
+    expect(find.text('Demander une collecte'), findsNothing);
+    await tester.tap(
+      find.textContaining('Le livreur passe entre 20h30 et 21h30'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Vos vêtements sont prêts'), findsOneWidget);
+    expect(find.text('Le livreur passe entre 20h30 et 21h30'), findsOneWidget);
+  });
+
+  testWidgets('the end of an evening is midnight, not 23:59', (tester) async {
+    server.on(
+      'GET',
+      '/customer/home',
+      (_) => (
+        200,
+        home(nextSlot: {...window, 'returnBy': '2027-01-01T23:59:00Z'}),
+      ),
+    );
     await openApp(tester, server, tokens: signedIn());
-    await tester.tap(find.textContaining('TY-2482'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Collecte'));
-    await tester.tap(find.text('Collecte'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('De 18h à 20h'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Choisir ce créneau'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('vient d’être complété'), findsOneWidget);
-
-    full = false;
-    await tester.tap(find.text('De 18h à 20h'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Choisir ce créneau'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Aujourd’hui, de 18h à 20h'), findsOneWidget);
-    expect(find.text('Choisir ce créneau'), findsNothing);
+    expect(find.text('Retour demain avant minuit'), findsOneWidget);
   });
 
   testWidgets('an open order follows the work, and help is one tap away', (

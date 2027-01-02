@@ -42,7 +42,6 @@
   "error_offline": "Pas de connexion. Vérifiez votre accès à Internet.",
   "goodMorning": "Bonjour, {name}",
   "goodEvening": "Bonsoir, {name}",
-  "noWindow": "Aucun créneau disponible pour le moment",
   "bagCount": "{count, plural, one{{count} sac} other{{count} sacs}}",
   "pieceCount": "{count, plural, one{{count} pièce} other{{count} pièces}}",
   "status_booked": "Réservée",
@@ -121,12 +120,6 @@
   "estimateTitle": "Estimer le prix (facultatif)",
   "estimateHint": "Indiquez à peu près le nombre de pièces",
   "estimatedAmount": "Montant estimé",
-  "slotTitle": "Quand passer chez vous ?",
-  "slot_full": "Complet",
-  "slot_past": "Passé",
-  "slot_closed": "Indisponible",
-  "noSlotThatDay": "Aucun créneau ce jour-là.",
-  "returnTitle": "Retour de vos vêtements",
   "addressTitle": "Adresse de collecte",
   "noAddress": "Vous n’avez pas encore d’adresse enregistrée.",
   "driverNote": "Note pour le livreur",
@@ -146,8 +139,8 @@
   "bookedHint": "Gardez les sacs près de la porte. Le code de collecte est sur la page de votre commande : donnez-le au livreur en lui remettant les sacs.",
   "followOrder": "Suivre ma commande",
   "backHome": "Retour à l’accueil",
-  "error_slot_full": "Ce créneau vient d’être complété. Choisissez-en un autre.",
-  "error_slot_closed": "Ce créneau n’est plus disponible. Choisissez-en un autre.",
+  "error_slot_full": "Ce soir vient d’être complet. Vos choix sont gardés.",
+  "error_slot_closed": "Les commandes de ce soir viennent de fermer. Vos choix sont gardés.",
   "error_zone_closed": "Nous ne desservons pas encore ce quartier. Choisissez une autre adresse.",
   "error_below_minimum": "Le montant est inférieur au minimum de commande.",
   "error_too_many_open_orders": "Vous avez déjà trois commandes en cours. Attendez que l’une d’elles se termine.",
@@ -187,7 +180,6 @@
   "makeDefault": "En faire l’adresse par défaut",
   "error_location_outside_zone": "Cette position est en dehors du quartier choisi, ou dans un quartier que nous ne desservons pas encore.",
   "error_address_in_use": "Une commande en cours utilise cette adresse. Supprimez-la une fois la commande terminée.",
-  "useSlot": "Choisir ce créneau",
   "welcomeTitle": "Votre linge,",
   "welcomePromise": "sans effort.",
   "welcomeBody": "Nous prenons votre sac de linge à votre porte et le rendons propre le lendemain.",
@@ -245,6 +237,43 @@
   "@helpAbout": {
     "placeholders": {
       "code": {
+        "type": "String"
+      }
+    }
+  },
+  "midnight": "minuit",
+  "arrivalBetween": "Le livreur passe entre {start} et {end}",
+  "@arrivalBetween": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "fullTitle": "Complet pour ce soir",
+  "closedTitle": "Nous sommes fermés",
+  "opensAgain": "Nous rouvrons {day} à {hour}.",
+  "@opensAgain": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "closedForNow": "Les commandes sont fermées pour le moment.",
+  "orderBefore": "Commandez {day} avant {hour}.",
+  "@orderBefore": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
         "type": "String"
       }
     }

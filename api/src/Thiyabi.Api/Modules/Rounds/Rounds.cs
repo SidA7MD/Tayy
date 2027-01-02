@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Thiyabi.Api.Infrastructure.Database;
 using Thiyabi.Api.Modules.Customers;
 using Thiyabi.Api.Modules.Drivers;
+using Thiyabi.Api.Modules.Evening;
 using Thiyabi.Api.Modules.Orders;
 using Thiyabi.Api.Modules.Public;
 using Thiyabi.Domain;
@@ -11,12 +12,17 @@ using Row = Thiyabi.Api.Infrastructure.Database.Entities.Stop;
 
 namespace Thiyabi.Api.Modules.Rounds;
 
-/// <summary>Contract: StopSummary.</summary>
+/// <summary>Contract: StopSummary. ExpectedAt only on the evening itself, for a stop that is left to do.</summary>
 public sealed record StopSummary(
-    Guid Id, string Type, string Status, int Position, string Title, Name? Zone, DateTime? From, DateTime? To, string OrderCode, int Bags);
+    Guid Id, string Type, string Status, int Position, string Title, Name? Zone, DateTime? From, DateTime? To, string OrderCode, int Bags,
+    DateTime? ExpectedAt);
+
+/// <summary>Contract: NotReady. An order that this driver brought, due tonight, and still at the laundry.</summary>
+public sealed record NotReady(string Laundry, string OrderCode, int Bags);
 
 /// <summary>Contract: Round.</summary>
-public sealed record Round(DateOnly Day, int Remaining, int Done, int CashOnHand, List<StopSummary> Stops, int Version);
+public sealed record Round(
+    DateOnly Day, int Remaining, int Done, int CashOnHand, List<StopSummary> Stops, int Version, List<NotReady> NotReady);
 
 /// <summary>Contract: Stop. Everything needed at the door, and never the laundry's price or the margin.</summary>
 public sealed record StopDetails(
@@ -36,7 +42,7 @@ public static class Rounds
     /// The stops of one day in their order. Today's round starts with what is left of the days before: bags and customers
     /// do not disappear at midnight. Cancelled stops are gone.
     /// </summary>
-    private static IQueryable<Row> StopsOf(ThiyabiDb db, Guid driverId, DateOnly day, DateOnly today) =>
+    internal static IQueryable<Row> StopsOf(ThiyabiDb db, Guid driverId, DateOnly day, DateOnly today) =>
         db.Stops.Where(s => s.DriverId == driverId && s.Status != "cancelled"
                 && (s.Day == day || (day == today && s.Day < today && Waiting.Contains(s.Status))))
             .OrderBy(s => s.Day).ThenBy(s => s.Position).ThenBy(s => s.Id);
@@ -62,14 +68,35 @@ public static class Rounds
                 Sealed = s.Order.OrderBags.Count,
             })
             .ToListAsync(cancellationToken);
+        var today = RoundPlanner.Today(now);
+        var expected = day < today
+            ? []
+            : Arrivals.Expected(
+                await EveningPlan.LoadAsync(db, cancellationToken), day, rows.Select(s => (s.Id, s.Type, s.Status)), now);
+        DateTime? At(Guid id) => expected.TryGetValue(id, out var at) ? at : null;
         var stops = rows.Select((s, i) => AtLaundry(s.Type)
             ? new StopSummary(s.Id, s.Type, s.Status, i + 1, language == "fr" ? s.LaundryFr : s.LaundryAr, null, s.WindowFrom, s.WindowTo,
-                s.Code!, s.Sealed == 0 ? s.DeclaredBags : s.Sealed)
+                s.Code!, s.Sealed == 0 ? s.DeclaredBags : s.Sealed, At(s.Id))
             : new StopSummary(s.Id, s.Type, s.Status, i + 1, s.ContactName, new Name(s.ZoneAr, s.ZoneFr), s.WindowFrom, s.WindowTo,
-                s.Code!, s.Sealed == 0 ? s.DeclaredBags : s.Sealed)).ToList();
+                s.Code!, s.Sealed == 0 ? s.DeclaredBags : s.Sealed, At(s.Id))).ToList();
         return new Round(
             day, stops.Count(s => Waiting.Contains(s.Status)), stops.Count(s => s.Status is "done" or "handed_over"),
-            await DriverCash.ToHandOverAsync(db, driverId, cancellationToken), stops, VersionOf(stops.Select(s => s.Id)));
+            await DriverCash.ToHandOverAsync(db, driverId, cancellationToken), stops, VersionOf(stops.Select(s => s.Id)),
+            day == today ? await NotReadyAsync(db, driverId, day, language, cancellationToken) : []);
+    }
+
+    /// <summary>What he should take tonight and cannot yet: he asks for it while he is at the laundry.</summary>
+    private static async Task<List<NotReady>> NotReadyAsync(
+        ThiyabiDb db, Guid driverId, DateOnly day, string language, CancellationToken cancellationToken)
+    {
+        var end = day.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var orders = await db.Orders.AsNoTracking()
+            .Where(o => (o.Status == OrderStatus.AtLaundry || o.Status == OrderStatus.Washing) && o.LaundryDueAt < end && o.Laundry != null
+                && o.Stops.Any(s => s.DriverId == driverId && s.Type == StopType.Dropoff && (s.Status == "done" || s.Status == "handed_over")))
+            .OrderBy(o => o.Number)
+            .Select(o => new { o.Code, o.Laundry!.NameAr, o.Laundry.NameFr, Bags = o.OrderBags.Count })
+            .ToListAsync(cancellationToken);
+        return [.. orders.Select(o => new NotReady(language == "fr" ? o.NameFr : o.NameAr, o.Code!, o.Bags))];
     }
 
     /// <summary>A number that changes when the stops or their order change, so two people who reorder do not undo each other.</summary>

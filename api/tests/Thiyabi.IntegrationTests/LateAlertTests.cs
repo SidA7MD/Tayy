@@ -56,11 +56,15 @@ public sealed class LateAlertTests(ApiFixture fixture) : IClassFixture<ApiFixtur
         await using var db = fixture.NewDb();
         await db.Database.ExecuteSqlInterpolatedAsync(
             $"update orders set pickup_from = now() + interval '20 minutes', pickup_to = now() + interval '2 hours', laundry_due_at = now() + interval '1 day', return_due_at = now() + interval '2 days' where id = {order}");
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"update slots set bookable_until = now() - interval '5 minutes' where id = (select slot_id from orders where id = {order})");
+        await db.Database.ExecuteSqlInterpolatedAsync($"update orders set placed_at = now() - interval '16 minutes' where id = {order}");
         await LateAlerts.CheckAsync(db, DateTimeOffset.UtcNow, CancellationToken.None);
-        Assert.Null(await Reason(admin, order));
+        Assert.Null(await Reason(admin, order)); // booking has just closed: now they are sent together
         Assert.Empty(await Open(order, "not_dispatched"));
 
-        await db.Database.ExecuteSqlInterpolatedAsync($"update orders set placed_at = now() - interval '16 minutes' where id = {order}");
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"update slots set bookable_until = now() - interval '16 minutes' where id = (select slot_id from orders where id = {order})");
         await LateAlerts.CheckAsync(db, DateTimeOffset.UtcNow, CancellationToken.None);
         Assert.Equal("not_dispatched", await Reason(admin, order));
         Assert.Single(await Open(order, "not_dispatched"));

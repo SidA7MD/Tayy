@@ -298,5 +298,97 @@
         "type": "String"
       }
     }
+  },
+  "sectionTonight": "À finir aujourd’hui",
+  "tonightBefore": "À finir avant {hour}",
+  "@tonightBefore": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightDone": "Tout est prêt pour ce soir",
+  "tonightNothing": "Rien à finir aujourd’hui",
+  "tonightReady": "{ready} sur {total} prêts",
+  "@tonightReady": {
+    "placeholders": {
+      "ready": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightLate": "L’heure est passée",
+  "timeLeft": "Encore {time}",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursLeft": "{hours} h {minutes}",
+  "@hoursLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesLeft": "{minutes} min",
+  "@minutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "visitAt": "Le livreur passe vers {hour}.",
+  "@visitAt": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "visitTakes": "Il prend : {orders}",
+  "@visitTakes": {
+    "placeholders": {
+      "orders": {
+        "type": "String"
+      }
+    }
+  },
+  "visitLeaves": "Il laisse : {orders}",
+  "@visitLeaves": {
+    "placeholders": {
+      "orders": {
+        "type": "String"
+      }
+    }
+  },
+  "oneCode": "Un seul code à lire au livreur, pour toutes ces commandes",
+  "recounted": "J’ai recompté : {pieces}",
+  "@recounted": {
+    "placeholders": {
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "tickOrders": "Cochez tous les sacs d’une commande pour la confirmer.",
+  "receiveAll": "{count, plural, one{Tout recevoir : {count} commande} other{Tout recevoir : {count} commandes}}",
+  "@receiveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -7,7 +7,7 @@ import i18n from '@/i18n';
 import { routes } from '@/routes';
 import { exampleOrder } from './prices/example';
 
-/** Task 2.12: laundries, prices, windows, districts and settings, changed on screen. */
+/** Task 2.12: laundries, prices, the day of work, districts and settings, changed on screen. */
 const owner = ['orders.read', 'partners.manage', 'prices.manage', 'settings.manage'];
 let permissions = owner;
 let writes: { method: string; path: string; match: string | null; body: Record<string, unknown> }[] = [];
@@ -47,18 +47,6 @@ const rows = garments.map(({ id, customerPrice, laundryPrice }) => ({
   customerPrice,
   laundryPrice,
 }));
-const window = (weekday: number, from: string, to: string) => ({
-  id: `w-${weekday}-${from}`,
-  weekday,
-  from,
-  to,
-  capacity: 20,
-  cutoffMinutes: 60,
-  returnDays: 1,
-  returnBy: '19:00',
-  laundryReadyBy: '14:00',
-  isActive: true,
-});
 const settings = {
   maintenance: false,
   maintenanceMessage: null,
@@ -115,13 +103,6 @@ const api = setupServer(
     ]),
   ),
   mock.get('*/v1/admin/settings', () => HttpResponse.json(settings, { headers: { ETag: settingsVersion } })),
-  mock.get('*/v1/admin/slot-templates', () =>
-    HttpResponse.json([
-      window(1, '12:00', '14:00'),
-      window(1, '16:00', '18:00'),
-      window(2, '16:00', '18:00'),
-    ]),
-  ),
 );
 
 beforeAll(() => api.listen());
@@ -342,20 +323,55 @@ test('two owners at once: the second reads again before saving', async () => {
   );
 });
 
-test('a window changes for one day, or for every day at that hour', async () => {
-  saves('put', '/slot-templates/:id', (body: object) => HttpResponse.json(body));
-  open('/app-control/windows');
-  fireEvent.click(await screen.findByRole('button', { name: 'lundi 16:00' }));
-  type('Places', '30');
-  fireEvent.click(screen.getByLabelText('Appliquer à tous les jours de la semaine'));
+const plan = {
+  active: false,
+  bookFrom: '08:00',
+  bookUntil: '18:00',
+  collectFrom: '18:00',
+  collectUntil: '20:00',
+  readyBy: '19:30',
+  warnAt: '16:00',
+  deliverFrom: '20:00',
+  deliverUntil: '23:59',
+  places: 8,
+  minutesPerVisit: 12,
+  weekdays: [0, 1, 2, 3, 4, 5, 6],
+  laundryId: null,
+  driverId: null,
+  autoSend: true,
+};
+
+test('the day of work is saved whole, and says when it asks too much of the driver', async () => {
+  api.use(
+    mock.get('*/v1/admin/evening-plan', () => HttpResponse.json(plan)),
+    mock.get('*/v1/admin/drivers', () => HttpResponse.json([])),
+  );
+  saves('put', '/evening-plan', (body: object) => HttpResponse.json({ ...body, active: true }));
+  open('/app-control/plan');
+  expect(await screen.findByText('Le livreur a le temps pour 10 collectes.')).toBeTruthy();
+
+  type('Commandes par soir, au plus', '14');
+  expect(await screen.findByText(/plus que ce qu’il peut collecter \(10\)/)).toBeTruthy();
+  type('Commandes par soir, au plus', '10');
+  type('Tout doit être prêt à', '21:00'); // after the deliveries have begun
+  click('Enregistrer');
+  expect(await screen.findByText('Vérifiez ce champ')).toBeTruthy();
+  type('Tout doit être prêt à', '19:00');
+  await screen.findByRole('option', { name: 'En-Nour' }).catch(() => undefined);
+  type('Laverie principale', 'l1');
+  fireEvent.click(screen.getByLabelText('vendredi'));
   click('Enregistrer');
 
-  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-  expect(writes.map((write) => write.path)).toEqual([
-    '/slot-templates/w-1-16:00',
-    '/slot-templates/w-2-16:00',
-  ]);
-  expect(writes[1]?.body).toEqual({ ...window(2, '16:00', '18:00'), capacity: 30 });
+  expect(await screen.findByText(/La journée est enregistrée/)).toBeTruthy();
+  const { active: _, ...sent } = plan;
+  const body = writes[0]?.body as typeof plan;
+  expect({ ...body, weekdays: [...body.weekdays].sort() }).toEqual({
+    ...sent,
+    places: 10,
+    readyBy: '19:00',
+    laundryId: 'l1',
+    weekdays: [0, 1, 2, 3, 4, 6],
+  });
 });
 
 test('closing days lists the customers to call', async () => {
@@ -381,6 +397,6 @@ test('closing days lists the customers to call', async () => {
 test('a role without the permission reads the refusal, in Arabic too', async () => {
   permissions = ['orders.read'];
   await i18n.changeLanguage('ar');
-  open('/app-control/windows');
+  open('/app-control/plan');
   expect(await screen.findByText('دورك لا يسمح بهذا.')).toBeTruthy();
 });

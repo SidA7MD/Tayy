@@ -112,7 +112,7 @@ The numbers are those on your designs. Operation names are the ones in the API r
 | 3 | إنشاء حساب | `listZones`, `requestOtp`, `signUp` | Then the code screen. The terms box starts empty: your design shows it ticked, and consent must be an action |
 | 4 | الرئيسية | `getHome` | Says صباح الخير before noon and مساء الخير after. An open order takes the top place |
 | 5 | الأكياس | `quote` | Bags, the two washing choices, then the optional count. The estimate comes from the API |
-| 6 | الموعد | `listSlots` | Full and past windows stay visible, in grey, with the reason. The dark card follows the choice |
+| 6 | الموعد | | Not drawn: with one evening a day there is nothing to choose. Home says when the driver comes, when the clothes are back and until when to order, or when booking opens again |
 | 7 | العنوان | `listAddresses`, `createAddress` | The map centers on the chosen address. The note starts from the address and belongs to this order |
 | 8 | ملخص الطلب | `createOrder` | Each “تغيير” comes straight back here. Without a count, the price line says it is set after counting |
 | 9 | تأكيد الطلب | None | Asks to send notifications here, when the customer understands why |
@@ -123,11 +123,11 @@ The numbers are those on your designs. Operation names are the ones in the API r
 | 14 | تفاصيل الطلب | `getOrder` | “اطلب مرة أخرى” copies bags, address and payment, then asks for a window |
 | 15 | الحساب | `getCustomer`, `updateCustomer` | Add sign out, terms, privacy, delete account and the version number: the design has none of them |
 
-The four booking steps share one draft, saved on the phone. Closing the app in step 3 and coming back an hour later opens step 3. If the window filled up meanwhile, only step 2 is asked again.
+The three booking steps share one draft, saved on the phone. Closing the app in step 2 and coming back an hour later opens step 2. If the evening filled up meanwhile, the review says when booking opens again and every choice stays.
 
 ## Driver app
 
-It opens in Arabic on every phone, and the language button is on every main screen. The driver sees **missions**, not stops: take the bags on one side, bring them to the other. One card holds both, joined by a line, with the address of the one to do now, and the counters count missions. The small light at the top is green while he is on duty; off duty, nothing starts and the main button turns it on. Three tabs: the round, the cash and the profile, which opens the days he has worked.
+It opens in Arabic on every phone, and the language button is on every main screen. The driver sees **one trip in parts**: the customers to collect from, each laundry once, the customers to deliver to. The next door has the amber mark and its address, and the counters count doors. At a laundry he leaves and takes in one visit, with one code, and sees which orders to ask for. The small light at the top is green while he is on duty; off duty, nothing starts and the main button turns it on. Three tabs: the round, the cash and the profile, which opens the days he has worked.
 
 It is used standing up, in the sun, with one hand. The main button names the place to go, amounts and codes are large, and no action needs typing except the code.
 

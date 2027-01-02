@@ -565,4 +565,80 @@ class L10nFr extends L10n {
   String bagsOnTheWay(String code) {
     return '$code : le livreur a les sacs, il arrive';
   }
+
+  @override
+  String get sectionTonight => 'À finir aujourd’hui';
+
+  @override
+  String tonightBefore(String hour) {
+    return 'À finir avant $hour';
+  }
+
+  @override
+  String get tonightDone => 'Tout est prêt pour ce soir';
+
+  @override
+  String get tonightNothing => 'Rien à finir aujourd’hui';
+
+  @override
+  String tonightReady(String ready, String total) {
+    return '$ready sur $total prêts';
+  }
+
+  @override
+  String get tonightLate => 'L’heure est passée';
+
+  @override
+  String timeLeft(String time) {
+    return 'Encore $time';
+  }
+
+  @override
+  String hoursLeft(String hours, String minutes) {
+    return '$hours h $minutes';
+  }
+
+  @override
+  String minutesLeft(String minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String visitAt(String hour) {
+    return 'Le livreur passe vers $hour.';
+  }
+
+  @override
+  String visitTakes(String orders) {
+    return 'Il prend : $orders';
+  }
+
+  @override
+  String visitLeaves(String orders) {
+    return 'Il laisse : $orders';
+  }
+
+  @override
+  String get oneCode =>
+      'Un seul code à lire au livreur, pour toutes ces commandes';
+
+  @override
+  String recounted(String pieces) {
+    return 'J’ai recompté : $pieces';
+  }
+
+  @override
+  String get tickOrders =>
+      'Cochez tous les sacs d’une commande pour la confirmer.';
+
+  @override
+  String receiveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tout recevoir : $count commandes',
+      one: 'Tout recevoir : $count commande',
+    );
+    return '$_temp0';
+  }
 }

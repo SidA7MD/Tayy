@@ -346,12 +346,6 @@ abstract class L10n {
   /// **'مساء الخير، {name}'**
   String goodEvening(String name);
 
-  /// No description provided for @noWindow.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا يوجد موعد متاح الآن'**
-  String get noWindow;
-
   /// No description provided for @bagCount.
   ///
   /// In ar, this message translates to:
@@ -820,42 +814,6 @@ abstract class L10n {
   /// **'المبلغ التقديري'**
   String get estimatedAmount;
 
-  /// No description provided for @slotTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'متى نأتي إليك؟'**
-  String get slotTitle;
-
-  /// No description provided for @slot_full.
-  ///
-  /// In ar, this message translates to:
-  /// **'ممتلئ'**
-  String get slot_full;
-
-  /// No description provided for @slot_past.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهى'**
-  String get slot_past;
-
-  /// No description provided for @slot_closed.
-  ///
-  /// In ar, this message translates to:
-  /// **'غير متاح'**
-  String get slot_closed;
-
-  /// No description provided for @noSlotThatDay.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا مواعيد في هذا اليوم.'**
-  String get noSlotThatDay;
-
-  /// No description provided for @returnTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'موعد الإرجاع'**
-  String get returnTitle;
-
   /// No description provided for @addressTitle.
   ///
   /// In ar, this message translates to:
@@ -973,13 +931,13 @@ abstract class L10n {
   /// No description provided for @error_slot_full.
   ///
   /// In ar, this message translates to:
-  /// **'امتلأ هذا الموعد. اختر موعداً آخر.'**
+  /// **'اكتمل العدد هذا المساء قبل وصول طلبك. خياراتك محفوظة.'**
   String get error_slot_full;
 
   /// No description provided for @error_slot_closed.
   ///
   /// In ar, this message translates to:
-  /// **'لم يعد هذا الموعد متاحاً. اختر موعداً آخر.'**
+  /// **'أُغلق الطلب لهذا المساء. خياراتك محفوظة.'**
   String get error_slot_closed;
 
   /// No description provided for @error_zone_closed.
@@ -1215,12 +1173,6 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه.'**
   String get error_address_in_use;
-
-  /// No description provided for @useSlot.
-  ///
-  /// In ar, this message translates to:
-  /// **'اعتماد هذا الموعد'**
-  String get useSlot;
 
   /// No description provided for @welcomeTitle.
   ///
@@ -1461,6 +1413,48 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'مرحباً، بخصوص الطلب {code}:'**
   String helpAbout(String code);
+
+  /// No description provided for @midnight.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتصف الليل'**
+  String get midnight;
+
+  /// No description provided for @arrivalBetween.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصل السائق بين {start} و{end}'**
+  String arrivalBetween(String start, String end);
+
+  /// No description provided for @fullTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل العدد هذا المساء'**
+  String get fullTitle;
+
+  /// No description provided for @closedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحن مغلقون الآن'**
+  String get closedTitle;
+
+  /// No description provided for @opensAgain.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفتح من جديد {day} عند {hour}.'**
+  String opensAgain(String day, String hour);
+
+  /// No description provided for @closedForNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن الطلب في الوقت الحالي.'**
+  String get closedForNow;
+
+  /// No description provided for @orderBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلب {day} قبل {hour}.'**
+  String orderBefore(String day, String hour);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

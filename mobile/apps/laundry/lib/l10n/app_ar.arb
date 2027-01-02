@@ -298,5 +298,97 @@
         "type": "String"
       }
     }
+  },
+  "sectionTonight": "للإنهاء اليوم",
+  "tonightBefore": "يجب أن يجهز قبل {hour}",
+  "@tonightBefore": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightDone": "كل شيء جاهز لهذا المساء",
+  "tonightNothing": "لا شيء للإنهاء اليوم",
+  "tonightReady": "{ready} من {total} جاهز",
+  "@tonightReady": {
+    "placeholders": {
+      "ready": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tonightLate": "انتهى الوقت",
+  "timeLeft": "بقي {time}",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursLeft": "{hours} س {minutes} د",
+  "@hoursLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesLeft": "{minutes} د",
+  "@minutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "visitAt": "يمر السائق حوالي {hour}.",
+  "@visitAt": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "visitTakes": "يأخذ: {orders}",
+  "@visitTakes": {
+    "placeholders": {
+      "orders": {
+        "type": "String"
+      }
+    }
+  },
+  "visitLeaves": "يترك: {orders}",
+  "@visitLeaves": {
+    "placeholders": {
+      "orders": {
+        "type": "String"
+      }
+    }
+  },
+  "oneCode": "رمز واحد للسائق، لكل هذه الطلبات",
+  "recounted": "أعدت العدّ: {pieces}",
+  "@recounted": {
+    "placeholders": {
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "tickOrders": "ضع علامة على كل أكياس الطلب لتأكيده.",
+  "receiveAll": "{count, plural, zero{استلم كل شيء: لا طلبات} one{استلم كل شيء: طلب واحد} two{استلم كل شيء: طلبان} few{استلم كل شيء: {count} طلبات} many{استلم كل شيء: {count} طلباً} other{استلم كل شيء: {count} طلب}}",
+  "@receiveAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

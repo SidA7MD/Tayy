@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using Thiyabi.Api.Infrastructure.Database;
+using Thiyabi.Api.Modules.Evening;
 using Thiyabi.Api.Modules.Public;
 using Thiyabi.Api.Modules.Settings;
 
@@ -28,8 +29,13 @@ public static class SlotEndpoints
     private static async Task<Ok<List<SlotDay>>> ListSlots(ThiyabiDb db, TimeProvider time, CancellationToken cancellationToken)
     {
         var settings = await SettingValues.LoadAsync(db, cancellationToken);
-        var days = settings.Read("bookingDays", ConfigEndpoints.DefaultBookingDays);
-        return TypedResults.Ok(await ReadAsync(db, days, time.GetUtcNow(), cancellationToken));
+        var now = time.GetUtcNow();
+        var days = await ReadAsync(db, settings.Read("bookingDays", ConfigEndpoints.DefaultBookingDays), now, cancellationToken);
+        return TypedResults.Ok(EveningPlan.Read(settings) is { } plan
+            ? days.ConvertAll(d => plan.OpensAt(d.Day) <= now.UtcDateTime
+                ? d
+                : d with { Slots = d.Slots.ConvertAll(s => s.State == "open" ? s with { State = "closed" } : s) })
+            : days);
     }
 
     /// <summary>Today and the days after it, each with its windows.</summary>

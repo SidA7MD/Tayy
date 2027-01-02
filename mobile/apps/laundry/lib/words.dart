@@ -69,10 +69,18 @@ String dueOf(L10n t, DateTime due, DateTime now) {
   return t.readyBefore(day, hourOf(t, due));
 }
 
-/// Amber in the two hours before the promise, red after it.
-Color dueColor(DateTime due, DateTime now) => now.isAfter(due)
+/// For today, or late: the driver takes it tonight.
+bool isTonight(DateTime due, DateTime now) {
+  final today = now.toUtc();
+  return due.isBefore(DateTime.utc(today.year, today.month, today.day + 1));
+}
+
+/// Amber in the two hours before the promise, or from the hour that the team chose, and red after it.
+Color dueColor(DateTime due, DateTime now, [DateTime? warnAt]) =>
+    now.isAfter(due)
     ? ThiyabiColors.error
-    : due.difference(now) < const Duration(hours: 2)
+    : due.difference(now) < const Duration(hours: 2) ||
+          (warnAt != null && now.isAfter(warnAt) && isTonight(due, now))
     ? BadgeTone.orange.text
     : ThiyabiColors.muted;
 

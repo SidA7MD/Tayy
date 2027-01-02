@@ -158,9 +158,6 @@ class L10nFr extends L10n {
   }
 
   @override
-  String get noWindow => 'Aucun créneau disponible pour le moment';
-
-  @override
   String bagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -447,24 +444,6 @@ class L10nFr extends L10n {
   String get estimatedAmount => 'Montant estimé';
 
   @override
-  String get slotTitle => 'Quand passer chez vous ?';
-
-  @override
-  String get slot_full => 'Complet';
-
-  @override
-  String get slot_past => 'Passé';
-
-  @override
-  String get slot_closed => 'Indisponible';
-
-  @override
-  String get noSlotThatDay => 'Aucun créneau ce jour-là.';
-
-  @override
-  String get returnTitle => 'Retour de vos vêtements';
-
-  @override
   String get addressTitle => 'Adresse de collecte';
 
   @override
@@ -526,11 +505,11 @@ class L10nFr extends L10n {
 
   @override
   String get error_slot_full =>
-      'Ce créneau vient d’être complété. Choisissez-en un autre.';
+      'Ce soir vient d’être complet. Vos choix sont gardés.';
 
   @override
   String get error_slot_closed =>
-      'Ce créneau n’est plus disponible. Choisissez-en un autre.';
+      'Les commandes de ce soir viennent de fermer. Vos choix sont gardés.';
 
   @override
   String get error_zone_closed =>
@@ -664,9 +643,6 @@ class L10nFr extends L10n {
   @override
   String get error_address_in_use =>
       'Une commande en cours utilise cette adresse. Supprimez-la une fois la commande terminée.';
-
-  @override
-  String get useSlot => 'Choisir ce créneau';
 
   @override
   String get welcomeTitle => 'Votre linge,';
@@ -803,5 +779,32 @@ class L10nFr extends L10n {
   @override
   String helpAbout(String code) {
     return 'Bonjour, au sujet de la commande $code :';
+  }
+
+  @override
+  String get midnight => 'minuit';
+
+  @override
+  String arrivalBetween(String start, String end) {
+    return 'Le livreur passe entre $start et $end';
+  }
+
+  @override
+  String get fullTitle => 'Complet pour ce soir';
+
+  @override
+  String get closedTitle => 'Nous sommes fermés';
+
+  @override
+  String opensAgain(String day, String hour) {
+    return 'Nous rouvrons $day à $hour.';
+  }
+
+  @override
+  String get closedForNow => 'Les commandes sont fermées pour le moment.';
+
+  @override
+  String orderBefore(String day, String hour) {
+    return 'Commandez $day avant $hour.';
   }
 }

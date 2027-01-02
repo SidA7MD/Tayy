@@ -63,7 +63,7 @@ web/
 
 ## Routes
 
-The sidebar keeps the nine entries of your design, in the same order. An entry disappears when the role has no permission for it, and appears once its phase is built.
+The sidebar keeps the nine entries of your design, in the same order, after “Ce soir”. An entry disappears when the role has no permission for it, and appears once its phase is built.
 
 | Address | Sidebar | Roles | Phase |
 | --- | --- | --- | --- |
@@ -73,7 +73,8 @@ The sidebar keeps the nine entries of your design, in the same order. An entry d
 | `/orders/new` | Button “Nouvelle commande” | Owner, dispatcher, support | 2 |
 | `/laundries`, `/laundries/:id` | Laveries partenaires | Owner, dispatcher | 2 |
 | `/prices` | Services et prix | Owner | 2 |
-| `/app-control/settings`, `/windows`, `/holidays` | Contrôle de l’application | Owner | 2, 7 |
+| `/evening` | Ce soir: booking, the orders to send, each laundry, the trip | Owner, dispatcher | 5 |
+| `/app-control/plan`, `/settings`, `/holidays` | Contrôle de l’application | Owner | 2, 5, 7 |
 | `/drivers`, `/drivers/:id`, `/rounds/:driver/:day`, `/zones`, `/map` | Livreurs et zones | Owner, dispatcher | 2, 3, 6 |
 | `/finance`, `/handovers`, `/payouts`, `/payments` | Finances | Owner, finance | 5 |
 | `/complaints`, `/complaints/:number` | Réclamations | Owner, dispatcher, support | 7 |
@@ -130,8 +131,8 @@ Your design shows Commandes in full. The other eight are only names in the sideb
 
 ### 5. Contrôle de l’application
 
-- Settings: open or closed for booking, days ahead, fees, minimum order, claim window, support number and hours.
-- Weekly windows with places and deadlines. Holidays: choose dates, see which orders are touched, then call those customers.
+- Settings: open or closed for booking, fees, minimum order, claim window, support number and hours.
+- La journée: the hours of booking, collecting, washing and delivering, the orders an evening, the main laundry, the days. It says when that is more than the driver can do. Holidays: choose dates, see which orders are touched, then call those customers.
 - Oldest allowed version per app, and the maintenance message in both languages.
 
 ### 6. Livreurs et zones

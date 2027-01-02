@@ -8,6 +8,7 @@ using Thiyabi.Api.Infrastructure.Database.Entities;
 using Thiyabi.Api.Infrastructure.Errors;
 using Thiyabi.Api.Infrastructure.Idempotency;
 using Thiyabi.Api.Modules.Catalog;
+using Thiyabi.Api.Modules.Evening;
 using Thiyabi.Api.Modules.Files;
 using Thiyabi.Api.Modules.Finance;
 using Thiyabi.Api.Modules.Orders;
@@ -20,7 +21,7 @@ using Issue = Thiyabi.Api.Modules.Orders.Issue;
 namespace Thiyabi.Api.Modules.LaundryApp;
 
 /// <summary>Contract: LaundryMe.</summary>
-public sealed record LaundryMe(Guid Id, Name Name, bool AcceptingJobs, int DailyCapacity, int LoadToday);
+public sealed record LaundryMe(Guid Id, Name Name, bool AcceptingJobs, int DailyCapacity, int LoadToday, DateTime? WarnAt, DateTime? VisitAt);
 
 /// <summary>Contract: Availability.</summary>
 public sealed record Availability(bool? AcceptingJobs);
@@ -51,8 +52,9 @@ public static class LaundryEndpoints
         return laundryApi;
     }
 
-    private static async Task<Ok<LaundryMe>> GetLaundry(ClaimsPrincipal user, ThiyabiDb db, CancellationToken cancellationToken) =>
-        TypedResults.Ok(await MeAsync(db, await LaundryOfAsync(db, user, cancellationToken), cancellationToken));
+    private static async Task<Ok<LaundryMe>> GetLaundry(
+        ClaimsPrincipal user, ThiyabiDb db, TimeProvider time, CancellationToken cancellationToken) =>
+        TypedResults.Ok(await MeAsync(db, await LaundryOfAsync(db, user, cancellationToken), time.GetUtcNow(), cancellationToken));
 
     /// <summary>Too much work today: no new orders until the laundry says so again. Those already sent stay.</summary>
     private static async Task<Results<Ok<LaundryMe>, ProblemHttpResult>> SetAvailability(
@@ -72,7 +74,7 @@ public static class LaundryEndpoints
             await db.SaveChangesAsync(cancellationToken);
         }
 
-        return TypedResults.Ok(await MeAsync(db, id, cancellationToken));
+        return TypedResults.Ok(await MeAsync(db, id, time.GetUtcNow(), cancellationToken));
     }
 
     private static async Task<Results<Ok<List<LaundryJob>>, ProblemHttpResult>> ListJobs(
@@ -281,11 +283,15 @@ public static class LaundryEndpoints
     }
 
     /// <summary>A laundry that the team has paused gets nothing, whatever its own switch says.</summary>
-    private static async Task<LaundryMe> MeAsync(ThiyabiDb db, Guid laundryId, CancellationToken cancellationToken)
+    private static async Task<LaundryMe> MeAsync(ThiyabiDb db, Guid laundryId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var load = await LaundryLoads.OneAsync(db, laundryId, cancellationToken);
         var name = await db.Laundries.Where(l => l.Id == laundryId).Select(l => new Name(l.NameAr, l.NameFr)).SingleAsync(cancellationToken);
-        return new LaundryMe(laundryId, name, load.AcceptingJobs, load.Capacity, load.Load);
+        var plan = await EveningPlan.LoadAsync(db, cancellationToken);
+        var today = RoundPlanner.Today(now);
+        return new LaundryMe(
+            laundryId, name, load.AcceptingJobs, load.Capacity, load.Load, plan is null ? null : EveningPlan.On(today, plan.WarnAt),
+            plan is null ? null : EveningPlan.On(today, plan.CollectUntil));
     }
 
     private static ProblemHttpResult Missing() =>

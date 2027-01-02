@@ -7,6 +7,7 @@ using Thiyabi.Api.Infrastructure.Errors;
 using Thiyabi.Api.Infrastructure.Idempotency;
 using Thiyabi.Api.Modules.Catalog;
 using Thiyabi.Api.Modules.Customers;
+using Thiyabi.Api.Modules.Evening;
 using Thiyabi.Api.Modules.Settings;
 using Thiyabi.Api.Modules.Slots;
 using Thiyabi.Domain;
@@ -58,7 +59,7 @@ public static class CustomerOrderEndpoints
 
     /// <summary>Newest first. The cursor is the number of the last order shown.</summary>
     private static async Task<Results<Ok<OrderSummaryPage>, ProblemHttpResult>> ListOrders(
-        string? state, string? cursor, int? limit, ClaimsPrincipal user, ThiyabiDb db, CancellationToken cancellationToken)
+        string? state, string? cursor, int? limit, ClaimsPrincipal user, ThiyabiDb db, TimeProvider time, CancellationToken cancellationToken)
     {
         var before = long.MaxValue;
         var errors = new Dictionary<string, string[]>();
@@ -80,6 +81,8 @@ public static class CustomerOrderEndpoints
         };
         var size = limit ?? 20;
         var items = await CustomerOrders.Summaries(orders.OrderByDescending(o => o.Number).Take(size + 1)).ToListAsync(cancellationToken);
+        items = await CustomerOrders.WithArrivalsAsync(
+            db, await SettingValues.LoadAsync(db, cancellationToken), items, time.GetUtcNow(), cancellationToken);
         if (items.Count <= size)
         {
             return TypedResults.Ok(new OrderSummaryPage(items, null));
@@ -172,6 +175,11 @@ public static class CustomerOrderEndpoints
             return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.TooManyOpenOrders, "Three orders are open already");
         }
 
+        if (!await Bookings.MayBookAsync(db, settings, body.SlotId!.Value, now, cancellationToken))
+        {
+            return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.SlotClosed, "Not open yet");
+        }
+
         // The last check, because it takes the place. Anything that fails after it gives the place back with the transaction.
         var account = await db.Users.AsNoTracking().SingleAsync(u => u.Id == customerId, cancellationToken);
         var (place, order) = await OrderBooking.PlaceAsync(db, new Booking(
@@ -203,6 +211,12 @@ public static class CustomerOrderEndpoints
         if (order is null || order.CustomerId != customerId)
         {
             return Missing();
+        }
+
+        if (body.SlotId is { } slotId && slotId != order.SlotId
+            && !await Bookings.MayBookAsync(db, await SettingValues.LoadAsync(db, cancellationToken), slotId, now, cancellationToken))
+        {
+            return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.SlotClosed, "Not open yet");
         }
 
         var (errors, place) = await OrderChanges.ApplyAsync(db, order, body, new Actor(ActorKind.Customer, customerId), now, cancellationToken);

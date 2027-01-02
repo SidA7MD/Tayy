@@ -216,6 +216,18 @@ class RoundServer extends FakeServer {
       ]) {
         on('POST', '/driver/stops/$id/$action', (r) {
           statuses[id] = status;
+          // One visit: the other bags at this laundry set off and arrive too.
+          if (_laundry(id) && (action == 'start' || action == 'arrive')) {
+            for (final other in const ['s2', 's3']) {
+              final waits = const {
+                'pending',
+                'en_route',
+              }.contains(statuses[other]);
+              if (waits && (other == 's3' || statuses['s1'] == 'done')) {
+                statuses[other] = status;
+              }
+            }
+          }
           if (action == 'pickup') {
             letters = (body(r)['bagLetters'] as List).cast<String>();
           }
@@ -288,6 +300,7 @@ class RoundServer extends FakeServer {
     'done': 0,
     'cashOnHand': 0,
     'version': 1,
+    'notReady': <Object>[],
     'stops': [
       for (final (i, type) in types.indexed)
         {
@@ -301,6 +314,7 @@ class RoundServer extends FakeServer {
           'to': i == 0 ? '${day}T18:00:00Z' : null,
           'orderCode': code,
           'bags': 2,
+          'expectedAt': null,
         },
     ],
   };
@@ -345,6 +359,10 @@ class RoundServer extends FakeServer {
   bool onDuty = true;
   int cash = 2340;
   List<String> letters = [];
+
+  /// The hours of the evening, by stop, and what the laundry has not finished.
+  final expected = <String, String>{};
+  var notReady = <Map<String, Object?>>[];
   final statuses = {
     's1': 'pending',
     's2': 'pending',
@@ -372,6 +390,7 @@ class RoundServer extends FakeServer {
     'done': 0,
     'cashOnHand': cash,
     'version': 1,
+    'notReady': notReady,
     'stops': [
       for (final (i, id) in statuses.keys.indexed)
         {
@@ -389,6 +408,7 @@ class RoundServer extends FakeServer {
           },
           'orderCode': _code(id),
           'bags': _first(id) ? 2 : 1,
+          'expectedAt': expected[id],
         },
     ],
   };

@@ -124,10 +124,21 @@ public static class DispatchEndpoints
             return Problems.Refuse(StatusCodes.Status409Conflict, ErrorCodes.LaundryOverCapacity, "More pieces than it can wash in a day");
         }
 
+        await SendAsync(db, order, laundry, (driver.UserId, driver.FullName), new Actor(ActorKind.Admin, Sessions.UserId(user)), false, now, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return TypedResults.Ok((await AdminOrders.ReadAsync(db, orderId, user, now, cancellationToken))!);
+    }
+
+    /// <summary>Gives a locked order its laundry and its driver. What is checked before is the caller's.</summary>
+    internal static async Task SendAsync(
+        ThiyabiDb db, Order order, LaundryLoad laundry, (Guid Id, string Name) driver, Actor actor, bool byItself, DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
         order.LaundryId = laundry.Id;
         order.OnHold = false; // dispatch has looked at it
-        var actor = new Actor(ActorKind.Admin, Sessions.UserId(user));
-        var choice = new { laundry = laundry.Name, driver = driver.FullName };
+        object choice = byItself
+            ? new { laundry = laundry.Name, driver = driver.Name, auto = true }
+            : new { laundry = laundry.Name, driver = driver.Name };
         if (order.Status == OrderStatus.PickedUp)
         {
             OrderMoves.AddNote(db, order, "laundry_changed", actor, now, choice);
@@ -137,12 +148,10 @@ public static class DispatchEndpoints
             OrderMoves.TryMove(db, order, OrderStatus.Dispatched, actor, now, choice);
         }
 
-        await RoundPlanner.PlanPickupAsync(db, order, driver.UserId, now, cancellationToken);
+        await RoundPlanner.PlanPickupAsync(db, order, driver.Id, now, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
-        await OrderIssues.CloseAsync(db, orderId, everything: false, now, cancellationToken);
-        await LateAlerts.CatchUpAsync(db, orderId, now, cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-        return TypedResults.Ok((await AdminOrders.ReadAsync(db, orderId, user, now, cancellationToken))!);
+        await OrderIssues.CloseAsync(db, order.Id, everything: false, now, cancellationToken);
+        await LateAlerts.CatchUpAsync(db, order.Id, now, cancellationToken);
     }
 
     private static ProblemHttpResult Invalid(Dictionary<string, string[]> errors) =>

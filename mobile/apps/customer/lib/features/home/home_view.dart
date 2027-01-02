@@ -111,28 +111,7 @@ class _Content extends StatelessWidget {
           OrderRow(order: order, now: now),
           const SizedBox(height: 10),
         ],
-        ThiyabiCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(t.nextWindow, style: ThiyabiText.second),
-              const SizedBox(height: 4),
-              Text(
-                home.nextSlot == null
-                    ? t.noWindow
-                    : windowOf(t, home.nextSlot!, now),
-                style: thiyabiText(18, FontWeight.w600),
-              ),
-              if (home.nextSlot != null) ...[
-                const SizedBox(height: 12),
-                ThiyabiButton(
-                  label: t.book,
-                  onPressed: () => context.push('/book'),
-                ),
-              ],
-            ],
-          ),
-        ),
+        _Booking(home: home, now: now),
         const SizedBox(height: 20),
         Row(
           children: [
@@ -154,6 +133,65 @@ class _Content extends StatelessWidget {
           const SizedBox(height: 10),
         ],
       ],
+    );
+  }
+}
+
+/// The evening that can be booked: when we come, when the clothes are back, and until when to order. Once it is over, when
+/// we open again.
+class _Booking extends StatelessWidget {
+  const _Booking({required this.home, required this.now});
+
+  final Home home;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final slot = home.nextSlot;
+    if (slot == null) {
+      return ThiyabiCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const ThiyabiIconDisc(
+              icon: ThiyabiIcons.clock,
+              tone: BadgeTone.orange,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              closedTitle(t, home.booking),
+              style: thiyabiText(18, FontWeight.w600),
+            ),
+            const SizedBox(height: 2),
+            Text(opensAgain(t, home.booking, now), style: ThiyabiText.body),
+          ],
+        ),
+      );
+    }
+    return ThiyabiCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t.nextWindow, style: ThiyabiText.second),
+          const SizedBox(height: 4),
+          Text(windowOf(t, slot, now), style: thiyabiText(18, FontWeight.w600)),
+          const SizedBox(height: 2),
+          Text(
+            t.comingBack(beforeOf(t, slot.returnBy, now)),
+            style: ThiyabiText.body,
+          ),
+          const SizedBox(height: 12),
+          ThiyabiButton(label: t.book, onPressed: () => context.push('/book')),
+          if (home.booking.closesAt case final until?) ...[
+            const SizedBox(height: 8),
+            Text(
+              t.orderBefore(dayOf(t, until, now), hourOf(t, until)),
+              style: ThiyabiText.second,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

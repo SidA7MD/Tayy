@@ -62,6 +62,8 @@ class _OrderViewState extends ConsumerState<OrderView> {
           ? sentence(t.atHour(dayOf(t, delivered, now), hourOf(t, delivered)))
           : cancelled
           ? null
+          : order.arrival != null
+          ? arrivalOf(t, order.arrival!)
           : waiting
           ? windowOf(t, order.pickup, now)
           : t.comingBack(beforeOf(t, order.returnBy, now)),
@@ -120,17 +122,6 @@ class _OrderViewState extends ConsumerState<OrderView> {
               const SizedBox(height: 10),
               if (_paymentOf(t, order) case (final text, final tone)?) ...[
                 ThiyabiRow(icon: ThiyabiIcons.cash, tone: tone, title: text),
-                const SizedBox(height: 10),
-              ],
-              if (order.actions.contains('change_slot')) ...[
-                ThiyabiRow(
-                  icon: ThiyabiIcons.clock,
-                  tone: BadgeTone.amber,
-                  title: windowOf(t, order.pickup, now),
-                  second: t.pickupWord,
-                  trailing: Text(t.change, style: ThiyabiText.second),
-                  onTap: () => context.push('/orders/${order.id}/slot'),
-                ),
                 const SizedBox(height: 10),
               ],
               ThiyabiRow(

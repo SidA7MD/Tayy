@@ -149,9 +149,6 @@ class L10nAr extends L10n {
   }
 
   @override
-  String get noWindow => 'لا يوجد موعد متاح الآن';
-
-  @override
   String bagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -444,24 +441,6 @@ class L10nAr extends L10n {
   String get estimatedAmount => 'المبلغ التقديري';
 
   @override
-  String get slotTitle => 'متى نأتي إليك؟';
-
-  @override
-  String get slot_full => 'ممتلئ';
-
-  @override
-  String get slot_past => 'انتهى';
-
-  @override
-  String get slot_closed => 'غير متاح';
-
-  @override
-  String get noSlotThatDay => 'لا مواعيد في هذا اليوم.';
-
-  @override
-  String get returnTitle => 'موعد الإرجاع';
-
-  @override
   String get addressTitle => 'عنوان الاستلام';
 
   @override
@@ -522,10 +501,11 @@ class L10nAr extends L10n {
   String get backHome => 'العودة إلى الرئيسية';
 
   @override
-  String get error_slot_full => 'امتلأ هذا الموعد. اختر موعداً آخر.';
+  String get error_slot_full =>
+      'اكتمل العدد هذا المساء قبل وصول طلبك. خياراتك محفوظة.';
 
   @override
-  String get error_slot_closed => 'لم يعد هذا الموعد متاحاً. اختر موعداً آخر.';
+  String get error_slot_closed => 'أُغلق الطلب لهذا المساء. خياراتك محفوظة.';
 
   @override
   String get error_zone_closed => 'لا نخدم هذا الحي بعد. اختر عنواناً آخر.';
@@ -652,9 +632,6 @@ class L10nAr extends L10n {
   @override
   String get error_address_in_use =>
       'طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه.';
-
-  @override
-  String get useSlot => 'اعتماد هذا الموعد';
 
   @override
   String get welcomeTitle => 'غسيلك،';
@@ -785,5 +762,32 @@ class L10nAr extends L10n {
   @override
   String helpAbout(String code) {
     return 'مرحباً، بخصوص الطلب $code:';
+  }
+
+  @override
+  String get midnight => 'منتصف الليل';
+
+  @override
+  String arrivalBetween(String start, String end) {
+    return 'يصل السائق بين $start و$end';
+  }
+
+  @override
+  String get fullTitle => 'اكتمل العدد هذا المساء';
+
+  @override
+  String get closedTitle => 'نحن مغلقون الآن';
+
+  @override
+  String opensAgain(String day, String hour) {
+    return 'نفتح من جديد $day عند $hour.';
+  }
+
+  @override
+  String get closedForNow => 'لا يمكن الطلب في الوقت الحالي.';
+
+  @override
+  String orderBefore(String day, String hour) {
+    return 'اطلب $day قبل $hour.';
   }
 }

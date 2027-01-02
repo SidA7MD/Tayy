@@ -19,6 +19,8 @@ abstract class _$HomeCWProxy {
 
   Home unreadNotifications(int unreadNotifications);
 
+  Home booking(BookingState booking);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `Home(...).copyWith.fieldName(value)`.
@@ -34,6 +36,7 @@ abstract class _$HomeCWProxy {
     List<Category> categories,
     List<OrderSummary> activeOrders,
     int unreadNotifications,
+    BookingState booking,
   });
 }
 
@@ -65,6 +68,9 @@ class _$HomeCWProxyImpl implements _$HomeCWProxy {
   Home unreadNotifications(int unreadNotifications) =>
       call(unreadNotifications: unreadNotifications);
 
+  @override
+  Home booking(BookingState booking) => call(booking: booking);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `Home(...).copyWith.fieldName(value)`.
@@ -81,6 +87,7 @@ class _$HomeCWProxyImpl implements _$HomeCWProxy {
     Object? categories = const $CopyWithPlaceholder(),
     Object? activeOrders = const $CopyWithPlaceholder(),
     Object? unreadNotifications = const $CopyWithPlaceholder(),
+    Object? booking = const $CopyWithPlaceholder(),
   }) {
     return Home(
       firstName: firstName == const $CopyWithPlaceholder() || firstName == null
@@ -111,6 +118,10 @@ class _$HomeCWProxyImpl implements _$HomeCWProxy {
           ? _value.unreadNotifications
           // ignore: cast_nullable_to_non_nullable
           : unreadNotifications as int,
+      booking: booking == const $CopyWithPlaceholder() || booking == null
+          ? _value.booking
+          // ignore: cast_nullable_to_non_nullable
+          : booking as BookingState,
     );
   }
 }
@@ -137,6 +148,7 @@ Home _$HomeFromJson(Map<String, dynamic> json) =>
           'categories',
           'activeOrders',
           'unreadNotifications',
+          'booking',
         ],
       );
       final val = Home(
@@ -165,6 +177,10 @@ Home _$HomeFromJson(Map<String, dynamic> json) =>
           'unreadNotifications',
           (v) => (v as num).toInt(),
         ),
+        booking: $checkedConvert(
+          'booking',
+          (v) => BookingState.fromJson(v as Map<String, dynamic>),
+        ),
       );
       return val;
     });
@@ -176,4 +192,5 @@ Map<String, dynamic> _$HomeToJson(Home instance) => <String, dynamic>{
   'categories': instance.categories.map((e) => e.toJson()).toList(),
   'activeOrders': instance.activeOrders.map((e) => e.toJson()).toList(),
   'unreadNotifications': instance.unreadNotifications,
+  'booking': instance.booking.toJson(),
 };

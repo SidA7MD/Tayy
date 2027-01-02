@@ -243,6 +243,10 @@ class LaundryServer extends FakeServer {
 
   bool accepting = true;
 
+  /// The hours of the evening, when the team has chosen them.
+  String? warnAt;
+  String? visitAt;
+
   static const payout = {
     'id': 'p1',
     'laundryName': 'En-Nour',
@@ -275,6 +279,8 @@ class LaundryServer extends FakeServer {
     'acceptingJobs': accepting,
     'dailyCapacity': 150,
     'loadToday': 86,
+    'warnAt': warnAt,
+    'visitAt': visitAt,
   };
 
   late final jobs = <String, Map<String, Object?>>{'o1': job('o1', 'TY-2481')};

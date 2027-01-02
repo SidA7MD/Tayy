@@ -96,6 +96,17 @@ class _JobsViewState extends ConsumerState<JobsView> {
           !coming.contains(j) &&
           j.state != LaundryJobStateEnum.collected,
     );
+    final tonight = jobs.where(
+      (j) => !coming.contains(j) && isTonight(j.dueAt, now),
+    );
+    final arrived = jobs
+        .where(
+          (j) =>
+              j.state == LaundryJobStateEnum.incoming &&
+              j.bagLetters.isNotEmpty &&
+              !j.onHold,
+        )
+        .toList();
     return ThiyabiScreen(
       onRefresh: () {
         ref.invalidate(moneyProvider);
@@ -144,6 +155,30 @@ class _JobsViewState extends ConsumerState<JobsView> {
             _Note(text: t.paused, icon: ThiyabiIcons.power),
             const SizedBox(height: 12),
           ],
+          if (tonight.isNotEmpty || state.me?.visitAt != null) ...[
+            _Tonight(
+              jobs: tonight.toList(),
+              toLeave: jobs
+                  .where(
+                    (j) =>
+                        j.state == LaundryJobStateEnum.incoming &&
+                        !tonight.contains(j),
+                  )
+                  .length,
+              visitAt: state.me?.visitAt,
+              warnAt: state.me?.warnAt,
+              now: now,
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (arrived.length > 1) ...[
+            ThiyabiButton(
+              label: t.receiveAll(arrived.length),
+              icon: ThiyabiIcons.bag,
+              onPressed: () => context.push('/receive'),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (ref.watch(moneyProvider).value case final money?) ...[
             ThiyabiRow(
               icon: ThiyabiIcons.cash,
@@ -174,7 +209,8 @@ class _JobsViewState extends ConsumerState<JobsView> {
               ),
             ),
           for (final (title, list) in [
-            (t.sectionTodo, todo),
+            (t.sectionTonight, todo.where((j) => isTonight(j.dueAt, now))),
+            (t.sectionTodo, todo.where((j) => !isTonight(j.dueAt, now))),
             (t.sectionReady, ready),
             (t.sectionComing, coming),
           ])
@@ -183,11 +219,18 @@ class _JobsViewState extends ConsumerState<JobsView> {
                 padding: const EdgeInsetsDirectional.only(start: 2, bottom: 8),
                 child: Text(title, style: thiyabiText(14, FontWeight.w600)),
               ),
-              for (final (i, job) in list.indexed) ...[
+              // One visit, one code: the driver types it once for everything he takes.
+              if (title == t.sectionReady)
+                if (_codeOfVisit(list, now) case final code?) ...[
+                  JobCode(code: code, label: t.oneCode),
+                  const SizedBox(height: 10),
+                ],
+              for (final job in list) ...[
                 JobCard(
                   job: job,
                   now: now,
-                  first: i == 0 && title == t.sectionTodo,
+                  warnAt: state.me?.warnAt,
+                  first: job == todo.firstOrNull,
                 ),
                 const SizedBox(height: 10),
               ],
@@ -202,6 +245,104 @@ class _JobsViewState extends ConsumerState<JobsView> {
       ),
     );
   }
+}
+
+/// The code of the first order that leaves tonight. The server takes it for the others too.
+String? _codeOfVisit(Iterable<LaundryJob> ready, DateTime now) =>
+    (ready.where((j) => isTonight(j.dueAt, now)).firstOrNull ?? ready.first)
+        .collectionCode;
+
+/// What the driver takes tonight: how much is ready, how long is left, and when he comes.
+class _Tonight extends StatelessWidget {
+  const _Tonight({
+    required this.jobs,
+    required this.toLeave,
+    required this.visitAt,
+    required this.warnAt,
+    required this.now,
+  });
+
+  final List<LaundryJob> jobs;
+  final int toLeave;
+  final DateTime? visitAt;
+  final DateTime? warnAt;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final ready = jobs
+        .where((j) => j.state == LaundryJobStateEnum.ready)
+        .length;
+    final left = jobs.where((j) => j.state != LaundryJobStateEnum.ready);
+    // The first hour that matters: one that is late hides the others.
+    final due = left.map((j) => j.dueAt).firstOrNull;
+    return ThiyabiCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            due == null
+                ? (jobs.isEmpty ? t.tonightNothing : t.tonightDone)
+                : t.tonightBefore(hourOf(t, due)),
+            style: thiyabiText(18, FontWeight.w700),
+          ),
+          if (jobs.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: ready / jobs.length,
+                minHeight: 10,
+                color: due == null ? BadgeTone.green.text : ThiyabiColors.amber,
+                backgroundColor: ThiyabiColors.line,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    t.tonightReady('$ready', '${jobs.length}'),
+                    style: thiyabiText(14, FontWeight.w600),
+                  ),
+                ),
+                if (due != null)
+                  Text(
+                    now.isAfter(due)
+                        ? t.tonightLate
+                        : t.timeLeft(_hours(t, due.difference(now))),
+                    style: thiyabiText(
+                      14,
+                      FontWeight.w700,
+                      color: dueColor(due, now, warnAt),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+          if (visitAt case final at? when now.isBefore(at)) ...[
+            const Divider(height: 24, color: ThiyabiColors.line),
+            Text(t.visitAt(hourOf(t, at)), style: ThiyabiText.body),
+            Text(
+              [
+                t.visitTakes(t.orderCount(jobs.length)),
+                t.visitLeaves(t.orderCount(toLeave)),
+              ].join(' · '),
+              style: ThiyabiText.second,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  static String _hours(L10n t, Duration left) => left.inHours == 0
+      ? t.minutesLeft('${left.inMinutes}')
+      : t.hoursLeft(
+          '${left.inHours}',
+          '${left.inMinutes % 60}'.padLeft(2, '0'),
+        );
 }
 
 class _Note extends StatelessWidget {
@@ -230,33 +371,44 @@ class _Note extends StatelessWidget {
 /// Ready cannot be taken back: the driver comes. So it is asked once.
 Future<bool> sureItIsReady(BuildContext context, LaundryJob job) async {
   final t = L10n.of(context);
+  var counted = false;
   final sure = await showModalBottomSheet<bool>(
     context: context,
-    builder: (context) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(t.readyTitle, style: thiyabiText(20, FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text(
-              '${isolate(job.code)} · ${t.readyBody(t.pieceCount(job.pieces ?? 0))}',
-              style: ThiyabiText.body,
-            ),
-            const SizedBox(height: 18),
-            ThiyabiButton(
-              label: t.readyYes,
-              icon: ThiyabiIcons.check,
-              onPressed: () => Navigator.pop(context, true),
-            ),
-            const SizedBox(height: 10),
-            ThiyabiButton.outline(
-              label: t.notYet,
-              onPressed: () => Navigator.pop(context, false),
-            ),
-          ],
+    isScrollControlled: true,
+    builder: (context) => StatefulBuilder(
+      builder: (context, setState) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(t.readyTitle, style: thiyabiText(20, FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(
+                '${isolate(job.code)} · ${t.readyBody(t.pieceCount(job.pieces ?? 0))}',
+                style: ThiyabiText.body,
+              ),
+              const SizedBox(height: 14),
+              // As many pieces go back as came: the one check that saves a complaint.
+              ThiyabiToggle(
+                label: t.recounted(t.pieceCount(job.pieces ?? 0)),
+                on: counted,
+                onChanged: (on) => setState(() => counted = on),
+              ),
+              const SizedBox(height: 14),
+              ThiyabiButton(
+                label: t.readyYes,
+                icon: ThiyabiIcons.check,
+                onPressed: counted ? () => Navigator.pop(context, true) : null,
+              ),
+              const SizedBox(height: 10),
+              ThiyabiButton.outline(
+                label: t.notYet,
+                onPressed: () => Navigator.pop(context, false),
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -272,10 +424,12 @@ class JobCard extends ConsumerStatefulWidget {
     required this.job,
     required this.now,
     required this.first,
+    this.warnAt,
   });
 
   final LaundryJob job;
   final DateTime now;
+  final DateTime? warnAt;
 
   /// The most urgent one has the navy border.
   final bool first;
@@ -372,7 +526,7 @@ class _JobCardState extends ConsumerState<JobCard> {
               style: thiyabiText(
                 13,
                 FontWeight.w600,
-                color: dueColor(job.dueAt, widget.now),
+                color: dueColor(job.dueAt, widget.now, widget.warnAt),
                 height: 1.45,
               ),
             ),
@@ -385,10 +539,6 @@ class _JobCardState extends ConsumerState<JobCard> {
             const SizedBox(height: 10),
             const CallThiyabi(),
           ] else ...[
-            if (ready && job.collectionCode != null) ...[
-              const SizedBox(height: 10),
-              JobCode(code: job.collectionCode!),
-            ],
             if (state == LaundryJobStateEnum.incoming &&
                 job.bagLetters.isNotEmpty) ...[
               const SizedBox(height: 12),
@@ -438,9 +588,10 @@ class _JobCardState extends ConsumerState<JobCard> {
 
 /// The code the driver must hear: large enough to read across a counter.
 class JobCode extends StatelessWidget {
-  const JobCode({super.key, required this.code});
+  const JobCode({super.key, required this.code, this.label});
 
   final String code;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -457,7 +608,7 @@ class JobCode extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            t.sayCode,
+            label ?? t.sayCode,
             textAlign: TextAlign.center,
             style: thiyabiText(
               12,

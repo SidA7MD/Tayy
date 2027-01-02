@@ -1029,6 +1029,102 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'{code}: السائق أخذ الأكياس وهو قادم'**
   String bagsOnTheWay(String code);
+
+  /// No description provided for @sectionTonight.
+  ///
+  /// In ar, this message translates to:
+  /// **'للإنهاء اليوم'**
+  String get sectionTonight;
+
+  /// No description provided for @tonightBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يجهز قبل {hour}'**
+  String tonightBefore(String hour);
+
+  /// No description provided for @tonightDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل شيء جاهز لهذا المساء'**
+  String get tonightDone;
+
+  /// No description provided for @tonightNothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء للإنهاء اليوم'**
+  String get tonightNothing;
+
+  /// No description provided for @tonightReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'{ready} من {total} جاهز'**
+  String tonightReady(String ready, String total);
+
+  /// No description provided for @tonightLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى الوقت'**
+  String get tonightLate;
+
+  /// No description provided for @timeLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقي {time}'**
+  String timeLeft(String time);
+
+  /// No description provided for @hoursLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} س {minutes} د'**
+  String hoursLeft(String hours, String minutes);
+
+  /// No description provided for @minutesLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{minutes} د'**
+  String minutesLeft(String minutes);
+
+  /// No description provided for @visitAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمر السائق حوالي {hour}.'**
+  String visitAt(String hour);
+
+  /// No description provided for @visitTakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'يأخذ: {orders}'**
+  String visitTakes(String orders);
+
+  /// No description provided for @visitLeaves.
+  ///
+  /// In ar, this message translates to:
+  /// **'يترك: {orders}'**
+  String visitLeaves(String orders);
+
+  /// No description provided for @oneCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز واحد للسائق، لكل هذه الطلبات'**
+  String get oneCode;
+
+  /// No description provided for @recounted.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعدت العدّ: {pieces}'**
+  String recounted(String pieces);
+
+  /// No description provided for @tickOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضع علامة على كل أكياس الطلب لتأكيده.'**
+  String get tickOrders;
+
+  /// No description provided for @receiveAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero{استلم كل شيء: لا طلبات} one{استلم كل شيء: طلب واحد} two{استلم كل شيء: طلبان} few{استلم كل شيء: {count} طلبات} many{استلم كل شيء: {count} طلباً} other{استلم كل شيء: {count} طلب}}'**
+  String receiveAll(int count);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

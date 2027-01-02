@@ -32,6 +32,7 @@ class DayStop {
     this.zone,
     this.from,
     this.to,
+    this.expectedAt,
     this.phone,
     this.line,
     this.note,
@@ -57,6 +58,9 @@ class DayStop {
   final Name? zone;
   final DateTime? from;
   final DateTime? to;
+
+  /// When he should be there, if he keeps to the evening's hours.
+  final DateTime? expectedAt;
   final String? phone;
   final String? line;
   final String? note;
@@ -96,6 +100,7 @@ class DayStop {
     zone: zone,
     from: from,
     to: to,
+    expectedAt: expectedAt,
     phone: phone,
     line: line,
     note: note,
@@ -121,6 +126,7 @@ class DayStop {
     zone: zone,
     from: from,
     to: to,
+    expectedAt: expectedAt,
     phone: details.contact.phone,
     line: details.line,
     note: details.note,
@@ -154,6 +160,7 @@ class DayStop {
         zone: summary.zone,
         from: summary.from,
         to: summary.to,
+        expectedAt: summary.expectedAt,
         phone: details?.contact.phone,
         line: details?.line,
         note: details?.note,
@@ -179,6 +186,7 @@ class DayStop {
     'zoneFr': zone?.fr,
     'from': from?.toIso8601String(),
     'to': to?.toIso8601String(),
+    'expectedAt': expectedAt?.toIso8601String(),
     'phone': phone,
     'line': line,
     'note': note,
@@ -205,6 +213,7 @@ class DayStop {
         : Name(ar: json['zoneAr'] as String, fr: json['zoneFr'] as String),
     from: _date(json['from']),
     to: _date(json['to']),
+    expectedAt: _date(json['expectedAt']),
     phone: json['phone'] as String?,
     line: json['line'] as String?,
     note: json['note'] as String?,
@@ -270,6 +279,41 @@ List<Mission> missionsOf(List<DayStop> stops) {
   return missions;
 }
 
+/// One part of the evening: the customers to collect from, one laundry, or the customers to deliver to.
+class TripPart {
+  const TripPart(this.kind, this.stops, {this.laundry});
+
+  /// [StopKind.pickup], [StopKind.delivery], or [StopKind.dropoff] for a laundry, where bags are left and taken.
+  final String kind;
+  final List<DayStop> stops;
+
+  /// Its name, when this part is a laundry.
+  final String? laundry;
+
+  bool get isOpen => stops.any((stop) => stop.isOpen);
+
+  /// How many doors: a laundry is one, whatever the bags.
+  int get doors => laundry == null ? stops.length : 1;
+  int get left => laundry == null
+      ? stops.where((stop) => stop.isOpen).length
+      : isOpen
+      ? 1
+      : 0;
+  int get done => laundry == null
+      ? stops.where((stop) => stop.isDone).length
+      : isOpen || !stops.any((stop) => stop.isDone)
+      ? 0
+      : 1;
+
+  List<DayStop> of(String kind) => [
+    for (final stop in stops)
+      if (stop.kind == kind && stop.isOpen) stop,
+  ];
+}
+
+/// An order he brought, due tonight, that the laundry has not finished.
+typedef Unfinished = ({String laundry, String orderCode});
+
 /// A day after today that already has work. A mission that the driver does earlier moves to today.
 class ComingDay {
   const ComingDay({required this.day, required this.stops});
@@ -302,6 +346,7 @@ class Day {
     required this.cash,
     required this.stops,
     this.coming = const [],
+    this.notReady = const [],
     this.dispatchPhone,
     this.vehicle,
     this.cashLimit,
@@ -313,16 +358,37 @@ class Day {
   final int cash;
   final List<DayStop> stops;
   final List<ComingDay> coming;
+  final List<Unfinished> notReady;
 
   /// Whom to call when an order is stuck.
   final String? dispatchPhone;
   final String? vehicle;
   final int? cashLimit;
 
-  int get remaining => missions.where((mission) => mission.isOpen).length;
-  int get done => missions.where((mission) => mission.isDone).length;
+  int get remaining => trip.fold(0, (sum, part) => sum + part.left);
+  int get done => trip.fold(0, (sum, part) => sum + part.done);
 
-  List<Mission> get missions => missionsOf(stops);
+  /// The evening in one trip: everyone is collected, each laundry is visited once, then everyone is delivered.
+  List<TripPart> get trip {
+    final laundries = <String, List<DayStop>>{};
+    for (final stop in stops) {
+      if (stop.atLaundry) (laundries[stop.title] ??= []).add(stop);
+    }
+    final pickups = [
+      for (final stop in stops)
+        if (stop.kind == StopKind.pickup) stop,
+    ];
+    final deliveries = [
+      for (final stop in stops)
+        if (stop.kind != StopKind.pickup && !stop.atLaundry) stop,
+    ];
+    return [
+      if (pickups.isNotEmpty) TripPart(StopKind.pickup, pickups),
+      for (final MapEntry(:key, :value) in laundries.entries)
+        TripPart(StopKind.dropoff, value, laundry: key),
+      if (deliveries.isNotEmpty) TripPart(StopKind.delivery, deliveries),
+    ];
+  }
 
   /// What he has to do, today and later, whatever day it moves to.
   Set<String> get work => {
@@ -345,29 +411,54 @@ class Day {
 
   DayStop? find(String id) => stops.where((stop) => stop.id == id).firstOrNull;
 
-  /// Bags that are not collected cannot be left, nor delivered.
-  bool isBlocked(DayStop stop) {
+  /// What must be done before this one: bags that are not collected cannot be left, nor delivered.
+  DayStop? _before(DayStop stop) {
     final first = switch (stop.kind) {
       StopKind.dropoff => StopKind.pickup,
       StopKind.delivery => StopKind.collect,
       _ => null,
     };
-    return first != null &&
-        stops.any(
-          (s) => s.orderCode == stop.orderCode && s.kind == first && s.isOpen,
-        );
+    return first == null
+        ? null
+        : stops
+              .where(
+                (s) =>
+                    s.orderCode == stop.orderCode &&
+                    s.kind == first &&
+                    s.isOpen,
+              )
+              .firstOrNull;
   }
 
-  /// Where the bags go after this stop: from the customer to the laundry, and from the laundry to the customer.
-  DayStop? following(DayStop stop) {
-    final then = switch (stop.kind) {
-      StopKind.pickup => StopKind.dropoff,
-      StopKind.collect => StopKind.delivery,
-      _ => null,
-    };
+  bool isBlocked(DayStop stop) => _before(stop) != null;
+
+  /// What he should ask for at this laundry.
+  List<String> notReadyAt(DayStop stop) => [
+    for (final one in notReady)
+      if (one.laundry == stop.title) one.orderCode,
+  ];
+
+  /// Everything he can do at this laundry now, to leave and to take. For a customer, the stop alone.
+  List<DayStop> visit(DayStop stop) => !stop.atLaundry
+      ? [stop]
+      : [
+          for (final s in stops)
+            if (s.atLaundry &&
+                s.title == stop.title &&
+                s.isOpen &&
+                !isBlocked(s))
+              s,
+        ];
+
+  /// Where he goes once this door is behind him.
+  DayStop? nextAfter(DayStop stop) {
+    final here = {stop.id, for (final s in visit(stop)) s.id};
     return stops
         .where(
-          (s) => s.orderCode == stop.orderCode && s.kind == then && s.isOpen,
+          (s) =>
+              s.isOpen &&
+              !here.contains(s.id) &&
+              (_before(s) == null || here.contains(_before(s)!.id)),
         )
         .firstOrNull;
   }
@@ -402,6 +493,7 @@ class Day {
     cash: cash ?? this.cash,
     stops: stops ?? this.stops,
     coming: coming,
+    notReady: notReady,
     dispatchPhone: dispatchPhone ?? this.dispatchPhone,
     vehicle: vehicle,
     cashLimit: cashLimit,
@@ -426,12 +518,18 @@ class Day {
       ],
     );
     switch (action.kind) {
+      // At a laundry, everything he has there sets off and arrives with it, as on the server.
       case 'start':
-        return reach('en_route');
+        return visit(
+          stop,
+        ).fold(this, (day, s) => day.replace(s.id, (s) => s.reach('en_route')));
       case 'arrive':
-        return replace(
-          stop.id,
-          (s) => s.reach('arrived').copyWith(arrivedAt: action.at),
+        return visit(stop).fold(
+          this,
+          (day, s) => day.replace(
+            s.id,
+            (s) => s.reach('arrived').copyWith(arrivedAt: action.at),
+          ),
         );
       case 'pickup':
         final letters = (action.body['bagLetters'] as List).cast<String>();
@@ -474,6 +572,10 @@ class Day {
     'cashLimit': cashLimit,
     'stops': [for (final stop in stops) stop.toJson()],
     'coming': [for (final day in coming) day.toJson()],
+    'notReady': [
+      for (final one in notReady)
+        {'laundry': one.laundry, 'orderCode': one.orderCode},
+    ],
   };
 
   factory Day.fromJson(Map<String, dynamic> json) => Day(
@@ -487,6 +589,13 @@ class Day {
     coming: [
       for (final day in json['coming'] as List? ?? [])
         ComingDay.fromJson((day as Map).cast<String, dynamic>()),
+    ],
+    notReady: [
+      for (final one in json['notReady'] as List? ?? [])
+        (
+          laundry: (one as Map)['laundry'] as String,
+          orderCode: one['orderCode'] as String,
+        ),
     ],
     stops: [
       for (final stop in json['stops'] as List)

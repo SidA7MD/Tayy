@@ -17,6 +17,10 @@ abstract class _$LaundryMeCWProxy {
 
   LaundryMe loadToday(int loadToday);
 
+  LaundryMe warnAt(DateTime? warnAt);
+
+  LaundryMe visitAt(DateTime? visitAt);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `LaundryMe(...).copyWith.fieldName(value)`.
@@ -31,6 +35,8 @@ abstract class _$LaundryMeCWProxy {
     bool acceptingJobs,
     int dailyCapacity,
     int loadToday,
+    DateTime? warnAt,
+    DateTime? visitAt,
   });
 }
 
@@ -58,6 +64,12 @@ class _$LaundryMeCWProxyImpl implements _$LaundryMeCWProxy {
   @override
   LaundryMe loadToday(int loadToday) => call(loadToday: loadToday);
 
+  @override
+  LaundryMe warnAt(DateTime? warnAt) => call(warnAt: warnAt);
+
+  @override
+  LaundryMe visitAt(DateTime? visitAt) => call(visitAt: visitAt);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `LaundryMe(...).copyWith.fieldName(value)`.
@@ -73,6 +85,8 @@ class _$LaundryMeCWProxyImpl implements _$LaundryMeCWProxy {
     Object? acceptingJobs = const $CopyWithPlaceholder(),
     Object? dailyCapacity = const $CopyWithPlaceholder(),
     Object? loadToday = const $CopyWithPlaceholder(),
+    Object? warnAt = const $CopyWithPlaceholder(),
+    Object? visitAt = const $CopyWithPlaceholder(),
   }) {
     return LaundryMe(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -97,6 +111,14 @@ class _$LaundryMeCWProxyImpl implements _$LaundryMeCWProxy {
           ? _value.loadToday
           // ignore: cast_nullable_to_non_nullable
           : loadToday as int,
+      warnAt: warnAt == const $CopyWithPlaceholder()
+          ? _value.warnAt
+          // ignore: cast_nullable_to_non_nullable
+          : warnAt as DateTime?,
+      visitAt: visitAt == const $CopyWithPlaceholder()
+          ? _value.visitAt
+          // ignore: cast_nullable_to_non_nullable
+          : visitAt as DateTime?,
     );
   }
 }
@@ -122,6 +144,8 @@ LaundryMe _$LaundryMeFromJson(Map<String, dynamic> json) =>
           'acceptingJobs',
           'dailyCapacity',
           'loadToday',
+          'warnAt',
+          'visitAt',
         ],
       );
       final val = LaundryMe(
@@ -136,6 +160,14 @@ LaundryMe _$LaundryMeFromJson(Map<String, dynamic> json) =>
           (v) => (v as num).toInt(),
         ),
         loadToday: $checkedConvert('loadToday', (v) => (v as num).toInt()),
+        warnAt: $checkedConvert(
+          'warnAt',
+          (v) => v == null ? null : DateTime.parse(v as String),
+        ),
+        visitAt: $checkedConvert(
+          'visitAt',
+          (v) => v == null ? null : DateTime.parse(v as String),
+        ),
       );
       return val;
     });
@@ -146,4 +178,6 @@ Map<String, dynamic> _$LaundryMeToJson(LaundryMe instance) => <String, dynamic>{
   'acceptingJobs': instance.acceptingJobs,
   'dailyCapacity': instance.dailyCapacity,
   'loadToday': instance.loadToday,
+  'warnAt': instance.warnAt?.toIso8601String(),
+  'visitAt': instance.visitAt?.toIso8601String(),
 };

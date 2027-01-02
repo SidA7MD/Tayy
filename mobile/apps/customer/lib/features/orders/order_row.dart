@@ -28,7 +28,9 @@ class OrderRow extends StatelessWidget {
       second: [
         isolate(order.code),
         if (order.total case final total?) formatMoney(total, localeOf(t)),
-        if (open)
+        if (order.arrival case final arrival? when open)
+          arrivalOf(t, arrival)
+        else if (open)
           beforeOf(t, order.returnBy, now)
         else
           formatDate(order.placedAt, localeOf(t)),

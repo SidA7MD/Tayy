@@ -23,6 +23,8 @@ abstract class _$OrderSummaryCWProxy {
 
   OrderSummary returnBy(DateTime returnBy);
 
+  OrderSummary arrival(Arrival? arrival);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `OrderSummary(...).copyWith.fieldName(value)`.
@@ -40,6 +42,7 @@ abstract class _$OrderSummaryCWProxy {
     int? total,
     DateTime placedAt,
     DateTime returnBy,
+    Arrival? arrival,
   });
 }
 
@@ -74,6 +77,9 @@ class _$OrderSummaryCWProxyImpl implements _$OrderSummaryCWProxy {
   @override
   OrderSummary returnBy(DateTime returnBy) => call(returnBy: returnBy);
 
+  @override
+  OrderSummary arrival(Arrival? arrival) => call(arrival: arrival);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `OrderSummary(...).copyWith.fieldName(value)`.
@@ -92,6 +98,7 @@ class _$OrderSummaryCWProxyImpl implements _$OrderSummaryCWProxy {
     Object? total = const $CopyWithPlaceholder(),
     Object? placedAt = const $CopyWithPlaceholder(),
     Object? returnBy = const $CopyWithPlaceholder(),
+    Object? arrival = const $CopyWithPlaceholder(),
   }) {
     return OrderSummary(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -126,6 +133,10 @@ class _$OrderSummaryCWProxyImpl implements _$OrderSummaryCWProxy {
           ? _value.returnBy
           // ignore: cast_nullable_to_non_nullable
           : returnBy as DateTime,
+      arrival: arrival == const $CopyWithPlaceholder()
+          ? _value.arrival
+          // ignore: cast_nullable_to_non_nullable
+          : arrival as Arrival?,
     );
   }
 }
@@ -155,6 +166,7 @@ OrderSummary _$OrderSummaryFromJson(
       'total',
       'placedAt',
       'returnBy',
+      'arrival',
     ],
   );
   final val = OrderSummary(
@@ -173,6 +185,10 @@ OrderSummary _$OrderSummaryFromJson(
     total: $checkedConvert('total', (v) => (v as num?)?.toInt()),
     placedAt: $checkedConvert('placedAt', (v) => DateTime.parse(v as String)),
     returnBy: $checkedConvert('returnBy', (v) => DateTime.parse(v as String)),
+    arrival: $checkedConvert(
+      'arrival',
+      (v) => v == null ? null : Arrival.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
@@ -187,6 +203,7 @@ Map<String, dynamic> _$OrderSummaryToJson(OrderSummary instance) =>
       'total': instance.total,
       'placedAt': instance.placedAt.toIso8601String(),
       'returnBy': instance.returnBy.toIso8601String(),
+      'arrival': instance.arrival?.toJson(),
     };
 
 const _$OrderSummaryStatusEnumEnumMap = {

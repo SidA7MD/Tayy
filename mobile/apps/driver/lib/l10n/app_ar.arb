@@ -233,10 +233,7 @@
   },
   "tabRound": "الجولة",
   "tabProfile": "حسابي",
-  "now": "المهمة الآن",
-  "later": "المهام التالية",
-  "finished": "مهام انتهت",
-  "thenTitle": "ثم، في نفس المهمة",
+  "thenTitle": "بعد ذلك",
   "stepLeave": "الانطلاق",
   "stepArrive": "الوصول",
   "stepBags": "الأكياس",
@@ -252,7 +249,7 @@
   "tickLeft": "علّم كل كيس تتركه في المغسلة",
   "missingDropoff": "علّم كل أكياس الطلب أولاً.",
   "tickTaken": "علّم كل كيس تأخذه",
-  "askLaundryCode": "اطلب الرمز من المغسلة",
+  "askLaundryCode": "اطلب الرمز من المغسلة: رمز واحد للكل",
   "missingCollect": "علّم الأكياس واكتب رمز المغسلة أولاً.",
   "vehicle": "المركبة",
   "duty": "الخدمة",
@@ -439,5 +436,57 @@
   "earlyTitle": "هل وافق الزبون على اليوم؟",
   "earlyBody": "اتصل به قبل أن تنطلق. ستنتقل المهمة إلى جولة اليوم.",
   "earlyYes": "نعم، أنطلق الآن",
-  "earlyNo": "ليس اليوم"
+  "earlyNo": "ليس اليوم",
+  "midnight": "منتصف الليل",
+  "around": "حوالي {hour}",
+  "@around": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "part_collect": "الاستلام من الزبائن",
+  "part_deliver": "التسليم للزبائن",
+  "task_visit": "مرّ على {name}",
+  "@task_visit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCount": "{count, plural, zero{لا طلبات} one{طلب واحد} two{طلبان} few{{count} طلبات} many{{count} طلباً} other{{count} طلب}}",
+  "@orderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toLeave": "للترك: {load}",
+  "@toLeave": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "toTake": "للأخذ: {load}",
+  "@toTake": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "notReady": "غير جاهز بعد: {codes}",
+  "@notReady": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "notReadyBody": "اطلبها من المغسلة قبل أن تذهب. تظهر هنا بعد أن تضغط المغسلة «الغسيل جاهز»."
 }

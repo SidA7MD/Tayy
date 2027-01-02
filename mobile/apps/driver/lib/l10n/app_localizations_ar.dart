@@ -475,16 +475,7 @@ class L10nAr extends L10n {
   String get tabProfile => 'حسابي';
 
   @override
-  String get now => 'المهمة الآن';
-
-  @override
-  String get later => 'المهام التالية';
-
-  @override
-  String get finished => 'مهام انتهت';
-
-  @override
-  String get thenTitle => 'ثم، في نفس المهمة';
+  String get thenTitle => 'بعد ذلك';
 
   @override
   String get stepLeave => 'الانطلاق';
@@ -532,7 +523,7 @@ class L10nAr extends L10n {
   String get tickTaken => 'علّم كل كيس تأخذه';
 
   @override
-  String get askLaundryCode => 'اطلب الرمز من المغسلة';
+  String get askLaundryCode => 'اطلب الرمز من المغسلة: رمز واحد للكل';
 
   @override
   String get missingCollect => 'علّم الأكياس واكتب رمز المغسلة أولاً.';
@@ -793,4 +784,57 @@ class L10nAr extends L10n {
 
   @override
   String get earlyNo => 'ليس اليوم';
+
+  @override
+  String get midnight => 'منتصف الليل';
+
+  @override
+  String around(String hour) {
+    return 'حوالي $hour';
+  }
+
+  @override
+  String get part_collect => 'الاستلام من الزبائن';
+
+  @override
+  String get part_deliver => 'التسليم للزبائن';
+
+  @override
+  String task_visit(String name) {
+    return 'مرّ على $name';
+  }
+
+  @override
+  String orderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب',
+      many: '$count طلباً',
+      few: '$count طلبات',
+      two: 'طلبان',
+      one: 'طلب واحد',
+      zero: 'لا طلبات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String toLeave(String load) {
+    return 'للترك: $load';
+  }
+
+  @override
+  String toTake(String load) {
+    return 'للأخذ: $load';
+  }
+
+  @override
+  String notReady(String codes) {
+    return 'غير جاهز بعد: $codes';
+  }
+
+  @override
+  String get notReadyBody =>
+      'اطلبها من المغسلة قبل أن تذهب. تظهر هنا بعد أن تضغط المغسلة «الغسيل جاهز».';
 }

@@ -5075,6 +5075,241 @@ paths:
       security:
       - adminCookie: []
       x-phase: 6
+  /admin/evening:
+    get:
+      operationId: getEvening
+      tags:
+      - 'Admin: orders'
+      summary: Tonight on one page
+      description: What to collect, what each laundry has, what goes back, and until when it lasts.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evening'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+  /admin/evening/send:
+    post:
+      operationId: sendEvening
+      tags:
+      - 'Admin: orders'
+      summary: Send every order of tonight
+      description: To one laundry and one driver, then plans the trip. Without a laundry, the one of the plan, and another only when it is
+        full.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EveningSend'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EveningSent'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: '`idempotency_conflict`, `work_in_progress`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+  /admin/evening/booking:
+    put:
+      operationId: setEveningBooking
+      tags:
+      - 'Admin: orders'
+      summary: Close booking for tonight, or open it again
+      description: The orders that are booked stay.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EveningBooking'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evening'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+  /admin/evening-plan:
+    get:
+      operationId: getEveningPlan
+      tags:
+      - 'Admin: app control'
+      summary: Read the plan of the evenings
+      description: Proposed hours, with active false, until it is saved for the first time.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EveningPlan'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+    put:
+      operationId: saveEveningPlan
+      tags:
+      - 'Admin: app control'
+      summary: Save the plan of the evenings
+      description: Makes one weekly window on each chosen day, back the day after, and stops every other window.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EveningPlanInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EveningPlan'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+  /admin/rounds/{driverId}/{day}/arrange:
+    post:
+      operationId: arrangeRound
+      tags:
+      - 'Admin: drivers and zones'
+      summary: Plan a round again
+      description: Every pickup, each laundry once, then every delivery, the shortest way. What has begun stays.
+      parameters:
+      - name: driverId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+      - name: day
+        in: path
+        required: true
+        schema:
+          type: string
+          format: date
+          examples:
+          - '2026-12-30'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Round'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: '`not_found`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
   /admin/rounds/{driverId}/{day}:
     get:
       operationId: getAdminRound
@@ -7326,6 +7561,8 @@ components:
           type: integer
           examples:
           - 1
+        booking:
+          $ref: '#/components/schemas/BookingState'
       required:
       - firstName
       - defaultAddress
@@ -7333,6 +7570,7 @@ components:
       - categories
       - activeOrders
       - unreadNotifications
+      - booking
     ItemInput:
       type: object
       description: Pieces of one kind.
@@ -7530,6 +7768,10 @@ components:
           format: date-time
           examples:
           - '2026-12-30T16:20:00Z'
+        arrival:
+          oneOf:
+          - $ref: '#/components/schemas/Arrival'
+          - type: 'null'
       required:
       - id
       - code
@@ -7539,6 +7781,7 @@ components:
       - total
       - placedAt
       - returnBy
+      - arrival
     TimelineStep:
       type: object
       description: The five steps of the washing screen, ready to draw.
@@ -7671,6 +7914,10 @@ components:
           format: date-time
           examples:
           - '2026-12-30T16:20:00Z'
+        arrival:
+          oneOf:
+          - $ref: '#/components/schemas/Arrival'
+          - type: 'null'
       required:
       - id
       - code
@@ -7690,6 +7937,7 @@ components:
       - actions
       - placedAt
       - deliveredAt
+      - arrival
     OrderChange:
       type: object
       description: Allowed until the driver sets off.
@@ -8146,6 +8394,13 @@ components:
           type: integer
           examples:
           - 2
+        expectedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
       required:
       - id
       - type
@@ -8157,6 +8412,7 @@ components:
       - to
       - orderCode
       - bags
+      - expectedAt
     Round:
       type: object
       description: The driver's day.
@@ -8188,6 +8444,10 @@ components:
           description: Changes when dispatch reorders the round.
           examples:
           - 7
+        notReady:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotReady'
       required:
       - day
       - remaining
@@ -8195,6 +8455,7 @@ components:
       - cashOnHand
       - stops
       - version
+      - notReady
     Stop:
       type: object
       description: Everything needed at the door, so it also works offline.
@@ -8407,7 +8668,7 @@ components:
         code:
           type: string
           pattern: ^[0-9]{4}$
-          description: The laundry's code.
+          description: The laundry's code. On one visit, the code of any order that he takes there.
           examples:
           - '7302'
         occurredAt:
@@ -8695,12 +8956,30 @@ components:
           type: integer
           examples:
           - 86
+        warnAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+          description: From this hour today, what is not ready worries the team.
+        visitAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+          description: When the driver should come today.
       required:
       - id
       - name
       - acceptingJobs
       - dailyCapacity
       - loadToday
+      - warnAt
+      - visitAt
     LaundryCategory:
       type: object
       description: What the laundry is paid for one piece.
@@ -10038,6 +10317,483 @@ components:
       - effectiveFrom
       - note
       - prices
+    Arrival:
+      type: object
+      description: The hour in which the driver should come. It moves when he is late.
+      properties:
+        from:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+        to:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+      required:
+      - from
+      - to
+    BookingState:
+      type: object
+      description: Whether a customer can book now.
+      properties:
+        state:
+          type: string
+          enum:
+          - open
+          - full
+          - closed
+        closesAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+        opensAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+          description: When booking opens again, if that is known.
+      required:
+      - state
+      - closesAt
+      - opensAt
+    Evening:
+      type: object
+      description: Tonight, for dispatch.
+      properties:
+        day:
+          type: string
+          format: date
+          examples:
+          - '2026-12-30'
+        planned:
+          type: boolean
+          description: False until the plan of the evenings is saved.
+        booking:
+          $ref: '#/components/schemas/BookingState'
+        closedByHand:
+          type: boolean
+          description: Closed before its hour, and can be opened again.
+        booked:
+          type: integer
+          examples:
+          - 6
+        places:
+          type: integer
+          examples:
+          - 8
+        toSend:
+          type: integer
+          examples:
+          - 2
+        toCollect:
+          $ref: '#/components/schemas/EveningCount'
+        toDeliver:
+          $ref: '#/components/schemas/EveningCount'
+        readyBy:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+        warnAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+        laundries:
+          type: array
+          items:
+            $ref: '#/components/schemas/EveningLaundry'
+        drivers:
+          type: array
+          items:
+            $ref: '#/components/schemas/EveningDriver'
+      required:
+      - day
+      - planned
+      - booking
+      - closedByHand
+      - booked
+      - places
+      - toSend
+      - toCollect
+      - toDeliver
+      - readyBy
+      - warnAt
+      - laundries
+      - drivers
+    EveningBooking:
+      type: object
+      description: Open or closed for tonight.
+      properties:
+        open:
+          type: boolean
+      required:
+      - open
+    EveningCount:
+      type: object
+      description: How many, and how many are done.
+      properties:
+        total:
+          type: integer
+          examples:
+          - 6
+        done:
+          type: integer
+          examples:
+          - 2
+      required:
+      - total
+      - done
+    EveningDriver:
+      type: object
+      description: The trip of one driver tonight.
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+        name:
+          type: string
+          examples:
+          - Sidi Brahim
+        onDuty:
+          type: boolean
+        left:
+          type: integer
+          examples:
+          - 9
+        lastVisit:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          examples:
+          - '2026-12-30T18:00:00Z'
+        tooLong:
+          type: boolean
+          description: The last customer would be served after the end of the evening.
+      required:
+      - id
+      - name
+      - onDuty
+      - left
+      - lastVisit
+      - tooLong
+    EveningLaundry:
+      type: object
+      description: One visit to a laundry.
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+        name:
+          type: string
+          examples:
+          - En-Nour
+        phone:
+          type: string
+          examples:
+          - '+22245000000'
+        toLeave:
+          type: integer
+          examples:
+          - 5
+          description: Orders.
+        bagsToLeave:
+          type: integer
+          examples:
+          - 9
+        ready:
+          type: integer
+          examples:
+          - 3
+        due:
+          type: integer
+          examples:
+          - 4
+        notReady:
+          type: array
+          items:
+            type: string
+          examples:
+          - - TY-2481
+      required:
+      - id
+      - name
+      - phone
+      - toLeave
+      - bagsToLeave
+      - ready
+      - due
+      - notReady
+    EveningPlan:
+      type: object
+      description: One pickup an evening, back the evening after.
+      properties:
+        active:
+          type: boolean
+        bookFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '08:00'
+        bookUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '18:00'
+        collectFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '18:00'
+        collectUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '20:00'
+        readyBy:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '19:30'
+        warnAt:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '16:00'
+        deliverFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '20:00'
+        deliverUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '23:59'
+        places:
+          type: integer
+          examples:
+          - 8
+          description: Orders an evening.
+        minutesPerVisit:
+          type: integer
+          examples:
+          - 12
+        weekdays:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+            maximum: 6
+          description: Days with a pickup, 0 is Sunday. The clothes go back the day after.
+          examples:
+          - - 0
+            - 1
+        laundryId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The main laundry. Null chooses the one with the most room.
+        driverId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        autoSend:
+          type: boolean
+          description: When booking closes, the orders go to the laundry by themselves.
+      required:
+      - active
+      - bookFrom
+      - bookUntil
+      - collectFrom
+      - collectUntil
+      - readyBy
+      - warnAt
+      - deliverFrom
+      - deliverUntil
+      - places
+      - minutesPerVisit
+      - weekdays
+      - laundryId
+      - driverId
+      - autoSend
+    EveningPlanInput:
+      type: object
+      description: The plan to save.
+      properties:
+        bookFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '08:00'
+        bookUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '18:00'
+        collectFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '18:00'
+        collectUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '20:00'
+        readyBy:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '19:30'
+        warnAt:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '16:00'
+        deliverFrom:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '20:00'
+        deliverUntil:
+          type: string
+          pattern: ^([01]\d|2[0-3]):[0-5]\d$
+          examples:
+          - '23:59'
+        places:
+          type: integer
+          examples:
+          - 8
+          description: Orders an evening.
+        minutesPerVisit:
+          type: integer
+          examples:
+          - 12
+        weekdays:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+            maximum: 6
+          description: Days with a pickup, 0 is Sunday. The clothes go back the day after.
+          examples:
+          - - 0
+            - 1
+        laundryId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: The main laundry. Null chooses the one with the most room.
+        driverId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        autoSend:
+          type: boolean
+          description: When booking closes, the orders go to the laundry by themselves.
+      required:
+      - bookFrom
+      - bookUntil
+      - collectFrom
+      - collectUntil
+      - readyBy
+      - warnAt
+      - deliverFrom
+      - deliverUntil
+      - places
+      - minutesPerVisit
+      - weekdays
+      - autoSend
+    EveningSend:
+      type: object
+      description: Who takes the orders of tonight.
+      properties:
+        laundryId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        driverId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        acceptOverCapacity:
+          type: boolean
+    EveningSent:
+      type: object
+      description: What was sent, and what still waits.
+      properties:
+        sent:
+          type: integer
+          examples:
+          - 6
+        notSent:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotSent'
+      required:
+      - sent
+      - notSent
+    NotReady:
+      type: object
+      description: An order that this driver brought, due tonight and still at the laundry.
+      properties:
+        laundry:
+          type: string
+          examples:
+          - En-Nour
+        orderCode:
+          type: string
+          examples:
+          - TY-2481
+        bags:
+          type: integer
+          examples:
+          - 2
+      required:
+      - laundry
+      - orderCode
+      - bags
+    NotSent:
+      type: object
+      description: An order that still waits for a laundry.
+      properties:
+        orderCode:
+          type: string
+          examples:
+          - TY-2481
+        reason:
+          type: string
+          enum:
+          - laundry_paused
+          - laundry_over_capacity
+          - no_driver
+          - on_hold
+      required:
+      - orderCode
+      - reason
     AppSettings:
       type: object
       description: Controls the apps without a new release.

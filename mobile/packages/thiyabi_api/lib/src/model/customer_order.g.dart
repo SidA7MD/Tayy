@@ -43,6 +43,8 @@ abstract class _$CustomerOrderCWProxy {
 
   CustomerOrder deliveredAt(DateTime? deliveredAt);
 
+  CustomerOrder arrival(Arrival? arrival);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `CustomerOrder(...).copyWith.fieldName(value)`.
@@ -70,6 +72,7 @@ abstract class _$CustomerOrderCWProxy {
     List<String> actions,
     DateTime placedAt,
     DateTime? deliveredAt,
+    Arrival? arrival,
   });
 }
 
@@ -139,6 +142,9 @@ class _$CustomerOrderCWProxyImpl implements _$CustomerOrderCWProxy {
   CustomerOrder deliveredAt(DateTime? deliveredAt) =>
       call(deliveredAt: deliveredAt);
 
+  @override
+  CustomerOrder arrival(Arrival? arrival) => call(arrival: arrival);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `CustomerOrder(...).copyWith.fieldName(value)`.
@@ -167,6 +173,7 @@ class _$CustomerOrderCWProxyImpl implements _$CustomerOrderCWProxy {
     Object? actions = const $CopyWithPlaceholder(),
     Object? placedAt = const $CopyWithPlaceholder(),
     Object? deliveredAt = const $CopyWithPlaceholder(),
+    Object? arrival = const $CopyWithPlaceholder(),
   }) {
     return CustomerOrder(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -246,6 +253,10 @@ class _$CustomerOrderCWProxyImpl implements _$CustomerOrderCWProxy {
           ? _value.deliveredAt
           // ignore: cast_nullable_to_non_nullable
           : deliveredAt as DateTime?,
+      arrival: arrival == const $CopyWithPlaceholder()
+          ? _value.arrival
+          // ignore: cast_nullable_to_non_nullable
+          : arrival as Arrival?,
     );
   }
 }
@@ -285,6 +296,7 @@ CustomerOrder _$CustomerOrderFromJson(
       'actions',
       'placedAt',
       'deliveredAt',
+      'arrival',
     ],
   );
   final val = CustomerOrder(
@@ -347,6 +359,10 @@ CustomerOrder _$CustomerOrderFromJson(
       'deliveredAt',
       (v) => v == null ? null : DateTime.parse(v as String),
     ),
+    arrival: $checkedConvert(
+      'arrival',
+      (v) => v == null ? null : Arrival.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
@@ -373,6 +389,7 @@ Map<String, dynamic> _$CustomerOrderToJson(CustomerOrder instance) =>
       'actions': instance.actions,
       'placedAt': instance.placedAt.toIso8601String(),
       'deliveredAt': instance.deliveredAt?.toIso8601String(),
+      'arrival': instance.arrival?.toJson(),
     };
 
 const _$CustomerOrderStatusEnumEnumMap = {

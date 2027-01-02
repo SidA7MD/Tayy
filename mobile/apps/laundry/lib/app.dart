@@ -7,6 +7,7 @@ import 'features/jobs/count_view.dart';
 import 'features/jobs/issue_view.dart';
 import 'features/jobs/job_view.dart';
 import 'features/jobs/jobs_view.dart';
+import 'features/jobs/receive_all_view.dart';
 import 'features/jobs/receive_view.dart';
 import 'features/money/history_view.dart';
 import 'features/money/money_controller.dart';
@@ -68,6 +69,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/payouts/:id',
         builder: (context, state) =>
             PayoutView(payoutId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/receive',
+        builder: (context, state) => const ReceiveAllView(),
       ),
       GoRoute(
         path: '/jobs/:id',

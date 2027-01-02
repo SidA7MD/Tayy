@@ -9,6 +9,7 @@ using Thiyabi.Api.Infrastructure.Verify;
 using Thiyabi.Api.Modules.Catalog;
 using Thiyabi.Api.Modules.Customers;
 using Thiyabi.Api.Modules.Drivers;
+using Thiyabi.Api.Modules.Evening;
 using Thiyabi.Api.Modules.Files;
 using Thiyabi.Api.Modules.Finance;
 using Thiyabi.Api.Modules.LaundryApp;
@@ -48,6 +49,7 @@ if (builder.Configuration["Run:Mode"] == "worker")
 {
     builder.Services.AddHostedService<OpenWindowsJob>();
     builder.Services.AddHostedService<LateAlertsJob>();
+    builder.Services.AddHostedService<EveningJob>();
     builder.Services.AddHostedService<BankilyCheckJob>();
     builder.Services.AddHostedService<MoneyCheckJob>();
 }
@@ -76,7 +78,7 @@ v1.MapGroup("/customer").RequireAuthorization(Auth.Apps.Customer).MapCustomerAcc
 v1.MapFiles();
 v1.MapGroup("/driver").RequireAuthorization(Auth.Apps.Driver).MapDriverAccount().MapRound().MapStops().MapDriverCash().MapDriverHistory();
 v1.MapGroup("/laundry").RequireAuthorization(Auth.Apps.Laundry).MapLaundryApp().MapLaundryMoney();
-v1.MapGroup("/admin").RequireAuthorization(AdminAuth.Policy).MapAdminZones().MapAdminSlots().MapAdminCatalog().MapAdminOrders().MapDispatch().MapCorrections().MapAdminLaundries().MapLaundryUsers().MapAdminSettings().MapAdminDrivers().MapAdminRounds().MapFinance().MapHandovers().MapPayouts().MapPayments();
+v1.MapGroup("/admin").RequireAuthorization(AdminAuth.Policy).MapAdminZones().MapAdminSlots().MapEveningPlan().MapEvening().MapAdminCatalog().MapAdminOrders().MapDispatch().MapCorrections().MapAdminLaundries().MapLaundryUsers().MapAdminSettings().MapAdminDrivers().MapAdminRounds().MapFinance().MapHandovers().MapPayouts().MapPayments();
 
 await app.RunAsync();
 return 0;

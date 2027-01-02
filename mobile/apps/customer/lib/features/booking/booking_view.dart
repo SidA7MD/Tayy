@@ -15,7 +15,8 @@ import 'booking_controller.dart';
 import 'booking_draft.dart';
 import 'pickers.dart';
 
-/// Screens 5 to 9: bags, window, address, review, then the confirmation. The draft says which one is open.
+/// Screens 5 to 9: bags, address, review, then the confirmation. The draft says which one is open. There is no day to
+/// choose: the driver comes this evening, and the clothes come back the evening after.
 class BookingView extends ConsumerWidget {
   const BookingView({super.key});
 
@@ -41,7 +42,6 @@ class BookingView extends ConsumerWidget {
             ? _Booked(order: booking.order!)
             : switch (booking.draft.step) {
                 BookingStep.bags => _Bags(booking: booking, onClose: close),
-                BookingStep.slot => _Window(booking: booking, onClose: close),
                 BookingStep.address => _Address(
                   booking: booking,
                   onClose: close,
@@ -62,7 +62,7 @@ class BookingView extends ConsumerWidget {
   }
 }
 
-/// The frame of the four steps.
+/// The frame of the steps.
 class _Step extends ConsumerWidget {
   const _Step({
     required this.booking,
@@ -238,35 +238,6 @@ class _Bags extends ConsumerWidget {
   }
 }
 
-/// Screen 6, الموعد.
-class _Window extends ConsumerWidget {
-  const _Window({required this.booking, required this.onClose});
-
-  final Booking booking;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = L10n.of(context);
-    final slot = booking.draft.slot;
-    final controller = ref.read(bookingProvider.notifier);
-    return _Step(
-      booking: booking,
-      onClose: onClose,
-      title: t.slotTitle,
-      subtitle: monthsOf(t, ref.watch(slotsProvider).value ?? const []),
-      bottom: ThiyabiButton(
-        label: t.continueButton,
-        onPressed: slot == null ? null : controller.next,
-      ),
-      child: SlotPicker(
-        selected: slot,
-        onSelect: (slot) => controller.choose((d) => d.choose(slot: slot)),
-      ),
-    );
-  }
-}
-
 /// Screen 7, العنوان. The map takes the place of the title when the app has one.
 class _Address extends ConsumerWidget {
   const _Address({required this.booking, required this.onClose});
@@ -403,7 +374,8 @@ class _Review extends ConsumerWidget {
     final controller = ref.read(bookingProvider.notifier);
     final addresses = ref.watch(addressesProvider);
     final address = addressOf(addresses.value, draft.addressId);
-    final slot = draft.slot;
+    final home = ref.watch(homeProvider);
+    final slot = draft.slot ?? home.value?.nextSlot;
     final price = priceOf(ref.watch(quoteProvider));
     final change = Text(t.change, style: ThiyabiText.second);
     final washing = [
@@ -418,7 +390,7 @@ class _Review extends ConsumerWidget {
         label: t.confirmOrder,
         onPressed: booking.busy || address == null || slot == null
             ? null
-            : () => controller.confirm(address),
+            : () => controller.confirm(address, slot),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -429,8 +401,11 @@ class _Review extends ConsumerWidget {
               tone: BadgeTone.amber,
               title: windowOf(t, slot, now),
               second: t.comingBack(beforeOf(t, slot.returnBy, now)),
-              trailing: change,
-              onTap: () => controller.edit(BookingStep.slot),
+            )
+          else if (home.value?.booking case final state?)
+            ThiyabiPromise(
+              title: closedTitle(t, state),
+              line: opensAgain(t, state, now),
             ),
           const SizedBox(height: 10),
           if (address != null)

@@ -474,16 +474,7 @@ class L10nFr extends L10n {
   String get tabProfile => 'Mon profil';
 
   @override
-  String get now => 'Mission en cours';
-
-  @override
-  String get later => 'Missions suivantes';
-
-  @override
-  String get finished => 'Missions terminées';
-
-  @override
-  String get thenTitle => 'Puis, dans la même mission';
+  String get thenTitle => 'Ensuite';
 
   @override
   String get stepLeave => 'Départ';
@@ -531,7 +522,8 @@ class L10nFr extends L10n {
   String get tickTaken => 'Cochez chaque sac que vous prenez';
 
   @override
-  String get askLaundryCode => 'Demandez le code à la laverie';
+  String get askLaundryCode =>
+      'Demandez le code à la laverie : un seul pour tout';
 
   @override
   String get missingCollect =>
@@ -787,4 +779,53 @@ class L10nFr extends L10n {
 
   @override
   String get earlyNo => 'Pas aujourd’hui';
+
+  @override
+  String get midnight => 'minuit';
+
+  @override
+  String around(String hour) {
+    return 'vers $hour';
+  }
+
+  @override
+  String get part_collect => 'Collecter chez les clients';
+
+  @override
+  String get part_deliver => 'Livrer les clients';
+
+  @override
+  String task_visit(String name) {
+    return 'Passer à la $name';
+  }
+
+  @override
+  String orderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commandes',
+      one: '$count commande',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String toLeave(String load) {
+    return 'À laisser : $load';
+  }
+
+  @override
+  String toTake(String load) {
+    return 'À prendre : $load';
+  }
+
+  @override
+  String notReady(String codes) {
+    return 'Pas encore prêt : $codes';
+  }
+
+  @override
+  String get notReadyBody =>
+      'Demandez-les à la laverie avant de partir. Elles arrivent ici dès que la laverie touche « C’est prêt ».';
 }

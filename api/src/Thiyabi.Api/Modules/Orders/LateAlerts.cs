@@ -12,7 +12,10 @@ public static class LateAlerts
     /// <summary>A laundry says it has the bags within this time after the driver left them.</summary>
     public static readonly TimeSpan ReceiveWithin = TimeSpan.FromMinutes(15);
 
-    /// <summary>An order that was just booked, or just got a new time, is not late yet: the team has this long to send it.</summary>
+    /// <summary>
+    /// Orders are sent together once booking has closed. From then on the team has this long, also for one that was just booked or
+    /// just got a new time.
+    /// </summary>
     public static readonly TimeSpan SendWithin = TimeSpan.FromMinutes(15);
 
     /// <summary>How many were opened. Run again at once, it opens nothing.</summary>
@@ -59,7 +62,6 @@ public static class LateAlerts
     /// <summary>Every reason of every late order, or of one. The table goes with the transaction.</summary>
     private static Task FindAsync(ThiyabiDb db, Guid? orderId, DateTime at, CancellationToken cancellationToken)
     {
-        var pickupSoon = at.AddHours(1);
         var bookedBefore = at - SendWithin;
         var handedOver = at - ReceiveWithin;
         return db.Database.ExecuteSqlInterpolatedAsync($"""
@@ -74,7 +76,8 @@ public static class LateAlerts
                  or (o.status = 'ready' and not exists (
                  select 1 from stops s where s.order_id = o.id and s.type = 'delivery' and s.status not in ('failed', 'cancelled')))),
               ('not_collected', o.status in ('dispatched', 'pickup_en_route') and o.pickup_to < {at}),
-              ('not_dispatched', o.status = 'placed' and o.pickup_from < {pickupSoon} and o.placed_at < {bookedBefore} and not exists (
+              ('not_dispatched', o.status = 'placed' and o.placed_at < {bookedBefore} and exists (
+                 select 1 from slots w where w.id = o.slot_id and w.bookable_until < {bookedBefore}) and not exists (
                  select 1 from order_events e where e.order_id = o.id and e.type = 'changed' and e.created_at >= {bookedBefore})),
               ('not_received', o.status = 'picked_up' and exists (
                  select 1 from stops s

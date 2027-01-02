@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../words.dart';
 import '../start/start_gate.dart';
+import '../stop/visit_lines.dart';
 import 'day.dart';
 import 'day_controller.dart';
 
@@ -94,10 +95,6 @@ class _DayViewState extends ConsumerState<DayView> {
     }
 
     final next = day.next;
-    final missions = day.missions;
-    final current = missions.where((m) => next != null && m.has(next));
-    final later = missions.where((m) => m.isOpen && !current.contains(m));
-    final over = missions.where((m) => !m.isOpen);
     return ThiyabiScreen(
       onRefresh: ref.read(dayProvider.notifier).refresh,
       header: _Header(day: day, onDuty: _busy ? null : _setDuty),
@@ -149,23 +146,14 @@ class _DayViewState extends ConsumerState<DayView> {
                 textAlign: TextAlign.center,
               ),
             ),
-          for (final mission in current) ...[
-            _Title(t.now),
-            _MissionCard(mission: mission, next: day.onDuty ? next : null),
-            const SizedBox(height: 18),
-          ],
-          if (later.isNotEmpty) _Title(t.later),
-          for (final mission in later) ...[
-            _MissionCard(mission: mission),
-            const SizedBox(height: 10),
-          ],
-          if (over.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            _Title(t.finished),
-          ],
-          for (final mission in over) ...[
-            _MissionCard(mission: mission),
-            const SizedBox(height: 10),
+          for (final (i, part) in day.trip.indexed) ...[
+            _Part(
+              number: i + 1,
+              part: part,
+              day: day,
+              next: day.onDuty ? next : null,
+            ),
+            const SizedBox(height: 14),
           ],
           if (day.coming.isNotEmpty) ...[
             const SizedBox(height: 18),
@@ -184,7 +172,7 @@ class _DayViewState extends ConsumerState<DayView> {
               ),
             ),
             for (final mission in later.missions) ...[
-              _MissionCard(mission: mission, coming: true),
+              _MissionCard(mission: mission),
               const SizedBox(height: 10),
             ],
             const SizedBox(height: 8),
@@ -425,51 +413,181 @@ class _DutyLight extends StatelessWidget {
   }
 }
 
-/// A mission from one side to the other: where the bags are taken, and where they are brought, joined by a line. The leg
-/// to do now has the amber number, and its card the navy border.
+/// A mission of a coming day, from one side to the other. The card opens as a whole.
 class _MissionCard extends StatelessWidget {
-  const _MissionCard({required this.mission, this.next, this.coming = false});
+  const _MissionCard({required this.mission});
 
   final Mission mission;
-  final DayStop? next;
-
-  /// Of another day: the card opens as a whole.
-  final bool coming;
 
   @override
   Widget build(BuildContext context) {
-    final legs = mission.legs;
-    return Material(
-      color: ThiyabiColors.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: ThiyabiRadius.card,
-        side: BorderSide(
-          color: next == null ? ThiyabiColors.line : ThiyabiColors.navy,
-          width: next == null ? 1 : 1.3,
+    void open() => context.push('/coming/${mission.legs.first.id}');
+    return _Frame(
+      children: [
+        for (final leg in mission.legs) _StopRow(stop: leg, onTap: open),
+        InkWell(onTap: open, child: const _Open()),
+      ],
+    );
+  }
+}
+
+/// One white card for several rows. The one that holds the next stop has the navy border.
+class _Frame extends StatelessWidget {
+  const _Frame({required this.children, this.now = false});
+
+  final List<Widget> children;
+  final bool now;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: ThiyabiColors.card,
+    shape: RoundedRectangleBorder(
+      borderRadius: ThiyabiRadius.card,
+      side: BorderSide(
+        color: now ? ThiyabiColors.navy : ThiyabiColors.line,
+        width: now ? 1.3 : 1,
+      ),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
+    ),
+  );
+}
+
+/// One part of the evening: its number, what it is, how far it is, and its doors. Once it is over only its title stays, and
+/// what went wrong.
+class _Part extends StatelessWidget {
+  const _Part({
+    required this.number,
+    required this.part,
+    required this.day,
+    required this.next,
+  });
+
+  final int number;
+  final TripPart part;
+  final Day day;
+  final DayStop? next;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final laundry = part.laundry;
+    final now = part.stops.any((stop) => stop.id == next?.id);
+    final rows = [
+      for (final stop in part.stops)
+        if (part.isOpen || stop.status == 'failed') stop,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 2, bottom: 8),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 13,
+                backgroundColor: !part.isOpen
+                    ? BadgeTone.green.text
+                    : now
+                    ? ThiyabiColors.amber
+                    : ThiyabiColors.line,
+                child: part.isOpen
+                    ? Text('$number', style: thiyabiText(13, FontWeight.w700))
+                    : const Icon(
+                        ThiyabiIcons.check,
+                        size: 14,
+                        color: Colors.white,
+                      ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  laundry != null
+                      ? sentence(laundryOf(t, laundry))
+                      : part.kind == StopKind.pickup
+                      ? t.part_collect
+                      : t.part_deliver,
+                  style: thiyabiText(16, FontWeight.w700),
+                ),
+              ),
+              if (laundry == null)
+                Text(
+                  isolate('${part.done} / ${part.doors}'),
+                  style: thiyabiText(14, FontWeight.w600),
+                ),
+            ],
+          ),
         ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, leg) in legs.indexed)
-            _Leg(
-              number: i + 1,
-              stop: leg,
-              now: leg.id == next?.id,
-              first: i == 0,
-              last: i == legs.length - 1,
-              onTap: coming
-                  ? () => context.push('/coming/${legs.first.id}')
-                  : null,
+        if (laundry != null && part.isOpen)
+          _LaundryCard(part: part, day: day, now: now)
+        else if (rows.isNotEmpty)
+          _Frame(
+            now: now,
+            children: [
+              for (final (i, stop) in rows.indexed) ...[
+                if (i > 0) const Divider(height: 1, color: ThiyabiColors.line),
+                _StopRow(
+                  stop: stop,
+                  now: stop.id == next?.id,
+                  onTap: stop.isOpen && stop.hasDetails
+                      ? () => context.push('/stop/${stop.id}')
+                      : null,
+                ),
+              ],
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// One visit: what he leaves there, what he takes, and what he must ask for.
+class _LaundryCard extends StatelessWidget {
+  const _LaundryCard({
+    required this.part,
+    required this.day,
+    required this.now,
+  });
+
+  final TripPart part;
+  final Day day;
+  final bool now;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final open = part.stops.where((stop) => stop.isOpen);
+    final first =
+        open.where((stop) => !day.isBlocked(stop)).firstOrNull ?? open.first;
+    return _Frame(
+      now: now,
+      children: [
+        InkWell(
+          onTap: first.hasDetails
+              ? () => context.push('/stop/${first.id}')
+              : null,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (first.line case final line?)
+                  Text(line, style: ThiyabiText.second),
+                VisitLines(
+                  leave: part.of(StopKind.dropoff),
+                  take: part.of(StopKind.collect),
+                  notReady: day.notReadyAt(first),
+                ),
+                if (first.expectedAt case final at?)
+                  Text(t.around(hourOf(t, at)), style: ThiyabiText.second),
+              ],
             ),
-          if (coming)
-            InkWell(
-              onTap: () => context.push('/coming/${legs.first.id}'),
-              child: const _Open(),
-            ),
-        ],
-      ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -501,21 +619,12 @@ class _Open extends StatelessWidget {
   );
 }
 
-class _Leg extends StatelessWidget {
-  const _Leg({
-    required this.number,
-    required this.stop,
-    required this.now,
-    required this.first,
-    required this.last,
-    this.onTap,
-  });
+/// One door: who, where, around when, and how many bags.
+class _StopRow extends StatelessWidget {
+  const _StopRow({required this.stop, this.now = false, this.onTap});
 
-  final int number;
   final DayStop stop;
   final bool now;
-  final bool first;
-  final bool last;
   final VoidCallback? onTap;
 
   @override
@@ -523,146 +632,75 @@ class _Leg extends StatelessWidget {
     final t = L10n.of(context);
     final (kind, tone) = kindOf(t, stop.kind);
     return InkWell(
-      onTap:
-          onTap ??
-          (stop.isOpen && stop.hasDetails
-              ? () => context.push('/stop/${stop.id}')
-              : null),
+      onTap: onTap,
       child: Padding(
-        padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Number(
-                number: number,
-                stop: stop,
-                now: now,
-                first: first,
-                last: last,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(vertical: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        placeOf(t, stop),
-                        style: thiyabiText(
-                          15,
-                          FontWeight.w600,
-                          color: stop.isOpen
-                              ? ThiyabiColors.navy
-                              : ThiyabiColors.muted,
-                          height: 1.5,
-                        ),
-                      ),
-                      if (now)
-                        if (stop.line case final address?)
-                          Text(
-                            address,
-                            style: thiyabiText(13, FontWeight.w400),
-                          ),
-                      if (stop.status == 'failed')
-                        Text(
-                          t.stop_failed,
-                          style: thiyabiText(
-                            12,
-                            FontWeight.w600,
-                            color: ThiyabiColors.error,
-                          ),
-                        )
-                      else if (!stop.isDone)
-                        Text(
-                          secondOf(t, stop),
-                          style: thiyabiText(
-                            12,
-                            FontWeight.w400,
-                            color: ThiyabiColors.muted,
-                            height: 1.5,
-                          ),
-                        ),
-                    ],
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              stop.isDone
+                  ? ThiyabiIcons.done
+                  : stop.status == 'failed'
+                  ? ThiyabiIcons.close
+                  : ThiyabiIcons.circle,
+              size: 22,
+              color: stop.isDone
+                  ? BadgeTone.green.text
+                  : stop.status == 'failed'
+                  ? ThiyabiColors.error
+                  : now
+                  ? ThiyabiColors.amber
+                  : ThiyabiColors.edge,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    placeOf(t, stop),
+                    style: thiyabiText(
+                      15,
+                      FontWeight.w600,
+                      color: stop.isOpen
+                          ? ThiyabiColors.navy
+                          : ThiyabiColors.muted,
+                      height: 1.5,
+                    ),
                   ),
-                ),
+                  if (now)
+                    if (stop.line case final address?)
+                      Text(address, style: thiyabiText(13, FontWeight.w400)),
+                  if (stop.status == 'failed')
+                    Text(
+                      t.stop_failed,
+                      style: thiyabiText(
+                        12,
+                        FontWeight.w600,
+                        color: ThiyabiColors.error,
+                      ),
+                    )
+                  else if (!stop.isDone)
+                    Text(
+                      secondOf(t, stop),
+                      style: thiyabiText(
+                        12,
+                        FontWeight.w400,
+                        color: ThiyabiColors.muted,
+                        height: 1.5,
+                      ),
+                    ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Align(
-                alignment: AlignmentDirectional.topCenter,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(top: 12),
-                  child: ThiyabiBadge(label: kind, tone: tone),
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 8),
+            ThiyabiBadge(label: kind, tone: tone),
+          ],
         ),
       ),
-    );
-  }
-}
-
-/// The number of a leg, on the line that joins it to the other one.
-class _Number extends StatelessWidget {
-  const _Number({
-    required this.number,
-    required this.stop,
-    required this.now,
-    required this.first,
-    required this.last,
-  });
-
-  final int number;
-  final DayStop stop;
-  final bool now;
-  final bool first;
-  final bool last;
-
-  @override
-  Widget build(BuildContext context) {
-    final closed = !stop.isOpen;
-    final fill = stop.isDone
-        ? BadgeTone.green.text
-        : stop.status == 'failed'
-        ? ThiyabiColors.error
-        : now
-        ? ThiyabiColors.amber
-        : ThiyabiColors.card;
-    return Column(
-      children: [
-        Container(
-          width: 1.5,
-          height: 10,
-          color: first ? Colors.transparent : ThiyabiColors.edge,
-        ),
-        Container(
-          width: 26,
-          height: 26,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: fill,
-            border: closed || now
-                ? null
-                : Border.all(color: ThiyabiColors.edge),
-          ),
-          child: closed
-              ? Icon(
-                  stop.isDone ? ThiyabiIcons.check : ThiyabiIcons.close,
-                  size: 14,
-                  color: Colors.white,
-                )
-              : Text('$number', style: thiyabiText(12, FontWeight.w600)),
-        ),
-        Expanded(
-          child: Container(
-            width: 1.5,
-            color: last ? Colors.transparent : ThiyabiColors.edge,
-          ),
-        ),
-      ],
     );
   }
 }

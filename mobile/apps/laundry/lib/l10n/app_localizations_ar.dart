@@ -561,4 +561,82 @@ class L10nAr extends L10n {
   String bagsOnTheWay(String code) {
     return '$code: السائق أخذ الأكياس وهو قادم';
   }
+
+  @override
+  String get sectionTonight => 'للإنهاء اليوم';
+
+  @override
+  String tonightBefore(String hour) {
+    return 'يجب أن يجهز قبل $hour';
+  }
+
+  @override
+  String get tonightDone => 'كل شيء جاهز لهذا المساء';
+
+  @override
+  String get tonightNothing => 'لا شيء للإنهاء اليوم';
+
+  @override
+  String tonightReady(String ready, String total) {
+    return '$ready من $total جاهز';
+  }
+
+  @override
+  String get tonightLate => 'انتهى الوقت';
+
+  @override
+  String timeLeft(String time) {
+    return 'بقي $time';
+  }
+
+  @override
+  String hoursLeft(String hours, String minutes) {
+    return '$hours س $minutes د';
+  }
+
+  @override
+  String minutesLeft(String minutes) {
+    return '$minutes د';
+  }
+
+  @override
+  String visitAt(String hour) {
+    return 'يمر السائق حوالي $hour.';
+  }
+
+  @override
+  String visitTakes(String orders) {
+    return 'يأخذ: $orders';
+  }
+
+  @override
+  String visitLeaves(String orders) {
+    return 'يترك: $orders';
+  }
+
+  @override
+  String get oneCode => 'رمز واحد للسائق، لكل هذه الطلبات';
+
+  @override
+  String recounted(String pieces) {
+    return 'أعدت العدّ: $pieces';
+  }
+
+  @override
+  String get tickOrders => 'ضع علامة على كل أكياس الطلب لتأكيده.';
+
+  @override
+  String receiveAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'استلم كل شيء: $count طلب',
+      many: 'استلم كل شيء: $count طلباً',
+      few: 'استلم كل شيء: $count طلبات',
+      two: 'استلم كل شيء: طلبان',
+      one: 'استلم كل شيء: طلب واحد',
+      zero: 'استلم كل شيء: لا طلبات',
+    );
+    return '$_temp0';
+  }
 }

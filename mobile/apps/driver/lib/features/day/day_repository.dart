@@ -45,6 +45,10 @@ class DayRepository {
       vehicle: me.data!.vehicle,
       cashLimit: me.data!.cashLimit,
       dispatchPhone: await _dispatchPhone() ?? before?.dispatchPhone,
+      notReady: [
+        for (final one in round.data!.notReady)
+          (laundry: one.laundry, orderCode: one.orderCode),
+      ],
       coming: await _coming() ?? before?.coming ?? const [],
       stops: [
         for (final stop in stops)

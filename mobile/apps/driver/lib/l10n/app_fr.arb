@@ -233,10 +233,7 @@
   },
   "tabRound": "Tournée",
   "tabProfile": "Mon profil",
-  "now": "Mission en cours",
-  "later": "Missions suivantes",
-  "finished": "Missions terminées",
-  "thenTitle": "Puis, dans la même mission",
+  "thenTitle": "Ensuite",
   "stepLeave": "Départ",
   "stepArrive": "Arrivée",
   "stepBags": "Sacs",
@@ -252,7 +249,7 @@
   "tickLeft": "Cochez chaque sac que vous laissez",
   "missingDropoff": "Cochez tous les sacs de la commande.",
   "tickTaken": "Cochez chaque sac que vous prenez",
-  "askLaundryCode": "Demandez le code à la laverie",
+  "askLaundryCode": "Demandez le code à la laverie : un seul pour tout",
   "missingCollect": "Cochez les sacs et écrivez le code de la laverie.",
   "vehicle": "Véhicule",
   "duty": "Service",
@@ -439,5 +436,57 @@
   "earlyTitle": "Le client est d’accord pour aujourd’hui ?",
   "earlyBody": "Appelez-le avant de partir. La mission passe dans votre tournée d’aujourd’hui.",
   "earlyYes": "Oui, je pars maintenant",
-  "earlyNo": "Pas aujourd’hui"
+  "earlyNo": "Pas aujourd’hui",
+  "midnight": "minuit",
+  "around": "vers {hour}",
+  "@around": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "part_collect": "Collecter chez les clients",
+  "part_deliver": "Livrer les clients",
+  "task_visit": "Passer à la {name}",
+  "@task_visit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderCount": "{count, plural, one{{count} commande} other{{count} commandes}}",
+  "@orderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toLeave": "À laisser : {load}",
+  "@toLeave": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "toTake": "À prendre : {load}",
+  "@toTake": {
+    "placeholders": {
+      "load": {
+        "type": "String"
+      }
+    }
+  },
+  "notReady": "Pas encore prêt : {codes}",
+  "@notReady": {
+    "placeholders": {
+      "codes": {
+        "type": "String"
+      }
+    }
+  },
+  "notReadyBody": "Demandez-les à la laverie avant de partir. Elles arrivent ici dès que la laverie touche « C’est prêt »."
 }

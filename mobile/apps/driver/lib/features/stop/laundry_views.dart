@@ -6,6 +6,7 @@ import 'package:thiyabi_ui/thiyabi_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../words.dart';
 import '../day/day.dart';
+import '../day/day_controller.dart';
 import 'frame.dart';
 import 'way_view.dart';
 
@@ -83,7 +84,14 @@ class _DropoffViewState extends ConsumerState<DropoffView> with Acting {
       if (!await act(order, 'dropoff', {'bagLetters': order.letters})) return;
       if (!mounted) return;
     }
-    leave();
+    // The same visit goes on: the clean bags.
+    final day = ref.read(dayProvider).day;
+    final take = day
+        ?.visit(widget.stop)
+        .where((s) => s.kind == StopKind.collect && s.hasDetails)
+        .firstOrNull;
+    if (take == null) return leave();
+    context.pushReplacement('/stop/${take.id}');
   }
 
   @override
@@ -146,7 +154,7 @@ class _DropoffViewState extends ConsumerState<DropoffView> with Acting {
   }
 }
 
-/// Screen 6, الأخذ من المغسلة: several ready orders appear together, each with its own code.
+/// Screen 6, الأخذ من المغسلة: everything that is ready, with one code for the visit.
 class CollectView extends ConsumerStatefulWidget {
   const CollectView({super.key, required this.day, required this.stop});
 
@@ -159,19 +167,15 @@ class CollectView extends ConsumerStatefulWidget {
 
 class _CollectViewState extends ConsumerState<CollectView> with Acting {
   final _ticked = <String>{};
-  final _codes = <String, String>{};
-
-  /// The order that the last refusal is about.
-  String? _wrong;
+  String _code = '';
 
   Future<void> _confirm(List<DayStop> orders) async {
     for (final order in orders) {
       final done = await act(order, 'collect', {
         'bagLetters': order.letters,
-        'code': _codes[order.id],
+        'code': _code,
       });
-      if (!mounted) return;
-      if (!done) return setState(() => _wrong = order.id);
+      if (!mounted || !done) return;
     }
     leave();
   }
@@ -181,11 +185,13 @@ class _CollectViewState extends ConsumerState<CollectView> with Acting {
     final t = L10n.of(context);
     final stop = widget.stop;
     final orders = widget.day.together(stop);
-    bool full(DayStop o) => _all(o, _ticked) && _codes[o.id]?.length == 4;
-    bool begun(DayStop o) =>
-        _some(o, _ticked) || (_codes[o.id]?.isNotEmpty ?? false);
-    final ready = orders.where(full).toList();
-    final half = orders.any((o) => begun(o) && !full(o));
+    final ready = [
+      for (final order in orders)
+        if (_all(order, _ticked)) order,
+    ];
+    final half = orders.any((o) => _some(o, _ticked) && !_all(o, _ticked));
+    final notReady = widget.day.notReadyAt(stop);
+    final complete = !half && ready.isNotEmpty && _code.length == 4;
     return StopFrame(
       stop: stop,
       title: t.collectTitle,
@@ -197,19 +203,24 @@ class _CollectViewState extends ConsumerState<CollectView> with Acting {
               ? null
               : () => context.push('/stop/${stop.id}/trouble'),
         ),
-        if (half || ready.isEmpty) MissingText(t.missingCollect),
+        if (!complete) MissingText(t.missingCollect),
         ThiyabiButton(
           label: t.confirmCollect,
-          onPressed: busy || half || ready.isEmpty
-              ? null
-              : () => _confirm(ready),
+          onPressed: busy || !complete ? null : () => _confirm(ready),
         ),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Before he leaves without them.
+          if (notReady.isNotEmpty) ...[
+            ThiyabiPromise(
+              title: t.notReady(notReady.map(isolate).join(' · ')),
+              line: t.notReadyBody,
+            ),
+            const SizedBox(height: 16),
+          ],
           TodoTitle(1, t.tickTaken),
-          TodoTitle(2, t.askLaundryCode),
           for (final order in orders)
             _OrderBags(
               key: ValueKey(order.id),
@@ -217,20 +228,19 @@ class _CollectViewState extends ConsumerState<CollectView> with Acting {
               ticked: _ticked,
               onTick: (key, on) =>
                   setState(() => on ? _ticked.add(key) : _ticked.remove(key)),
-              below: Padding(
-                padding: const EdgeInsetsDirectional.only(top: 8),
-                child: ThiyabiCode(
-                  label: t.laundryCode,
-                  onChanged: (code) => setState(() {
-                    _codes[order.id] = code;
-                    _wrong = null;
-                  }),
-                  error: _wrong == order.id && refused != null
-                      ? refusal(t, refused!)
-                      : null,
-                ),
-              ),
             ),
+          const SizedBox(height: 10),
+          TodoTitle(2, t.askLaundryCode),
+          ThiyabiCode(
+            label: t.laundryCode,
+            onChanged: (code) => setState(() {
+              _code = code;
+              refused = null;
+            }),
+            error: refused == 'code_wrong' ? refusal(t, refused!) : null,
+          ),
+          if (refused != 'code_wrong') RefusalText(refused),
+          const SizedBox(height: 16),
           CallButton(stop: stop),
         ],
       ),

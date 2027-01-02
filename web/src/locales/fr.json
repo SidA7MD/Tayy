@@ -30,7 +30,9 @@
     "late_one": "{{shown}} commande en retard ou sans livreur : voir",
     "late_other": "{{shown}} commandes en retard ou sans livreur : voir",
     "toSend_one": "{{shown}} nouvelle commande à envoyer : choisir la laverie et le livreur",
-    "toSend_other": "{{shown}} nouvelles commandes à envoyer : choisir la laverie et le livreur"
+    "toSend_other": "{{shown}} nouvelles commandes à envoyer : choisir la laverie et le livreur",
+    "notReady_one": "{{count}} commande n’est pas prête à la laverie. Elle doit l’être avant {{time}} : voir",
+    "notReady_other": "{{count}} commandes ne sont pas prêtes à la laverie. Elles doivent l’être avant {{time}} : voir"
   },
   "sections": {
     "dashboard": "Tableau de bord",
@@ -41,7 +43,8 @@
     "drivers": "Livreurs et zones",
     "finance": "Finances",
     "complaints": "Réclamations",
-    "messages": "Messages et équipe"
+    "messages": "Messages et équipe",
+    "evening": "Ce soir"
   },
   "roles": {
     "owner": "propriétaire",
@@ -470,14 +473,13 @@
     "subtitle": "Ce que montrent les applications, sans nouvelle version",
     "tabs": {
       "settings": "Réglages",
-      "windows": "Créneaux",
-      "holidays": "Jours fermés"
+      "holidays": "Jours fermés",
+      "plan": "La journée"
     },
     "saved": "Réglages enregistrés.",
     "readAgain": "Relire les réglages",
     "booking": "Commandes",
     "bookingOpen": "Les clients peuvent commander",
-    "bookingDays": "Jours proposés, aujourd’hui compris (1 à 7)",
     "minimumOrder": "Commande minimum (MRU)",
     "averagePiecesPerBag": "Pièces par sac, sans estimation",
     "deliveryFee": "Frais de livraison (MRU)",
@@ -499,25 +501,8 @@
       "driver": "Livreurs",
       "laundry": "Laveries"
     },
-    "windows": {
-      "hint": "Choisissez un créneau pour changer ses places, ses heures ou ses délais.",
-      "hour": "Début",
-      "from": "De",
-      "to": "À",
-      "capacity": "Places",
-      "cutoff": "Fermeture avant (minutes)",
-      "returnDays": "Retour après (jours)",
-      "returnBy": "Rendu avant",
-      "laundryReadyBy": "Prêt à la laverie avant",
-      "isActive": "Créneau proposé",
-      "everyDay": "Appliquer à tous les jours de la semaine",
-      "booked": "Les collectes déjà réservées gardent leur heure.",
-      "stoppedAt": "Arrêté à {{day}}. Les jours d’avant sont enregistrés.",
-      "places_one": "{{count}} place",
-      "places_other": "{{count}} places"
-    },
     "holidays": {
-      "hint": "Aucune collecte ces jours-là. Les clients voient les créneaux en gris.",
+      "hint": "Aucune collecte ces jours-là. Les clients voient quand nous rouvrons.",
       "first": "Premier jour",
       "last": "Dernier jour",
       "reason": "Raison",
@@ -525,6 +510,38 @@
       "nobody": "Jours fermés. Personne n’avait réservé.",
       "call_one": "Jours fermés. {{count}} client à appeler :",
       "call_other": "Jours fermés. {{count}} clients à appeler :"
+    },
+    "plan": {
+      "notYet": "Ces heures sont une proposition. Enregistrez pour les appliquer.",
+      "saved": "La journée est enregistrée. Les applications suivent déjà ces heures.",
+      "booking": "Les clients commandent",
+      "bookFrom": "Ouverture",
+      "bookUntil": "Fermeture",
+      "places": "Commandes par soir, au plus",
+      "visits_one": "Le livreur a le temps pour {{count}} collecte.",
+      "visits_other": "Le livreur a le temps pour {{count}} collectes.",
+      "tooMany_one": "C’est plus que ce qu’il peut collecter ({{count}}). Baissez le nombre ou allongez la collecte.",
+      "tooMany_other": "C’est plus que ce qu’il peut collecter ({{count}}). Baissez le nombre ou allongez la collecte.",
+      "collect": "Le livreur collecte",
+      "collectFrom": "Début de la collecte",
+      "collectUntil": "Arrivée à la laverie",
+      "minutesPerVisit": "Minutes par visite, trajet compris",
+      "driver": "Livreur du soir",
+      "anyDriver": "Celui qui est libre",
+      "laundry": "La laverie prépare",
+      "mainLaundry": "Laverie principale",
+      "anyLaundry": "Celle qui a le plus de place",
+      "mainLaundryHint": "Une autre laverie ne sert que si elle est pleine.",
+      "readyBy": "Tout doit être prêt à",
+      "warnAt": "Me prévenir à",
+      "autoSend": "À la fermeture, envoyer les commandes à la laverie sans attendre",
+      "deliver": "Le livreur rend les vêtements d’hier",
+      "deliverFrom": "Début des livraisons",
+      "deliverUntil": "Fin du service",
+      "midnight": "Pour minuit, écrivez 23:59.",
+      "days": "Jours de collecte",
+      "oneDay": "Choisissez au moins un jour.",
+      "daysHint": "Les vêtements reviennent toujours le lendemain. Pour vous reposer le vendredi, décochez jeudi et vendredi."
     }
   },
   "drivers": {
@@ -590,7 +607,10 @@
       "failed": "Échoué"
     },
     "bags_one": "{{count}} sac",
-    "bags_other": "{{count}} sacs"
+    "bags_other": "{{count}} sacs",
+    "arrange": "Meilleur trajet",
+    "arrangeHint": "Toutes les collectes, une seule visite par laverie, puis les livraisons.",
+    "around": "vers {{time}}"
   },
   "finance": {
     "tabs": {
@@ -717,5 +737,58 @@
       "done": "Dépôt enregistré.",
       "atMost": "Le bureau a {{amount}}"
     }
+  },
+  "evening": {
+    "notPlanned": "La journée n’est pas encore réglée.",
+    "makePlan": "Régler les heures",
+    "booked": "Réservées",
+    "toSend": "À envoyer",
+    "collected": "Collectées",
+    "delivered": "Livrées",
+    "states": {
+      "open": "Ouvert",
+      "full": "Complet",
+      "closed": "Fermé"
+    },
+    "openUntil": "Les clients peuvent commander jusqu’à {{time}}.",
+    "opensAt": "Les clients peuvent commander à partir de : {{day}}, {{time}}.",
+    "noBooking": "Les clients ne peuvent pas commander.",
+    "close": "Fermer pour ce soir",
+    "reopen": "Rouvrir",
+    "sendTitle_one": "{{count}} commande à envoyer",
+    "sendTitle_other": "{{count}} commandes à envoyer",
+    "sendHint": "Toutes ensemble, pour un seul trajet. À la fermeture, elles partent seules si vous l’avez choisi dans « La journée ».",
+    "laundry": "Laverie",
+    "driver": "Livreur",
+    "fromPlan": "Selon « La journée »",
+    "send_one": "Envoyer la commande",
+    "send_other": "Envoyer les {{count}} commandes",
+    "notSent_one": "{{count}} commande attend encore :",
+    "notSent_other": "{{count}} commandes attendent encore :",
+    "reasons": {
+      "laundry_paused": "la laverie ne prend pas de travail",
+      "laundry_over_capacity": "trop de pièces pour la laverie",
+      "no_driver": "aucun livreur actif",
+      "on_hold": "en attente, ouvrez-la"
+    },
+    "sendAnyway": "Envoyer quand même",
+    "laundries": "Laveries",
+    "noLaundry": "Rien à prendre ni à laisser ce soir.",
+    "ready_one": "{{ready}} sur {{count}} prête",
+    "ready_other": "{{ready}} sur {{count}} prêtes",
+    "toLeave_one": "À laisser : {{count}} commande, {{bags}} sacs",
+    "toLeave_other": "À laisser : {{count}} commandes, {{bags}} sacs",
+    "before": "à prendre : prêt avant {{time}}",
+    "notReady": "Pas encore prêtes :",
+    "call": "Appeler",
+    "drivers": "Livreurs",
+    "noDriver": "Aucun trajet ce soir.",
+    "onDuty": "En service",
+    "offDuty": "Pas en service",
+    "stopsLeft_one": "{{count}} arrêt restant",
+    "stopsLeft_other": "{{count}} arrêts restants",
+    "lastVisit": "dernière visite vers {{time}}",
+    "seeRound": "Voir le trajet",
+    "tooLong": "La dernière visite serait après la fin du service. Donnez des commandes à un autre livreur, ou fermez les réservations."
   }
 }

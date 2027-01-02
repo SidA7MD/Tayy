@@ -159,7 +159,7 @@ Margin = revenue − laundry cost − claims − cash shortage.
 
 ## Endpoints
 
-137 operations in 17 groups. Each one carries the phase that builds it, so “build all operations with `x-phase: 3`” is a complete instruction for Claude Code.
+143 operations in 17 groups. Each one carries the phase that builds it, so “build all operations with `x-phase: 3`” is a complete instruction for Claude Code.
 
 | Group | Operations | Phases | What it covers |
 | --- | --- | --- | --- |
@@ -171,11 +171,11 @@ Margin = revenue − laundry cost − claims − cash shortage.
 | Laundry | 12 | 4, 5 | Jobs, receive, count, ready, earnings, history |
 | Files | 1 | 3 | Upload link for a photo |
 | Admin: dashboard | 2 | 6 | Today’s numbers, live events |
-| Admin: orders | 13 | 2, 3, 5 | List, phone order, windows, dispatch, problems solved, corrections, history |
+| Admin: orders | 16 | 2, 3, 5 | List, phone order, windows, dispatch, problems solved, corrections, history |
 | Admin: laundries | 6 | 2, 4 | Partners and their sign-ins |
 | Admin: services and prices | 5 | 2 | Garments, dated price lists |
-| Admin: app control | 5 | 2 | Settings, windows, holidays |
-| Admin: drivers and zones | 10 | 2, 3, 6 | Drivers, rounds, map, districts |
+| Admin: app control | 7 | 2, 5 | Settings, the day of work, windows, holidays |
+| Admin: drivers and zones | 11 | 2, 3, 6 | Drivers, rounds, map, districts |
 | Admin: finance | 11 | 5 | Summary, cash, deposits on Bankily, payouts, payments, export |
 | Admin: complaints | 4 | 7 | Take, answer, refund |
 | Admin: messages and team | 7 | 7 | Messages, customers, roles, history |
@@ -190,7 +190,7 @@ The contract comes first. To change an operation, edit `docs/openapi.yaml`, then
 1. Look up the `Idempotency-Key`. If it was used, return the first answer.
 2. Check the district is open, the window is bookable, the minimum order is met, and the customer has fewer than 3 open orders.
 3. In one transaction: take a place in the window, create the order with its own copy of the address and prices, create the two codes, write the first line of history, and queue the messages.
-4. Answer with the order. If the window filled up meanwhile, answer `slot_full`. The app reloads the windows and keeps every other choice.
+4. Answer with the order. If the window filled up meanwhile, answer `slot_full`. The app says when booking opens again and keeps every choice.
 
 ### Pickup at the door, with or without network
 
@@ -282,7 +282,8 @@ Reading an order gives a `version`. Changing it sends that version back in `If-M
 | --- | --- | --- |
 | Send | Every 2 seconds | Takes waiting messages from `outbox`, five tries with growing pauses, then an alert |
 | Bankily check | Every minute | Asks about payments that are still unclear |
-| Late alerts | Every 5 minutes | Order with no driver after a visit that failed, pickup not done when its window ended, order not sent to a laundry one hour before pickup (one just booked or just moved has 15 minutes first), bags not received within 15 minutes, laundry not ready, delivery late. Each one opens a problem on the order, and closes it when the order has caught up, at once when someone gives a new time or sends it. The admin shows the reason beside “En retard” |
+| Late alerts | Every 5 minutes | Order with no driver after a visit that failed, pickup not done when its window ended, order not sent to a laundry 15 minutes after booking has closed (one just booked or just moved has 15 minutes first), bags not received within 15 minutes, laundry not ready, delivery late. Each one opens a problem on the order, and closes it when the order has caught up, at once when someone gives a new time or sends it. The admin shows the reason beside “En retard” |
+| Evening | Every minute | Once booking has closed, sends the orders that still wait to the laundry and the driver of the plan, and plans the trip |
 | Open windows | 00:10 | Creates pickup windows seven days ahead |
 | Confirm receipt | Every hour | Closes orders delivered more than 24 hours ago |
 | Clean up | 03:00 | Positions over 7 days, used codes, keys over 48 hours, photos never attached, photos of complaints closed a year ago |

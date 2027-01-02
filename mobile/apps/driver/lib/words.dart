@@ -56,6 +56,8 @@ String nameOf(L10n t, Name name) => t.localeName == 'fr' ? name.fr : name.ar;
 String hourOf(L10n t, DateTime at) {
   final hour = formatHour(at, localeOf(t));
   final minutes = at.toUtc().hour * 60 + at.toUtc().minute;
+  // The last minute of a day, as the API writes the end of an evening.
+  if (minutes == 0 || minutes == 24 * 60 - 1) return t.midnight;
   if (minutes < 12 * 60) return t.hourMorning(hour);
   return minutes <= 14 * 60 ? t.hourNoon(hour) : t.hourEvening(hour);
 }
@@ -93,9 +95,10 @@ String goTo(L10n t, DayStop stop) => stop.atLaundry
     ? t.goToLaundry(laundryOf(t, stop.title))
     : t.goToCustomer(stop.title);
 
-/// "Teyarett · 4 – 6 in the evening · 2 bags".
+/// "Teyarett · around 8:30 · 2 bags", or the hours that were promised.
 String secondOf(L10n t, DayStop stop) {
   final hours = switch ((stop.from, stop.to)) {
+    _ when stop.expectedAt != null => t.around(hourOf(t, stop.expectedAt!)),
     (final from?, final to?) => t.hoursBetween(
       formatHour(from, localeOf(t)),
       hourOf(t, to),

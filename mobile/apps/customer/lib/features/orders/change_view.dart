@@ -8,26 +8,21 @@ import 'package:thiyabi_ui/thiyabi_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../words.dart';
 import '../addresses/addresses_controller.dart';
-import '../booking/booking_controller.dart';
 import '../booking/pickers.dart';
 import '../start/start_views.dart';
 import 'order_controller.dart';
 
-enum OrderPart { slot, address }
-
-/// Another window or another address for an order that is booked, until the driver sets off.
-class ChangeOrderView extends ConsumerStatefulWidget {
-  const ChangeOrderView({super.key, required this.orderId, required this.part});
+/// Another address for an order that is booked, until the driver sets off.
+class ChangeAddressView extends ConsumerStatefulWidget {
+  const ChangeAddressView({super.key, required this.orderId});
 
   final String orderId;
-  final OrderPart part;
 
   @override
-  ConsumerState<ChangeOrderView> createState() => _ChangeOrderViewState();
+  ConsumerState<ChangeAddressView> createState() => _ChangeAddressViewState();
 }
 
-class _ChangeOrderViewState extends ConsumerState<ChangeOrderView> {
-  Slot? _slot;
+class _ChangeAddressViewState extends ConsumerState<ChangeAddressView> {
   String? _addressId;
   bool _busy = false;
   String? _error;
@@ -36,26 +31,22 @@ class _ChangeOrderViewState extends ConsumerState<ChangeOrderView> {
       ? context.pop()
       : context.go('/orders/${widget.orderId}');
 
-  Future<void> _save(OrderChange change) async {
+  Future<void> _save(Address address) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     final error = await ref
         .read(orderProvider(widget.orderId).notifier)
-        .change(change);
+        .change(OrderChange(addressId: address.id));
     if (!mounted) return;
     if (error == null) {
       _close();
       return;
     }
-    if (error == 'slot_full' || error == 'slot_closed') {
-      ref.invalidate(slotsProvider);
-    }
     setState(() {
       _busy = false;
       _error = error;
-      _slot = null;
     });
   }
 
@@ -75,36 +66,22 @@ class _ChangeOrderViewState extends ConsumerState<ChangeOrderView> {
   }
 
   Widget _screen(L10n t, CustomerOrder order) {
-    final moving = widget.part == OrderPart.slot;
-    final slot = _slot ?? order.pickup;
-    final address = moving
-        ? null
-        : addressOf(
-            ref.watch(addressesProvider).value,
-            _addressId ?? order.address.id,
-          );
-    final changed = moving
-        ? slot.id != order.pickup.id
-        : address != null &&
-              address.id != order.address.id &&
-              address.zone.isOpen;
+    final address = addressOf(
+      ref.watch(addressesProvider).value,
+      _addressId ?? order.address.id,
+    );
+    final changed =
+        address != null &&
+        address.id != order.address.id &&
+        address.zone.isOpen;
     return ThiyabiScreen(
       header: ThiyabiHeader(
         back: (label: isolate(order.code), onPressed: _close),
-        title: moving ? t.slotTitle : t.addressTitle,
-        subtitle: moving
-            ? monthsOf(t, ref.watch(slotsProvider).value ?? const [])
-            : null,
+        title: t.addressTitle,
       ),
       bottom: ThiyabiButton(
-        label: moving ? t.useSlot : t.useAddress,
-        onPressed: _busy || !changed
-            ? null
-            : () => _save(
-                moving
-                    ? OrderChange(slotId: slot.id)
-                    : OrderChange(addressId: address!.id),
-              ),
+        label: t.useAddress,
+        onPressed: _busy || !changed ? null : () => _save(address),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,26 +100,17 @@ class _ChangeOrderViewState extends ConsumerState<ChangeOrderView> {
             ),
             const SizedBox(height: 16),
           ],
-          if (moving)
-            SlotPicker(
-              selected: slot,
-              onSelect: (slot) => setState(() => _slot = slot),
-            )
-          else ...[
-            AddressPicker(
-              selected: address,
-              onSelect: (address) => setState(() => _addressId = address.id),
-            ),
-            ThiyabiButton.outline(
-              label: '+ ${t.addAddress}',
-              onPressed: () async {
-                final added = await context.push<String>('/addresses/new');
-                if (added != null && mounted) {
-                  setState(() => _addressId = added);
-                }
-              },
-            ),
-          ],
+          AddressPicker(
+            selected: address,
+            onSelect: (address) => setState(() => _addressId = address.id),
+          ),
+          ThiyabiButton.outline(
+            label: '+ ${t.addAddress}',
+            onPressed: () async {
+              final added = await context.push<String>('/addresses/new');
+              if (added != null && mounted) setState(() => _addressId = added);
+            },
+          ),
         ],
       ),
     );

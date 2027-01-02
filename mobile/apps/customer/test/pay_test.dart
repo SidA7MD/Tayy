@@ -59,6 +59,7 @@ void main() {
     'actions': actions,
     'placedAt': '2026-12-31T10:00:00Z',
     'deliveredAt': null,
+    'arrival': null,
   };
   Map<String, Object?> payment(String status) => {
     'id': 'p1',
@@ -92,6 +93,7 @@ void main() {
                 'total': 638,
                 'placedAt': '2026-12-31T10:00:00Z',
                 'returnBy': '2027-01-01T19:00:00Z',
+                'arrival': null,
               },
             ],
             'nextCursor': null,

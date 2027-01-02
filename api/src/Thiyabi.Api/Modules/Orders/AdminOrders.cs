@@ -50,15 +50,14 @@ public sealed record OrderEvent(
 public static class AdminOrders
 {
     /// <summary>
-    /// Late is the rule of the late alerts (docs/03-api.md, "Background jobs"): not sent to a laundry one hour before the
-    /// pickup, though the team had 15 minutes to do it, with no driver any more after a stop that failed, not collected when the
+    /// Late is the rule of the late alerts (docs/03-api.md, "Background jobs"): not sent to a laundry 15 minutes after
+    /// booking has closed, with no driver any more after a stop that failed, not collected when the
     /// window ended, left at a laundry that does not say it has the bags, not ready when the laundry promised, or not back when the
     /// customer was promised. The reason is the one to act on first. Keep it equal to WhereAny and to LateAlerts.
     /// </summary>
     public static IQueryable<AdminOrderRow> Rows(IQueryable<Row> orders, DateTimeOffset now)
     {
         var at = now.UtcDateTime;
-        var pickupSoon = at.AddHours(1);
         var bookedBefore = at - LateAlerts.SendWithin;
         var handedOver = at - LateAlerts.ReceiveWithin;
         return orders.Select(o => new AdminOrderRow(
@@ -68,7 +67,7 @@ public static class AdminOrders
                 : (o.Status == OrderStatus.Dispatched && !o.Stops.Any(s => s.Type == StopType.Pickup && s.Status != "failed" && s.Status != "cancelled"))
                     || (o.Status == OrderStatus.PickedUp && !o.Stops.Any(s => s.Type == StopType.Dropoff && s.Status != "failed" && s.Status != "cancelled"))
                     || (o.Status == OrderStatus.Ready && !o.Stops.Any(s => s.Type == StopType.Delivery && s.Status != "failed" && s.Status != "cancelled")) ? "no_driver"
-                : o.Status == OrderStatus.Placed && o.PickupFrom < pickupSoon && o.PlacedAt < bookedBefore
+                : o.Status == OrderStatus.Placed && o.Slot.BookableUntil < bookedBefore && o.PlacedAt < bookedBefore
                     && !o.OrderEvents.Any(e => e.Type == "changed" && e.CreatedAt >= bookedBefore) ? "not_dispatched"
                 : (o.Status == OrderStatus.Dispatched || o.Status == OrderStatus.PickupEnRoute) && o.PickupTo < at ? "not_collected"
                 : o.Status == OrderStatus.PickedUp
@@ -82,7 +81,6 @@ public static class AdminOrders
     public static IQueryable<Row> WhereAny(IQueryable<Row> orders, List<string> states, DateTimeOffset now)
     {
         var at = now.UtcDateTime;
-        var pickupSoon = at.AddHours(1);
         var bookedBefore = at - LateAlerts.SendWithin;
         var handedOver = at - LateAlerts.ReceiveWithin;
         var onHold = states.Contains("on_hold");
@@ -95,7 +93,7 @@ public static class AdminOrders
                     || (o.Status == OrderStatus.PickedUp && !o.Stops.Any(s => s.Type == StopType.Dropoff && s.Status != "failed" && s.Status != "cancelled"))
                     || (o.Status == OrderStatus.Ready && !o.Stops.Any(s => s.Type == StopType.Delivery && s.Status != "failed" && s.Status != "cancelled"))
                     || ((o.Status == OrderStatus.Dispatched || o.Status == OrderStatus.PickupEnRoute) && o.PickupTo < at)
-                    || (o.Status == OrderStatus.Placed && o.PickupFrom < pickupSoon && o.PlacedAt < bookedBefore
+                    || (o.Status == OrderStatus.Placed && o.Slot.BookableUntil < bookedBefore && o.PlacedAt < bookedBefore
                         && !o.OrderEvents.Any(e => e.Type == "changed" && e.CreatedAt >= bookedBefore))
                     || (o.Status == OrderStatus.PickedUp
                         && o.Stops.Any(s => s.Type == StopType.Dropoff && s.Status == "handed_over" && s.FinishedAt < handedOver))

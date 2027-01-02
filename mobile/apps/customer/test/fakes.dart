@@ -120,6 +120,7 @@ Map<String, Object?> home({
   Map<String, Object?>? nextSlot,
   List<Map<String, Object?>> activeOrders = const [],
   Map<String, Object?>? defaultAddress,
+  Map<String, Object?>? booking,
 }) => {
   'firstName': 'Mariem',
   'defaultAddress': defaultAddress,
@@ -135,6 +136,13 @@ Map<String, Object?> home({
   ],
   'activeOrders': activeOrders,
   'unreadNotifications': 0,
+  'booking':
+      booking ??
+      {
+        'state': nextSlot == null ? 'closed' : 'open',
+        'closesAt': nextSlot?['from'],
+        'opensAt': null,
+      },
 };
 
 /// The whole app, on the fake server, in the given language.

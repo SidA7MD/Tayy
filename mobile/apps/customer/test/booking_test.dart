@@ -14,16 +14,11 @@ void main() {
   late FakeServer server;
   late MemoryPreferences preferences;
 
-  Map<String, Object?> window(
-    String id,
-    int from, {
-    String state = 'open',
-    int day = 31,
-  }) => {
+  Map<String, Object?> window(String id, int from) => {
     'id': id,
-    'from': '2026-12-${day}T$from:00:00Z',
-    'to': '2026-12-${day}T${from + 2}:00:00Z',
-    'state': state,
+    'from': '2026-12-31T$from:00:00Z',
+    'to': '2026-12-31T${from + 2}:00:00Z',
+    'state': 'open',
     'returnBy': '2027-01-01T19:00:00Z',
   };
 
@@ -86,6 +81,7 @@ void main() {
     'actions': ['cancel'],
     'placedAt': '2026-12-31T10:00:00Z',
     'deliveredAt': null,
+    'arrival': null,
   };
 
   MemoryTokens signedIn() =>
@@ -112,24 +108,6 @@ void main() {
       )
       ..on('POST', '/customer/quotes', (_) => (200, price))
       ..on('GET', '/customer/addresses', (_) => (200, [address, office]))
-      ..on(
-        'GET',
-        '/customer/slots',
-        (_) => (
-          200,
-          [
-            {
-              'day': '2026-12-31',
-              'slots': [
-                window('s1', 14, state: 'full'),
-                window('s2', 16),
-                window('s3', 18),
-              ],
-            },
-            {'day': '2027-01-01', 'slots': <Object>[]},
-          ],
-        ),
-      )
       ..on('POST', '/customer/orders', (_) => (201, order));
   });
 
@@ -156,27 +134,26 @@ void main() {
     );
   }
 
-  /// From the bags to the review: two bags, whites apart, one boubou, 16 to 18, at home.
+  /// From the bags to the review: two bags, whites apart, one boubou, at home.
   Future<void> toReview(WidgetTester tester) async {
     await tap(tester, find.byTooltip('Ajouter : sacs'));
     await tap(tester, find.text('Blanc à part'));
     await tap(tester, find.byTooltip('Ajouter : Boubou'));
     expect(find.text('52\u00a0MRU'), findsNWidgets(2)); // a piece, the total
     await tap(tester, find.text('Continuer'));
-    await tap(tester, find.text('De 16h à 18h'));
-    await tap(tester, find.text('Continuer'));
     await tap(tester, find.text('Choisir cette adresse'));
   }
 
-  testWidgets('four steps make an order, with everything that was chosen', (
+  testWidgets('three steps make an order, with everything that was chosen', (
     tester,
   ) async {
     await start(tester);
-    expect(find.text('Étape 1 sur 4'), findsOneWidget);
+    expect(find.text('Étape 1 sur 3'), findsOneWidget);
     await toReview(tester);
 
     expect(find.text('Vérifiez votre commande'), findsOneWidget);
     expect(find.text('Aujourd’hui, de 16h à 18h'), findsOneWidget);
+    expect(find.text('Retour demain avant 19h'), findsOneWidget);
     expect(find.text('2 sacs · 1 pièce'), findsOneWidget);
     expect(find.text('Blanc à part'), findsOneWidget);
     await tap(tester, find.text('Confirmer la commande'));
@@ -199,60 +176,52 @@ void main() {
     expect(preferences.draft, isNull);
   });
 
-  testWidgets('a full window is grey, says why, and cannot be chosen', (
-    tester,
-  ) async {
-    await start(tester);
-    await tap(tester, find.text('Continuer'));
-
-    expect(find.text('Complet'), findsOneWidget);
-    await tap(tester, find.text('De 14h à 16h'));
-    expect(find.text('Retour de vos vêtements'), findsNothing);
-
-    await tap(tester, find.text('De 18h à 20h'));
-    expect(find.text('Demain avant 19h'), findsOneWidget);
-  });
-
   testWidgets('closing the app and coming back opens the same step', (
     tester,
   ) async {
     await start(tester);
     await tap(tester, find.byTooltip('Ajouter : sacs'));
     await tap(tester, find.text('Continuer'));
-    await tap(tester, find.text('De 16h à 18h'));
-    await tap(tester, find.text('Continuer'));
     await tester.pumpWidget(const SizedBox());
 
     await start(tester);
 
-    expect(find.text('Étape 3 sur 4'), findsOneWidget);
+    expect(find.text('Étape 2 sur 3'), findsOneWidget);
     await tap(tester, find.text('Choisir cette adresse'));
     expect(find.text('2 sacs'), findsOneWidget);
   });
 
-  testWidgets('when the window filled up, only the window is asked again', (
+  testWidgets('when the evening filled up, the choices stay for the next', (
     tester,
   ) async {
-    var full = true;
-    server.on(
-      'POST',
-      '/customer/orders',
-      (_) => full ? (409, problem('slot_full')) : (201, order),
-    );
+    server.on('POST', '/customer/orders', (_) {
+      server.on(
+        'GET',
+        '/customer/home',
+        (_) => (
+          200,
+          home(
+            booking: {
+              'state': 'full',
+              'closesAt': null,
+              'opensAt': '2027-01-01T08:00:00Z',
+            },
+          ),
+        ),
+      );
+      return (409, problem('slot_full'));
+    });
     await start(tester);
     await toReview(tester);
     await tap(tester, find.text('Confirmer la commande'));
 
-    expect(find.text('Étape 2 sur 4'), findsOneWidget);
-    expect(find.textContaining('vient d’être complété'), findsOneWidget);
-    full = false;
-    await tap(tester, find.text('De 18h à 20h'));
-    await tap(tester, find.text('Continuer'));
-
-    expect(find.text('Étape 4 sur 4'), findsOneWidget);
+    expect(find.text('Étape 3 sur 3'), findsOneWidget);
+    expect(find.textContaining('vient d’être complet'), findsOneWidget);
+    expect(find.text('Complet pour ce soir'), findsOneWidget);
+    expect(find.text('Nous rouvrons demain à 8h.'), findsOneWidget);
     await tap(tester, find.text('Confirmer la commande'));
-    expect(find.text('Collecte réservée'), findsOneWidget);
-    expect(bodyOf(sentOrders().last)['slotId'], 's3');
+    expect(sentOrders(), hasLength(1)); // nothing to send it for
+    expect(find.text('2 sacs · 1 pièce'), findsOneWidget);
   });
 
   testWidgets('without network the same order is sent again with its key', (
@@ -283,7 +252,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Deuxième étage');
     await tap(tester, find.text('Choisir cette adresse'));
 
-    expect(find.text('Étape 4 sur 4'), findsOneWidget);
+    expect(find.text('Étape 3 sur 3'), findsOneWidget);
     await tap(tester, find.text('Paiement au retour'));
     await tap(tester, find.text('Par Bankily'));
     await tap(tester, find.text('Confirmer la commande'));
@@ -298,7 +267,7 @@ void main() {
     await start(tester);
     await tap(tester, find.text('Continuer'));
     await tap(tester, find.byTooltip('Retour'));
-    expect(find.text('Étape 1 sur 4'), findsOneWidget);
+    expect(find.text('Étape 1 sur 3'), findsOneWidget);
 
     await tap(tester, find.byTooltip('Retour'));
     expect(find.text('Bonjour, Mariem'), findsOneWidget);
@@ -307,17 +276,14 @@ void main() {
   testWidgets('booking speaks Arabic as in the designs', (tester) async {
     await start(tester, language: 'ar');
     expect(find.text('كم كيساً لديك؟'), findsOneWidget);
-    expect(find.text('الخطوة 1 من 4'), findsOneWidget);
-
-    await tap(tester, find.text('متابعة'));
-    await tap(tester, find.text('من 4 إلى 6 مساءً'));
-    expect(find.text('غداً قبل 7 مساءً'), findsOneWidget);
+    expect(find.text('الخطوة 1 من 3'), findsOneWidget);
   });
 
-  test('a saved window that has started is asked again, the rest stays', () {
+  test('a saved window that has started is forgotten, the rest stays', () {
     final slot = Slot.fromJson(window('s2', 16));
     final saved = BookingDraft.fresh()
-        .choose(bags: 3, slot: slot)
+        .choose(bags: 3)
+        .sentFor(slot)
         .at(BookingStep.review)
         .toJson();
 
@@ -326,8 +292,9 @@ void main() {
 
     expect(before.step, BookingStep.review);
     expect(before.slot?.id, 's2');
-    expect(after.step, BookingStep.slot);
+    expect(after.step, BookingStep.review);
     expect(after.slot, isNull);
+    expect(after.key, isNot(before.key)); // another evening is another order
     expect(after.bags, 3);
     expect(BookingDraft.restore('{"step":9}', DateTime(2026)).bags, 1);
   });

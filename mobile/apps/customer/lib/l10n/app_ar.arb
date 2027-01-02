@@ -84,7 +84,6 @@
       }
     }
   },
-  "noWindow": "لا يوجد موعد متاح الآن",
   "bagCount": "{count, plural, one{كيس واحد} two{كيسان} few{{count} أكياس} many{{count} كيساً} other{{count} كيس}}",
   "@bagCount": {
     "placeholders": {
@@ -283,12 +282,6 @@
   "estimateTitle": "تقدير السعر (اختياري)",
   "estimateHint": "أضف عدد القطع تقريباً",
   "estimatedAmount": "المبلغ التقديري",
-  "slotTitle": "متى نأتي إليك؟",
-  "slot_full": "ممتلئ",
-  "slot_past": "انتهى",
-  "slot_closed": "غير متاح",
-  "noSlotThatDay": "لا مواعيد في هذا اليوم.",
-  "returnTitle": "موعد الإرجاع",
   "addressTitle": "عنوان الاستلام",
   "noAddress": "لا يوجد عنوان محفوظ بعد.",
   "driverNote": "ملاحظة للسائق",
@@ -315,8 +308,8 @@
   "bookedHint": "ضع الأكياس قرب الباب. رمز الاستلام في صفحة طلبك: أعطه للسائق عند تسليم الأكياس.",
   "followOrder": "متابعة الطلب",
   "backHome": "العودة إلى الرئيسية",
-  "error_slot_full": "امتلأ هذا الموعد. اختر موعداً آخر.",
-  "error_slot_closed": "لم يعد هذا الموعد متاحاً. اختر موعداً آخر.",
+  "error_slot_full": "اكتمل العدد هذا المساء قبل وصول طلبك. خياراتك محفوظة.",
+  "error_slot_closed": "أُغلق الطلب لهذا المساء. خياراتك محفوظة.",
   "error_zone_closed": "لا نخدم هذا الحي بعد. اختر عنواناً آخر.",
   "error_below_minimum": "المبلغ أقل من الحد الأدنى للطلب.",
   "error_too_many_open_orders": "لديك ثلاثة طلبات جارية. انتظر انتهاء أحدها.",
@@ -377,7 +370,6 @@
   "makeDefault": "جعله العنوان الافتراضي",
   "error_location_outside_zone": "هذا الموقع خارج الحي المختار، أو في حي لا نخدمه بعد.",
   "error_address_in_use": "طلب جارٍ يستعمل هذا العنوان. احذفه بعد انتهائه.",
-  "useSlot": "اعتماد هذا الموعد",
   "welcomeTitle": "غسيلك،",
   "welcomePromise": "دون عناء.",
   "welcomeBody": "نأخذ كيس ملابسك من باب بيتك، ونعيده نظيفاً في اليوم التالي.",
@@ -435,6 +427,43 @@
   "@helpAbout": {
     "placeholders": {
       "code": {
+        "type": "String"
+      }
+    }
+  },
+  "midnight": "منتصف الليل",
+  "arrivalBetween": "يصل السائق بين {start} و{end}",
+  "@arrivalBetween": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "fullTitle": "اكتمل العدد هذا المساء",
+  "closedTitle": "نحن مغلقون الآن",
+  "opensAgain": "نفتح من جديد {day} عند {hour}.",
+  "@opensAgain": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "closedForNow": "لا يمكن الطلب في الوقت الحالي.",
+  "orderBefore": "اطلب {day} قبل {hour}.",
+  "@orderBefore": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "hour": {
         "type": "String"
       }
     }

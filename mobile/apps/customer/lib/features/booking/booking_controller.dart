@@ -70,8 +70,6 @@ class BookingController extends AsyncNotifier<Booking> {
     if (_now.busy) return true;
     final draft = _now.draft;
     if (_now.fromReview) {
-      // Back without a window, after it filled up: the review would have nothing to show.
-      if (draft.slot == null) return false;
       _show(draft.at(BookingStep.review));
       return true;
     }
@@ -85,16 +83,16 @@ class BookingController extends AsyncNotifier<Booking> {
     if (!_now.busy) _show(_now.draft.at(step), fromReview: true);
   }
 
-  Future<void> confirm(Address address) async {
+  Future<void> confirm(Address address, Slot slot) async {
     if (_now.busy) return;
-    final draft = _now.draft;
+    final draft = _now.draft.sentFor(slot);
     state = AsyncData(Booking(draft: draft, busy: true));
     try {
       final order = await ref
           .read(bookingRepositoryProvider)
           .book(
             OrderInput(
-              slotId: draft.slot!.id,
+              slotId: slot.id,
               addressId: address.id,
               bags: draft.bags,
               estimate: draft.items.isEmpty ? null : draft.items,
@@ -120,12 +118,9 @@ class BookingController extends AsyncNotifier<Booking> {
   void _refused(BookingDraft draft, String code) {
     switch (code) {
       case 'slot_full' || 'slot_closed':
-        ref.invalidate(slotsProvider);
-        _show(
-          draft.withoutSlot().at(BookingStep.slot),
-          fromReview: true,
-          error: code,
-        );
+        // The review then shows the next window, or when booking opens again.
+        ref.invalidate(homeProvider);
+        _show(draft.withoutSlot(), error: code);
       case 'zone_closed':
         _show(draft.at(BookingStep.address), fromReview: true, error: code);
       default:
@@ -139,12 +134,6 @@ final bookingProvider =
       BookingController.new,
       retry: (_, _) => null, // the screen has its own "try again"
     );
-
-/// The windows of today and the next days, full and past ones too.
-final slotsProvider = FutureProvider.autoDispose<List<SlotDay>>(
-  (ref) => ref.watch(bookingRepositoryProvider).slots(),
-  retry: (_, _) => null,
-);
 
 /// The amount to show: never the old one while a new count is asked, or after it failed.
 Price? priceOf(AsyncValue<Price?> quote) =>

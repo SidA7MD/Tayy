@@ -868,28 +868,10 @@ abstract class L10n {
   /// **'حسابي'**
   String get tabProfile;
 
-  /// No description provided for @now.
-  ///
-  /// In ar, this message translates to:
-  /// **'المهمة الآن'**
-  String get now;
-
-  /// No description provided for @later.
-  ///
-  /// In ar, this message translates to:
-  /// **'المهام التالية'**
-  String get later;
-
-  /// No description provided for @finished.
-  ///
-  /// In ar, this message translates to:
-  /// **'مهام انتهت'**
-  String get finished;
-
   /// No description provided for @thenTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ثم، في نفس المهمة'**
+  /// **'بعد ذلك'**
   String get thenTitle;
 
   /// No description provided for @stepLeave.
@@ -985,7 +967,7 @@ abstract class L10n {
   /// No description provided for @askLaundryCode.
   ///
   /// In ar, this message translates to:
-  /// **'اطلب الرمز من المغسلة'**
+  /// **'اطلب الرمز من المغسلة: رمز واحد للكل'**
   String get askLaundryCode;
 
   /// No description provided for @missingCollect.
@@ -1359,6 +1341,66 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'ليس اليوم'**
   String get earlyNo;
+
+  /// No description provided for @midnight.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتصف الليل'**
+  String get midnight;
+
+  /// No description provided for @around.
+  ///
+  /// In ar, this message translates to:
+  /// **'حوالي {hour}'**
+  String around(String hour);
+
+  /// No description provided for @part_collect.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستلام من الزبائن'**
+  String get part_collect;
+
+  /// No description provided for @part_deliver.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسليم للزبائن'**
+  String get part_deliver;
+
+  /// No description provided for @task_visit.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرّ على {name}'**
+  String task_visit(String name);
+
+  /// No description provided for @orderCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero{لا طلبات} one{طلب واحد} two{طلبان} few{{count} طلبات} many{{count} طلباً} other{{count} طلب}}'**
+  String orderCount(int count);
+
+  /// No description provided for @toLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'للترك: {load}'**
+  String toLeave(String load);
+
+  /// No description provided for @toTake.
+  ///
+  /// In ar, this message translates to:
+  /// **'للأخذ: {load}'**
+  String toTake(String load);
+
+  /// No description provided for @notReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير جاهز بعد: {codes}'**
+  String notReady(String codes);
+
+  /// No description provided for @notReadyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اطلبها من المغسلة قبل أن تذهب. تظهر هنا بعد أن تضغط المغسلة «الغسيل جاهز».'**
+  String get notReadyBody;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

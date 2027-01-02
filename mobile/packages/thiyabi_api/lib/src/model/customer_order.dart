@@ -5,6 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:thiyabi_api/src/model/address.dart';
 import 'package:thiyabi_api/src/model/price.dart';
+import 'package:thiyabi_api/src/model/arrival.dart';
 import 'package:thiyabi_api/src/model/timeline_step.dart';
 import 'package:thiyabi_api/src/model/slot.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
@@ -57,6 +58,8 @@ class CustomerOrder {
     required this.placedAt,
 
     required this.deliveredAt,
+
+    required this.arrival,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -130,6 +133,9 @@ class CustomerOrder {
   @JsonKey(name: r'deliveredAt', required: true, includeIfNull: true)
   final DateTime? deliveredAt;
 
+  @JsonKey(name: r'arrival', required: true, includeIfNull: true)
+  final Arrival? arrival;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -151,7 +157,8 @@ class CustomerOrder {
           other.paymentStatus == paymentStatus &&
           other.actions == actions &&
           other.placedAt == placedAt &&
-          other.deliveredAt == deliveredAt;
+          other.deliveredAt == deliveredAt &&
+          other.arrival == arrival;
 
   @override
   int get hashCode =>
@@ -172,7 +179,8 @@ class CustomerOrder {
       paymentStatus.hashCode +
       actions.hashCode +
       placedAt.hashCode +
-      (deliveredAt == null ? 0 : deliveredAt.hashCode);
+      (deliveredAt == null ? 0 : deliveredAt.hashCode) +
+      (arrival == null ? 0 : arrival.hashCode);
 
   factory CustomerOrder.fromJson(Map<String, dynamic> json) =>
       _$CustomerOrderFromJson(json);

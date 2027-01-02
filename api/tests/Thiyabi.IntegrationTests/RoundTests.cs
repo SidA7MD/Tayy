@@ -151,7 +151,10 @@ public sealed class RoundTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var round = await admin.GetAsync(path).Json();
         var ids = round.GetProperty("stops").EnumerateArray().Select(s => s.GetProperty("id").GetGuid()).ToList();
         var version = round.GetProperty("version").GetInt32();
-        List<Guid> both = [ids[0], ids[2], ids[1], ids[3]]; // both pickups, then the laundry once
+        Assert.Equal(
+            ["pickup", "pickup", "laundry_dropoff", "laundry_dropoff"],
+            round.GetProperty("stops").EnumerateArray().Select(s => s.GetProperty("type").GetString())); // one visit to the laundry
+        List<Guid> both = [ids[0], ids[2], ids[1], ids[3]]; // dispatch may still want one after the other
 
         var changed = await admin.PutAsJsonAsync(path, new { stopIds = both, version }).Json();
 
@@ -159,7 +162,7 @@ public sealed class RoundTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         await admin.PutAsJsonAsync(path, new { stopIds = ids, version }).Problem(HttpStatusCode.Conflict, "round_changed");
         var fresh = changed.GetProperty("version").GetInt32();
         await admin.PutAsJsonAsync(path, new { stopIds = ids.Take(3), version = fresh }).Problem(HttpStatusCode.BadRequest, "validation_failed");
-        List<Guid> backwards = [ids[1], ids[0], ids[2], ids[3]];
+        List<Guid> backwards = [ids[2], ids[0], ids[1], ids[3]];
         await admin.PutAsJsonAsync(path, new { stopIds = backwards, version = fresh }).Problem(HttpStatusCode.BadRequest, "validation_failed");
         await admin.GetAsync($"/v1/admin/rounds/{Guid.NewGuid()}/{Today:yyyy-MM-dd}").Problem(HttpStatusCode.NotFound, "not_found");
         await (await fixture.AdminAsync("support")).GetAsync(path).Problem(HttpStatusCode.Forbidden, "forbidden");

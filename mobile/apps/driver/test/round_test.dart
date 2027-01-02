@@ -64,7 +64,10 @@ void main() {
     await open(tester);
 
     expect(find.text('Sidi Brahim'), findsOneWidget);
-    expect(find.text('2'), findsWidgets); // four stops, two missions
+    expect(
+      find.text('3'),
+      findsWidgets,
+    ); // three doors: two customers, one laundry
     expect(find.text('2\u00a0340'), findsOneWidget);
     expect(find.text('Mariem Ahmed'), findsOneWidget);
     expect(find.text('Aller chez Mariem Ahmed'), findsOneWidget);
@@ -149,18 +152,53 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 1));
   });
 
-  testWidgets('the driver knows the laundry before he collects', (
+  testWidgets('the evening is one trip: collect, one laundry visit, deliver', (
     tester,
   ) async {
+    server.expected['s4'] = '2027-01-04T20:45:00Z';
     await open(tester);
-    expect(find.text('Mission en cours'), findsOneWidget);
-    expect(find.text('laverie En-Nour'), findsNWidgets(2));
-    expect(find.text('Dépôt'), findsOneWidget);
-    expect(find.text('Retrait'), findsOneWidget);
+    expect(find.text('Collecter chez les clients'), findsOneWidget);
+    expect(find.text('Laverie En-Nour'), findsOneWidget);
+    expect(find.text('À laisser : 1 commande · 2 sacs'), findsOneWidget);
+    expect(find.text('À prendre : 1 commande · 1 sac'), findsOneWidget);
+    expect(find.text('Livrer les clients'), findsOneWidget);
+    expect(find.text('Teyarett · vers 20h45 · 1 sac'), findsOneWidget);
 
     await go(tester);
-    expect(find.text('Puis, dans la même mission'), findsOneWidget);
+    expect(find.text('Ensuite'), findsOneWidget);
     expect(find.text('laverie En-Nour · Avenue principale'), findsOneWidget);
+  });
+
+  testWidgets('at the laundry he leaves, then takes, with one code', (
+    tester,
+  ) async {
+    server
+      ..letters = ['A', 'B']
+      ..notReady = [
+        {'laundry': 'En-Nour', 'orderCode': 'TY-2500', 'bags': 1},
+      ]
+      ..statuses['s1'] = 'done';
+    await open(tester);
+    await go(tester);
+    expect(find.text('Passer à la laverie En-Nour'), findsOneWidget);
+    await tap(tester, 'Je suis arrivé');
+    await seal(tester);
+    await tap(tester, 'J’ai déposé les sacs');
+
+    // The same visit: no way, no second arrival.
+    expect(find.text('Pas encore prêt : \u2066TY-2500\u2069'), findsOneWidget);
+    await tap(tester, '\u2066TY-2468-A\u2069');
+    await typeCode(tester, '2037');
+    await tap(tester, 'J’ai pris les sacs');
+
+    expect(last('collect')['code'], '2037');
+    expect(server.writes, [
+      '/driver/stops/s2/start',
+      '/driver/stops/s2/arrive',
+      '/driver/stops/s2/dropoff',
+      '/driver/stops/s3/collect',
+    ]);
+    expect(find.text('Aller chez Aïcha Mohamed'), findsOneWidget);
   });
 
   testWidgets('the language and the profile are one tap away', (tester) async {
@@ -184,7 +222,7 @@ void main() {
     expect(find.text('اذهب إلى Mariem Ahmed'), findsOneWidget);
     expect(find.text('في الخدمة'), findsOneWidget);
     expect(find.text('تيارت · 4 – 6 مساءً · كيسان'), findsOneWidget);
-    expect(find.text('مغسلة En-Nour'), findsNWidgets(2));
+    expect(find.text('مغسلة En-Nour'), findsOneWidget);
   });
 
   testWidgets('off duty, nothing starts', (tester) async {
@@ -288,12 +326,11 @@ void main() {
       await arrive(tester);
       await seal(tester);
       await tap(tester, 'J’ai déposé les sacs');
-      expect(find.text('6 actions pas encore envoyées'), findsOneWidget);
 
       // Closed and opened again, still without network.
       await open(tester);
       expect(find.text('6 actions pas encore envoyées'), findsOneWidget);
-      await arrive(tester);
+      await go(tester); // he is still at the laundry
       await tap(tester, '\u2066TY-2468-A\u2069');
       await typeCode(tester, '2037');
       await tap(tester, 'J’ai pris les sacs');
@@ -311,8 +348,6 @@ void main() {
           ('s2', 'start'),
           ('s2', 'arrive'),
           ('s2', 'dropoff'),
-          ('s3', 'start'),
-          ('s3', 'arrive'),
           ('s3', 'collect'),
         ])
           '/driver/stops/$stop/$action',

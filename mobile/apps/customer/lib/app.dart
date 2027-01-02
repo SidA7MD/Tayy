@@ -84,12 +84,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             PayView(orderId: state.pathParameters['id']!),
       ),
-      for (final part in OrderPart.values)
-        GoRoute(
-          path: '/orders/:id/${part.name}',
-          builder: (context, state) =>
-              ChangeOrderView(orderId: state.pathParameters['id']!, part: part),
-        ),
+      GoRoute(
+        path: '/orders/:id/address',
+        builder: (context, state) =>
+            ChangeAddressView(orderId: state.pathParameters['id']!),
+      ),
       GoRoute(
         path: '/welcome',
         builder: (context, state) => const WelcomeView(),

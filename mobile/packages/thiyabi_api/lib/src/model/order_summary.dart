@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:thiyabi_api/src/model/arrival.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -33,6 +34,8 @@ class OrderSummary {
     required this.placedAt,
 
     required this.returnBy,
+
+    required this.arrival,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -65,6 +68,9 @@ class OrderSummary {
   @JsonKey(name: r'returnBy', required: true, includeIfNull: false)
   final DateTime returnBy;
 
+  @JsonKey(name: r'arrival', required: true, includeIfNull: true)
+  final Arrival? arrival;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -76,7 +82,8 @@ class OrderSummary {
           other.pieces == pieces &&
           other.total == total &&
           other.placedAt == placedAt &&
-          other.returnBy == returnBy;
+          other.returnBy == returnBy &&
+          other.arrival == arrival;
 
   @override
   int get hashCode =>
@@ -87,7 +94,8 @@ class OrderSummary {
       (pieces == null ? 0 : pieces.hashCode) +
       (total == null ? 0 : total.hashCode) +
       placedAt.hashCode +
-      returnBy.hashCode;
+      returnBy.hashCode +
+      (arrival == null ? 0 : arrival.hashCode);
 
   factory OrderSummary.fromJson(Map<String, dynamic> json) =>
       _$OrderSummaryFromJson(json);
