@@ -271,10 +271,16 @@
   "washingNow": "En lavage maintenant",
   "lastJobs": "Derniers travaux terminés",
   "pricePerPiece": "Ce que vous gagnez par pièce",
-  "step_coming": "Le livreur n’a pas encore pris les sacs chez le client. Ils arrivent bientôt.",
+  "step_coming": "C’est au livreur : il doit d’abord prendre les sacs chez le client, dans son application. Ils arrivent bientôt.",
   "step_receive": "Les sacs arrivent. Confirmez quand vous les avez.",
-  "step_count": "Les sacs sont chez vous. Comptez les pièces pour voir ce que vous gagnez.",
-  "step_wash": "Lavez les pièces, puis dites-nous quand c’est prêt.",
-  "step_ready": "Le travail est fini. Le livreur vient le prendre.",
-  "pageOfJob": "Détails de la commande"
+  "step_count": "Les sacs sont chez vous. Comptez les pièces : vous pourrez ensuite dire que c’est prêt.",
+  "step_wash": "Lavez les pièces, puis touchez « C’est prêt ». Le code pour le livreur s’affichera.",
+  "step_ready": "Le travail est fini. Lisez ce code au livreur quand il vient.",
+  "pageOfJob": "Détails de la commande",
+  "path_taken": "Le livreur prend les sacs chez le client",
+  "path_received": "Vous recevez les sacs",
+  "path_counted": "Vous comptez les pièces et voyez votre gain",
+  "path_washed": "Vous lavez, puis touchez « C’est prêt »",
+  "path_code": "Le code s’affiche : vous le lisez au livreur",
+  "pathTitle": "Les étapes de cette commande"
 }

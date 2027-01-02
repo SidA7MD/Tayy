@@ -278,12 +278,15 @@ class _JobCardState extends ConsumerState<JobCard> {
         .ready(widget.job.orderId);
     if (!mounted) return;
     setState(() => _busy = false);
-    if (code == null) ref.invalidate(moneyProvider);
-    if (code != null) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(refusal(t, code))));
+    if (code == null) {
+      ref.invalidate(moneyProvider);
+      // The code for the driver, in large digits.
+      unawaited(context.push('/jobs/${widget.job.orderId}'));
+      return;
     }
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(refusal(t, code))));
   }
 
   @override

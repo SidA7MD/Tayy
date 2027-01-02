@@ -80,6 +80,8 @@ void main() {
     await tap(tester, 'Oui, tout est prêt');
     expect(find.text('7 3 0 2'), findsOneWidget);
     expect(find.text('Lisez ce code au livreur'), findsOneWidget);
+    // Its own page opened, with the whole way behind it.
+    expect(find.text('Les étapes de cette commande'), findsOneWidget);
   });
 
   testWidgets('a count that was started survives a closed app', (tester) async {

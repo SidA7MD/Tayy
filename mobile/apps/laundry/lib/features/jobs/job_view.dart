@@ -103,6 +103,8 @@ class _JobViewState extends ConsumerState<JobView> {
                 JobCode(code: code),
               ],
             const SizedBox(height: 12),
+            _Path(job: job),
+            const SizedBox(height: 12),
             if (job.amount case final amount?) ...[
               ThiyabiAmount(
                 label: t.jobAmount,
@@ -174,6 +176,72 @@ class _JobViewState extends ConsumerState<JobView> {
           LaundryJobStateEnum.washing => t.step_wash,
           _ => t.step_ready,
         };
+}
+
+/// The whole way of a job, so that the laundry always sees whose turn it is and when the code comes.
+class _Path extends StatelessWidget {
+  const _Path({required this.job});
+
+  final LaundryJob job;
+
+  int get _now => switch (job.state) {
+    LaundryJobStateEnum.incoming => job.bagLetters.isEmpty ? 0 : 1,
+    LaundryJobStateEnum.toCount => 2,
+    LaundryJobStateEnum.washing => 3,
+    LaundryJobStateEnum.ready => 4,
+    _ => 5,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final steps = [
+      t.path_taken,
+      t.path_received,
+      t.path_counted,
+      t.path_washed,
+      t.path_code,
+    ];
+    return ThiyabiCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t.pathTitle, style: thiyabiText(14, FontWeight.w600)),
+          const SizedBox(height: 4),
+          for (final (i, step) in steps.indexed)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: 10),
+              child: Row(
+                children: [
+                  Icon(
+                    i < _now ? ThiyabiIcons.done : ThiyabiIcons.circle,
+                    size: 22,
+                    color: i < _now
+                        ? BadgeTone.green.text
+                        : i == _now
+                        ? ThiyabiColors.amber
+                        : ThiyabiColors.muted,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      step,
+                      style: thiyabiText(
+                        14,
+                        i == _now ? FontWeight.w700 : FontWeight.w400,
+                        color: i == _now
+                            ? ThiyabiColors.navy
+                            : ThiyabiColors.muted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// What was counted, line by line, or the price of each kind before the count.

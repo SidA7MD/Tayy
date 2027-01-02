@@ -949,7 +949,7 @@ abstract class L10n {
   /// No description provided for @step_coming.
   ///
   /// In ar, this message translates to:
-  /// **'السائق لم يأخذ الأكياس من الزبون بعد. ستصلك قريباً.'**
+  /// **'الآن دور السائق: عليه أولاً أن يأخذ الأكياس من الزبون في تطبيقه. ستصلك قريباً.'**
   String get step_coming;
 
   /// No description provided for @step_receive.
@@ -961,19 +961,19 @@ abstract class L10n {
   /// No description provided for @step_count.
   ///
   /// In ar, this message translates to:
-  /// **'الأكياس عندك. عدّ القطع لتعرف ما ستكسبه.'**
+  /// **'الأكياس عندك. عدّ القطع، وبعدها يمكنك أن تقول إن الغسيل جاهز.'**
   String get step_count;
 
   /// No description provided for @step_wash.
   ///
   /// In ar, this message translates to:
-  /// **'اغسل القطع ثم أخبرنا عندما تجهز.'**
+  /// **'اغسل القطع ثم اضغط «الغسيل جاهز». سيظهر رمز السائق.'**
   String get step_wash;
 
   /// No description provided for @step_ready.
   ///
   /// In ar, this message translates to:
-  /// **'انتهى العمل. السائق سيأتي لأخذه.'**
+  /// **'انتهى العمل. اقرأ هذا الرمز للسائق عندما يأتي.'**
   String get step_ready;
 
   /// No description provided for @pageOfJob.
@@ -981,6 +981,42 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'تفاصيل الطلب'**
   String get pageOfJob;
+
+  /// No description provided for @path_taken.
+  ///
+  /// In ar, this message translates to:
+  /// **'السائق يأخذ الأكياس من الزبون'**
+  String get path_taken;
+
+  /// No description provided for @path_received.
+  ///
+  /// In ar, this message translates to:
+  /// **'تستلم الأكياس'**
+  String get path_received;
+
+  /// No description provided for @path_counted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعدّ القطع وتعرف ما ستكسبه'**
+  String get path_counted;
+
+  /// No description provided for @path_washed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغسل ثم تضغط «الغسيل جاهز»'**
+  String get path_washed;
+
+  /// No description provided for @path_code.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرأ الرمز للسائق عندما يأتي'**
+  String get path_code;
+
+  /// No description provided for @pathTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطوات هذا الطلب'**
+  String get pathTitle;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

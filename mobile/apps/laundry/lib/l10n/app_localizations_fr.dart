@@ -511,7 +511,7 @@ class L10nFr extends L10n {
 
   @override
   String get step_coming =>
-      'Le livreur n’a pas encore pris les sacs chez le client. Ils arrivent bientôt.';
+      'C’est au livreur : il doit d’abord prendre les sacs chez le client, dans son application. Ils arrivent bientôt.';
 
   @override
   String get step_receive =>
@@ -519,14 +519,34 @@ class L10nFr extends L10n {
 
   @override
   String get step_count =>
-      'Les sacs sont chez vous. Comptez les pièces pour voir ce que vous gagnez.';
+      'Les sacs sont chez vous. Comptez les pièces : vous pourrez ensuite dire que c’est prêt.';
 
   @override
-  String get step_wash => 'Lavez les pièces, puis dites-nous quand c’est prêt.';
+  String get step_wash =>
+      'Lavez les pièces, puis touchez « C’est prêt ». Le code pour le livreur s’affichera.';
 
   @override
-  String get step_ready => 'Le travail est fini. Le livreur vient le prendre.';
+  String get step_ready =>
+      'Le travail est fini. Lisez ce code au livreur quand il vient.';
 
   @override
   String get pageOfJob => 'Détails de la commande';
+
+  @override
+  String get path_taken => 'Le livreur prend les sacs chez le client';
+
+  @override
+  String get path_received => 'Vous recevez les sacs';
+
+  @override
+  String get path_counted => 'Vous comptez les pièces et voyez votre gain';
+
+  @override
+  String get path_washed => 'Vous lavez, puis touchez « C’est prêt »';
+
+  @override
+  String get path_code => 'Le code s’affiche : vous le lisez au livreur';
+
+  @override
+  String get pathTitle => 'Les étapes de cette commande';
 }

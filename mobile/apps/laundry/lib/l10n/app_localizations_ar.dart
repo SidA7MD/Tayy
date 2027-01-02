@@ -507,20 +507,39 @@ class L10nAr extends L10n {
 
   @override
   String get step_coming =>
-      'السائق لم يأخذ الأكياس من الزبون بعد. ستصلك قريباً.';
+      'الآن دور السائق: عليه أولاً أن يأخذ الأكياس من الزبون في تطبيقه. ستصلك قريباً.';
 
   @override
   String get step_receive => 'الأكياس في الطريق. أكّد استلامها عندما تصل.';
 
   @override
-  String get step_count => 'الأكياس عندك. عدّ القطع لتعرف ما ستكسبه.';
+  String get step_count =>
+      'الأكياس عندك. عدّ القطع، وبعدها يمكنك أن تقول إن الغسيل جاهز.';
 
   @override
-  String get step_wash => 'اغسل القطع ثم أخبرنا عندما تجهز.';
+  String get step_wash => 'اغسل القطع ثم اضغط «الغسيل جاهز». سيظهر رمز السائق.';
 
   @override
-  String get step_ready => 'انتهى العمل. السائق سيأتي لأخذه.';
+  String get step_ready => 'انتهى العمل. اقرأ هذا الرمز للسائق عندما يأتي.';
 
   @override
   String get pageOfJob => 'تفاصيل الطلب';
+
+  @override
+  String get path_taken => 'السائق يأخذ الأكياس من الزبون';
+
+  @override
+  String get path_received => 'تستلم الأكياس';
+
+  @override
+  String get path_counted => 'تعدّ القطع وتعرف ما ستكسبه';
+
+  @override
+  String get path_washed => 'تغسل ثم تضغط «الغسيل جاهز»';
+
+  @override
+  String get path_code => 'تقرأ الرمز للسائق عندما يأتي';
+
+  @override
+  String get pathTitle => 'خطوات هذا الطلب';
 }
