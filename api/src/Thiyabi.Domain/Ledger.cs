@@ -76,6 +76,9 @@ public static class LedgerPostings
 
     public static IReadOnlyList<Posting> PaidOut(Guid laundryId, int amount) => Move(LedgerCode.PayableTo(laundryId), LedgerCode.Bankily, amount);
 
+    /// <summary>The cash of the office that was put on the Bankily account, from which the laundries are paid.</summary>
+    public static IReadOnlyList<Posting> Deposited(int amount) => Move(LedgerCode.Bankily, LedgerCode.CashOffice, amount);
+
     public static IReadOnlyList<Posting> Refunded(int amount) => Move(LedgerCode.Claims, LedgerCode.Bankily, amount);
 
     /// <summary>A delivered order whose price changed: the difference, up or down.</summary>

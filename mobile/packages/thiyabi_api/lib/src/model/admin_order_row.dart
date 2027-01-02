@@ -41,6 +41,10 @@ class AdminOrderRow {
     required this.lateReason,
 
     required this.placedAt,
+
+    required this.pickupFrom,
+
+    required this.pickupTo,
   });
 
   @JsonKey(name: r'id', required: true, includeIfNull: false)
@@ -92,6 +96,12 @@ class AdminOrderRow {
   @JsonKey(name: r'placedAt', required: true, includeIfNull: false)
   final DateTime placedAt;
 
+  @JsonKey(name: r'pickupFrom', required: true, includeIfNull: false)
+  final DateTime pickupFrom;
+
+  @JsonKey(name: r'pickupTo', required: true, includeIfNull: false)
+  final DateTime pickupTo;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -107,7 +117,9 @@ class AdminOrderRow {
           other.onHold == onHold &&
           other.late_ == late_ &&
           other.lateReason == lateReason &&
-          other.placedAt == placedAt;
+          other.placedAt == placedAt &&
+          other.pickupFrom == pickupFrom &&
+          other.pickupTo == pickupTo;
 
   @override
   int get hashCode =>
@@ -122,7 +134,9 @@ class AdminOrderRow {
       onHold.hashCode +
       late_.hashCode +
       (lateReason == null ? 0 : lateReason.hashCode) +
-      placedAt.hashCode;
+      placedAt.hashCode +
+      pickupFrom.hashCode +
+      pickupTo.hashCode;
 
   factory AdminOrderRow.fromJson(Map<String, dynamic> json) =>
       _$AdminOrderRowFromJson(json);
@@ -169,8 +183,12 @@ enum AdminOrderRowStatusEnum {
 
 /// Why it is late, the one to act on first. Null when it is not.
 enum AdminOrderRowLateReasonEnum {
+  @JsonValue(r'no_driver')
+  noDriver(r'no_driver'),
   @JsonValue(r'not_dispatched')
   notDispatched(r'not_dispatched'),
+  @JsonValue(r'not_collected')
+  notCollected(r'not_collected'),
   @JsonValue(r'not_received')
   notReceived(r'not_received'),
   @JsonValue(r'not_ready')

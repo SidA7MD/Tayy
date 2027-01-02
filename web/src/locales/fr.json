@@ -27,8 +27,10 @@
     "signOut": "Se déconnecter",
     "forbidden": "Votre rôle ne peut pas faire ceci.",
     "comingIn": "Cette section arrive en phase {{phase}}.",
-    "late_one": "{{shown}} commande en retard : voir",
-    "late_other": "{{shown}} commandes en retard : voir"
+    "late_one": "{{shown}} commande en retard ou sans livreur : voir",
+    "late_other": "{{shown}} commandes en retard ou sans livreur : voir",
+    "toSend_one": "{{shown}} nouvelle commande à envoyer : choisir la laverie et le livreur",
+    "toSend_other": "{{shown}} nouvelles commandes à envoyer : choisir la laverie et le livreur"
   },
   "sections": {
     "dashboard": "Tableau de bord",
@@ -93,7 +95,8 @@
       "bags": "Sacs",
       "laundry": "Laverie",
       "total": "Total",
-      "status": "État"
+      "status": "État",
+      "pickup": "Collecte"
     },
     "filters": {
       "day": "Jour de collecte",
@@ -114,7 +117,7 @@
     },
     "status": {
       "placed": "À envoyer",
-      "dispatched": "En route",
+      "dispatched": "Envoyée",
       "pickup_en_route": "En route",
       "picked_up": "En route",
       "at_laundry": "Lavage",
@@ -123,7 +126,8 @@
       "out_for_delivery": "Livraison",
       "delivered": "Livrée",
       "cancelled": "Annulée",
-      "on_hold": "Problème"
+      "on_hold": "Problème",
+      "no_driver": "À replanifier"
     },
     "exact": {
       "placed": "Réservée",
@@ -206,7 +210,8 @@
         "count_corrected": "Comptage corrigé",
         "price_adjusted": "Prix changé",
         "refunded": "Remboursement enregistré",
-        "payment_checked": "Paiement vérifié"
+        "payment_checked": "Paiement vérifié",
+        "released": "Problème réglé"
       }
     },
     "new": {
@@ -271,6 +276,32 @@
         "code_mismatch": "Code absent ou faux",
         "behaviour": "Comportement",
         "other": "Autre"
+      },
+      "held": "Cette commande est arrêtée. Personne ne peut continuer avant votre décision.",
+      "note": "Ce que vous avez décidé (facultatif)",
+      "release": "Problème réglé, continuer",
+      "photos_one": "{{count}} photo",
+      "photos_other": "{{count}} photos",
+      "sources": {
+        "customer": "Client",
+        "driver": "Livreur",
+        "laundry": "Laverie",
+        "admin": "Équipe",
+        "system": "Automatique"
+      },
+      "reasons": {
+        "no_answer": "ne répond pas",
+        "absent": "absent",
+        "refused": "refuse",
+        "wrong_address": "mauvaise adresse",
+        "laundry_closed": "laverie fermée",
+        "bag_mismatch": "les sacs ne correspondent pas",
+        "vehicle": "moto en panne",
+        "other": "autre raison",
+        "no_code": "le client n’avait pas le code",
+        "wrong_code_offline": "faux code, tapé sans réseau",
+        "wrong_laundry_code_offline": "faux code de la laverie, tapé sans réseau",
+        "over_estimate": "bien plus que l’estimation : prévenez le client"
       }
     },
     "adjust": {
@@ -300,7 +331,30 @@
       "not_returned": {
         "why": "La date de retour promise est passée",
         "what": "Prévenez le client et finissez la livraison."
+      },
+      "no_driver": {
+        "why": "Aucun livreur sur cette commande",
+        "what": "Le dernier passage n’a pas marché. Choisissez de nouveau un livreur, ou changez l’heure avec le client."
+      },
+      "not_collected": {
+        "why": "Les sacs n’ont pas été pris à l’heure prévue",
+        "what": "Appelez le livreur, ou donnez une nouvelle heure au client."
       }
+    },
+    "next": {
+      "title": "Prochaine étape",
+      "theDriver": "Le livreur",
+      "theLaundry": "La laverie",
+      "placed": "À vous : choisissez une laverie et un livreur.",
+      "dispatched": "{{driver}} prend les sacs chez le client {{day}}, {{hours}}.",
+      "pickup_en_route": "{{driver}} va chez le client. Il entre les sacs et le code du client.",
+      "picked_up": "{{driver}} a les sacs et les apporte. {{laundry}} touche « J’ai reçu les sacs ».",
+      "at_laundry": "{{laundry}} compte les pièces.",
+      "washing": "{{laundry}} lave, puis touche « C’est prêt ». Promis : {{ready}}.",
+      "ready": "{{driver}} prend le linge propre à {{laundry}} avec son code, puis le rend au client.",
+      "out_for_delivery": "{{driver}} rend le linge au client et reçoit le paiement.",
+      "on_hold": "À vous : réglez le problème ci-dessous, puis laissez la commande continuer.",
+      "no_driver": "À vous : choisissez de nouveau un livreur."
     }
   },
   "fields": {
@@ -653,6 +707,15 @@
       "reference": "Référence du transfert",
       "reason": "Raison",
       "submit": "Enregistrer le remboursement"
+    },
+    "deposit": {
+      "title": "Mettre l’argent du bureau sur Bankily",
+      "hint": "Déposez l’argent, puis notez-le ici. Les laveries sont payées depuis Bankily.",
+      "amount": "Montant déposé (MRU)",
+      "reference": "Référence du dépôt",
+      "submit": "Enregistrer le dépôt",
+      "done": "Dépôt enregistré.",
+      "atMost": "Le bureau a {{amount}}"
     }
   }
 }

@@ -542,4 +542,23 @@ class L10nAr extends L10n {
 
   @override
   String get pathTitle => 'خطوات هذا الطلب';
+
+  @override
+  String newJobs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب جديد',
+      many: '$count طلباً جديداً',
+      few: '$count طلبات جديدة',
+      two: 'طلبان جديدان',
+      one: 'طلب جديد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bagsOnTheWay(String code) {
+    return '$code: السائق أخذ الأكياس وهو قادم';
+  }
 }

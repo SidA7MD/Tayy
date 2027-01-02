@@ -135,6 +135,7 @@ Each event writes one entry with two or more lines that add up to zero. Every ba
 | Customer pays in cash | `cash:driver` 638 | `receivable` 638 |
 | Or with Bankily | `bankily` 638 | `receivable` 638 |
 | Driver hands over 2 340 and you count 2 330 | `cash:office` 2 330, `cash_shortage` 10 | `cash:driver` 2 340 |
+| The office puts 20 000 on Bankily | `bankily` 20 000 | `cash:office` 20 000 |
 | Thursday payout | `payable:laundry` 22 560 | `bankily` 22 560 |
 | Refund of one piece | `claims` 52 | `bankily` 52 |
 
@@ -158,7 +159,7 @@ Margin = revenue − laundry cost − claims − cash shortage.
 
 ## Endpoints
 
-135 operations in 17 groups. Each one carries the phase that builds it, so “build all operations with `x-phase: 3`” is a complete instruction for Claude Code.
+137 operations in 17 groups. Each one carries the phase that builds it, so “build all operations with `x-phase: 3`” is a complete instruction for Claude Code.
 
 | Group | Operations | Phases | What it covers |
 | --- | --- | --- | --- |
@@ -170,12 +171,12 @@ Margin = revenue − laundry cost − claims − cash shortage.
 | Laundry | 12 | 4, 5 | Jobs, receive, count, ready, earnings, history |
 | Files | 1 | 3 | Upload link for a photo |
 | Admin: dashboard | 2 | 6 | Today’s numbers, live events |
-| Admin: orders | 12 | 2, 3, 5 | List, phone order, windows, dispatch, corrections, history |
+| Admin: orders | 13 | 2, 3, 5 | List, phone order, windows, dispatch, problems solved, corrections, history |
 | Admin: laundries | 6 | 2, 4 | Partners and their sign-ins |
 | Admin: services and prices | 5 | 2 | Garments, dated price lists |
 | Admin: app control | 5 | 2 | Settings, windows, holidays |
 | Admin: drivers and zones | 10 | 2, 3, 6 | Drivers, rounds, map, districts |
-| Admin: finance | 10 | 5 | Summary, cash, payouts, payments, export |
+| Admin: finance | 11 | 5 | Summary, cash, deposits on Bankily, payouts, payments, export |
 | Admin: complaints | 4 | 7 | Take, answer, refund |
 | Admin: messages and team | 7 | 7 | Messages, customers, roles, history |
 | Webhooks | 1 | 6 | Delivery status of messages |
@@ -281,7 +282,7 @@ Reading an order gives a `version`. Changing it sends that version back in `If-M
 | --- | --- | --- |
 | Send | Every 2 seconds | Takes waiting messages from `outbox`, five tries with growing pauses, then an alert |
 | Bankily check | Every minute | Asks about payments that are still unclear |
-| Late alerts | Every 5 minutes | Order not sent to a laundry one hour before pickup (one just booked or just moved has 15 minutes first), bags not received within 15 minutes, laundry not ready, delivery late. Each one opens a problem on the order, and closes it when the order has caught up, at once when someone gives a new time or sends it. The admin shows the reason beside “En retard” |
+| Late alerts | Every 5 minutes | Order with no driver after a visit that failed, pickup not done when its window ended, order not sent to a laundry one hour before pickup (one just booked or just moved has 15 minutes first), bags not received within 15 minutes, laundry not ready, delivery late. Each one opens a problem on the order, and closes it when the order has caught up, at once when someone gives a new time or sends it. The admin shows the reason beside “En retard” |
 | Open windows | 00:10 | Creates pickup windows seven days ahead |
 | Confirm receipt | Every hour | Closes orders delivered more than 24 hours ago |
 | Clean up | 03:00 | Positions over 7 days, used codes, keys over 48 hours, photos never attached, photos of complaints closed a year ago |

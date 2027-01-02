@@ -282,5 +282,21 @@
   "path_counted": "Vous comptez les pièces et voyez votre gain",
   "path_washed": "Vous lavez, puis touchez « C’est prêt »",
   "path_code": "Le code s’affiche : vous le lisez au livreur",
-  "pathTitle": "Les étapes de cette commande"
+  "pathTitle": "Les étapes de cette commande",
+  "newJobs": "{count, plural, one{{count} nouvelle commande} other{{count} nouvelles commandes}}",
+  "@newJobs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bagsOnTheWay": "{code} : le livreur a les sacs, il arrive",
+  "@bagsOnTheWay": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

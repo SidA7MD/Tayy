@@ -1,6 +1,6 @@
 /**
  * The nine sidebar entries of the design, in its order (docs/04-web.md, "Routes"). An entry shows only when the
- * role has its permission; `phase` is when the section gets built, until then its page says so.
+ * role has its permission and once its `phase` is built.
  */
 export const sections = [
   { key: 'dashboard', path: '/dashboard', permission: 'orders.read', phase: 6 },
@@ -22,5 +22,8 @@ export const sectionOf: Record<string, string> = {
   payouts: 'finance',
   payments: 'finance',
 };
+
+/** The last phase that is finished. A section of a later one stays out of the sidebar: an empty page helps nobody. */
+export const builtPhase = 5;
 
 export type Section = (typeof sections)[number];

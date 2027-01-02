@@ -30,8 +30,13 @@ const tones: Record<Status, Tone> = {
 };
 
 /** The words and the color of an order. A problem hides the state, because it is what to look at first. */
-export function badgeOf(order: { status: Status; onHold: boolean }): { key: string; tone: Tone } {
+export function badgeOf(order: {
+  status: Status;
+  onHold: boolean;
+  lateReason?: AdminOrderRow['lateReason'];
+}): { key: string; tone: Tone } {
   if (order.onHold) return { key: 'orders.status.on_hold', tone: 'red' };
+  if (order.lateReason === 'no_driver') return { key: 'orders.status.no_driver', tone: 'red' };
   return { key: `orders.status.${order.status}`, tone: tones[order.status] ?? 'amber' };
 }
 

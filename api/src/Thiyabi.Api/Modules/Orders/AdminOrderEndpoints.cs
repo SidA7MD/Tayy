@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Thiyabi.Api.Infrastructure.Audit;
 using Thiyabi.Api.Infrastructure.Auth;
 using Thiyabi.Api.Infrastructure.Database;
 using Thiyabi.Api.Infrastructure.Errors;
@@ -11,6 +12,9 @@ using Thiyabi.Api.Infrastructure.Idempotency;
 using Thiyabi.Domain;
 
 namespace Thiyabi.Api.Modules.Orders;
+
+/// <summary>Contract: ReleaseInput.</summary>
+public sealed record ReleaseInput(string? Note);
 
 /// <summary>Contract: AdminOrderRowPage.</summary>
 public sealed record AdminOrderRowPage(List<AdminOrderRow> Items, string? NextCursor);
@@ -27,6 +31,8 @@ public static class AdminOrderEndpoints
         adminApi.MapGet("/orders/{orderId:guid}/events", ListEvents).WithName("listOrderEvents").RequirePermission(Permissions.OrdersRead);
         adminApi.MapPost("/orders/{orderId:guid}/cancel", CancelOrder).WithName("cancelAdminOrder")
             .RequirePermission(Permissions.OrdersCancelBeforePickup).WithIdempotency();
+        adminApi.MapPost("/orders/{orderId:guid}/release", ReleaseOrder).WithName("releaseOrder")
+            .RequirePermission(Permissions.OrdersDispatch).WithIdempotency();
         return adminApi;
     }
 
@@ -181,6 +187,37 @@ public static class AdminOrderEndpoints
 
         await transaction.CommitAsync(cancellationToken);
         return TypedResults.Ok((await AdminOrders.ReadAsync(db, orderId, user, now, cancellationToken))!);
+    }
+
+    /// <summary>"Problem solved": the open problems close and an order on hold goes on from where it stopped.</summary>
+    private static async Task<Results<Ok<AdminOrder>, ProblemHttpResult>> ReleaseOrder(
+        Guid orderId, ReleaseInput body, HttpContext http, ThiyabiDb db, TimeProvider time, CancellationToken cancellationToken)
+    {
+        var note = string.IsNullOrWhiteSpace(body.Note) ? null : body.Note.Trim();
+        if (note?.Length > 300)
+        {
+            return Invalid(new() { ["note"] = ["length:0-300"] });
+        }
+
+        var now = time.GetUtcNow();
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var order = await OrderMoves.LockAsync(db, orderId, cancellationToken);
+        if (order is null)
+        {
+            return Missing();
+        }
+
+        var closed = await OrderIssues.CloseAsync(db, orderId, everything: true, now, cancellationToken);
+        if (closed > 0 || order.OnHold)
+        {
+            OrderMoves.AddNote(db, order, "released", new Actor(ActorKind.Admin, Sessions.UserId(http.User)), now, new { reason = note, problems = closed });
+            Audit.Add(db, http, now, "order.released", "order", orderId, new { onHold = order.OnHold }, new { onHold = false, note });
+            order.OnHold = false;
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return TypedResults.Ok((await AdminOrders.ReadAsync(db, orderId, http.User, now, cancellationToken))!);
     }
 
     private static ProblemHttpResult Invalid(Dictionary<string, string[]> errors) =>

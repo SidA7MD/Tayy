@@ -38,6 +38,8 @@ import 'package:thiyabi_api/src/model/dashboard.dart';
 import 'package:thiyabi_api/src/model/deliver_done.dart';
 import 'package:thiyabi_api/src/model/delivery_input.dart';
 import 'package:thiyabi_api/src/model/delivery_report.dart';
+import 'package:thiyabi_api/src/model/deposit.dart';
+import 'package:thiyabi_api/src/model/deposit_input.dart';
 import 'package:thiyabi_api/src/model/device.dart';
 import 'package:thiyabi_api/src/model/dispatch_input.dart';
 import 'package:thiyabi_api/src/model/dispatch_options.dart';
@@ -81,6 +83,7 @@ import 'package:thiyabi_api/src/model/occurred.dart';
 import 'package:thiyabi_api/src/model/order_change.dart';
 import 'package:thiyabi_api/src/model/order_event.dart';
 import 'package:thiyabi_api/src/model/order_input.dart';
+import 'package:thiyabi_api/src/model/order_problem.dart';
 import 'package:thiyabi_api/src/model/order_summary.dart';
 import 'package:thiyabi_api/src/model/order_summary_page.dart';
 import 'package:thiyabi_api/src/model/otp_challenge.dart';
@@ -114,6 +117,7 @@ import 'package:thiyabi_api/src/model/reason.dart';
 import 'package:thiyabi_api/src/model/receive_input.dart';
 import 'package:thiyabi_api/src/model/refresh.dart';
 import 'package:thiyabi_api/src/model/refund_input.dart';
+import 'package:thiyabi_api/src/model/release_input.dart';
 import 'package:thiyabi_api/src/model/round.dart';
 import 'package:thiyabi_api/src/model/round_order.dart';
 import 'package:thiyabi_api/src/model/sent_message.dart';
@@ -260,6 +264,10 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'DeliveryReport':
       return DeliveryReport.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'Deposit':
+      return Deposit.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'DepositInput':
+      return DepositInput.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Device':
       return Device.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'DispatchInput':
@@ -357,6 +365,8 @@ ReturnType deserialize<ReturnType, BaseType>(
       return OrderEvent.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'OrderInput':
       return OrderInput.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'OrderProblem':
+      return OrderProblem.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'OrderSummary':
       return OrderSummary.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'OrderSummaryPage':
@@ -428,6 +438,8 @@ ReturnType deserialize<ReturnType, BaseType>(
       return Refresh.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'RefundInput':
       return RefundInput.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReleaseInput':
+      return ReleaseInput.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Round':
       return Round.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'RoundOrder':

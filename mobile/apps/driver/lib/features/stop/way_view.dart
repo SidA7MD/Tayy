@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:thiyabi_core/thiyabi_core.dart';
 import 'package:thiyabi_ui/thiyabi_ui.dart';
 
@@ -33,6 +34,14 @@ class _WayViewState extends ConsumerState<WayView> with Acting {
       title: taskOf(t, stop),
       subtitle: [secondOf(t, stop), isolate(stop.orderCode)].join(' · '),
       bottom: [
+        // He may learn on the way that nobody is there, or that the laundry is closed.
+        if (started)
+          ThiyabiButton.outline(
+            label: stop.atLaundry ? t.laundryProblem : t.customerProblem,
+            onPressed: busy
+                ? null
+                : () => context.push('/stop/${stop.id}/trouble'),
+          ),
         ThiyabiButton(
           label: started ? t.arrived : t.setOff,
           onPressed: busy || blocked || (!started && !widget.day.onDuty)

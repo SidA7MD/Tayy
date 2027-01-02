@@ -70,9 +70,27 @@ class _DayViewState extends ConsumerState<DayView> {
     unawaited(context.push('/stop/${stop.id}'));
   }
 
+  Future<void> _early(Day day, Mission mission) async {
+    final t = L10n.of(context);
+    if (!day.onDuty) return _say(t.error_off_duty);
+    final stop = mission.legs.first;
+    setState(() => _busy = true);
+    final code = await ref.read(dayProvider.notifier).startEarly(stop);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (code != null) return _say(refusal(t, code));
+    unawaited(context.push('/stop/${stop.id}'));
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
+    // Dispatch gave him something while the app was open, or since it was last read.
+    ref.listen(dayProvider.select((s) => s.server), (before, after) {
+      if (before == null || after == null) return;
+      final more = after.work.difference(before.work).length;
+      if (more > 0) thiyabiNotice(context, t.newMissions(more));
+    });
     final state = ref.watch(dayProvider);
     final day = state.day;
     void refresh() => ref.read(dayProvider.notifier).refresh().ignore();
@@ -179,6 +197,16 @@ class _DayViewState extends ConsumerState<DayView> {
             ),
             for (final mission in later.missions) ...[
               _MissionCard(mission: mission),
+              if (mission.isWayBack && mission.isOpen) ...[
+                const SizedBox(height: 8),
+                Text(t.earlyHint, style: ThiyabiText.second),
+                const SizedBox(height: 8),
+                ThiyabiButton.outline(
+                  label: t.doItToday,
+                  icon: ThiyabiIcons.go,
+                  onPressed: _busy ? null : () => _early(day, mission),
+                ),
+              ],
               const SizedBox(height: 10),
             ],
             const SizedBox(height: 8),

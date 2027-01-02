@@ -749,4 +749,22 @@ class L10nFr extends L10n {
   @override
   String get comingHint =>
       'Ces missions sont à vous. Elles commencent ce jour-là.';
+
+  @override
+  String get doItToday => 'Le faire aujourd’hui';
+
+  @override
+  String get earlyHint =>
+      'Le linge est prêt. Appelez d’abord le client pour qu’il soit chez lui.';
+
+  @override
+  String newMissions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouvelles missions',
+      one: '$count nouvelle mission',
+    );
+    return '$_temp0';
+  }
 }

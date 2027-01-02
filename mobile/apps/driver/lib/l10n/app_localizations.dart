@@ -1305,6 +1305,24 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'هذه المهام مُسندة إليك. تبدأ في يومها.'**
   String get comingHint;
+
+  /// No description provided for @doItToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأها اليوم'**
+  String get doItToday;
+
+  /// No description provided for @earlyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغسيل جاهز. اتصل بالزبون أولاً ليكون في البيت.'**
+  String get earlyHint;
+
+  /// No description provided for @newMissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{مهمة جديدة} two{مهمتان جديدتان} few{{count} مهام جديدة} many{{count} مهمة جديدة} other{{count} مهمة جديدة}}'**
+  String newMissions(int count);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

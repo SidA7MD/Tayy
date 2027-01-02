@@ -423,5 +423,15 @@
     }
   },
   "comingTitle": "الأيام القادمة",
-  "comingHint": "هذه المهام مُسندة إليك. تبدأ في يومها."
+  "comingHint": "هذه المهام مُسندة إليك. تبدأ في يومها.",
+  "doItToday": "ابدأها اليوم",
+  "earlyHint": "الغسيل جاهز. اتصل بالزبون أولاً ليكون في البيت.",
+  "newMissions": "{count, plural, one{مهمة جديدة} two{مهمتان جديدتان} few{{count} مهام جديدة} many{{count} مهمة جديدة} other{{count} مهمة جديدة}}",
+  "@newMissions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

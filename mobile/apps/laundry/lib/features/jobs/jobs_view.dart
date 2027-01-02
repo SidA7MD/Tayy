@@ -50,6 +50,24 @@ class _JobsViewState extends ConsumerState<JobsView> {
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
+    ref.listen(jobsProvider.select((s) => s.jobs), (before, after) {
+      if (before == null || after == null) return;
+      final old = {for (final job in before) job.orderId: job};
+      final more = after.where((job) => !old.containsKey(job.orderId)).length;
+      final coming = after
+          .where(
+            (job) =>
+                job.state == LaundryJobStateEnum.incoming &&
+                job.bagLetters.isNotEmpty &&
+                (old[job.orderId]?.bagLetters.isEmpty ?? false),
+          )
+          .firstOrNull;
+      if (coming != null) {
+        thiyabiNotice(context, t.bagsOnTheWay(isolate(coming.code)));
+      } else if (more > 0) {
+        thiyabiNotice(context, t.newJobs(more));
+      }
+    });
     final state = ref.watch(jobsProvider);
     final now = ref.read(clockProvider)();
     void refresh() => ref.read(jobsProvider.notifier).refresh().ignore();

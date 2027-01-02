@@ -51,6 +51,8 @@ abstract class _$AdminOrderCWProxy {
 
   AdminOrder version(String version);
 
+  AdminOrder problems(List<OrderProblem> problems);
+
   AdminOrder lateReason(AdminOrderLateReasonEnum? lateReason);
 
   /// Creates a new instance with the provided field values.
@@ -84,6 +86,7 @@ abstract class _$AdminOrderCWProxy {
     String? pickupCode,
     List<String> actions,
     String version,
+    List<OrderProblem> problems,
     AdminOrderLateReasonEnum? lateReason,
   });
 }
@@ -165,6 +168,9 @@ class _$AdminOrderCWProxyImpl implements _$AdminOrderCWProxy {
   AdminOrder version(String version) => call(version: version);
 
   @override
+  AdminOrder problems(List<OrderProblem> problems) => call(problems: problems);
+
+  @override
   AdminOrder lateReason(AdminOrderLateReasonEnum? lateReason) =>
       call(lateReason: lateReason);
 
@@ -200,6 +206,7 @@ class _$AdminOrderCWProxyImpl implements _$AdminOrderCWProxy {
     Object? pickupCode = const $CopyWithPlaceholder(),
     Object? actions = const $CopyWithPlaceholder(),
     Object? version = const $CopyWithPlaceholder(),
+    Object? problems = const $CopyWithPlaceholder(),
     Object? lateReason = const $CopyWithPlaceholder(),
   }) {
     return AdminOrder(
@@ -294,6 +301,10 @@ class _$AdminOrderCWProxyImpl implements _$AdminOrderCWProxy {
           ? _value.version
           // ignore: cast_nullable_to_non_nullable
           : version as String,
+      problems: problems == const $CopyWithPlaceholder() || problems == null
+          ? _value.problems
+          // ignore: cast_nullable_to_non_nullable
+          : problems as List<OrderProblem>,
       lateReason: lateReason == const $CopyWithPlaceholder()
           ? _value.lateReason
           // ignore: cast_nullable_to_non_nullable
@@ -342,6 +353,7 @@ AdminOrder _$AdminOrderFromJson(Map<String, dynamic> json) => $checkedCreate(
         'pickupCode',
         'actions',
         'version',
+        'problems',
         'lateReason',
       ],
     );
@@ -417,6 +429,12 @@ AdminOrder _$AdminOrderFromJson(Map<String, dynamic> json) => $checkedCreate(
         (v) => (v as List<dynamic>).map((e) => e as String).toList(),
       ),
       version: $checkedConvert('version', (v) => v as String),
+      problems: $checkedConvert(
+        'problems',
+        (v) => (v as List<dynamic>)
+            .map((e) => OrderProblem.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      ),
       lateReason: $checkedConvert(
         'lateReason',
         (v) => $enumDecodeNullable(
@@ -455,6 +473,7 @@ Map<String, dynamic> _$AdminOrderToJson(AdminOrder instance) =>
       'pickupCode': instance.pickupCode,
       'actions': instance.actions,
       'version': instance.version,
+      'problems': instance.problems.map((e) => e.toJson()).toList(),
       'lateReason': _$AdminOrderLateReasonEnumEnumMap[instance.lateReason],
     };
 
@@ -479,7 +498,9 @@ const _$AdminOrderSource_EnumEnumMap = {
 };
 
 const _$AdminOrderLateReasonEnumEnumMap = {
+  AdminOrderLateReasonEnum.noDriver: 'no_driver',
   AdminOrderLateReasonEnum.notDispatched: 'not_dispatched',
+  AdminOrderLateReasonEnum.notCollected: 'not_collected',
   AdminOrderLateReasonEnum.notReceived: 'not_received',
   AdminOrderLateReasonEnum.notReady: 'not_ready',
   AdminOrderLateReasonEnum.notReturned: 'not_returned',

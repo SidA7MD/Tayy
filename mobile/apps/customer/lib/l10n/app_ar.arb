@@ -421,5 +421,22 @@
   "error_bankily_unavailable": "بنكيلي لا يجيب الآن. لم يُسحب أي مبلغ. يمكنك الدفع عند التسليم.",
   "error_already_paid": "هذا الطلب مدفوع.",
   "error_payment_pending": "هناك دفعة قيد التحقق. لا تدفع مرة أخرى.",
-  "error_not_final_price": "السعر ليس نهائيًا بعد. حاول بعد قليل."
+  "error_not_final_price": "السعر ليس نهائيًا بعد. حاول بعد قليل.",
+  "help": "تحتاج مساعدة؟",
+  "helpHint": "راسلنا على واتساب، {hours}",
+  "@helpHint": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "helpAbout": "مرحباً، بخصوص الطلب {code}:",
+  "@helpAbout": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

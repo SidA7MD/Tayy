@@ -209,6 +209,11 @@ class Mission {
   bool get isOpen => legs.any((leg) => leg.isOpen);
   bool get isDone => !isOpen && legs.every((leg) => leg.isDone);
 
+  /// The clothes are washed and wait: this one may be done before its day. A pickup waits for the customer's.
+  bool get isWayBack =>
+      legs.first.kind == StopKind.collect ||
+      legs.first.kind == StopKind.delivery;
+
   bool has(DayStop? stop) => legs.any((leg) => leg.id == stop?.id);
 }
 
@@ -293,6 +298,13 @@ class Day {
   int get done => missions.where((mission) => mission.isDone).length;
 
   List<Mission> get missions => missionsOf(stops);
+
+  /// What he has to do, today and later, whatever day it moves to.
+  Set<String> get work => {
+    for (final stop in [...stops, for (final day in coming) ...day.stops])
+      if (stop.kind == StopKind.pickup || stop.kind == StopKind.delivery)
+        '${stop.orderCode} ${stop.kind}',
+  };
 
   DayStop? find(String id) => stops.where((stop) => stop.id == id).firstOrNull;
 

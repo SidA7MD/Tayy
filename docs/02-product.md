@@ -8,6 +8,10 @@ Nine states carry an order from the first tap to the paid delivery, and each has
 
 A problem does not change the state. It puts the order on hold, so when you release it the order continues from where it stopped.
 
+No order waits in silence. After a visit that failed, when a pickup window ends without the bags, or when nobody confirmed them, the admin sees the order and the reason at once.
+
+A laundry that is ready early does not wait for the promised day: the driver sees the way back under the coming days and may do it today, after calling the customer. A pickup stays on the day the customer chose.
+
 ## What each app calls a state
 
 The API stores one name. Each app shows its own words, and those words live in the translation files.
@@ -15,7 +19,7 @@ The API stores one name. Each app shows its own words, and those words live in t
 | State | Admin (your design) | Customer | Laundry |
 | --- | --- | --- | --- |
 | `placed` | À envoyer | تم الحجز | Not visible yet |
-| `dispatched` | En route | تم الحجز | قادم |
+| `dispatched` | Envoyée | تم الحجز | قادم |
 | `pickup_en_route` | En route | السائق في الطريق | قادم |
 | `picked_up` | En route | تم الاستلام | قادم |
 | `at_laundry` | Lavage | تم الاستلام | جديد |

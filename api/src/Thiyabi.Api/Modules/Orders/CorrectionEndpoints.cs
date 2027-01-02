@@ -89,6 +89,7 @@ public static class CorrectionEndpoints
 
         Audit.Add(db, http, now, "order.corrected", "order", order.Id, new { status = from }, new { status = to, reason });
         await db.SaveChangesAsync(cancellationToken);
+        await OrderIssues.CloseAsync(db, orderId, everything: false, now, cancellationToken);
         await LateAlerts.CatchUpAsync(db, orderId, now, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return TypedResults.Ok((await AdminOrders.ReadAsync(db, orderId, user, now, cancellationToken))!);

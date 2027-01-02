@@ -1017,6 +1017,18 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'خطوات هذا الطلب'**
   String get pathTitle;
+
+  /// No description provided for @newJobs.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{طلب جديد} two{طلبان جديدان} few{{count} طلبات جديدة} many{{count} طلباً جديداً} other{{count} طلب جديد}}'**
+  String newJobs(int count);
+
+  /// No description provided for @bagsOnTheWay.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code}: السائق أخذ الأكياس وهو قادم'**
+  String bagsOnTheWay(String code);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

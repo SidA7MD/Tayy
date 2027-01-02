@@ -549,4 +549,20 @@ class L10nFr extends L10n {
 
   @override
   String get pathTitle => 'Les étapes de cette commande';
+
+  @override
+  String newJobs(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouvelles commandes',
+      one: '$count nouvelle commande',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String bagsOnTheWay(String code) {
+    return '$code : le livreur a les sacs, il arrive';
+  }
 }

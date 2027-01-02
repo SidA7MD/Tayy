@@ -236,14 +236,18 @@ class RoundServer extends FakeServer {
   /// The days after today.
   var coming = <Map<String, Object?>>[];
 
-  static Map<String, Object?> comingDay(String day) => {
+  static Map<String, Object?> comingDay(
+    String day, {
+    List<String> types = const ['pickup', 'laundry_dropoff'],
+    String code = 'TY-2484',
+  }) => {
     'day': day,
     'remaining': 2,
     'done': 0,
     'cashOnHand': 0,
     'version': 1,
     'stops': [
-      for (final (i, type) in const ['pickup', 'laundry_dropoff'].indexed)
+      for (final (i, type) in types.indexed)
         {
           'id': 'c$i',
           'type': type,
@@ -253,7 +257,7 @@ class RoundServer extends FakeServer {
           'zone': i == 0 ? {'ar': 'تيارت', 'fr': 'Teyarett'} : null,
           'from': i == 0 ? '${day}T16:00:00Z' : null,
           'to': i == 0 ? '${day}T18:00:00Z' : null,
-          'orderCode': 'TY-2484',
+          'orderCode': code,
           'bags': 2,
         },
     ],

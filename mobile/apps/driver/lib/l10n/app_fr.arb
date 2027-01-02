@@ -423,5 +423,15 @@
     }
   },
   "comingTitle": "Prochains jours",
-  "comingHint": "Ces missions sont à vous. Elles commencent ce jour-là."
+  "comingHint": "Ces missions sont à vous. Elles commencent ce jour-là.",
+  "doItToday": "Le faire aujourd’hui",
+  "earlyHint": "Le linge est prêt. Appelez d’abord le client pour qu’il soit chez lui.",
+  "newMissions": "{count, plural, one{{count} nouvelle mission} other{{count} nouvelles missions}}",
+  "@newMissions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

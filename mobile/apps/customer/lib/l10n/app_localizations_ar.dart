@@ -773,4 +773,17 @@ class L10nAr extends L10n {
 
   @override
   String get error_not_final_price => 'السعر ليس نهائيًا بعد. حاول بعد قليل.';
+
+  @override
+  String get help => 'تحتاج مساعدة؟';
+
+  @override
+  String helpHint(String hours) {
+    return 'راسلنا على واتساب، $hours';
+  }
+
+  @override
+  String helpAbout(String code) {
+    return 'مرحباً، بخصوص الطلب $code:';
+  }
 }

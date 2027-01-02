@@ -1443,6 +1443,24 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'السعر ليس نهائيًا بعد. حاول بعد قليل.'**
   String get error_not_final_price;
+
+  /// No description provided for @help.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتاج مساعدة؟'**
+  String get help;
+
+  /// No description provided for @helpHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'راسلنا على واتساب، {hours}'**
+  String helpHint(String hours);
+
+  /// No description provided for @helpAbout.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحباً، بخصوص الطلب {code}:'**
+  String helpAbout(String code);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

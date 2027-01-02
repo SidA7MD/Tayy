@@ -231,5 +231,22 @@
   "error_bankily_unavailable": "Bankily ne répond pas. Rien n’a été pris. Vous pouvez aussi payer à la livraison.",
   "error_already_paid": "Cette commande est déjà payée.",
   "error_payment_pending": "Un paiement est déjà en cours de vérification. Ne payez pas une deuxième fois.",
-  "error_not_final_price": "Le prix n’est pas encore définitif. Réessayez un peu plus tard."
+  "error_not_final_price": "Le prix n’est pas encore définitif. Réessayez un peu plus tard.",
+  "help": "Besoin d’aide ?",
+  "helpHint": "Écrivez-nous sur WhatsApp, {hours}",
+  "@helpHint": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "helpAbout": "Bonjour, au sujet de la commande {code} :",
+  "@helpAbout": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

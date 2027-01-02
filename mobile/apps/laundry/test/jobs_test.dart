@@ -201,6 +201,22 @@ void main() {
     expect(find.text('J’ai reçu les sacs'), findsOneWidget); // only TY-2481
   });
 
+  testWidgets('new work is announced while the app is open', (tester) async {
+    await open(tester);
+    server.jobs['o2'] = LaundryServer.job('o2', 'TY-2490', letters: const []);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('1 nouvelle commande'), findsOneWidget);
+
+    server.jobs['o2'] = LaundryServer.job('o2', 'TY-2490');
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.textContaining('le livreur a les sacs'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+  });
+
   testWidgets('every job opens, whatever its state', (tester) async {
     server.jobs['o2'] = LaundryServer.job('o2', 'TY-2490', letters: const []);
     await open(tester);

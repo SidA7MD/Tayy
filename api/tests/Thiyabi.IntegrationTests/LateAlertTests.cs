@@ -55,7 +55,7 @@ public sealed class LateAlertTests(ApiFixture fixture) : IClassFixture<ApiFixtur
         var order = await fixture.NewOrderAsync();
         await using var db = fixture.NewDb();
         await db.Database.ExecuteSqlInterpolatedAsync(
-            $"update orders set pickup_from = now() + interval '20 minutes', laundry_due_at = now() + interval '1 day', return_due_at = now() + interval '2 days' where id = {order}");
+            $"update orders set pickup_from = now() + interval '20 minutes', pickup_to = now() + interval '2 hours', laundry_due_at = now() + interval '1 day', return_due_at = now() + interval '2 days' where id = {order}");
         await LateAlerts.CheckAsync(db, DateTimeOffset.UtcNow, CancellationToken.None);
         Assert.Null(await Reason(admin, order));
         Assert.Empty(await Open(order, "not_dispatched"));

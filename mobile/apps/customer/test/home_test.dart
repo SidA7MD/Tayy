@@ -334,4 +334,26 @@ void main() {
     expect(find.text('Aujourd’hui, de 18h à 20h'), findsOneWidget);
     expect(find.text('Choisir ce créneau'), findsNothing);
   });
+
+  testWidgets('an open order follows the work, and help is one tap away', (
+    tester,
+  ) async {
+    var status = 'placed';
+    server.on(
+      'GET',
+      '/customer/orders/o1',
+      (_) => (200, order(status: status)),
+    );
+    await openApp(tester, server, tokens: signedIn());
+    await tester.tap(find.text('2 sacs · 19 pièces'));
+    await tester.pumpAndSettle();
+    expect(find.text('4196'), findsOneWidget);
+    await tester.ensureVisible(find.text('Besoin d’aide ?'));
+    expect(find.textContaining('WhatsApp'), findsOneWidget);
+
+    status = 'picked_up';
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    expect(find.text('4196'), findsNothing); // the bags have left
+  });
 }

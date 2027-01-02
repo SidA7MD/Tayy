@@ -282,5 +282,21 @@
   "path_counted": "تعدّ القطع وتعرف ما ستكسبه",
   "path_washed": "تغسل ثم تضغط «الغسيل جاهز»",
   "path_code": "تقرأ الرمز للسائق عندما يأتي",
-  "pathTitle": "خطوات هذا الطلب"
+  "pathTitle": "خطوات هذا الطلب",
+  "newJobs": "{count, plural, one{طلب جديد} two{طلبان جديدان} few{{count} طلبات جديدة} many{{count} طلباً جديداً} other{{count} طلب جديد}}",
+  "@newJobs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bagsOnTheWay": "{code}: السائق أخذ الأكياس وهو قادم",
+  "@bagsOnTheWay": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

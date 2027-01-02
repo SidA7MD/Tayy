@@ -195,7 +195,7 @@ test('without a contract there is no sign-in yet', async () => {
 test('late orders are told on every page', async () => {
   late = [{ id: 'o1' }, { id: 'o2' }];
   open('/laundries');
-  const alert = await screen.findByText('2 commandes en retard : voir');
+  const alert = await screen.findByText('2 commandes en retard ou sans livreur : voir');
   expect(alert.getAttribute('href')).toBe('/orders?status=late');
   late = [];
 });

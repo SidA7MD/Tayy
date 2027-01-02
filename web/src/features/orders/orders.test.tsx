@@ -28,6 +28,8 @@ const row = (code: string, more = {}) => ({
   onHold: false,
   late: false,
   lateReason: null,
+  pickupFrom: '2027-01-01T16:00:00Z',
+  pickupTo: '2027-01-01T18:00:00Z',
   placedAt: '2026-12-31T10:00:00Z',
   ...more,
 });
@@ -79,6 +81,8 @@ const order = (more = {}) => ({
   actions: ['dispatch', 'edit', 'cancel', 'correct'],
   pickupCode: '4196',
   version: 'v1',
+  lateReason: null,
+  problems: [],
   ...more,
 });
 const washing = {
@@ -393,6 +397,48 @@ test('a count can be typed for a laundry whose phone is dead', async () => {
   );
 });
 
+test('the panel says whose turn it is, what went wrong, and lets the order go on', async () => {
+  current = order({
+    ...washing,
+    onHold: true,
+    actions: ['release'],
+    problems: [
+      {
+        id: 'p1',
+        number: 118,
+        type: 'wrong_bag',
+        source: 'driver',
+        reason: 'bag_mismatch',
+        note: 'Il manque le sac B',
+        photos: 1,
+        createdAt: '2027-01-01T17:00:00Z',
+      },
+    ],
+  });
+  answer('/release', () => HttpResponse.json(order(washing)));
+  open('/orders?order=TY-2481');
+  const side = await panel();
+  expect(await side.findByText(/réglez le problème ci-dessous/)).toBeTruthy();
+  expect(side.getByText('Il manque le sac B')).toBeTruthy();
+  expect(side.getByText(/1 photo/)).toBeTruthy();
+
+  type('Ce que vous avez décidé (facultatif)', 'Retrouvé');
+  click('Problème réglé, continuer');
+  expect(await side.findByText(/En-Nour lave, puis touche/)).toBeTruthy();
+  expect(side.queryByText('Il manque le sac B')).toBeNull();
+  expect(writes[0]?.body).toEqual({ note: 'Retrouvé' });
+});
+
+test('a pickup that did not work asks for a driver again', async () => {
+  current = order({ status: 'dispatched', lateReason: 'no_driver', actions: ['dispatch'] });
+  open('/orders?order=TY-2481');
+  const side = await panel();
+  expect(await side.findByText('Aucun livreur sur cette commande')).toBeTruthy();
+  expect(side.getByText('À replanifier')).toBeTruthy();
+  expect(side.queryByText(/En retard/)).toBeNull();
+  expect(await side.findByRole('button', { name: 'Envoyer à la laverie' })).toBeTruthy();
+});
+
 test('only the buttons the API allows are shown, and the history says who and why', async () => {
   permissions = ['orders.read'];
   current = order({ actions: [] });
@@ -427,6 +473,7 @@ test('Arabic keeps the same page, mirrored', async () => {
   open('/orders?order=TY-2481');
 
   expect(await screen.findByRole('button', { name: 'إرسال إلى المغسلة' })).toBeTruthy();
+  expect(screen.getByText(/دورك: اختر مغسلة/)).toBeTruthy();
   expect(screen.getAllByText('للإرسال').length).toBeGreaterThan(0);
   expect(screen.getByText('5 مهام')).toBeTruthy();
 });

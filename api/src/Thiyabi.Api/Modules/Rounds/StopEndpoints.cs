@@ -95,6 +95,7 @@ public static class StopEndpoints
 
             stop.Status = "en_route";
             stop.StartedAt = moment.At.UtcDateTime;
+            await BringToTodayAsync(moment, cancellationToken);
             return null;
         }, cancellationToken);
 
@@ -251,6 +252,7 @@ public static class StopEndpoints
 
             await GiveBagsAsync(db, order.Id, "driver", cancellationToken);
             Finish(moment, "done");
+            await BringToTodayAsync(moment, cancellationToken);
             return null;
         }, cancellationToken);
     }
@@ -482,6 +484,36 @@ public static class StopEndpoints
         var result = await Rounds.ResultAsync(db, stop, Rounds.LanguageOf(http.Request), now, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return TypedResults.Ok(result);
+    }
+
+    /// <summary>
+    /// The laundry was ready before the promised day and the driver has time: once he sets off, the whole way back is in the
+    /// round of today. A pickup stays on the day the customer chose.
+    /// </summary>
+    private static async Task BringToTodayAsync(Moment moment, CancellationToken cancellationToken)
+    {
+        if (moment.Stop.Type is not (StopType.Collect or StopType.Delivery))
+        {
+            return;
+        }
+
+        var (db, orderId, driverId, today) = (moment.Db, moment.Order.Id, moment.Stop.DriverId, RoundPlanner.Today(moment.Now));
+        var early = await db.Stops
+            .Where(s => s.OrderId == orderId && s.DriverId == driverId && s.Day > today
+                && (s.Type == StopType.Collect || s.Type == StopType.Delivery) && s.Status != "failed" && s.Status != "cancelled")
+            .OrderBy(s => s.Type == StopType.Delivery).ToListAsync(cancellationToken);
+        if (early.Count == 0)
+        {
+            return;
+        }
+
+        await db.Database.ExecuteSqlInterpolatedAsync($"select 1 from drivers where user_id = {driverId} for update", cancellationToken);
+        var last = await db.Stops.Where(s => s.DriverId == driverId && s.Day == today).MaxAsync(s => (int?)s.Position, cancellationToken) ?? 0;
+        foreach (var stop in early)
+        {
+            stop.Day = today;
+            stop.Position = ++last;
+        }
     }
 
     /// <summary>The bags of a delivery that failed wait at the office: setting off again takes them along.</summary>

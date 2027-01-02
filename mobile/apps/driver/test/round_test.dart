@@ -91,6 +91,45 @@ void main() {
     expect(find.text('Prochains jours'), findsOneWidget);
   });
 
+  testWidgets('clothes that are ready early go back today', (tester) async {
+    server.coming = [
+      RoundServer.comingDay(
+        '2027-01-06',
+        types: ['laundry_collect', 'delivery'],
+        code: 'TY-2490',
+      ),
+    ];
+    server.on('POST', '/driver/stops/c0/start', (_) {
+      server.coming = [];
+      return (
+        200,
+        {
+          'stop': server.stop('s3'),
+          'cashOnHand': 0,
+          'remaining': 1,
+          'nextStopId': null,
+        },
+      );
+    });
+    await open(tester);
+    await tap(tester, 'Le faire aujourd’hui');
+
+    expect(
+      server.seen.where((r) => r.path.endsWith('/stops/c0/start')),
+      hasLength(1),
+    );
+  });
+
+  testWidgets('a mission that dispatch adds is announced', (tester) async {
+    await open(tester);
+    server.coming = [RoundServer.comingDay('2027-01-06')];
+    await tester.pump(const Duration(minutes: 1));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('1 nouvelle mission'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+  });
+
   testWidgets('the driver knows the laundry before he collects', (
     tester,
   ) async {

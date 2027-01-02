@@ -791,4 +791,17 @@ class L10nFr extends L10n {
   @override
   String get error_not_final_price =>
       'Le prix n’est pas encore définitif. Réessayez un peu plus tard.';
+
+  @override
+  String get help => 'Besoin d’aide ?';
+
+  @override
+  String helpHint(String hours) {
+    return 'Écrivez-nous sur WhatsApp, $hours';
+  }
+
+  @override
+  String helpAbout(String code) {
+    return 'Bonjour, au sujet de la commande $code :';
+  }
 }

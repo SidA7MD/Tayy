@@ -70,6 +70,9 @@ class DayController extends Notifier<DayState> {
 
   Future<void>? _loading;
 
+  /// The key of an early start whose answer was lost: the next try sends the same one.
+  final _early = <String, String>{};
+
   DayRepository get _repository => ref.read(dayRepositoryProvider);
   Preferences get _preferences => ref.read(preferencesProvider);
 
@@ -190,6 +193,21 @@ class DayController extends Notifier<DayState> {
       final now = await _repository.setDuty(onDuty);
       state = state._with(server: state.server?.copyWith(onDuty: now));
       await _save();
+      return null;
+    } catch (error) {
+      return ApiProblem.from(error).code;
+    }
+  }
+
+  /// Sets off for a way back of a coming day, which then belongs to today. Answers the code of a refusal, else null.
+  Future<String?> startEarly(DayStop stop) async {
+    try {
+      await _repository.startEarly(
+        stop.id,
+        _early.putIfAbsent(stop.id, newIdempotencyKey),
+        ref.read(clockProvider)().toUtc(),
+      );
+      await _load();
       return null;
     } catch (error) {
       return ApiProblem.from(error).code;

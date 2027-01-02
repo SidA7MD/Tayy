@@ -1,17 +1,20 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   getGetAdminOrderQueryKey,
   getListAdminOrdersQueryKey,
   getListOrderEventsQueryKey,
+  releaseOrder,
   useGetAdminOrder,
 } from '@/api/generated/admin-orders/admin-orders';
 import type { AdminOrder } from '@/api/generated/thiyabiAPI.schemas';
 import { RefundDialog } from '@/features/finance/refund-dialog';
-import { formatDay, formatMoney, formatPhone, formatWindow, type Locale } from '@/lib/format';
+import { formatDay, formatMoney, formatPhone, formatTime, formatWindow, type Locale } from '@/lib/format';
+import { useIdempotency } from '@/lib/idempotency';
+import { useRefusal } from '@/lib/refusal';
 import { Badge } from '@/ui/badge';
-import { Button, Problem } from '@/ui/controls';
+import { Button, Field, Problem, RefusalText } from '@/ui/controls';
 import { AdjustDialog } from './adjust-dialog';
 import { CorrectDialog } from './correct-dialog';
 import { DispatchForm } from './dispatch-form';
@@ -34,8 +37,11 @@ export function OrderPanel({
 }) {
   const { t } = useTranslation();
   const queries = useQueryClient();
-  const order = useGetAdminOrder(orderId ?? '', { query: { enabled: !!orderId, staleTime: 10_000 } });
   const [dialog, setDialog] = useState<'edit' | 'correct' | 'adjust' | 'refund'>();
+  // What the driver and the laundry do appears by itself, but never under the hands of someone who is typing.
+  const order = useGetAdminOrder(orderId ?? '', {
+    query: { enabled: !!orderId, staleTime: 10_000, refetchInterval: dialog ? false : 20_000 },
+  });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -79,16 +85,18 @@ export function OrderPanel({
         </div>
       ) : order.data ? (
         <>
+          <NextStep order={order.data} />
           {order.data.lateReason ? (
             <div role="status" className="mt-3 rounded-control border border-red-700 p-3 text-sm">
               <p className="font-semibold text-red-800">
-                {t('orders.late')} · {t(`orders.lateReasons.${order.data.lateReason}.why`)}
+                {order.data.lateReason === 'no_driver' ? null : `${t('orders.late')} · `}
+                {t(`orders.lateReasons.${order.data.lateReason}.why`)}
               </p>
               <p className="mt-1">{t(`orders.lateReasons.${order.data.lateReason}.what`)}</p>
             </div>
           ) : null}
+          <Problems key={`problems-${order.data.id}`} order={order.data} onChanged={changed} />
           <Facts order={order.data} />
-          <Issues order={order.data} />
           {order.data.actions.includes('dispatch') ? (
             <DispatchForm key={order.data.id} order={order.data} onChanged={changed} onStale={reload} />
           ) : null}
@@ -165,30 +173,95 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** What the driver, or later the laundry and the customer, said went wrong. */
-function Issues({ order }: { order: AdminOrder }) {
+/** Whose turn it is, in one sentence. It is the first thing to know about an order that seems to do nothing. */
+function NextStep({ order }: { order: AdminOrder }) {
   const { t, i18n } = useTranslation();
-  // A delay has its own box, with the reason and what to do.
-  const open = order.issues.filter(
-    (issue) =>
-      (issue.status === 'open' || issue.status === 'in_progress') &&
-      !(issue.type === 'late' && order.lateReason),
+  const locale = i18n.language as Locale;
+  if (order.status === 'delivered' || order.status === 'cancelled') return null;
+  const stuck = order.onHold ? 'on_hold' : order.lateReason === 'no_driver' ? 'no_driver' : undefined;
+  return (
+    <p className="mt-3 rounded-control bg-page p-3 text-sm">
+      <span className="block text-muted text-xs">{t('orders.next.title')}</span>
+      {t(`orders.next.${stuck ?? order.status}`, {
+        driver: order.driver ?? t('orders.next.theDriver'),
+        laundry: order.laundry?.name ?? t('orders.next.theLaundry'),
+        day: formatDay(order.pickup.from, locale),
+        hours: formatWindow(order.pickup.from, order.pickup.to, locale),
+        ready: `${formatDay(order.laundryDueAt, locale)}, ${formatTime(order.laundryDueAt, locale)}`,
+      })}
+    </p>
   );
-  if (open.length === 0) return null;
+}
+
+/** What someone met on the way, with their words, and the button that lets the order go on. */
+function Problems({ order, onChanged }: { order: AdminOrder; onChanged: (order: AdminOrder) => void }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language as Locale;
+  const idempotency = useIdempotency();
+  const { refusal, fail, clear } = useRefusal();
+  const [note, setNote] = useState('');
+  const release = useMutation({
+    mutationFn: () => {
+      const body = { note: note.trim() || null };
+      return releaseOrder(order.id, body, {
+        headers: idempotency.headers({ ...body, version: order.version }),
+      });
+    },
+    onMutate: clear,
+    onSuccess: (next) => {
+      idempotency.done();
+      setNote('');
+      onChanged(next);
+    },
+    onError: fail,
+  });
+  if (order.problems.length === 0 && !order.onHold) return null;
   return (
     <section className="mt-3 rounded-control border border-red-700 p-3 text-sm">
       <h3 className="font-semibold">{t('orders.issues.title')}</h3>
-      <ul className="mt-1 space-y-1">
-        {open.map((issue) => (
-          <li key={issue.id}>
-            {t(`orders.issues.types.${issue.type}`)}
-            <span className="text-muted text-xs">
-              {' '}
-              · {formatDay(issue.createdAt, i18n.language as Locale)}
-            </span>
+      <ul className="mt-1 space-y-2">
+        {order.problems.map((problem) => (
+          <li key={problem.id}>
+            <p className="font-medium">
+              {t(`orders.issues.types.${problem.type}`)}
+              {problem.reason
+                ? ` · ${t(`orders.issues.reasons.${problem.reason}`, { defaultValue: problem.reason })}`
+                : null}
+            </p>
+            {problem.note ? (
+              <p>
+                <bdi>{problem.note}</bdi>
+              </p>
+            ) : null}
+            <p className="text-muted text-xs">
+              {t(`orders.issues.sources.${problem.source}`)} · {formatDay(problem.createdAt, locale)},{' '}
+              {formatTime(problem.createdAt, locale)}
+              {problem.photos ? ` · ${t('orders.issues.photos', { count: problem.photos })}` : null}
+            </p>
           </li>
         ))}
       </ul>
+      {order.onHold ? <p className="mt-2">{t('orders.issues.held')}</p> : null}
+      {/* Without a driver, choosing one is the answer, and it closes the problem. */}
+      {order.actions.includes('release') && (order.onHold || order.lateReason !== 'no_driver') ? (
+        <div className="mt-3 space-y-2">
+          <Field
+            label={t('orders.issues.note')}
+            value={note}
+            maxLength={300}
+            onChange={(event) => setNote(event.target.value)}
+          />
+          <Button
+            tone="outline"
+            className="w-full"
+            disabled={release.isPending}
+            onClick={() => release.mutate()}
+          >
+            {t('orders.issues.release')}
+          </Button>
+          <RefusalText refusal={refusal} />
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -200,7 +273,7 @@ function Facts({ order }: { order: AdminOrder }) {
   const price = order.price;
   return (
     <>
-      <p className="mt-1 text-sm">
+      <p className="mt-3 text-sm">
         <bdi>{order.customer.name}</bdi>
         {order.customer.phone ? (
           <>

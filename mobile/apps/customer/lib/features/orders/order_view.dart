@@ -8,6 +8,7 @@ import 'package:thiyabi_ui/thiyabi_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../words.dart';
+import '../account/help_row.dart';
 import '../start/start_views.dart';
 import 'order_controller.dart';
 import 'price_lines.dart';
@@ -73,77 +74,84 @@ class _OrderViewState extends ConsumerState<OrderView> {
     final now = ref.watch(clockProvider)();
     final provider = orderProvider(widget.orderId);
     return switch (ref.watch(provider)) {
-      AsyncValue(value: final order?) => ThiyabiScreen(
-        header: _header(t, order, now),
-        onRefresh: () => ref.refresh(provider.future),
-        bottom: order.actions.contains('cancel')
-            ? ThiyabiButton.outline(
-                label: t.cancelOrder,
-                onPressed: _busy ? null : () => _cancel(order),
-              )
-            : order.actions.contains('pay_bankily')
-            ? ThiyabiButton(
-                label: t.payWithBankily,
-                onPressed: () => context.push('/orders/${order.id}/pay'),
-              )
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_error case final code?) ...[
-              Text(
-                refusal(t, code),
-                style: thiyabiText(
-                  14,
-                  FontWeight.w400,
-                  color: ThiyabiColors.error,
+      AsyncValue(value: final order?) => ThiyabiFresh(
+        onRefresh: () {
+          if (!_busy) ref.invalidate(provider);
+        },
+        child: ThiyabiScreen(
+          header: _header(t, order, now),
+          onRefresh: () => ref.refresh(provider.future),
+          bottom: order.actions.contains('cancel')
+              ? ThiyabiButton.outline(
+                  label: t.cancelOrder,
+                  onPressed: _busy ? null : () => _cancel(order),
+                )
+              : order.actions.contains('pay_bankily')
+              ? ThiyabiButton(
+                  label: t.payWithBankily,
+                  onPressed: () => context.push('/orders/${order.id}/pay'),
+                )
+              : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_error case final code?) ...[
+                Text(
+                  refusal(t, code),
+                  style: thiyabiText(
+                    14,
+                    FontWeight.w400,
+                    color: ThiyabiColors.error,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-            ],
-            if (order.pickupCode case final code?) ...[
-              _PickupCode(code: code),
-              const SizedBox(height: 16),
-            ],
-            if (order.pickupCode == null &&
-                order.status != CustomerOrderStatusEnum.delivered &&
-                order.status != CustomerOrderStatusEnum.cancelled) ...[
-              _Stages(steps: order.timeline, now: now),
-              const SizedBox(height: 24),
-            ],
-            _PriceCard(order: order),
-            const SizedBox(height: 10),
-            if (_paymentOf(t, order) case (final text, final tone)?) ...[
-              ThiyabiRow(icon: ThiyabiIcons.cash, tone: tone, title: text),
+                const SizedBox(height: 16),
+              ],
+              if (order.pickupCode case final code?) ...[
+                _PickupCode(code: code),
+                const SizedBox(height: 16),
+              ],
+              if (order.pickupCode == null &&
+                  order.status != CustomerOrderStatusEnum.delivered &&
+                  order.status != CustomerOrderStatusEnum.cancelled) ...[
+                _Stages(steps: order.timeline, now: now),
+                const SizedBox(height: 24),
+              ],
+              _PriceCard(order: order),
               const SizedBox(height: 10),
-            ],
-            if (order.actions.contains('change_slot')) ...[
+              if (_paymentOf(t, order) case (final text, final tone)?) ...[
+                ThiyabiRow(icon: ThiyabiIcons.cash, tone: tone, title: text),
+                const SizedBox(height: 10),
+              ],
+              if (order.actions.contains('change_slot')) ...[
+                ThiyabiRow(
+                  icon: ThiyabiIcons.clock,
+                  tone: BadgeTone.amber,
+                  title: windowOf(t, order.pickup, now),
+                  second: t.pickupWord,
+                  trailing: Text(t.change, style: ThiyabiText.second),
+                  onTap: () => context.push('/orders/${order.id}/slot'),
+                ),
+                const SizedBox(height: 10),
+              ],
               ThiyabiRow(
-                icon: ThiyabiIcons.clock,
-                tone: BadgeTone.amber,
-                title: windowOf(t, order.pickup, now),
-                second: t.pickupWord,
-                trailing: Text(t.change, style: ThiyabiText.second),
-                onTap: () => context.push('/orders/${order.id}/slot'),
+                trailing: order.actions.contains('change_address')
+                    ? Text(t.change, style: ThiyabiText.second)
+                    : null,
+                onTap: order.actions.contains('change_address')
+                    ? () => context.push('/orders/${order.id}/address')
+                    : null,
+                icon: ThiyabiIcons.mapPin,
+                tone: BadgeTone.orange,
+                title: order.address.label,
+                second: [
+                  order.address.line,
+                  ?order.address.driverNote,
+                ].join(' · '),
               ),
               const SizedBox(height: 10),
+              HelpRow(code: order.code),
             ],
-            ThiyabiRow(
-              trailing: order.actions.contains('change_address')
-                  ? Text(t.change, style: ThiyabiText.second)
-                  : null,
-              onTap: order.actions.contains('change_address')
-                  ? () => context.push('/orders/${order.id}/address')
-                  : null,
-              icon: ThiyabiIcons.mapPin,
-              tone: BadgeTone.orange,
-              title: order.address.label,
-              second: [
-                order.address.line,
-                ?order.address.driverNote,
-              ].join(' · '),
-            ),
-          ],
+          ),
         ),
       ),
       AsyncError(:final error) => MessageScreen(

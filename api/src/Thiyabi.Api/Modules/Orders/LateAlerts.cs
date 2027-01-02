@@ -67,6 +67,13 @@ public static class LateAlerts
             select o.id as order_id, v.reason
             from orders o
             cross join lateral (values
+              ('no_driver', (o.status = 'dispatched' and not exists (
+                 select 1 from stops s where s.order_id = o.id and s.type = 'pickup' and s.status not in ('failed', 'cancelled')))
+                 or (o.status = 'picked_up' and not exists (
+                 select 1 from stops s where s.order_id = o.id and s.type = 'laundry_dropoff' and s.status not in ('failed', 'cancelled')))
+                 or (o.status = 'ready' and not exists (
+                 select 1 from stops s where s.order_id = o.id and s.type = 'delivery' and s.status not in ('failed', 'cancelled')))),
+              ('not_collected', o.status in ('dispatched', 'pickup_en_route') and o.pickup_to < {at}),
               ('not_dispatched', o.status = 'placed' and o.pickup_from < {pickupSoon} and o.placed_at < {bookedBefore} and not exists (
                  select 1 from order_events e where e.order_id = o.id and e.type = 'changed' and e.created_at >= {bookedBefore})),
               ('not_received', o.status = 'picked_up' and exists (

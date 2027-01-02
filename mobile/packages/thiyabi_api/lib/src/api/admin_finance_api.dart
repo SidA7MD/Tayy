@@ -13,6 +13,8 @@ import 'package:dio/dio.dart';
 import 'package:thiyabi_api/src/api_util.dart';
 import 'package:thiyabi_api/src/model/admin_payment.dart';
 import 'package:thiyabi_api/src/model/admin_payment_page.dart';
+import 'package:thiyabi_api/src/model/deposit.dart';
+import 'package:thiyabi_api/src/model/deposit_input.dart';
 import 'package:thiyabi_api/src/model/finance_summary.dart';
 import 'package:thiyabi_api/src/model/handover.dart';
 import 'package:thiyabi_api/src/model/handover_confirm.dart';
@@ -889,6 +891,104 @@ class AdminFinanceApi {
     }
 
     return Response<List<Payout>>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Record cash put on Bankily
+  /// The cash of the office that was put on the Bankily account. Never more than the office has.
+  ///
+  /// Parameters:
+  /// * [idempotencyKey] - A new UUID for each user action, the same one for each retry. Kept 48 hours.
+  /// * [depositInput]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Deposit] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Deposit>> recordDeposit({
+    required String idempotencyKey,
+    required DepositInput depositInput,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/admin/finance/deposits';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        r'Idempotency-Key': idempotencyKey,
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'apiKey',
+            'name': 'adminCookie',
+            'keyName': '__Host-thiyabi',
+            'where': '',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(depositInput);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Deposit? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<Deposit, Deposit>(rawData, 'Deposit', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Deposit>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

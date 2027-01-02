@@ -22,10 +22,14 @@ class HomeView extends ConsumerWidget {
     final now = ref.watch(clockProvider)();
     return switch (ref.watch(homeProvider)) {
       // What is already on screen stays there while it is read again.
-      AsyncValue(value: final home?) => ThiyabiScreen(
-        header: _Header(home: home, now: now),
-        onRefresh: () => ref.refresh(homeProvider.future),
-        child: _Content(home: home, now: now),
+      AsyncValue(value: final home?) => ThiyabiFresh(
+        every: const Duration(minutes: 1),
+        onRefresh: () => ref.invalidate(homeProvider),
+        child: ThiyabiScreen(
+          header: _Header(home: home, now: now),
+          onRefresh: () => ref.refresh(homeProvider.future),
+          child: _Content(home: home, now: now),
+        ),
       ),
       AsyncError(:final error) => MessageScreen(
         title: t.errorTitle,

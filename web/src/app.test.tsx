@@ -115,7 +115,7 @@ test('the sidebar shows only what the role may use, and a forbidden address says
   expect(await screen.findByText('Votre rôle ne peut pas faire ceci.')).toBeTruthy();
   const sidebar = screen.getByRole('navigation');
   expect(sidebar.textContent).toContain('Commandes');
-  expect(sidebar.textContent).toContain('Messages et équipe');
+  expect(sidebar.textContent).not.toContain('Messages et équipe'); // not built yet
   expect(sidebar.textContent).not.toContain('Services et prix');
   expect(sidebar.textContent).not.toContain('Finances');
 });

@@ -58,6 +58,10 @@ public static class Ledger
     public static Task PostPayoutAsync(ThiyabiDb db, PayoutRow payout, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
         PostAsync(db, "payout", payout.Id, null, $"payout {payout.Reference}", LedgerPostings.PaidOut(payout.LaundryId, payout.Amount), actorId, now, cancellationToken);
 
+    /// <summary>Money that only changes place: it is nobody's order, and each deposit is its own event.</summary>
+    public static Task PostDepositAsync(ThiyabiDb db, int amount, string reference, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        PostAsync(db, "correction", Guid.CreateVersion7(now), null, $"deposit {reference}", LedgerPostings.Deposited(amount), actorId, now, cancellationToken);
+
     /// <summary>One payment can be given back in several times, so each refund is its own event.</summary>
     public static Task PostRefundAsync(
         ThiyabiDb db, Order order, int amount, string reference, string reason, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>

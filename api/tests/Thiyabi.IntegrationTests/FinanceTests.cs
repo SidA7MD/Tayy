@@ -56,6 +56,16 @@ public sealed class FinanceTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(10, Number(after, "cashShortage") - Number(before, "cashShortage"));
         Assert.Equal(0, Number(after, "cashWithDrivers") - Number(before, "cashWithDrivers")); // one order in, one handover out
 
+        // The office puts its cash on Bankily, from which the laundries are paid. Never more than it has.
+        var office = Number(after, "cashAtOffice");
+        var tooMuch = await admin.Once("/v1/admin/finance/deposits", new { amount = office + 1, reference = "BK-1" }).Problem(HttpStatusCode.BadRequest, "validation_failed");
+        Assert.Equal(["amount"], tooMuch.Fields());
+        var deposit = await admin.Once("/v1/admin/finance/deposits", new { amount = 600, reference = "BK-77120" }).Json(HttpStatusCode.Created);
+        Assert.Equal(office - 600, Number(deposit, "cashAtOffice"));
+        var moved = await admin.GetAsync("/v1/admin/finance/summary").Json();
+        Assert.Equal(600, Number(moved, "bankilyBalance") - Number(after, "bankilyBalance"));
+        Assert.Equal(Number(after, "margin"), Number(moved, "margin"));
+
         var history = await driver.GetAsync("/v1/driver/history").Json();
         Assert.Equal(1276, Number(history, "cash"));
         Assert.Equal(4, Number(history, "missions")); // two pickups and two deliveries

@@ -4088,6 +4088,69 @@ paths:
       security:
       - adminCookie: []
       x-phase: 5
+  /admin/orders/{orderId}/release:
+    post:
+      operationId: releaseOrder
+      tags:
+      - 'Admin: orders'
+      summary: Say that the problem is solved
+      description: Closes the open problems; an order on hold goes on from where it stopped.
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrder'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: '`not_found`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: '`idempotency_conflict`, `work_in_progress`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
   /admin/orders/{orderId}/events:
     get:
       operationId: listOrderEvents
@@ -5301,6 +5364,55 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - adminCookie: []
+      x-phase: 5
+  /admin/finance/deposits:
+    post:
+      operationId: recordDeposit
+      tags:
+      - 'Admin: finance'
+      summary: Record cash put on Bankily
+      description: The cash of the office that was put on the Bankily account. Never more than the office has.
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepositInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deposit'
+        '400':
+          description: '`validation_failed`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: '`unauthenticated`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: '`forbidden`'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: '`idempotency_conflict`, `work_in_progress`'
           content:
             application/problem+json:
               schema:
@@ -9161,13 +9273,25 @@ components:
           - string
           - 'null'
           enum:
+          - no_driver
           - not_dispatched
+          - not_collected
           - not_received
           - not_ready
           - not_returned
           - null
           description: Why it is late, the one to act on first. Null when it is not.
         placedAt:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T16:20:00Z'
+        pickupFrom:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T16:20:00Z'
+        pickupTo:
           type: string
           format: date-time
           examples:
@@ -9185,6 +9309,8 @@ components:
       - late
       - lateReason
       - placedAt
+      - pickupFrom
+      - pickupTo
     AdminOrder:
       type: object
       description: Everything about an order.
@@ -9294,12 +9420,18 @@ components:
         version:
           type: string
           description: Send it back in If-Match when you change the order.
+        problems:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderProblem'
         lateReason:
           type:
           - string
           - 'null'
           enum:
+          - no_driver
           - not_dispatched
+          - not_collected
           - not_received
           - not_ready
           - not_returned
@@ -9329,6 +9461,105 @@ components:
       - actions
       - version
       - lateReason
+      - problems
+    OrderProblem:
+      type: object
+      description: An open problem of an order, with what was written. A delay is not one, `lateReason` says it.
+      properties:
+        id:
+          type: string
+          format: uuid
+          examples:
+          - 0197a2c4-7b10-7c3e-9f52-1d2e3a4b5c6d
+        number:
+          type: integer
+          examples:
+          - 118
+        type:
+          type: string
+        source:
+          type: string
+          enum:
+          - customer
+          - driver
+          - laundry
+          - admin
+          - system
+        reason:
+          type:
+          - string
+          - 'null'
+          description: A known reason, which the admin translates.
+          examples:
+          - no_answer
+        note:
+          type:
+          - string
+          - 'null'
+        photos:
+          type: integer
+          description: How many photos it has.
+        createdAt:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T16:20:00Z'
+      required:
+      - id
+      - number
+      - type
+      - source
+      - reason
+      - note
+      - photos
+      - createdAt
+    ReleaseInput:
+      type: object
+      description: What was decided, for the history.
+      properties:
+        note:
+          type:
+          - string
+          - 'null'
+          maxLength: 300
+    DepositInput:
+      type: object
+      description: Cash of the office put on the Bankily account.
+      properties:
+        amount:
+          type: integer
+          minimum: 1
+          examples:
+          - 20000
+        reference:
+          type: string
+          maxLength: 60
+          examples:
+          - BK-77120
+      required:
+      - amount
+      - reference
+    Deposit:
+      type: object
+      description: A deposit that was recorded.
+      properties:
+        amount:
+          type: integer
+        reference:
+          type: string
+        cashAtOffice:
+          type: integer
+          description: What the office has left.
+        at:
+          type: string
+          format: date-time
+          examples:
+          - '2026-12-30T16:20:00Z'
+      required:
+      - amount
+      - reference
+      - cashAtOffice
+      - at
     AdminOrderInput:
       type: object
       description: For customers who call or write on WhatsApp. Creates the customer when the phone is new.

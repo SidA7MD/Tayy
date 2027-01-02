@@ -120,6 +120,8 @@ public static class AdminRoundEndpoints
         OrderMoves.AddNote(db, order, "delivery_planned", new Actor(ActorKind.Admin, Sessions.UserId(user)), now,
             new { driver = driver.FullName, day = body.Day });
         await db.SaveChangesAsync(cancellationToken);
+        await OrderIssues.CloseAsync(db, orderId, everything: false, now, cancellationToken);
+        await LateAlerts.CatchUpAsync(db, orderId, now, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return TypedResults.Ok((await AdminOrders.ReadAsync(db, orderId, user, now, cancellationToken))!);
     }

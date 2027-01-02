@@ -5,6 +5,7 @@ import { getExportFinanceUrl, useGetFinance } from '@/api/generated/admin-financ
 import { formatMoney, formatNumber, type Locale, today } from '@/lib/format';
 import { Field } from '@/ui/controls';
 import { Loaded, Sheet } from '@/ui/states';
+import { DepositForm } from './deposit-form';
 import { FinanceHeader } from './tabs';
 
 /** What came in, what it cost and what is left in a period; then where the money is now. */
@@ -75,6 +76,7 @@ export default function FinancePage() {
                 ),
               )}
             </dl>
+            {s.cashAtOffice > 0 ? <DepositForm cashAtOffice={s.cashAtOffice} /> : null}
           </>
         )}
       </Loaded>

@@ -2,9 +2,11 @@ using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Thiyabi.Api.Infrastructure.Audit;
 using Thiyabi.Api.Infrastructure.Auth;
 using Thiyabi.Api.Infrastructure.Database;
 using Thiyabi.Api.Infrastructure.Errors;
+using Thiyabi.Api.Infrastructure.Idempotency;
 using Thiyabi.Api.Modules.Rounds;
 
 namespace Thiyabi.Api.Modules.Finance;
@@ -14,7 +16,13 @@ public sealed record FinanceSummary(
     DateOnly From, DateOnly To, int Orders, int Revenue, int LaundryCost, int Refunds, int CashShortage, int Margin,
     int CashWithDrivers, int CashAtOffice, int BankilyBalance, int OwedToLaundries);
 
-/// <summary>getFinance and exportFinance: every number is added up from the ledger.</summary>
+/// <summary>Contract: DepositInput.</summary>
+public sealed record DepositInput(int? Amount, string? Reference);
+
+/// <summary>Contract: Deposit.</summary>
+public sealed record Deposit(int Amount, string Reference, int CashAtOffice, DateTime At);
+
+/// <summary>getFinance, recordDeposit and exportFinance: every number is added up from the ledger.</summary>
 public static class FinanceEndpoints
 {
     private const int MostDays = 366;
@@ -30,6 +38,7 @@ public static class FinanceEndpoints
     public static RouteGroupBuilder MapFinance(this RouteGroupBuilder adminApi)
     {
         adminApi.MapGet("/finance/summary", GetFinance).WithName("getFinance").RequirePermission(Permissions.FinanceConfirm);
+        adminApi.MapPost("/finance/deposits", RecordDeposit).WithName("recordDeposit").RequirePermission(Permissions.FinanceConfirm).WithIdempotency();
         adminApi.MapGet("/finance/export", ExportFinance).WithName("exportFinance").RequirePermission(Permissions.FinanceConfirm);
         return adminApi;
     }
@@ -65,6 +74,40 @@ public static class FinanceEndpoints
             first, last, period.Orders, period.Revenue, period.LaundryCost, period.Refunds, period.CashShortage,
             period.Revenue - period.LaundryCost - period.Refunds - period.CashShortage,
             now.CashWithDrivers, now.CashAtOffice, now.Bankily, now.OwedToLaundries));
+    }
+
+    /// <summary>The cash that drivers hand over is put on Bankily by hand; this records it. Never more than the office has.</summary>
+    private static async Task<Results<Created<Deposit>, ProblemHttpResult>> RecordDeposit(
+        DepositInput body, HttpContext http, ThiyabiDb db, TimeProvider time, CancellationToken cancellationToken)
+    {
+        var reference = body.Reference?.Trim();
+        var errors = new Dictionary<string, string[]>();
+        if (body.Amount is not > 0) errors["amount"] = ["at_least:1"];
+        if (reference?.Length is not (>= 1 and <= 60)) errors["reference"] = ["length:1-60"];
+        if (errors.Count > 0)
+        {
+            return Invalid(errors);
+        }
+
+        var now = time.GetUtcNow();
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        // Two people who record a deposit at once wait for each other.
+        await db.Database.ExecuteSqlAsync($"select 1 from ledger_accounts where code = 'cash:office' for update", cancellationToken);
+        var held = (await db.Database.SqlQuery<int>($"""
+            select coalesce(sum(l.amount), 0)::int as "Value"
+            from ledger_lines l join ledger_accounts a on a.id = l.account_id where a.code = 'cash:office'
+            """).ToListAsync(cancellationToken)).Single();
+        if (body.Amount > held)
+        {
+            return Invalid(new() { ["amount"] = [$"at_most:{Math.Max(held, 0)}"] });
+        }
+
+        var amount = body.Amount!.Value;
+        await Ledger.PostDepositAsync(db, amount, reference!, Sessions.UserId(http.User), now, cancellationToken);
+        Audit.Add(db, http, now, "cash.deposited", "ledger", null, new { cashAtOffice = held }, new { cashAtOffice = held - amount, reference });
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return TypedResults.Created((string?)null, new Deposit(amount, reference!, held - amount, now.UtcDateTime));
     }
 
     /// <summary>
@@ -147,6 +190,8 @@ public static class FinanceEndpoints
             : (first, last, first.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), last.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc));
     }
 
-    private static ProblemHttpResult Invalid() => Problems.Refuse(
-        StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong", new Dictionary<string, string[]> { ["to"] = ["period"] });
+    private static ProblemHttpResult Invalid() => Invalid(new() { ["to"] = ["period"] });
+
+    private static ProblemHttpResult Invalid(Dictionary<string, string[]> errors) =>
+        Problems.Refuse(StatusCodes.Status400BadRequest, ErrorCodes.ValidationFailed, "Some fields are wrong", errors);
 }

@@ -80,6 +80,14 @@ class DayRepository {
     }
   }
 
+  /// The way back before its day. It needs the network: the round of today changes with it.
+  Future<void> startEarly(String stopId, String key, DateTime at) =>
+      _api.startStop(
+        stopId: stopId,
+        idempotencyKey: key,
+        occurred: Occurred(occurredAt: at),
+      );
+
   Future<bool> setDuty(bool onDuty) async =>
       (await _api.setDuty(duty: Duty(onDuty: onDuty))).data!.onDuty;
 

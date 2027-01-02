@@ -31,7 +31,11 @@ export function CorrectDialog({
   const states = [...mainPath, 'cancelled' as const].filter(
     (state) => state !== order.status && (order.laundry || state === 'cancelled'),
   );
-  const [to, setTo] = useState<State>(states[0] ?? 'cancelled');
+  // The forgotten tap is nearly always the next step, so it is the one proposed.
+  const following = mainPath[(mainPath as readonly string[]).indexOf(order.status) + 1];
+  const [to, setTo] = useState<State>(
+    following && states.includes(following) ? following : (states[0] ?? 'cancelled'),
+  );
   const [reason, setReason] = useState('');
   const [pieces, setPieces] = useState<Record<string, string>>({});
   const [method, setMethod] = useState<'cash' | 'bankily' | 'already_paid'>(

@@ -753,4 +753,24 @@ class L10nAr extends L10n {
 
   @override
   String get comingHint => 'هذه المهام مُسندة إليك. تبدأ في يومها.';
+
+  @override
+  String get doItToday => 'ابدأها اليوم';
+
+  @override
+  String get earlyHint => 'الغسيل جاهز. اتصل بالزبون أولاً ليكون في البيت.';
+
+  @override
+  String newMissions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة جديدة',
+      many: '$count مهمة جديدة',
+      few: '$count مهام جديدة',
+      two: 'مهمتان جديدتان',
+      one: 'مهمة جديدة',
+    );
+    return '$_temp0';
+  }
 }
