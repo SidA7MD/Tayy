@@ -199,6 +199,33 @@ void main() {
     expect(find.text('J’ai reçu les sacs'), findsOneWidget); // only TY-2481
   });
 
+  testWidgets('every job opens, whatever its state', (tester) async {
+    server.jobs['o2'] = LaundryServer.job('o2', 'TY-2490', letters: const []);
+    await open(tester);
+    await tap(tester, '\u2066TY-2490\u2069');
+    expect(find.text('Détails de la commande'), findsOneWidget);
+    expect(find.textContaining('Ils arrivent bientôt'), findsOneWidget);
+    expect(find.text('50\u00a0MRU'), findsOneWidget); // a boubou
+    expect(find.text('J’ai reçu les sacs'), findsNothing);
+    await tester.tap(find.byTooltip('Travaux'));
+    await tester.pumpAndSettle();
+
+    // The whole work can be done from there.
+    await tap(tester, '\u2066TY-2481\u2069');
+    await tap(tester, 'J’ai reçu les sacs');
+    await tap(tester, '\u2066TY-2481-A\u2069');
+    await tap(tester, '\u2066TY-2481-B\u2069');
+    await tap(tester, 'J’ai reçu les sacs');
+    await tap(tester, 'Compter les pièces');
+    await plus(tester, 'Boubou', 2);
+    await tap(tester, 'Commencer le lavage');
+    expect(find.text('Ce travail vous rapporte'), findsOneWidget);
+    expect(find.text('100\u00a0MRU'), findsOneWidget);
+    await tap(tester, 'C’est prêt');
+    await tap(tester, 'Oui, tout est prêt');
+    expect(find.text('7 3 0 2'), findsOneWidget);
+  });
+
   testWidgets('in Arabic, as in the design', (tester) async {
     server.jobs['o1'] = LaundryServer.job('o1', 'TY-2481', state: 'to_count');
     await open(tester, language: 'ar');

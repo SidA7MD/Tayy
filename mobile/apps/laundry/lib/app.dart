@@ -5,6 +5,7 @@ import 'package:thiyabi_ui/thiyabi_ui.dart';
 import 'features/account/account_view.dart';
 import 'features/jobs/count_view.dart';
 import 'features/jobs/issue_view.dart';
+import 'features/jobs/job_view.dart';
 import 'features/jobs/jobs_view.dart';
 import 'features/jobs/receive_view.dart';
 import 'features/money/history_view.dart';
@@ -69,6 +70,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             PayoutView(payoutId: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/jobs/:id',
+        builder: (context, state) =>
+            JobView(orderId: state.pathParameters['id']!),
+      ),
+      GoRoute(
         path: '/jobs/:id/receive',
         builder: (context, state) =>
             ReceiveView(orderId: state.pathParameters['id']!),
@@ -102,7 +108,11 @@ class _Tabs extends ConsumerWidget {
         current: shell.currentIndex,
         onTap: (index) {
           // A job may have become ready since: read the money again each time it is opened.
-          if (index == 1) ref.invalidate(moneyProvider);
+          if (index == 1) {
+            ref
+              ..invalidate(moneyProvider)
+              ..invalidate(historyProvider);
+          }
           shell.goBranch(index);
         },
         tabs: [

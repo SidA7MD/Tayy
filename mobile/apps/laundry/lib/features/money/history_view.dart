@@ -9,6 +9,7 @@ import 'package:thiyabi_ui/thiyabi_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../words.dart';
+import '../jobs/job_view.dart';
 import 'money_controller.dart';
 import 'money_view.dart';
 
@@ -324,35 +325,7 @@ class PastJobView extends ConsumerWidget {
               line: t.pieceCount(job.pieces ?? 0),
             ),
             const SizedBox(height: 16),
-            ThiyabiCard(
-              child: Column(
-                children: [
-                  for (final (i, line)
-                      in job.categories
-                          .where((c) => (c.quantity ?? 0) > 0)
-                          .indexed) ...[
-                    if (i > 0)
-                      const Divider(height: 22, color: ThiyabiColors.line),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            nameOf(t, line.name),
-                            style: ThiyabiText.body,
-                          ),
-                        ),
-                        Text(
-                          isolate(
-                            '${formatNumber(line.quantity!)} × ${formatNumber(line.price)}',
-                          ),
-                          style: thiyabiText(15, FontWeight.w600),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            JobPieces(job: job),
           ],
         ),
       ),

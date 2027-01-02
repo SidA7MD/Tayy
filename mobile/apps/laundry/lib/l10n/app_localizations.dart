@@ -927,6 +927,60 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'قيمة هذا العمل'**
   String get jobAmount;
+
+  /// No description provided for @washingNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الغسيل الآن'**
+  String get washingNow;
+
+  /// No description provided for @lastJobs.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الأعمال المنتهية'**
+  String get lastJobs;
+
+  /// No description provided for @pricePerPiece.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما تكسبه عن كل قطعة'**
+  String get pricePerPiece;
+
+  /// No description provided for @step_coming.
+  ///
+  /// In ar, this message translates to:
+  /// **'السائق لم يأخذ الأكياس من الزبون بعد. ستصلك قريباً.'**
+  String get step_coming;
+
+  /// No description provided for @step_receive.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكياس في الطريق. أكّد استلامها عندما تصل.'**
+  String get step_receive;
+
+  /// No description provided for @step_count.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكياس عندك. عدّ القطع لتعرف ما ستكسبه.'**
+  String get step_count;
+
+  /// No description provided for @step_wash.
+  ///
+  /// In ar, this message translates to:
+  /// **'اغسل القطع ثم أخبرنا عندما تجهز.'**
+  String get step_wash;
+
+  /// No description provided for @step_ready.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى العمل. السائق سيأتي لأخذه.'**
+  String get step_ready;
+
+  /// No description provided for @pageOfJob.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الطلب'**
+  String get pageOfJob;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

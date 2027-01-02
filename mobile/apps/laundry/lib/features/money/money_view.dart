@@ -6,8 +6,11 @@ import 'package:thiyabi_core/thiyabi_core.dart';
 import 'package:thiyabi_ui/thiyabi_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../providers.dart';
 import '../../words.dart';
+import '../jobs/jobs_controller.dart';
 import '../start/start_gate.dart';
+import 'history_view.dart';
 import 'money_controller.dart';
 
 /// Screen 4, مستحقاتي: the money that waits, day by day, then what was paid.
@@ -29,21 +32,57 @@ class _MoneyViewState extends ConsumerState<MoneyView> {
   @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
-    return switch (ref.watch(moneyProvider)) {
+    final state = ref.watch(moneyProvider);
+    final now = ref.read(clockProvider)().toUtc();
+    final thisMonth = historyProvider((month: monthKey(now), search: ''));
+    final month = ref.watch(thisMonth).value;
+    final washing = (ref.watch(jobsProvider).jobs ?? [])
+        .where((job) => job.state == LaundryJobStateEnum.washing)
+        .fold(0, (sum, job) => sum + (job.amount ?? 0));
+    return switch (state) {
       AsyncValue(value: final money?) => ThiyabiScreen(
         header: ThiyabiHeader(title: t.tabMoney, subtitle: t.moneySubtitle),
-        onRefresh: () => ref.refresh(moneyProvider.future),
+        onRefresh: () {
+          ref.invalidate(historyProvider);
+          return ref.refresh(moneyProvider.future);
+        },
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (state.hasError) ...[
+              Text(
+                refusalOf(t, state.error!),
+                style: thiyabiText(
+                  14,
+                  FontWeight.w400,
+                  color: ThiyabiColors.error,
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
             ThiyabiAmount(
               label: t.moneyWaiting,
               amount: formatMoney(money.earnings.total, localeOf(t)),
               line: t.nextPayout(
                 formatDay(dayOf(money.earnings.nextPayoutOn), localeOf(t)),
               ),
+              foot: [
+                if (month != null)
+                  (
+                    value: formatMoney(month.amount, localeOf(t)),
+                    label: t.monthEarned,
+                  ),
+                (value: formatMoney(washing, localeOf(t)), label: t.washingNow),
+              ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 22),
+            if (month != null && month.items.isNotEmpty) ...[
+              _Title(t.lastJobs),
+              for (final item in month.items.take(3)) ...[
+                HistoryRow(item: item),
+                const SizedBox(height: 10),
+              ],
+            ],
             ThiyabiRow(
               icon: ThiyabiIcons.orders,
               tone: BadgeTone.blue,

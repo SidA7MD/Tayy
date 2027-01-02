@@ -495,4 +495,32 @@ class L10nAr extends L10n {
 
   @override
   String get jobAmount => 'قيمة هذا العمل';
+
+  @override
+  String get washingNow => 'قيد الغسيل الآن';
+
+  @override
+  String get lastJobs => 'آخر الأعمال المنتهية';
+
+  @override
+  String get pricePerPiece => 'ما تكسبه عن كل قطعة';
+
+  @override
+  String get step_coming =>
+      'السائق لم يأخذ الأكياس من الزبون بعد. ستصلك قريباً.';
+
+  @override
+  String get step_receive => 'الأكياس في الطريق. أكّد استلامها عندما تصل.';
+
+  @override
+  String get step_count => 'الأكياس عندك. عدّ القطع لتعرف ما ستكسبه.';
+
+  @override
+  String get step_wash => 'اغسل القطع ثم أخبرنا عندما تجهز.';
+
+  @override
+  String get step_ready => 'انتهى العمل. السائق سيأتي لأخذه.';
+
+  @override
+  String get pageOfJob => 'تفاصيل الطلب';
 }

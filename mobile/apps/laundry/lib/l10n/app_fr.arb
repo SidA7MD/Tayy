@@ -267,5 +267,14 @@
   "monthEarned": "Gagné ce mois-ci",
   "ordersWord": "commandes",
   "piecesWord": "pièces",
-  "jobAmount": "Ce travail vous rapporte"
+  "jobAmount": "Ce travail vous rapporte",
+  "washingNow": "En lavage maintenant",
+  "lastJobs": "Derniers travaux terminés",
+  "pricePerPiece": "Ce que vous gagnez par pièce",
+  "step_coming": "Le livreur n’a pas encore pris les sacs chez le client. Ils arrivent bientôt.",
+  "step_receive": "Les sacs arrivent. Confirmez quand vous les avez.",
+  "step_count": "Les sacs sont chez vous. Comptez les pièces pour voir ce que vous gagnez.",
+  "step_wash": "Lavez les pièces, puis dites-nous quand c’est prêt.",
+  "step_ready": "Le travail est fini. Le livreur vient le prendre.",
+  "pageOfJob": "Détails de la commande"
 }

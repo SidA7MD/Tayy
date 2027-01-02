@@ -10,6 +10,7 @@ import '../../calls.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../words.dart';
+import '../money/money_controller.dart';
 import '../start/start_gate.dart';
 import 'jobs_controller.dart';
 
@@ -28,7 +29,12 @@ class _JobsViewState extends ConsumerState<JobsView> {
   @override
   void initState() {
     super.initState();
-    void refresh() => ref.read(jobsProvider.notifier).refresh().ignore();
+    void refresh() {
+      ref.read(jobsProvider.notifier).refresh().ignore();
+      // The money was not there yet, without network for example.
+      if (ref.read(moneyProvider).hasError) ref.invalidate(moneyProvider);
+    }
+
     Future.microtask(refresh);
     _timer = Timer.periodic(const Duration(seconds: 30), (_) => refresh());
     _life = AppLifecycleListener(onResume: refresh);
@@ -73,7 +79,10 @@ class _JobsViewState extends ConsumerState<JobsView> {
           j.state != LaundryJobStateEnum.collected,
     );
     return ThiyabiScreen(
-      onRefresh: ref.read(jobsProvider.notifier).refresh,
+      onRefresh: () {
+        ref.invalidate(moneyProvider);
+        return ref.read(jobsProvider.notifier).refresh();
+      },
       header: Row(
         children: [
           Expanded(
@@ -116,6 +125,17 @@ class _JobsViewState extends ConsumerState<JobsView> {
           if (state.me?.acceptingJobs == false) ...[
             _Note(text: t.paused, icon: ThiyabiIcons.power),
             const SizedBox(height: 12),
+          ],
+          if (ref.watch(moneyProvider).value case final money?) ...[
+            ThiyabiRow(
+              icon: ThiyabiIcons.cash,
+              tone: BadgeTone.green,
+              title: formatMoney(money.earnings.total, localeOf(t)),
+              second: t.moneyWaiting,
+              trailing: const Icon(ThiyabiIcons.chevronRight, size: 18),
+              onTap: () => context.go('/money'),
+            ),
+            const SizedBox(height: 18),
           ],
           if (todo.isEmpty && ready.isEmpty && coming.isEmpty)
             Padding(
@@ -189,7 +209,45 @@ class _Note extends StatelessWidget {
   );
 }
 
-/// One job and the one thing to do with it. The button follows the state.
+/// Ready cannot be taken back: the driver comes. So it is asked once.
+Future<bool> sureItIsReady(BuildContext context, LaundryJob job) async {
+  final t = L10n.of(context);
+  final sure = await showModalBottomSheet<bool>(
+    context: context,
+    builder: (context) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(t.readyTitle, style: thiyabiText(20, FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(
+              '${isolate(job.code)} · ${t.readyBody(t.pieceCount(job.pieces ?? 0))}',
+              style: ThiyabiText.body,
+            ),
+            const SizedBox(height: 18),
+            ThiyabiButton(
+              label: t.readyYes,
+              icon: ThiyabiIcons.check,
+              onPressed: () => Navigator.pop(context, true),
+            ),
+            const SizedBox(height: 10),
+            ThiyabiButton.outline(
+              label: t.notYet,
+              onPressed: () => Navigator.pop(context, false),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  return sure ?? false;
+}
+
+/// One job and the one thing to do with it. A tap anywhere else opens all of it.
+/// The button follows the state.
 class JobCard extends ConsumerStatefulWidget {
   const JobCard({
     super.key,
@@ -211,46 +269,16 @@ class JobCard extends ConsumerStatefulWidget {
 class _JobCardState extends ConsumerState<JobCard> {
   bool _busy = false;
 
-  /// Ready cannot be taken back: the driver comes. So it is asked once.
   Future<void> _ready() async {
     final t = L10n.of(context);
-    final job = widget.job;
-    final sure = await showModalBottomSheet<bool>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(t.readyTitle, style: thiyabiText(20, FontWeight.w700)),
-              const SizedBox(height: 4),
-              Text(
-                '${isolate(job.code)} · ${t.readyBody(t.pieceCount(job.pieces ?? 0))}',
-                style: ThiyabiText.body,
-              ),
-              const SizedBox(height: 18),
-              ThiyabiButton(
-                label: t.readyYes,
-                icon: ThiyabiIcons.check,
-                onPressed: () => Navigator.pop(context, true),
-              ),
-              const SizedBox(height: 10),
-              ThiyabiButton.outline(
-                label: t.notYet,
-                onPressed: () => Navigator.pop(context, false),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (sure != true || !mounted) return;
+    if (!await sureItIsReady(context, widget.job) || !mounted) return;
     setState(() => _busy = true);
-    final code = await ref.read(jobsProvider.notifier).ready(job.orderId);
+    final code = await ref
+        .read(jobsProvider.notifier)
+        .ready(widget.job.orderId);
     if (!mounted) return;
     setState(() => _busy = false);
+    if (code == null) ref.invalidate(moneyProvider);
     if (code != null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -269,6 +297,7 @@ class _JobCardState extends ConsumerState<JobCard> {
     void open(String page) => context.push('/jobs/${job.orderId}/$page');
     return ThiyabiCard(
       selected: widget.first,
+      onTap: () => context.push('/jobs/${job.orderId}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -281,19 +310,40 @@ class _JobCardState extends ConsumerState<JobCard> {
                 ),
               ),
               ThiyabiBadge(label: label, tone: tone),
+              const SizedBox(width: 8),
+              const Icon(
+                ThiyabiIcons.chevronRight,
+                size: 18,
+                color: ThiyabiColors.muted,
+              ),
             ],
           ),
           const SizedBox(height: 2),
-          Text(
-            [
-              if (job.bagLetters.isNotEmpty) t.bagCount(job.bagLetters.length),
-              if (job.pieces case final pieces?) t.pieceCount(pieces),
-              if (ready) t.driverComes,
-              if (state == LaundryJobStateEnum.incoming &&
-                  job.bagLetters.isEmpty)
-                t.notCollectedYet,
-            ].join(' · '),
-            style: ThiyabiText.second,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  [
+                    if (job.bagLetters.isNotEmpty)
+                      t.bagCount(job.bagLetters.length),
+                    if (job.pieces case final pieces?) t.pieceCount(pieces),
+                    if (ready) t.driverComes,
+                    if (state == LaundryJobStateEnum.incoming &&
+                        job.bagLetters.isEmpty)
+                      t.notCollectedYet,
+                  ].join(' · '),
+                  style: ThiyabiText.second,
+                ),
+              ),
+              if (job.amount case final amount?) ...[
+                const SizedBox(width: 12),
+                Text(
+                  formatMoney(amount, localeOf(t)),
+                  style: thiyabiText(15, FontWeight.w700),
+                ),
+              ],
+            ],
           ),
           if (!ready)
             Text(
@@ -316,7 +366,7 @@ class _JobCardState extends ConsumerState<JobCard> {
           ] else ...[
             if (ready && job.collectionCode != null) ...[
               const SizedBox(height: 10),
-              _Code(code: job.collectionCode!),
+              JobCode(code: job.collectionCode!),
             ],
             if (state == LaundryJobStateEnum.incoming &&
                 job.bagLetters.isNotEmpty) ...[
@@ -366,8 +416,8 @@ class _JobCardState extends ConsumerState<JobCard> {
 }
 
 /// The code the driver must hear: large enough to read across a counter.
-class _Code extends StatelessWidget {
-  const _Code({required this.code});
+class JobCode extends StatelessWidget {
+  const JobCode({super.key, required this.code});
 
   final String code;
 

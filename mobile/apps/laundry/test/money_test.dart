@@ -74,13 +74,34 @@ void main() {
   testWidgets('without network the page says so and tries again', (
     tester,
   ) async {
+    final answer = server.answers['GET /laundry/earnings']!;
+    server.on('GET', '/laundry/earnings', (_) => (500, problem('x', 500)));
     await open(tester);
-    server.offline = true;
     await tap(tester, 'Mes gains');
     expect(find.text('Réessayer'), findsOneWidget);
-    server.offline = false;
+    server.on('GET', '/laundry/earnings', answer);
     await tap(tester, 'Réessayer');
     expect(find.text('22\u00a0560\u00a0MRU'), findsOneWidget);
+  });
+
+  testWidgets('the money is on the first screen, with the last finished jobs', (
+    tester,
+  ) async {
+    server.jobs['o1'] = {
+      ...LaundryServer.job('o1', 'TY-2481', state: 'washing'),
+      'pieces': 2,
+      'amount': 100,
+    };
+    await open(tester);
+    expect(find.text('100\u00a0MRU'), findsOneWidget); // on the job itself
+    await tap(tester, '22\u00a0560\u00a0MRU');
+
+    expect(find.text('Derniers travaux terminés'), findsOneWidget);
+    expect(find.text('Gagné ce mois-ci'), findsOneWidget);
+    expect(find.text('En lavage maintenant'), findsOneWidget);
+    expect(find.text('100\u00a0MRU'), findsOneWidget);
+    await tap(tester, '\u2066TY-2490\u2069');
+    expect(find.text('Ce travail vous rapporte'), findsOneWidget);
   });
 
   testWidgets('in Arabic', (tester) async {

@@ -499,4 +499,34 @@ class L10nFr extends L10n {
 
   @override
   String get jobAmount => 'Ce travail vous rapporte';
+
+  @override
+  String get washingNow => 'En lavage maintenant';
+
+  @override
+  String get lastJobs => 'Derniers travaux terminés';
+
+  @override
+  String get pricePerPiece => 'Ce que vous gagnez par pièce';
+
+  @override
+  String get step_coming =>
+      'Le livreur n’a pas encore pris les sacs chez le client. Ils arrivent bientôt.';
+
+  @override
+  String get step_receive =>
+      'Les sacs arrivent. Confirmez quand vous les avez.';
+
+  @override
+  String get step_count =>
+      'Les sacs sont chez vous. Comptez les pièces pour voir ce que vous gagnez.';
+
+  @override
+  String get step_wash => 'Lavez les pièces, puis dites-nous quand c’est prêt.';
+
+  @override
+  String get step_ready => 'Le travail est fini. Le livreur vient le prendre.';
+
+  @override
+  String get pageOfJob => 'Détails de la commande';
 }
