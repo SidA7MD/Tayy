@@ -137,15 +137,13 @@ class _DayViewState extends ConsumerState<DayView> {
             _Note(text: t.offlineRound),
             const SizedBox(height: 12),
           ],
-          if (day.stops.isEmpty)
-            Padding(
-              padding: const EdgeInsetsDirectional.symmetric(vertical: 48),
-              child: Text(
-                t.noStops,
-                style: ThiyabiText.body,
-                textAlign: TextAlign.center,
-              ),
-            ),
+          if (day.remaining == 0) ...[
+            _NothingLeft(day: day),
+            const SizedBox(height: 20),
+          ] else if (day.waiting > 0) ...[
+            _Note(text: waitingOf(t, day)),
+            const SizedBox(height: 12),
+          ],
           for (final (i, part) in day.trip.indexed) ...[
             _Part(
               number: i + 1,
@@ -179,6 +177,56 @@ class _DayViewState extends ConsumerState<DayView> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// No door is left: says so, what comes next and when, and the money that he still holds.
+class _NothingLeft extends StatelessWidget {
+  const _NothingLeft({required this.day});
+
+  final Day day;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = L10n.of(context);
+    final worked = day.done > 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ThiyabiCard(
+          child: Column(
+            children: [
+              ThiyabiIconDisc(
+                icon: worked ? ThiyabiIcons.check : ThiyabiIcons.clock,
+                tone: worked ? BadgeTone.green : BadgeTone.orange,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                worked ? t.allDone : t.nothingYet,
+                style: thiyabiText(18, FontWeight.w700),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                day.waiting > 0 ? waitingOf(t, day) : t.noWaiting,
+                style: ThiyabiText.body,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+        if (worked && day.cash > 0) ...[
+          const SizedBox(height: 10),
+          ThiyabiRow(
+            icon: ThiyabiIcons.cash,
+            tone: BadgeTone.green,
+            title: t.cashToGive,
+            second: formatMoney(day.cash, localeOf(t)),
+            onTap: () => context.go('/cash'),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -457,8 +505,8 @@ class _Frame extends StatelessWidget {
 }
 
 /// One part of the evening: its number, what it is, how far it is, and its doors. Once it is over only its title stays, and
-/// what went wrong.
-class _Part extends StatelessWidget {
+/// what went wrong; a tap shows the rest.
+class _Part extends StatefulWidget {
   const _Part({
     required this.number,
     required this.part,
@@ -472,53 +520,75 @@ class _Part extends StatelessWidget {
   final DayStop? next;
 
   @override
+  State<_Part> createState() => _PartState();
+}
+
+class _PartState extends State<_Part> {
+  bool _opened = false;
+
+  @override
   Widget build(BuildContext context) {
     final t = L10n.of(context);
+    final _Part(:number, :part, :day, :next) = widget;
     final laundry = part.laundry;
     final now = part.stops.any((stop) => stop.id == next?.id);
     final rows = [
       for (final stop in part.stops)
-        if (part.isOpen || stop.status == 'failed') stop,
+        if (part.isOpen || _opened || stop.status == 'failed') stop,
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 2, bottom: 8),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 13,
-                backgroundColor: !part.isOpen
-                    ? BadgeTone.green.text
-                    : now
-                    ? ThiyabiColors.amber
-                    : ThiyabiColors.line,
-                child: part.isOpen
-                    ? Text('$number', style: thiyabiText(13, FontWeight.w700))
-                    : const Icon(
-                        ThiyabiIcons.check,
-                        size: 14,
-                        color: Colors.white,
-                      ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  laundry != null
-                      ? sentence(laundryOf(t, laundry))
-                      : part.kind == StopKind.pickup
-                      ? t.part_collect
-                      : t.part_deliver,
-                  style: thiyabiText(16, FontWeight.w700),
+        InkWell(
+          onTap: part.isOpen ? null : () => setState(() => _opened = !_opened),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(
+              start: 2,
+              top: 4,
+              bottom: 8,
+            ),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 13,
+                  backgroundColor: !part.isOpen
+                      ? BadgeTone.green.text
+                      : now
+                      ? ThiyabiColors.amber
+                      : ThiyabiColors.line,
+                  child: part.isOpen
+                      ? Text('$number', style: thiyabiText(13, FontWeight.w700))
+                      : const Icon(
+                          ThiyabiIcons.check,
+                          size: 14,
+                          color: Colors.white,
+                        ),
                 ),
-              ),
-              if (laundry == null)
-                Text(
-                  isolate('${part.done} / ${part.doors}'),
-                  style: thiyabiText(14, FontWeight.w600),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    laundry != null
+                        ? sentence(laundryOf(t, laundry))
+                        : part.kind == StopKind.pickup
+                        ? t.part_collect
+                        : t.part_deliver,
+                    style: thiyabiText(16, FontWeight.w700),
+                  ),
                 ),
-            ],
+                if (laundry == null)
+                  Text(
+                    isolate('${part.done} / ${part.doors}'),
+                    style: thiyabiText(14, FontWeight.w600),
+                  ),
+                if (!part.isOpen) ...[
+                  const SizedBox(width: 6),
+                  RotatedBox(
+                    quarterTurns: _opened ? 2 : 0,
+                    child: const Icon(ThiyabiIcons.chevronDown, size: 18),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
         if (laundry != null && part.isOpen)

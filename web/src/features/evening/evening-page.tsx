@@ -150,6 +150,11 @@ function SendForm({ evening }: { evening: Evening }) {
     <Sheet>
       <h2 className="font-semibold">{t('evening.sendTitle', { count: evening.toSend })}</h2>
       <p className="mt-1 text-muted text-sm">{t('evening.sendHint')}</p>
+      {evening.planned && evening.booking.closesAt ? (
+        <p className="mt-1 font-medium text-sm">
+          {t('evening.waitUntil', { time: formatTime(evening.booking.closesAt, i18n.language as Locale) })}
+        </p>
+      ) : null}
       <div className="mt-3 grid items-end gap-3 sm:grid-cols-3">
         <Select label={t('evening.laundry')} shown value={laundryId} onChange={setLaundry}>
           <option value="">{t('evening.fromPlan')}</option>

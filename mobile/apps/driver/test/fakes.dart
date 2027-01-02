@@ -301,6 +301,8 @@ class RoundServer extends FakeServer {
     'cashOnHand': 0,
     'version': 1,
     'notReady': <Object>[],
+    'waitingOrders': 0,
+    'sentAt': null,
     'stops': [
       for (final (i, type) in types.indexed)
         {
@@ -363,6 +365,8 @@ class RoundServer extends FakeServer {
   /// The hours of the evening, by stop, and what the laundry has not finished.
   final expected = <String, String>{};
   var notReady = <Map<String, Object?>>[];
+  int waiting = 0;
+  String? sentAt;
   final statuses = {
     's1': 'pending',
     's2': 'pending',
@@ -391,6 +395,8 @@ class RoundServer extends FakeServer {
     'cashOnHand': cash,
     'version': 1,
     'notReady': notReady,
+    'waitingOrders': waiting,
+    'sentAt': sentAt,
     'stops': [
       for (final (i, id) in statuses.keys.indexed)
         {

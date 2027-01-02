@@ -20,9 +20,12 @@ public sealed record StopSummary(
 /// <summary>Contract: NotReady. An order that this driver brought, due tonight, and still at the laundry.</summary>
 public sealed record NotReady(string Laundry, string OrderCode, int Bags);
 
-/// <summary>Contract: Round.</summary>
+/// <summary>
+/// Contract: Round. WaitingOrders are booked for today and not sent to anyone yet; SentAt is when they go by themselves.
+/// </summary>
 public sealed record Round(
-    DateOnly Day, int Remaining, int Done, int CashOnHand, List<StopSummary> Stops, int Version, List<NotReady> NotReady);
+    DateOnly Day, int Remaining, int Done, int CashOnHand, List<StopSummary> Stops, int Version, List<NotReady> NotReady,
+    int WaitingOrders, DateTime? SentAt);
 
 /// <summary>Contract: Stop. Everything needed at the door, and never the laundry's price or the margin.</summary>
 public sealed record StopDetails(
@@ -69,10 +72,8 @@ public static class Rounds
             })
             .ToListAsync(cancellationToken);
         var today = RoundPlanner.Today(now);
-        var expected = day < today
-            ? []
-            : Arrivals.Expected(
-                await EveningPlan.LoadAsync(db, cancellationToken), day, rows.Select(s => (s.Id, s.Type, s.Status)), now);
+        var plan = await EveningPlan.LoadAsync(db, cancellationToken);
+        var expected = day < today ? [] : Arrivals.Expected(plan, day, rows.Select(s => (s.Id, s.Type, s.Status)), now);
         DateTime? At(Guid id) => expected.TryGetValue(id, out var at) ? at : null;
         var stops = rows.Select((s, i) => AtLaundry(s.Type)
             ? new StopSummary(s.Id, s.Type, s.Status, i + 1, language == "fr" ? s.LaundryFr : s.LaundryAr, null, s.WindowFrom, s.WindowTo,
@@ -82,7 +83,19 @@ public static class Rounds
         return new Round(
             day, stops.Count(s => Waiting.Contains(s.Status)), stops.Count(s => s.Status is "done" or "handed_over"),
             await DriverCash.ToHandOverAsync(db, driverId, cancellationToken), stops, VersionOf(stops.Select(s => s.Id)),
-            day == today ? await NotReadyAsync(db, driverId, day, language, cancellationToken) : []);
+            day == today ? await NotReadyAsync(db, driverId, day, language, cancellationToken) : [],
+            day == today && (plan?.DriverId is null || plan.DriverId == driverId) ? await WaitingAsync(db, day, now, cancellationToken) : 0,
+            plan is { AutoSend: true } && day == today && now.UtcDateTime < EveningPlan.On(day, plan.BookUntil)
+                ? EveningPlan.On(day, plan.BookUntil)
+                : null);
+    }
+
+    /// <summary>Only how many: who they are is for the driver who gets them.</summary>
+    private static Task<int> WaitingAsync(ThiyabiDb db, DateOnly day, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var (at, end) = (now.UtcDateTime, day.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc));
+        return db.Orders.CountAsync(
+            o => o.Status == OrderStatus.Placed && !o.OnHold && o.PickupTo > at && o.PickupFrom < end, cancellationToken);
     }
 
     /// <summary>What he should take tonight and cannot yet: he asks for it while he is at the laundry.</summary>

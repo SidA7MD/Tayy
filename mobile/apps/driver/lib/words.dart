@@ -116,3 +116,9 @@ String secondOf(L10n t, DayStop stop) {
 /// TY-2481-A, left to right inside Arabic too.
 String sealOf(DayStop stop, String letter) =>
     isolate('${stop.orderCode}-$letter');
+
+/// "2 new orders. They come here at 18:00."
+String waitingOf(L10n t, Day day) => switch (day.sentAt) {
+  final at? => '${t.newOrders(day.waiting)} ${t.comeAt(hourOf(t, at))}',
+  null => '${t.newOrders(day.waiting)} ${t.comeWhenSent}',
+};

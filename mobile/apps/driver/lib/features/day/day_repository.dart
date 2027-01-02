@@ -45,6 +45,8 @@ class DayRepository {
       vehicle: me.data!.vehicle,
       cashLimit: me.data!.cashLimit,
       dispatchPhone: await _dispatchPhone() ?? before?.dispatchPhone,
+      waiting: round.data!.waitingOrders,
+      sentAt: round.data!.sentAt,
       notReady: [
         for (final one in round.data!.notReady)
           (laundry: one.laundry, orderCode: one.orderCode),

@@ -33,6 +33,10 @@ class Round {
     required this.version,
 
     required this.notReady,
+
+    required this.waitingOrders,
+
+    required this.sentAt,
   });
 
   @JsonKey(name: r'day', required: true, includeIfNull: false)
@@ -58,6 +62,14 @@ class Round {
   @JsonKey(name: r'notReady', required: true, includeIfNull: false)
   final List<NotReady> notReady;
 
+  /// Booked for today, and not sent to a driver yet.
+  @JsonKey(name: r'waitingOrders', required: true, includeIfNull: false)
+  final int waitingOrders;
+
+  /// When they are sent by themselves. Null when dispatch sends them.
+  @JsonKey(name: r'sentAt', required: true, includeIfNull: true)
+  final DateTime? sentAt;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -68,7 +80,9 @@ class Round {
           other.cashOnHand == cashOnHand &&
           other.stops == stops &&
           other.version == version &&
-          other.notReady == notReady;
+          other.notReady == notReady &&
+          other.waitingOrders == waitingOrders &&
+          other.sentAt == sentAt;
 
   @override
   int get hashCode =>
@@ -78,7 +92,9 @@ class Round {
       cashOnHand.hashCode +
       stops.hashCode +
       version.hashCode +
-      notReady.hashCode;
+      notReady.hashCode +
+      waitingOrders.hashCode +
+      (sentAt == null ? 0 : sentAt.hashCode);
 
   factory Round.fromJson(Map<String, dynamic> json) => _$RoundFromJson(json);
 

@@ -8448,6 +8448,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/NotReady'
+        waitingOrders:
+          type: integer
+          description: Booked for today, and not sent to a driver yet.
+          examples:
+          - 2
+        sentAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          description: When they are sent by themselves. Null when dispatch sends them.
+          examples:
+          - '2026-12-30T18:00:00Z'
       required:
       - day
       - remaining
@@ -8456,6 +8469,8 @@ components:
       - stops
       - version
       - notReady
+      - waitingOrders
+      - sentAt
     Stop:
       type: object
       description: Everything needed at the door, so it also works offline.

@@ -114,6 +114,13 @@ test('every order is sent in one click, and a full laundry asks first', async ()
   ]);
 });
 
+test('until the plan is saved, every page says that the old hours still count', async () => {
+  shown = { ...evening, planned: false, readyBy: null, warnAt: null };
+  open();
+  const alert = await screen.findByText(/nouvelles heures ne sont pas actives/);
+  expect(alert.getAttribute('href')).toBe('/app-control/plan');
+});
+
 test('booking closes for one evening, and opens again', async () => {
   shown = { ...evening, booking: { state: 'open', closesAt: soon(120), opensAt: null } };
   open();

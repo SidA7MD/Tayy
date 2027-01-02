@@ -32,6 +32,23 @@ export function ToSendAlert() {
   );
 }
 
+/** On every page, until it is done: the apps still follow the old hours. */
+export function PlanAlert() {
+  const { t } = useTranslation();
+  const evening = useGetEvening(everyMinute).data;
+  if (!evening || evening.planned) return null;
+  return (
+    <Link
+      to="/app-control/plan"
+      role="status"
+      className="mb-4 flex items-center gap-2 rounded-control border border-red-700 bg-card px-4 py-2.5 font-semibold text-red-700 text-sm"
+    >
+      <span aria-hidden="true" className="size-2 rounded-full bg-red-700" />
+      {t('shell.noPlan')}
+    </Link>
+  );
+}
+
 /** On every page, in time to call: what the laundries have not finished for tonight. */
 export function NotReadyAlert() {
   const { t, i18n } = useTranslation();

@@ -251,7 +251,7 @@ test('new prices are compared with the old ones before they are published', asyn
   await screen.findByText('En vigueur');
   expect(screen.getByText('À venir')).toBeTruthy();
   click('Modifier les prix');
-  const dialog = within(screen.getByRole('dialog'));
+  const dialog = within(await screen.findByRole('dialog'));
   const boubou = within(dialog.getByRole('group', { name: 'Boubou' }));
   fireEvent.change(boubou.getByLabelText('Client paie'), { target: { value: '5x' } });
   click('Comparer avant de publier');

@@ -31,7 +31,6 @@
   "cashHeld": "Espèces",
   "onDuty": "En service",
   "offDuty": "Hors service",
-  "noStops": "Aucune mission aujourd’hui. Elles apparaîtront ici.",
   "offlineRound": "Pas de connexion. Votre tournée est gardée sur le téléphone.",
   "stuckTitle": "Une commande demande une aide",
   "callDispatch": "Appeler Thiyabi",
@@ -488,5 +487,26 @@
       }
     }
   },
-  "notReadyBody": "Demandez-les à la laverie avant de partir. Elles arrivent ici dès que la laverie touche « C’est prêt »."
+  "notReadyBody": "Demandez-les à la laverie avant de partir. Elles arrivent ici dès que la laverie touche « C’est prêt ».",
+  "allDone": "Vous avez tout terminé",
+  "nothingYet": "Aucune mission pour le moment",
+  "noWaiting": "Les nouvelles missions apparaîtront ici toutes seules.",
+  "newOrders": "{count, plural, one{{count} nouvelle commande attend.} other{{count} nouvelles commandes attendent.}}",
+  "@newOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "comeAt": "Ce sera ici à {hour}.",
+  "@comeAt": {
+    "placeholders": {
+      "hour": {
+        "type": "String"
+      }
+    }
+  },
+  "comeWhenSent": "Ce sera ici quand Thiyabi vous l’enverra.",
+  "cashToGive": "Remettez l’argent au bureau"
 }

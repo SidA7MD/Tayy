@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Thiyabi.Api.Modules.Evening;
+using Thiyabi.Api.Modules.Rounds;
 using Thiyabi.Api.Modules.Settings;
 
 namespace Thiyabi.IntegrationTests;
@@ -77,6 +78,10 @@ public sealed class EveningTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         await db.Orders.Where(o => orders.Contains(o.Id)).ExecuteUpdateAsync(set => set
             .SetProperty(o => o.PickupFrom, At(Today, 18)).SetProperty(o => o.PickupTo, At(Today, 20)));
 
+        // He sees that there is work, before it is his.
+        var before = await Rounds.ReadAsync(db, driverId, Today, "fr", At(Today, 17), CancellationToken.None);
+        Assert.True(before.WaitingOrders >= 2);
+        Assert.Equal(At(Today, 18), before.SentAt);
         Assert.Null(await EveningJob.RunAsync(db, At(Today, 17, 59), CancellationToken.None));
         var sent = await EveningJob.RunAsync(db, At(Today, 18, 1), CancellationToken.None);
 
@@ -85,6 +90,7 @@ public sealed class EveningTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         var types = (await (await fixture.DriverAsync(driverId)).GetAsync("/v1/driver/round").Json()).GetProperty("stops").EnumerateArray()
             .Select(s => s.GetProperty("type").GetString()!).ToList();
         Assert.Equal(types.Order(StringComparer.Ordinal).Reverse(), types); // every pickup, then the laundry
+        Assert.Null((await Rounds.ReadAsync(db, driverId, Today, "fr", At(Today, 18, 2), CancellationToken.None)).SentAt);
         Assert.Equal(0, (await EveningJob.RunAsync(db, At(Today, 18, 2), CancellationToken.None))!.Sent);
     }
 

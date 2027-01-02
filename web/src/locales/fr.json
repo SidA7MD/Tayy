@@ -32,7 +32,8 @@
     "toSend_one": "{{shown}} nouvelle commande à envoyer : choisir la laverie et le livreur",
     "toSend_other": "{{shown}} nouvelles commandes à envoyer : choisir la laverie et le livreur",
     "notReady_one": "{{count}} commande n’est pas prête à la laverie. Elle doit l’être avant {{time}} : voir",
-    "notReady_other": "{{count}} commandes ne sont pas prêtes à la laverie. Elles doivent l’être avant {{time}} : voir"
+    "notReady_other": "{{count}} commandes ne sont pas prêtes à la laverie. Elles doivent l’être avant {{time}} : voir",
+    "noPlan": "Vos nouvelles heures ne sont pas actives : les applications suivent encore les anciens créneaux. Ouvrez « La journée » et enregistrez"
   },
   "sections": {
     "dashboard": "Tableau de bord",
@@ -757,7 +758,7 @@
     "reopen": "Rouvrir",
     "sendTitle_one": "{{count}} commande à envoyer",
     "sendTitle_other": "{{count}} commandes à envoyer",
-    "sendHint": "Toutes ensemble, pour un seul trajet. À la fermeture, elles partent seules si vous l’avez choisi dans « La journée ».",
+    "sendHint": "Toutes ensemble, pour un seul trajet.",
     "laundry": "Laverie",
     "driver": "Livreur",
     "fromPlan": "Selon « La journée »",
@@ -789,6 +790,7 @@
     "stopsLeft_other": "{{count}} arrêts restants",
     "lastVisit": "dernière visite vers {{time}}",
     "seeRound": "Voir le trajet",
-    "tooLong": "La dernière visite serait après la fin du service. Donnez des commandes à un autre livreur, ou fermez les réservations."
+    "tooLong": "La dernière visite serait après la fin du service. Donnez des commandes à un autre livreur, ou fermez les réservations.",
+    "waitUntil": "D’autres peuvent encore arriver jusqu’à {{time}}. Le livreur ne les voit qu’une fois envoyées."
   }
 }

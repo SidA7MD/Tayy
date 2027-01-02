@@ -169,6 +169,29 @@ void main() {
     expect(find.text('laverie En-Nour · Avenue principale'), findsOneWidget);
   });
 
+  testWidgets('when everything is done, it says so and what comes next', (
+    tester,
+  ) async {
+    server
+      ..statuses['s1'] = 'done'
+      ..statuses['s2'] = 'done'
+      ..statuses['s3'] = 'done'
+      ..statuses['s4'] = 'done'
+      ..waiting = 1
+      ..sentAt = '2027-01-04T18:00:00Z';
+    await open(tester);
+
+    expect(find.text('Vous avez tout terminé'), findsOneWidget);
+    expect(
+      find.text('1 nouvelle commande attend. Ce sera ici à 18h.'),
+      findsOneWidget,
+    );
+    expect(find.text('Remettez l’argent au bureau'), findsOneWidget);
+    expect(find.text('Mariem Ahmed'), findsNothing);
+    await tap(tester, 'Collecter chez les clients');
+    expect(find.text('Mariem Ahmed'), findsOneWidget);
+  });
+
   testWidgets('at the laundry he leaves, then takes, with one code', (
     tester,
   ) async {

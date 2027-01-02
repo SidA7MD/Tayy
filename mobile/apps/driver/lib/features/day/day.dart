@@ -347,6 +347,8 @@ class Day {
     required this.stops,
     this.coming = const [],
     this.notReady = const [],
+    this.waiting = 0,
+    this.sentAt,
     this.dispatchPhone,
     this.vehicle,
     this.cashLimit,
@@ -359,6 +361,10 @@ class Day {
   final List<DayStop> stops;
   final List<ComingDay> coming;
   final List<Unfinished> notReady;
+
+  /// Orders of today that nobody has yet, and when they are sent by themselves.
+  final int waiting;
+  final DateTime? sentAt;
 
   /// Whom to call when an order is stuck.
   final String? dispatchPhone;
@@ -494,6 +500,8 @@ class Day {
     stops: stops ?? this.stops,
     coming: coming,
     notReady: notReady,
+    waiting: waiting,
+    sentAt: sentAt,
     dispatchPhone: dispatchPhone ?? this.dispatchPhone,
     vehicle: vehicle,
     cashLimit: cashLimit,
@@ -572,6 +580,8 @@ class Day {
     'cashLimit': cashLimit,
     'stops': [for (final stop in stops) stop.toJson()],
     'coming': [for (final day in coming) day.toJson()],
+    'waiting': waiting,
+    'sentAt': sentAt?.toIso8601String(),
     'notReady': [
       for (final one in notReady)
         {'laundry': one.laundry, 'orderCode': one.orderCode},
@@ -590,6 +600,8 @@ class Day {
       for (final day in json['coming'] as List? ?? [])
         ComingDay.fromJson((day as Map).cast<String, dynamic>()),
     ],
+    waiting: json['waiting'] as int? ?? 0,
+    sentAt: _date(json['sentAt']),
     notReady: [
       for (final one in json['notReady'] as List? ?? [])
         (

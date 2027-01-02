@@ -108,9 +108,6 @@ class L10nFr extends L10n {
   String get offDuty => 'Hors service';
 
   @override
-  String get noStops => 'Aucune mission aujourd’hui. Elles apparaîtront ici.';
-
-  @override
   String get offlineRound =>
       'Pas de connexion. Votre tournée est gardée sur le téléphone.';
 
@@ -828,4 +825,36 @@ class L10nFr extends L10n {
   @override
   String get notReadyBody =>
       'Demandez-les à la laverie avant de partir. Elles arrivent ici dès que la laverie touche « C’est prêt ».';
+
+  @override
+  String get allDone => 'Vous avez tout terminé';
+
+  @override
+  String get nothingYet => 'Aucune mission pour le moment';
+
+  @override
+  String get noWaiting =>
+      'Les nouvelles missions apparaîtront ici toutes seules.';
+
+  @override
+  String newOrders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nouvelles commandes attendent.',
+      one: '$count nouvelle commande attend.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String comeAt(String hour) {
+    return 'Ce sera ici à $hour.';
+  }
+
+  @override
+  String get comeWhenSent => 'Ce sera ici quand Thiyabi vous l’enverra.';
+
+  @override
+  String get cashToGive => 'Remettez l’argent au bureau';
 }

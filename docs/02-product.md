@@ -28,6 +28,8 @@ The service starts with one car, so the day has one trip. Every hour below is on
 
 - The main laundry takes everything while it has room. Another one is used only when it is full, because each laundry makes the trip longer.
 - An order that fits nowhere stays, and every page of the admin says so.
+- Until “La journée” is saved once, the old windows still count, and every page of the admin says so.
+- Before the orders are sent, the driver sees how many wait and when they come. When nothing is left he reads that he has finished, and how much cash to hand over.
 - Dispatch may send the orders earlier, change the order of the trip, or close booking for one evening.
 - A day of rest needs two days without pickup: to rest on Friday, nothing is collected on Thursday or Friday.
 

@@ -103,9 +103,6 @@ class L10nAr extends L10n {
   String get offDuty => 'خارج الخدمة';
 
   @override
-  String get noStops => 'لا توجد مهام اليوم. ستظهر هنا حين تُسند إليك.';
-
-  @override
   String get offlineRound => 'لا يوجد اتصال. جولتك محفوظة في الهاتف.';
 
   @override
@@ -837,4 +834,38 @@ class L10nAr extends L10n {
   @override
   String get notReadyBody =>
       'اطلبها من المغسلة قبل أن تذهب. تظهر هنا بعد أن تضغط المغسلة «الغسيل جاهز».';
+
+  @override
+  String get allDone => 'أنهيت كل مهامك';
+
+  @override
+  String get nothingYet => 'لا مهام لك الآن';
+
+  @override
+  String get noWaiting => 'ستظهر المهام الجديدة هنا وحدها.';
+
+  @override
+  String newOrders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طلب جديد في الانتظار.',
+      many: '$count طلباً جديداً في الانتظار.',
+      few: '$count طلبات جديدة في الانتظار.',
+      two: 'طلبان جديدان في الانتظار.',
+      one: 'طلب جديد واحد في الانتظار.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String comeAt(String hour) {
+    return 'تصل إلى هنا عند $hour.';
+  }
+
+  @override
+  String get comeWhenSent => 'تظهر هنا حين ترسلها لك الإدارة.';
+
+  @override
+  String get cashToGive => 'سلّم النقد إلى المكتب';
 }

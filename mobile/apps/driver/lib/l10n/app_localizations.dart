@@ -280,12 +280,6 @@ abstract class L10n {
   /// **'خارج الخدمة'**
   String get offDuty;
 
-  /// No description provided for @noStops.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا توجد مهام اليوم. ستظهر هنا حين تُسند إليك.'**
-  String get noStops;
-
   /// No description provided for @offlineRound.
   ///
   /// In ar, this message translates to:
@@ -1401,6 +1395,48 @@ abstract class L10n {
   /// In ar, this message translates to:
   /// **'اطلبها من المغسلة قبل أن تذهب. تظهر هنا بعد أن تضغط المغسلة «الغسيل جاهز».'**
   String get notReadyBody;
+
+  /// No description provided for @allDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنهيت كل مهامك'**
+  String get allDone;
+
+  /// No description provided for @nothingYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مهام لك الآن'**
+  String get nothingYet;
+
+  /// No description provided for @noWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستظهر المهام الجديدة هنا وحدها.'**
+  String get noWaiting;
+
+  /// No description provided for @newOrders.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, one{طلب جديد واحد في الانتظار.} two{طلبان جديدان في الانتظار.} few{{count} طلبات جديدة في الانتظار.} many{{count} طلباً جديداً في الانتظار.} other{{count} طلب جديد في الانتظار.}}'**
+  String newOrders(int count);
+
+  /// No description provided for @comeAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصل إلى هنا عند {hour}.'**
+  String comeAt(String hour);
+
+  /// No description provided for @comeWhenSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر هنا حين ترسلها لك الإدارة.'**
+  String get comeWhenSent;
+
+  /// No description provided for @cashToGive.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلّم النقد إلى المكتب'**
+  String get cashToGive;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
