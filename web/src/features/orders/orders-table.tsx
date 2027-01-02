@@ -98,6 +98,11 @@ export function OrdersTable({
                   {row.late ? (
                     <span className="ms-2 font-medium text-red-800 text-xs">{t('orders.late')}</span>
                   ) : null}
+                  {row.lateReason ? (
+                    <span className="mt-1 block text-red-800 text-xs">
+                      {t(`orders.lateReasons.${row.lateReason}.why`)}
+                    </span>
+                  ) : null}
                 </td>
               </tr>
             );

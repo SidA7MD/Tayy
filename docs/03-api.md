@@ -281,7 +281,7 @@ Reading an order gives a `version`. Changing it sends that version back in `If-M
 | --- | --- | --- |
 | Send | Every 2 seconds | Takes waiting messages from `outbox`, five tries with growing pauses, then an alert |
 | Bankily check | Every minute | Asks about payments that are still unclear |
-| Late alerts | Every 5 minutes | Order not sent to a laundry one hour before pickup, bags not received within 15 minutes, laundry not ready, delivery late. Each one opens a problem on the order, and closes it when the order has caught up |
+| Late alerts | Every 5 minutes | Order not sent to a laundry one hour before pickup (one just booked or just moved has 15 minutes first), bags not received within 15 minutes, laundry not ready, delivery late. Each one opens a problem on the order, and closes it when the order has caught up, at once when someone gives a new time or sends it. The admin shows the reason beside “En retard” |
 | Open windows | 00:10 | Creates pickup windows seven days ahead |
 | Confirm receipt | Every hour | Closes orders delivered more than 24 hours ago |
 | Clean up | 03:00 | Positions over 7 days, used codes, keys over 48 hours, photos never attached, photos of complaints closed a year ago |

@@ -51,6 +51,8 @@ abstract class _$AdminOrderCWProxy {
 
   AdminOrder version(String version);
 
+  AdminOrder lateReason(AdminOrderLateReasonEnum? lateReason);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `AdminOrder(...).copyWith.fieldName(value)`.
@@ -82,6 +84,7 @@ abstract class _$AdminOrderCWProxy {
     String? pickupCode,
     List<String> actions,
     String version,
+    AdminOrderLateReasonEnum? lateReason,
   });
 }
 
@@ -161,6 +164,10 @@ class _$AdminOrderCWProxyImpl implements _$AdminOrderCWProxy {
   @override
   AdminOrder version(String version) => call(version: version);
 
+  @override
+  AdminOrder lateReason(AdminOrderLateReasonEnum? lateReason) =>
+      call(lateReason: lateReason);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `AdminOrder(...).copyWith.fieldName(value)`.
@@ -193,6 +200,7 @@ class _$AdminOrderCWProxyImpl implements _$AdminOrderCWProxy {
     Object? pickupCode = const $CopyWithPlaceholder(),
     Object? actions = const $CopyWithPlaceholder(),
     Object? version = const $CopyWithPlaceholder(),
+    Object? lateReason = const $CopyWithPlaceholder(),
   }) {
     return AdminOrder(
       id: id == const $CopyWithPlaceholder() || id == null
@@ -286,6 +294,10 @@ class _$AdminOrderCWProxyImpl implements _$AdminOrderCWProxy {
           ? _value.version
           // ignore: cast_nullable_to_non_nullable
           : version as String,
+      lateReason: lateReason == const $CopyWithPlaceholder()
+          ? _value.lateReason
+          // ignore: cast_nullable_to_non_nullable
+          : lateReason as AdminOrderLateReasonEnum?,
     );
   }
 }
@@ -330,6 +342,7 @@ AdminOrder _$AdminOrderFromJson(Map<String, dynamic> json) => $checkedCreate(
         'pickupCode',
         'actions',
         'version',
+        'lateReason',
       ],
     );
     final val = AdminOrder(
@@ -404,6 +417,14 @@ AdminOrder _$AdminOrderFromJson(Map<String, dynamic> json) => $checkedCreate(
         (v) => (v as List<dynamic>).map((e) => e as String).toList(),
       ),
       version: $checkedConvert('version', (v) => v as String),
+      lateReason: $checkedConvert(
+        'lateReason',
+        (v) => $enumDecodeNullable(
+          _$AdminOrderLateReasonEnumEnumMap,
+          v,
+          unknownValue: AdminOrderLateReasonEnum.unknownDefaultOpenApi,
+        ),
+      ),
     );
     return val;
   },
@@ -434,6 +455,7 @@ Map<String, dynamic> _$AdminOrderToJson(AdminOrder instance) =>
       'pickupCode': instance.pickupCode,
       'actions': instance.actions,
       'version': instance.version,
+      'lateReason': _$AdminOrderLateReasonEnumEnumMap[instance.lateReason],
     };
 
 const _$AdminOrderStatusEnumEnumMap = {
@@ -454,4 +476,12 @@ const _$AdminOrderSource_EnumEnumMap = {
   AdminOrderSource_Enum.app: 'app',
   AdminOrderSource_Enum.phone: 'phone',
   AdminOrderSource_Enum.unknownDefaultOpenApi: 'unknown_default_open_api',
+};
+
+const _$AdminOrderLateReasonEnumEnumMap = {
+  AdminOrderLateReasonEnum.notDispatched: 'not_dispatched',
+  AdminOrderLateReasonEnum.notReceived: 'not_received',
+  AdminOrderLateReasonEnum.notReady: 'not_ready',
+  AdminOrderLateReasonEnum.notReturned: 'not_returned',
+  AdminOrderLateReasonEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

@@ -38,6 +38,8 @@ class AdminOrderRow {
 
     required this.late_,
 
+    required this.lateReason,
+
     required this.placedAt,
   });
 
@@ -78,6 +80,15 @@ class AdminOrderRow {
   @JsonKey(name: r'late', required: true, includeIfNull: false)
   final bool late_;
 
+  /// Why it is late, the one to act on first. Null when it is not.
+  @JsonKey(
+    name: r'lateReason',
+    required: true,
+    includeIfNull: true,
+    unknownEnumValue: AdminOrderRowLateReasonEnum.unknownDefaultOpenApi,
+  )
+  final AdminOrderRowLateReasonEnum? lateReason;
+
   @JsonKey(name: r'placedAt', required: true, includeIfNull: false)
   final DateTime placedAt;
 
@@ -95,6 +106,7 @@ class AdminOrderRow {
           other.status == status &&
           other.onHold == onHold &&
           other.late_ == late_ &&
+          other.lateReason == lateReason &&
           other.placedAt == placedAt;
 
   @override
@@ -109,6 +121,7 @@ class AdminOrderRow {
       status.hashCode +
       onHold.hashCode +
       late_.hashCode +
+      (lateReason == null ? 0 : lateReason.hashCode) +
       placedAt.hashCode;
 
   factory AdminOrderRow.fromJson(Map<String, dynamic> json) =>
@@ -147,6 +160,27 @@ enum AdminOrderRowStatusEnum {
   unknownDefaultOpenApi(r'unknown_default_open_api');
 
   const AdminOrderRowStatusEnum(this.value);
+
+  final String value;
+
+  @override
+  String toString() => value;
+}
+
+/// Why it is late, the one to act on first. Null when it is not.
+enum AdminOrderRowLateReasonEnum {
+  @JsonValue(r'not_dispatched')
+  notDispatched(r'not_dispatched'),
+  @JsonValue(r'not_received')
+  notReceived(r'not_received'),
+  @JsonValue(r'not_ready')
+  notReady(r'not_ready'),
+  @JsonValue(r'not_returned')
+  notReturned(r'not_returned'),
+  @JsonValue(r'unknown_default_open_api')
+  unknownDefaultOpenApi(r'unknown_default_open_api');
+
+  const AdminOrderRowLateReasonEnum(this.value);
 
   final String value;
 

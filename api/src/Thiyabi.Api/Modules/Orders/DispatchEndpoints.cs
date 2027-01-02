@@ -139,6 +139,7 @@ public static class DispatchEndpoints
 
         await RoundPlanner.PlanPickupAsync(db, order, driver.UserId, now, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
+        await LateAlerts.CatchUpAsync(db, orderId, now, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return TypedResults.Ok((await AdminOrders.ReadAsync(db, orderId, user, now, cancellationToken))!);
     }

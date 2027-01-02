@@ -282,6 +282,24 @@
       "reason": "Raison",
       "newTotal": "Nouveau total",
       "submit": "Changer le prix"
+    },
+    "lateReasons": {
+      "not_dispatched": {
+        "why": "Pas encore envoyée à une laverie",
+        "what": "La collecte commence bientôt ou a déjà commencé : choisissez une laverie et un livreur, ou donnez une autre heure."
+      },
+      "not_received": {
+        "why": "La laverie n’a pas confirmé les sacs",
+        "what": "Le livreur les a déposés. Appelez la laverie."
+      },
+      "not_ready": {
+        "why": "L’heure « prêt à la laverie » est passée",
+        "what": "Regardez où est la commande. Avant la collecte, donnez une nouvelle heure ; ensuite, appelez la laverie."
+      },
+      "not_returned": {
+        "why": "La date de retour promise est passée",
+        "what": "Prévenez le client et finissez la livraison."
+      }
     }
   },
   "fields": {

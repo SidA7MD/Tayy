@@ -27,6 +27,8 @@ abstract class _$AdminOrderRowCWProxy {
 
   AdminOrderRow late_(bool late_);
 
+  AdminOrderRow lateReason(AdminOrderRowLateReasonEnum? lateReason);
+
   AdminOrderRow placedAt(DateTime placedAt);
 
   /// Creates a new instance with the provided field values.
@@ -48,6 +50,7 @@ abstract class _$AdminOrderRowCWProxy {
     AdminOrderRowStatusEnum status,
     bool onHold,
     bool late_,
+    AdminOrderRowLateReasonEnum? lateReason,
     DateTime placedAt,
   });
 }
@@ -91,6 +94,10 @@ class _$AdminOrderRowCWProxyImpl implements _$AdminOrderRowCWProxy {
   AdminOrderRow late_(bool late_) => call(late_: late_);
 
   @override
+  AdminOrderRow lateReason(AdminOrderRowLateReasonEnum? lateReason) =>
+      call(lateReason: lateReason);
+
+  @override
   AdminOrderRow placedAt(DateTime placedAt) => call(placedAt: placedAt);
 
   /// Creates a new instance with the provided field values.
@@ -113,6 +120,7 @@ class _$AdminOrderRowCWProxyImpl implements _$AdminOrderRowCWProxy {
     Object? status = const $CopyWithPlaceholder(),
     Object? onHold = const $CopyWithPlaceholder(),
     Object? late_ = const $CopyWithPlaceholder(),
+    Object? lateReason = const $CopyWithPlaceholder(),
     Object? placedAt = const $CopyWithPlaceholder(),
   }) {
     return AdminOrderRow(
@@ -157,6 +165,10 @@ class _$AdminOrderRowCWProxyImpl implements _$AdminOrderRowCWProxy {
           ? _value.late_
           // ignore: cast_nullable_to_non_nullable
           : late_ as bool,
+      lateReason: lateReason == const $CopyWithPlaceholder()
+          ? _value.lateReason
+          // ignore: cast_nullable_to_non_nullable
+          : lateReason as AdminOrderRowLateReasonEnum?,
       placedAt: placedAt == const $CopyWithPlaceholder() || placedAt == null
           ? _value.placedAt
           // ignore: cast_nullable_to_non_nullable
@@ -191,6 +203,7 @@ AdminOrderRow _$AdminOrderRowFromJson(Map<String, dynamic> json) =>
           'status',
           'onHold',
           'late',
+          'lateReason',
           'placedAt',
         ],
       );
@@ -212,6 +225,14 @@ AdminOrderRow _$AdminOrderRowFromJson(Map<String, dynamic> json) =>
         ),
         onHold: $checkedConvert('onHold', (v) => v as bool),
         late_: $checkedConvert('late', (v) => v as bool),
+        lateReason: $checkedConvert(
+          'lateReason',
+          (v) => $enumDecodeNullable(
+            _$AdminOrderRowLateReasonEnumEnumMap,
+            v,
+            unknownValue: AdminOrderRowLateReasonEnum.unknownDefaultOpenApi,
+          ),
+        ),
         placedAt: $checkedConvert(
           'placedAt',
           (v) => DateTime.parse(v as String),
@@ -232,6 +253,7 @@ Map<String, dynamic> _$AdminOrderRowToJson(AdminOrderRow instance) =>
       'status': _$AdminOrderRowStatusEnumEnumMap[instance.status]!,
       'onHold': instance.onHold,
       'late': instance.late_,
+      'lateReason': _$AdminOrderRowLateReasonEnumEnumMap[instance.lateReason],
       'placedAt': instance.placedAt.toIso8601String(),
     };
 
@@ -247,4 +269,12 @@ const _$AdminOrderRowStatusEnumEnumMap = {
   AdminOrderRowStatusEnum.delivered: 'delivered',
   AdminOrderRowStatusEnum.cancelled: 'cancelled',
   AdminOrderRowStatusEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
+};
+
+const _$AdminOrderRowLateReasonEnumEnumMap = {
+  AdminOrderRowLateReasonEnum.notDispatched: 'not_dispatched',
+  AdminOrderRowLateReasonEnum.notReceived: 'not_received',
+  AdminOrderRowLateReasonEnum.notReady: 'not_ready',
+  AdminOrderRowLateReasonEnum.notReturned: 'not_returned',
+  AdminOrderRowLateReasonEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

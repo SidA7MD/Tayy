@@ -27,6 +27,7 @@ const row = (code: string, more = {}) => ({
   status: 'placed',
   onHold: false,
   late: false,
+  lateReason: null,
   placedAt: '2026-12-31T10:00:00Z',
   ...more,
 });
@@ -119,7 +120,14 @@ const api = setupServer(
     return HttpResponse.json({
       items: [
         row('TY-2481'),
-        row('TY-2476', { status: 'washing', total: 934, totalIsFinal: true, laundry: 'En-Nour', late: true }),
+        row('TY-2476', {
+          status: 'washing',
+          total: 934,
+          totalIsFinal: true,
+          laundry: 'En-Nour',
+          late: true,
+          lateReason: 'not_ready',
+        }),
         row('TY-2466', { onHold: true, total: null }),
       ],
       nextCursor: '2466',
@@ -235,6 +243,7 @@ test('the table shows the words of the design, and the total is grey until it is
   expect(table.getByText('Lavage')).toBeTruthy();
   expect(table.getByText('Problème')).toBeTruthy();
   expect(table.getByText('En retard')).toBeTruthy();
+  expect(table.getByText('L’heure « prêt à la laverie » est passée')).toBeTruthy();
   expect(table.getByText('638').className).toContain('text-muted');
   expect(table.getByText('934').className).not.toContain('text-muted');
 

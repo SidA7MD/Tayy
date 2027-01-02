@@ -48,6 +48,32 @@ public sealed class LateAlertTests(ApiFixture fixture) : IClassFixture<ApiFixtur
         Assert.Single(await Open(order, "not_ready"));
     }
 
+    [Fact]
+    public async Task An_order_just_booked_or_just_moved_is_not_late()
+    {
+        var admin = await fixture.AdminAsync("owner");
+        var order = await fixture.NewOrderAsync();
+        await using var db = fixture.NewDb();
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"update orders set pickup_from = now() + interval '20 minutes', laundry_due_at = now() + interval '1 day', return_due_at = now() + interval '2 days' where id = {order}");
+        await LateAlerts.CheckAsync(db, DateTimeOffset.UtcNow, CancellationToken.None);
+        Assert.Null(await Reason(admin, order));
+        Assert.Empty(await Open(order, "not_dispatched"));
+
+        await db.Database.ExecuteSqlInterpolatedAsync($"update orders set placed_at = now() - interval '16 minutes' where id = {order}");
+        await LateAlerts.CheckAsync(db, DateTimeOffset.UtcNow, CancellationToken.None);
+        Assert.Equal("not_dispatched", await Reason(admin, order));
+        Assert.Single(await Open(order, "not_dispatched"));
+
+        // Sent: the problem closes with it, not five minutes later.
+        await admin.DispatchAsync(order, TestOrders.EnNour, await fixture.NewDriverAsync()).Json();
+        Assert.Null(await Reason(admin, order));
+        Assert.Empty(await Open(order, "not_dispatched"));
+    }
+
+    private static async Task<string?> Reason(HttpClient admin, Guid order) =>
+        (await admin.GetAsync($"/v1/admin/orders/{order}").Json()).GetProperty("lateReason").GetString();
+
     private async Task<List<Guid>> Open(Guid order, string reason)
     {
         await using var db = fixture.NewDb();

@@ -17,7 +17,10 @@ namespace Thiyabi.Api.Modules.Orders;
 /// <summary>Contract: AdminOrderRow. The total is the estimate until the laundry has counted.</summary>
 public sealed record AdminOrderRow(
     Guid Id, string Code, string Customer, int Bags, string? Laundry, int? Total, bool TotalIsFinal, string Status, bool OnHold,
-    bool Late, DateTime PlacedAt);
+    string? LateReason, DateTime PlacedAt)
+{
+    public bool Late => LateReason is not null;
+}
 
 /// <summary>Contract: Contact.</summary>
 public sealed record Contact(string Name, string? Phone);
@@ -33,7 +36,8 @@ public sealed record Issue(
 public sealed record AdminOrder(
     Guid Id, string Code, string Status, bool OnHold, string Source, Contact Customer, Address Address, Slot Pickup, DateTime ReturnBy,
     DateTime LaundryDueAt, List<string> BagLetters, string? Driver, LaundryLoad? Laundry, Price? Price, int? LaundryCost, int? Margin,
-    string PaymentStatus, List<Payment> Payments, List<Issue> Issues, string? PickupCode, List<string> Actions, string Version);
+    string PaymentStatus, List<Payment> Payments, List<Issue> Issues, string? PickupCode, List<string> Actions, string Version,
+    string? LateReason);
 
 /// <summary>Contract: OrderEvent.</summary>
 public sealed record OrderEvent(
@@ -44,23 +48,25 @@ public static class AdminOrders
 {
     /// <summary>
     /// Late is the rule of the late alerts (docs/03-api.md, "Background jobs"): not sent to a laundry one hour before the
-    /// pickup, left at a laundry that does not say it has the bags, not ready when the laundry promised, or not back when the
-    /// customer was promised. Keep it equal to WhereAny and to LateAlerts.
+    /// pickup, though the team had 15 minutes to do it, left at a laundry that does not say it has the bags, not ready when the laundry promised, or not back when the
+    /// customer was promised. The reason is the one to act on first. Keep it equal to WhereAny and to LateAlerts.
     /// </summary>
     public static IQueryable<AdminOrderRow> Rows(IQueryable<Row> orders, DateTimeOffset now)
     {
         var at = now.UtcDateTime;
         var pickupSoon = at.AddHours(1);
+        var bookedBefore = at - LateAlerts.SendWithin;
         var handedOver = at - LateAlerts.ReceiveWithin;
         return orders.Select(o => new AdminOrderRow(
             o.Id, o.Code!, o.ContactName, o.DeclaredBags, o.Laundry == null ? null : o.Laundry.NameFr,
             o.Total ?? o.EstimatedTotal, o.Total != null, o.Status, o.OnHold,
-            o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled
-                && (o.ReturnDueAt < at
-                    || (o.Status == OrderStatus.Placed && o.PickupFrom < pickupSoon)
-                    || (o.Status == OrderStatus.PickedUp
-                        && o.Stops.Any(s => s.Type == StopType.Dropoff && s.Status == "handed_over" && s.FinishedAt < handedOver))
-                    || (o.LaundryDueAt < at && o.Status != OrderStatus.Ready && o.Status != OrderStatus.OutForDelivery)),
+            o.Status == OrderStatus.Delivered || o.Status == OrderStatus.Cancelled ? null
+                : o.Status == OrderStatus.Placed && o.PickupFrom < pickupSoon && o.PlacedAt < bookedBefore
+                    && !o.OrderEvents.Any(e => e.Type == "changed" && e.CreatedAt >= bookedBefore) ? "not_dispatched"
+                : o.Status == OrderStatus.PickedUp
+                    && o.Stops.Any(s => s.Type == StopType.Dropoff && s.Status == "handed_over" && s.FinishedAt < handedOver) ? "not_received"
+                : o.LaundryDueAt < at && o.Status != OrderStatus.Ready && o.Status != OrderStatus.OutForDelivery ? "not_ready"
+                : o.ReturnDueAt < at ? "not_returned" : null,
             o.PlacedAt));
     }
 
@@ -69,6 +75,7 @@ public static class AdminOrders
     {
         var at = now.UtcDateTime;
         var pickupSoon = at.AddHours(1);
+        var bookedBefore = at - LateAlerts.SendWithin;
         var handedOver = at - LateAlerts.ReceiveWithin;
         var onHold = states.Contains("on_hold");
         var late = states.Contains("late");
@@ -76,7 +83,8 @@ public static class AdminOrders
             || (onHold && o.OnHold)
             || (late && o.Status != OrderStatus.Delivered && o.Status != OrderStatus.Cancelled
                 && (o.ReturnDueAt < at
-                    || (o.Status == OrderStatus.Placed && o.PickupFrom < pickupSoon)
+                    || (o.Status == OrderStatus.Placed && o.PickupFrom < pickupSoon && o.PlacedAt < bookedBefore
+                        && !o.OrderEvents.Any(e => e.Type == "changed" && e.CreatedAt >= bookedBefore))
                     || (o.Status == OrderStatus.PickedUp
                         && o.Stops.Any(s => s.Type == StopType.Dropoff && s.Status == "handed_over" && s.FinishedAt < handedOver))
                     || (o.LaundryDueAt < at && o.Status != OrderStatus.Ready && o.Status != OrderStatus.OutForDelivery))));
@@ -108,6 +116,8 @@ public static class AdminOrders
             return null;
         }
 
+        var late = (await Rows(db.Orders.Where(o => o.Id == orderId), now).SingleAsync(cancellationToken)).LateReason;
+
         // The driver who has it now, or had it last.
         var stops = order.Stops.Where(s => s.Status is not ("failed" or "cancelled")).OrderBy(s => s.Day).ThenBy(s => s.Position).ToList();
         var driver = (stops.FirstOrDefault(s => s.Status != "done") ?? stops.LastOrDefault())?.Driver.User.FullName;
@@ -128,7 +138,7 @@ public static class AdminOrders
                 p.Id, p.Method, p.Amount, p.Status, p.ProviderReference, p.BankilyAttempts.FirstOrDefault(a => a.Status == "failed")?.ErrorCode, p.CreatedAt))],
             [.. order.Issues.OrderBy(i => i.CreatedAt).Select(i => new Issue(
                 i.Id, i.Number, order.Code!, i.Type, i.Status, i.Resolution, i.RefundAmount, i.CreatedAt))],
-            CodeFor(order, user), ActionsOf(order, user), version);
+            CodeFor(order, user), ActionsOf(order, user), version, late);
     }
 
     /// <summary>Before pickup, support may cancel; once the driver is on the way, only those who may cancel any order.</summary>

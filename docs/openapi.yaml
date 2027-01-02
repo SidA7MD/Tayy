@@ -9125,6 +9125,17 @@ components:
           type: boolean
         late:
           type: boolean
+        lateReason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - not_dispatched
+          - not_received
+          - not_ready
+          - not_returned
+          - null
+          description: Why it is late, the one to act on first. Null when it is not.
         placedAt:
           type: string
           format: date-time
@@ -9141,6 +9152,7 @@ components:
       - status
       - onHold
       - late
+      - lateReason
       - placedAt
     AdminOrder:
       type: object
@@ -9251,6 +9263,17 @@ components:
         version:
           type: string
           description: Send it back in If-Match when you change the order.
+        lateReason:
+          type:
+          - string
+          - 'null'
+          enum:
+          - not_dispatched
+          - not_received
+          - not_ready
+          - not_returned
+          - null
+          description: Why it is late, the one to act on first. Null when it is not.
       required:
       - id
       - code
@@ -9274,6 +9297,7 @@ components:
       - pickupCode
       - actions
       - version
+      - lateReason
     AdminOrderInput:
       type: object
       description: For customers who call or write on WhatsApp. Creates the customer when the phone is new.

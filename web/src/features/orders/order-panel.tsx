@@ -79,6 +79,14 @@ export function OrderPanel({
         </div>
       ) : order.data ? (
         <>
+          {order.data.lateReason ? (
+            <div role="status" className="mt-3 rounded-control border border-red-700 p-3 text-sm">
+              <p className="font-semibold text-red-800">
+                {t('orders.late')} · {t(`orders.lateReasons.${order.data.lateReason}.why`)}
+              </p>
+              <p className="mt-1">{t(`orders.lateReasons.${order.data.lateReason}.what`)}</p>
+            </div>
+          ) : null}
           <Facts order={order.data} />
           <Issues order={order.data} />
           {order.data.actions.includes('dispatch') ? (
@@ -160,7 +168,12 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
 /** What the driver, or later the laundry and the customer, said went wrong. */
 function Issues({ order }: { order: AdminOrder }) {
   const { t, i18n } = useTranslation();
-  const open = order.issues.filter((issue) => issue.status === 'open' || issue.status === 'in_progress');
+  // A delay has its own box, with the reason and what to do.
+  const open = order.issues.filter(
+    (issue) =>
+      (issue.status === 'open' || issue.status === 'in_progress') &&
+      !(issue.type === 'late' && order.lateReason),
+  );
   if (open.length === 0) return null;
   return (
     <section className="mt-3 rounded-control border border-red-700 p-3 text-sm">
